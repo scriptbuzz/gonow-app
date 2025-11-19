@@ -31,6 +31,7 @@ export interface TaskCategory {
   address?: string; // Street Address
   city?: string;
   region?: string;
+  contactName?: string; // Person to ask for
   phone1?: string;
   phone2?: string;
   phone3?: string;

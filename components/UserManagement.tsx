@@ -109,8 +109,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
   // --- Render Task List View for Selected User ---
   if (selectedUser) {
     return (
-      <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-        <div className="flex items-center gap-4 mb-8">
+      <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
+        <div className="flex items-center gap-4 mb-6 md:mb-8">
           <button 
             onClick={() => setSelectedUser(null)}
             className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
@@ -119,7 +119,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
           </button>
           <UserAvatar name={selectedUser.name} size="lg" />
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">{selectedUser.name}</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900">{selectedUser.name}</h2>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <RoleBadge role={selectedUser.role} />
               <span>•</span>
@@ -129,13 +129,13 @@ const UserManagement: React.FC<UserManagementProps> = ({
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-           <div className="space-y-1">
+        <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+           <div className="space-y-1 w-full md:w-auto">
              <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
              <select 
                value={statusFilter}
                onChange={(e) => setStatusFilter(e.target.value as any)}
-               className="block w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
              >
                <option value="ALL">All Statuses</option>
                <option value={Status.PENDING}>Pending</option>
@@ -143,12 +143,12 @@ const UserManagement: React.FC<UserManagementProps> = ({
              </select>
            </div>
            
-           <div className="space-y-1">
+           <div className="space-y-1 w-full md:w-auto">
              <label className="text-xs font-medium text-gray-500 uppercase">Timeframe</label>
              <select 
                value={daysFilter}
                onChange={(e) => setDaysFilter(e.target.value as any)}
-               className="block w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
              >
                <option value="ALL">All Time</option>
                <option value="TODAY">Due Today</option>
@@ -161,7 +161,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
         {/* Task List */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
           {filteredTodos.length === 0 ? (
-            <div className="p-12 text-center text-gray-400 flex flex-col items-center">
+            <div className="p-8 md:p-12 text-center text-gray-400 flex flex-col items-center">
               <ListTodo size={48} className="mb-4 opacity-20" />
               <p className="font-medium">No tasks found matching your filters.</p>
             </div>
@@ -185,12 +185,12 @@ const UserManagement: React.FC<UserManagementProps> = ({
                      </div>
                      
                      <div className="flex-1 min-w-0">
-                       <div className="flex items-center gap-2 mb-1">
+                       <div className="flex flex-wrap items-center gap-2 mb-1">
                          <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
                            {todo.title}
                          </span>
                          {category && (
-                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700`}>
+                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700 whitespace-nowrap`}>
                              {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
                            </span>
                          )}
@@ -216,26 +216,26 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
   // --- Render User Grid (Default) ---
   return (
-    <div className="p-6 max-w-6xl mx-auto animate-fade-in">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-4 md:p-6 max-w-6xl mx-auto animate-fade-in">
+      <div className="flex justify-between items-center mb-6 md:mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Team Members</h2>
-          <p className="text-gray-500">Manage your team access and roles</p>
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900">Team Members</h2>
+          <p className="text-sm md:text-base text-gray-500">Manage your team access and roles</p>
         </div>
         {isManager && (
           <button
             onClick={onAddUser}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
           >
             <Plus size={18} />
-            <span>Add Member</span>
-          </div>
+            <span className="hidden md:inline">Add Member</span>
+          </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {users.map((user) => (
-          <div key={user.id} className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
+          <div key={user.id} className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-4">
                 <UserAvatar name={user.name} size="lg" />
@@ -248,12 +248,12 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
             <div className="space-y-2 text-sm text-gray-600 py-2">
               <div className="flex items-center gap-2">
-                <Mail size={14} className="text-gray-400" />
+                <Mail size={14} className="text-gray-400 shrink-0" />
                 <span className="truncate">{user.email}</span>
               </div>
               {user.phoneNumber && (
                 <div className="flex items-center gap-2">
-                  <Phone size={14} className="text-gray-400" />
+                  <Phone size={14} className="text-gray-400 shrink-0" />
                   <span>{user.phoneNumber}</span>
                 </div>
               )}

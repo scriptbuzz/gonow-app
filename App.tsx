@@ -8,7 +8,9 @@ import {
   ChevronRight, 
   Users,
   LogOut,
-  Building2
+  Building2,
+  Menu,
+  X
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay } from 'date-fns';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
@@ -74,56 +76,95 @@ const INITIAL_USERS: User[] = [
 const INITIAL_CATEGORIES: TaskCategory[] = [
   { 
     id: 'c1', 
-    name: 'Global Corp', 
-    address: '100 Financial District Blvd', 
-    city: 'Metropolis',
-    region: 'Downtown',
-    phone1: '+15550101000',
-    phone2: '+15550101002',
-    geoLocation: 'https://maps.google.com/?q=34.0522,-118.2437',
+    name: 'Miles', 
+    address: 'Mecca Street', 
+    city: 'Amman',
+    region: 'West Amman',
+    contactName: 'Fadi Jaber',
+    phone1: '+96265510001',
+    phone2: '+962795551001',
+    geoLocation: 'https://maps.google.com/?q=31.9632,35.9304',
     color: 'blue' 
   },
   { 
     id: 'c2', 
-    name: 'City Market', 
-    address: '25 Market Square', 
-    city: 'Old Town',
-    region: 'Northside',
-    phone1: '+15550201000',
-    geoLocation: 'https://maps.google.com/?q=40.7128,-74.0060',
+    name: 'Rex Bakery', 
+    address: 'Rainbow Street', 
+    city: 'Amman',
+    region: 'Jabal Amman',
+    contactName: 'Mahmoud Abbas',
+    phone1: '+96264620002',
+    geoLocation: 'https://maps.google.com/?q=31.9500,35.9333',
     color: 'orange' 
   },
   { 
     id: 'c3', 
-    name: 'Tech Solutions', 
-    address: '88 Innovation Park', 
-    city: 'Silicon Valley',
-    region: 'West',
-    phone1: '+15550301000',
-    phone2: '+15550301001',
-    phone3: '+15550301002',
-    geoLocation: 'https://maps.google.com/?q=37.7749,-122.4194',
-    color: 'purple' 
-  },
-  { 
-    id: 'c4', 
-    name: 'Airport Authority', 
-    address: 'Cargo Terminal 4', 
-    city: 'Metropolis',
-    region: 'Airport Zone',
-    phone1: '+15550401000',
-    geoLocation: 'https://maps.google.com/?q=51.5074,-0.1278',
+    name: 'Safeway', 
+    address: '7th Circle', 
+    city: 'Amman',
+    region: 'Seventh Circle',
+    contactName: 'Rania Obeidat',
+    phone1: '+96265850003',
+    phone2: '+962775552003',
+    geoLocation: 'https://maps.google.com/?q=31.9550,35.8950',
     color: 'red' 
   },
   { 
+    id: 'c4', 
+    name: 'Qabalan Bakery', 
+    address: 'Madina Munawara St', 
+    city: 'Amman',
+    region: 'Tla Al Ali',
+    contactName: 'Khaled Qabalan',
+    phone1: '+96265660004',
+    geoLocation: 'https://maps.google.com/?q=31.9800,35.8900',
+    color: 'amber' 
+  },
+  { 
     id: 'c5', 
-    name: 'Community Hospital', 
-    address: '500 Health Way', 
-    city: 'Suburbia',
-    region: 'East End',
-    phone1: '+15550501000',
-    geoLocation: 'https://maps.google.com/?q=48.8566,2.3522',
+    name: 'Mukhtar Supermarket', 
+    address: 'Sport City Circle', 
+    city: 'Amman',
+    region: 'Sport City',
+    contactName: 'Samir Khalil',
+    phone1: '+96265150005',
+    geoLocation: 'https://maps.google.com/?q=31.9900,35.9100',
     color: 'green' 
+  },
+  { 
+    id: 'c6', 
+    name: 'Yassir Supermarket', 
+    address: 'Gardens Street', 
+    city: 'Amman',
+    region: 'Gardens',
+    contactName: 'Yassir Al-Hajj',
+    phone1: '+96265690006',
+    phone2: '+962785553006',
+    geoLocation: 'https://maps.google.com/?q=31.9750,35.8980',
+    color: 'emerald' 
+  },
+  { 
+    id: 'c7', 
+    name: 'Centro', 
+    address: 'Abdoun Circle', 
+    city: 'Amman',
+    region: 'Abdoun',
+    contactName: 'Layla Naber',
+    phone1: '+96265920007',
+    geoLocation: 'https://maps.google.com/?q=31.9480,35.8880',
+    color: 'purple' 
+  },
+  { 
+    id: 'c8', 
+    name: 'Cozmo', 
+    address: '7th Circle', 
+    city: 'Amman',
+    region: 'Sweifieh',
+    contactName: 'George Khoury',
+    phone1: '+96265800008',
+    phone2: '+962796664008',
+    geoLocation: 'https://maps.google.com/?q=31.9560,35.8600',
+    color: 'indigo' 
   },
 ];
 
@@ -197,6 +238,8 @@ const App = () => {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   // --- Helpers ---
   const isManager = currentUser?.role === Role.MANAGER;
 
@@ -213,12 +256,21 @@ const App = () => {
   const handleLogin = (user: User) => {
     setCurrentUser(user);
     setCurrentView('CALENDAR');
+    // Reset date to today
+    setCurrentDate(new Date());
+    
+    // If Employee, default to DAY view for focus. Managers default to MONTH.
+    if (user.role === Role.EMPLOYEE) {
+      setViewMode(ViewMode.DAY);
+    } else {
+      setViewMode(ViewMode.MONTH);
+    }
   };
 
   const handleLogout = () => {
     setCurrentUser(null);
     setCurrentView('CALENDAR');
-    // In a real app, we would clear tokens here
+    setIsMobileMenuOpen(false);
   };
 
   // --- Calendar Nav Handlers ---
@@ -250,7 +302,6 @@ const App = () => {
   };
 
   const handleDeleteTask = (taskId: string) => {
-    // Confirmation is handled in TaskModal now
     setTodos(prev => prev.filter(t => t.id !== taskId));
     setIsTaskModalOpen(false);
     setSelectedTask(null);
@@ -264,13 +315,13 @@ const App = () => {
   const handleCreateTaskClick = () => {
     setSelectedTask(null);
     setIsTaskModalOpen(true);
+    setIsMobileMenuOpen(false);
   };
 
   // --- User CRUD ---
   const handleSaveUser = (userData: Omit<User, 'id'> | User) => {
     if ('id' in userData) {
       setUsers(prev => prev.map(u => u.id === userData.id ? { ...u, ...userData } : u));
-      // Update current user if we are editing ourselves
       if (currentUser && currentUser.id === userData.id) {
         setCurrentUser({ ...currentUser, ...userData } as User);
       }
@@ -319,6 +370,72 @@ const App = () => {
     }
   };
 
+  // --- Sidebar Content (Reusable) ---
+  const SidebarContent = () => (
+    <div className="flex flex-col h-full">
+      <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+        <div className="flex items-center gap-3 text-indigo-600 font-bold text-xl">
+          <LayoutDashboard />
+          <span>GoNow Planner</span>
+        </div>
+        <button className="md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}>
+           <X size={24} />
+        </button>
+      </div>
+
+      <div className="flex-1 p-4 space-y-8 overflow-y-auto">
+        {/* User Profile Snippet */}
+        <div className="flex items-center gap-3 px-2 py-3 bg-gray-50 rounded-xl border border-gray-100">
+            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-200 shrink-0">
+              {currentUser && getInitials(currentUser.name)}
+            </div>
+            <div className="overflow-hidden">
+              <div className="text-sm font-bold truncate">{currentUser?.name}</div>
+              <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser?.role}</div>
+            </div>
+        </div>
+
+        {/* Main Navigation */}
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">Menu</p>
+          <button 
+            onClick={() => { setCurrentView('CALENDAR'); setIsMobileMenuOpen(false); }}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+          >
+            <CalendarIcon size={18} />
+            Calendar
+          </button>
+            <button 
+            onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+          >
+            <Users size={18} />
+            Team Members
+          </button>
+          {isManager && (
+            <button 
+              onClick={() => { setCurrentView('CATEGORIES'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Building2 size={18} />
+              Customers
+            </button>
+          )}
+        </div>
+      </div>
+      
+      <div className="p-4 border-t border-gray-100">
+          <button 
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+          >
+            <LogOut size={16} />
+            <span>Log out</span>
+          </button>
+      </div>
+    </div>
+  );
+
   // --- Login Guard ---
   if (!currentUser) {
     return <LoginPage users={users} onLogin={handleLogin} />;
@@ -328,111 +445,79 @@ const App = () => {
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
       
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center gap-3 text-indigo-600 font-bold text-xl">
-            <LayoutDashboard />
-            <span>GoNow Planner</span>
-          </div>
-        </div>
-
-        <div className="flex-1 p-4 space-y-8 overflow-y-auto">
-          {/* User Profile Snippet */}
-          <div className="flex items-center gap-3 px-2 py-3 bg-gray-50 rounded-xl border border-gray-100">
-             <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-200 shrink-0">
-                {getInitials(currentUser.name)}
-             </div>
-             <div className="overflow-hidden">
-               <div className="text-sm font-bold truncate">{currentUser.name}</div>
-               <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser.role}</div>
-             </div>
-          </div>
-
-          {/* Main Navigation */}
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">Menu</p>
-            <button 
-              onClick={() => setCurrentView('CALENDAR')}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <CalendarIcon size={18} />
-              Calendar
-            </button>
-             <button 
-              onClick={() => setCurrentView('TEAM')}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Users size={18} />
-              Team Members
-            </button>
-            {isManager && (
-              <button 
-                onClick={() => setCurrentView('CATEGORIES')}
-                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-              >
-                <Building2 size={18} />
-                Customers
-              </button>
-            )}
-          </div>
-        </div>
-        
-        <div className="p-4 border-t border-gray-100">
-           <button 
-             onClick={handleLogout}
-             className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
-           >
-              <LogOut size={16} />
-              <span>Log out</span>
-           </button>
-        </div>
+      {/* Desktop Sidebar */}
+      <aside className="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex">
+         <SidebarContent />
       </aside>
 
+      {/* Mobile Sidebar Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+           <aside className="absolute inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl animate-slide-in-left">
+              <SidebarContent />
+           </aside>
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
+      <main className="flex-1 flex flex-col h-full overflow-hidden relative w-full">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 shrink-0">
-          <div className="flex items-center gap-4">
-             <h1 className="text-xl font-bold text-gray-800">
-               {currentView === 'CALENDAR' ? (
-                 viewMode === ViewMode.DAY 
-                   ? format(currentDate, 'MMMM d, yyyy') 
-                   : format(currentDate, 'MMMM yyyy')
-               ) : currentView === 'TEAM' ? 'Team Management' : 'Customer Management'}
-             </h1>
+        <header className="bg-white border-b border-gray-200 h-auto min-h-[64px] flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-2 md:py-0 shrink-0 gap-2 md:gap-0">
+          <div className="flex items-center justify-between w-full md:w-auto gap-4">
+             <div className="flex items-center gap-2">
+                <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                  <Menu size={24} />
+                </button>
+                <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                  {currentView === 'CALENDAR' ? (
+                    viewMode === ViewMode.DAY 
+                      ? format(currentDate, 'MMM d') 
+                      : format(currentDate, 'MMMM yyyy')
+                  ) : currentView === 'TEAM' ? 'Team' : 'Customers'}
+                </h1>
+             </div>
              
-             {currentView === 'CALENDAR' && (
-               <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
-                 <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={18}/></button>
-                 <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">Today</button>
-                 <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={18}/></button>
-               </div>
+             {/* Mobile New Task Button (Icon Only) */}
+             {isManager && currentView === 'CALENDAR' && (
+                <button 
+                  onClick={handleCreateTaskClick}
+                  className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
+                >
+                  <Plus size={20} />
+                </button>
              )}
           </div>
 
-          <div className="flex items-center gap-4">
-             {/* View Mode Toggles (Only for Calendar) */}
+          <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
              {currentView === 'CALENDAR' && (
-               <div className="flex bg-gray-100 p-1 rounded-lg">
-                 {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
-                   <button
-                    key={mode}
-                    onClick={() => setViewMode(mode)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${
-                      viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                    }`}
-                   >
-                     {mode.toLowerCase()}
-                   </button>
-                 ))}
-               </div>
+               <>
+                 <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                   <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={16}/></button>
+                   <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">Today</button>
+                   <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={16}/></button>
+                 </div>
+
+                 <div className="flex bg-gray-100 p-1 rounded-lg overflow-x-auto">
+                   {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
+                     <button
+                      key={mode}
+                      onClick={() => setViewMode(mode)}
+                      className={`px-2 md:px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${
+                        viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                     >
+                       {mode.toLowerCase()}
+                     </button>
+                   ))}
+                 </div>
+               </>
              )}
 
              {isManager && currentView === 'CALENDAR' && (
                <button 
                 onClick={handleCreateTaskClick}
-                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
+                className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
                >
                  <Plus size={18} />
                  <span>New Task</span>
@@ -442,7 +527,7 @@ const App = () => {
         </header>
 
         {/* View Area */}
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50">
           {currentView === 'CALENDAR' && (
             <CalendarView 
               currentDate={currentDate}

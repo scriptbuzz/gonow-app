@@ -54,18 +54,18 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+      <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
+        <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900">
             {existingUser ? 'Edit Member' : 'Add Team Member'}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
-            <X size={20} />
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+            <X size={24} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 md:p-6 space-y-6 overflow-y-auto flex-1">
           {/* Name Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
@@ -164,7 +164,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-2 flex gap-3">
+          <div className="pt-2 flex gap-3 shrink-0 pb-safe">
              <button
               type="button"
               onClick={onClose}

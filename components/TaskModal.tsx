@@ -84,8 +84,13 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     setSelectedCustomerToAdd('');
   };
 
-  const handleRemoveDestination = (id: string) => {
-    setDestinations(destinations.filter(d => d.id !== id));
+  const handleRemoveDestination = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (window.confirm("Remove this stop from the delivery route?")) {
+      setDestinations(prev => prev.filter(d => d.id !== id));
+    }
   };
 
   const handleToggleDestination = (id: string) => {
@@ -112,7 +117,10 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   };
 
   // Fix: Handler for delete button
-  const handleDelete = () => {
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
     if (existingTask && onDelete) {
       if (window.confirm('Are you sure you want to delete this task?')) {
         onDelete(existingTask.id);
@@ -146,19 +154,19 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const readOnlyMode = isViewer || (!isManager && !isAssignee);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+      <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
+        <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             {existingTask ? 'Edit Task' : 'Create New Task'}
             {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> Read Only</span>}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
-            <X size={20} />
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+            <X size={24} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
           {/* Title Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700">Task Title</label>
@@ -206,7 +214,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           </div>
 
           {/* Customer Delivery Route */}
-          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
+          <div className="space-y-3 bg-gray-50 p-3 md:p-4 rounded-xl border border-gray-100">
             <div className="flex items-center justify-between">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
                 <Route size={14} className="text-indigo-500" /> Customer Delivery Route
@@ -220,9 +228,9 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 <select
                   value={selectedCustomerToAdd}
                   onChange={(e) => setSelectedCustomerToAdd(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white"
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white min-w-0"
                 >
-                  <option value="">Select Customer to add to route...</option>
+                  <option value="">Select Customer to add...</option>
                   {categories.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -278,10 +286,10 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                     {canEditDetails && (
                       <button
                         type="button"
-                        onClick={() => handleRemoveDestination(dest.id)}
-                        className="text-gray-400 hover:text-red-500 transition-colors shrink-0"
+                        onClick={(e) => handleRemoveDestination(e, dest.id)}
+                        className="text-gray-400 hover:text-red-500 transition-colors shrink-0 p-1"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={16} />
                       </button>
                     )}
                   </div>
@@ -291,7 +299,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           </div>
 
           {/* Metadata Grid */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Assignee */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
@@ -358,12 +366,12 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 flex gap-3">
+          <div className="pt-4 flex gap-3 shrink-0 pb-safe">
              {/* Fix: Added delete button if task exists and onDelete provided */}
              {canSave && existingTask && onDelete && (
                 <button
                   type="button"
-                  onClick={handleDelete}
+                  onClick={handleDeleteClick}
                   className="px-3 py-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
                   title="Delete Task"
                 >

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { TaskCategory, Role, User } from '../types';
-import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon } from 'lucide-react';
 
 interface CategoryManagementProps {
   categories: TaskCategory[];
@@ -24,7 +24,7 @@ const CustomerFormFields = ({
   form: Partial<TaskCategory>, 
   onChange: (field: keyof TaskCategory, value: string) => void 
 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
     <div className="md:col-span-4 space-y-1">
       <label className="text-xs font-medium text-gray-500">Customer Name *</label>
       <input
@@ -70,12 +70,22 @@ const CustomerFormFields = ({
 
     {/* Row 2 */}
     <div className="md:col-span-3 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Contact Name</label>
+      <input
+        type="text"
+        value={form.contactName || ''}
+        onChange={(e) => onChange('contactName', e.target.value)}
+        placeholder="Manager Name"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-3 space-y-1">
       <label className="text-xs font-medium text-gray-500">Phone 1 (Main)</label>
       <input
         type="text"
         value={form.phone1 || ''}
         onChange={(e) => onChange('phone1', e.target.value)}
-        placeholder="+15550000001"
+        placeholder="+962..."
         className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
       />
     </div>
@@ -85,17 +95,7 @@ const CustomerFormFields = ({
         type="text"
         value={form.phone2 || ''}
         onChange={(e) => onChange('phone2', e.target.value)}
-        placeholder="+1555..."
-        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
-      />
-    </div>
-    <div className="md:col-span-3 space-y-1">
-      <label className="text-xs font-medium text-gray-500">Phone 3</label>
-      <input
-        type="text"
-        value={form.phone3 || ''}
-        onChange={(e) => onChange('phone3', e.target.value)}
-        placeholder="+1555..."
+        placeholder="+962..."
         className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
       />
     </div>
@@ -109,6 +109,7 @@ const CustomerFormFields = ({
         className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
       />
     </div>
+    {/* Hidden Phone 3 for now or add if needed, fitting grid */}
 
     {/* Color Picker */}
     <div className="md:col-span-12 flex items-center gap-4 pt-2">
@@ -167,6 +168,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         address: newForm.address?.trim(),
         city: newForm.city?.trim(),
         region: newForm.region?.trim(),
+        contactName: newForm.contactName?.trim(),
         phone1: newForm.phone1?.trim(),
         phone2: newForm.phone2?.trim(),
         phone3: newForm.phone3?.trim(),
@@ -199,6 +201,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         address: editForm.address?.trim(),
         city: editForm.city?.trim(),
         region: editForm.region?.trim(),
+        contactName: editForm.contactName?.trim(),
         phone1: editForm.phone1?.trim(),
         phone2: editForm.phone2?.trim(),
         phone3: editForm.phone3?.trim(),
@@ -210,14 +213,14 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto animate-fade-in">
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Customers</h2>
-        <p className="text-gray-500">Manage customer list, addresses, and contact details</p>
+    <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
+      <div className="mb-6 md:mb-8">
+        <h2 className="text-xl md:text-2xl font-bold text-gray-900">Customers</h2>
+        <p className="text-sm md:text-base text-gray-500">Manage customer list, addresses, and contact details</p>
       </div>
 
       {/* Add New Category */}
-      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
+      <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
         <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
           <Plus size={16} className="text-indigo-600"/> Add New Customer
         </h3>
@@ -243,7 +246,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
             className={`bg-white rounded-xl border transition-all overflow-hidden group ${isEditing === category.id ? 'border-indigo-500 shadow-md ring-1 ring-indigo-500' : 'border-gray-200 shadow-sm hover:border-gray-300'}`}
           >
             {isEditing === category.id ? (
-              <div className="p-6 bg-indigo-50/30">
+              <div className="p-4 md:p-6 bg-indigo-50/30">
                  <div className="flex justify-between items-center mb-4">
                    <h4 className="font-semibold text-indigo-900">Editing Customer</h4>
                    <div className="flex items-center gap-2">
@@ -265,18 +268,24 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
               </div>
             ) : (
               <div className="p-4 flex items-start gap-4">
-                <div className={`shrink-0 w-12 h-12 rounded-xl bg-${category.color}-100 text-${category.color}-600 flex items-center justify-center shadow-sm`}>
-                   <Building2 size={24} />
+                <div className={`shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl bg-${category.color}-100 text-${category.color}-600 flex items-center justify-center shadow-sm`}>
+                   <Building2 size={20} className="md:w-6 md:h-6" />
                 </div>
                 
-                <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
                   <div>
-                    <h4 className="font-bold text-gray-900 text-lg mb-1">{category.name}</h4>
+                    <h4 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{category.name}</h4>
                     <div className="space-y-1">
+                       {category.contactName && (
+                         <div className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-1">
+                           <UserIcon size={14} className="text-gray-400 shrink-0" /> 
+                           {category.contactName}
+                         </div>
+                       )}
                        {category.address && (
                         <div className="flex items-start gap-2 text-sm text-gray-600">
                           <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" /> 
-                          <span>
+                          <span className="break-words">
                             {category.address}
                             {(category.city || category.region) && <br/>}
                             {category.city}{category.city && category.region && ', '}{category.region}
@@ -297,7 +306,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                          <div className="flex items-center gap-2 text-xs font-medium text-gray-400 uppercase mb-1">
                             <Phone size={12} /> Contact Numbers
                          </div>
-                         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
                            {category.phone1 && <span>{category.phone1} <span className="text-gray-400 text-[10px]">(Main)</span></span>}
                            {category.phone2 && <span>{category.phone2}</span>}
                            {category.phone3 && <span>{category.phone3}</span>}
@@ -307,7 +316,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity self-center pl-2 border-l border-gray-100">
+                <div className="flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-center pl-2 border-l border-gray-100">
                   <button 
                     onClick={() => startEdit(category)}
                     className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
