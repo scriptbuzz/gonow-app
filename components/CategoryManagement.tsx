@@ -1,0 +1,342 @@
+
+import React, { useState } from 'react';
+import { TaskCategory, Role, User } from '../types';
+import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe } from 'lucide-react';
+
+interface CategoryManagementProps {
+  categories: TaskCategory[];
+  currentUser: User;
+  onAdd: (category: Omit<TaskCategory, 'id'>) => void;
+  onUpdate: (category: TaskCategory) => void;
+  onDelete: (id: string) => void;
+}
+
+const AVAILABLE_COLORS = [
+  'slate', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 
+  'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 
+  'purple', 'fuchsia', 'pink', 'rose'
+];
+
+const CustomerFormFields = ({ 
+  form, 
+  onChange 
+}: { 
+  form: Partial<TaskCategory>, 
+  onChange: (field: keyof TaskCategory, value: string) => void 
+}) => (
+  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+    <div className="md:col-span-4 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Customer Name *</label>
+      <input
+        type="text"
+        value={form.name || ''}
+        onChange={(e) => onChange('name', e.target.value)}
+        placeholder="e.g. Global Logistics"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+        required
+        autoFocus={!form.name} 
+      />
+    </div>
+    <div className="md:col-span-4 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Street Address</label>
+      <input
+        type="text"
+        value={form.address || ''}
+        onChange={(e) => onChange('address', e.target.value)}
+        placeholder="e.g. 123 Main St"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-2 space-y-1">
+       <label className="text-xs font-medium text-gray-500">City</label>
+       <input
+        type="text"
+        value={form.city || ''}
+        onChange={(e) => onChange('city', e.target.value)}
+        placeholder="City"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-2 space-y-1">
+       <label className="text-xs font-medium text-gray-500">Region</label>
+       <input
+        type="text"
+        value={form.region || ''}
+        onChange={(e) => onChange('region', e.target.value)}
+        placeholder="Region"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+
+    {/* Row 2 */}
+    <div className="md:col-span-3 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Phone 1 (Main)</label>
+      <input
+        type="text"
+        value={form.phone1 || ''}
+        onChange={(e) => onChange('phone1', e.target.value)}
+        placeholder="+15550000001"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-3 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Phone 2</label>
+      <input
+        type="text"
+        value={form.phone2 || ''}
+        onChange={(e) => onChange('phone2', e.target.value)}
+        placeholder="+1555..."
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-3 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Phone 3</label>
+      <input
+        type="text"
+        value={form.phone3 || ''}
+        onChange={(e) => onChange('phone3', e.target.value)}
+        placeholder="+1555..."
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+    <div className="md:col-span-3 space-y-1">
+      <label className="text-xs font-medium text-gray-500">Geo Location (URL)</label>
+      <input
+        type="text"
+        value={form.geoLocation || ''}
+        onChange={(e) => onChange('geoLocation', e.target.value)}
+        placeholder="Google Maps Link"
+        className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+      />
+    </div>
+
+    {/* Color Picker */}
+    <div className="md:col-span-12 flex items-center gap-4 pt-2">
+       <label className="text-xs font-medium text-gray-500">Label Color:</label>
+       <div className="flex items-center gap-2 p-1.5 border border-gray-200 rounded-lg bg-white">
+          <div className={`w-5 h-5 rounded-full bg-${form.color}-500`} />
+          <select 
+            value={form.color}
+            onChange={(e) => onChange('color', e.target.value)}
+            className="text-sm bg-transparent outline-none cursor-pointer w-24"
+          >
+            {AVAILABLE_COLORS.map(c => (
+              <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+            ))}
+          </select>
+       </div>
+    </div>
+  </div>
+);
+
+const CategoryManagement: React.FC<CategoryManagementProps> = ({ 
+  categories, 
+  currentUser, 
+  onAdd, 
+  onUpdate, 
+  onDelete 
+}) => {
+  const [isEditing, setIsEditing] = useState<string | null>(null);
+  
+  // Edit State
+  const [editForm, setEditForm] = useState<Partial<TaskCategory>>({});
+
+  // Add State
+  const [newForm, setNewForm] = useState<Partial<TaskCategory>>({ color: 'blue' });
+
+  const isManager = currentUser.role === Role.MANAGER;
+
+  if (!isManager) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full text-gray-400">
+        <Building2 size={48} className="mb-4 opacity-20" />
+        <p>Only Managers can manage customers.</p>
+      </div>
+    );
+  }
+
+  const handleAddChange = (field: keyof TaskCategory, value: string) => {
+    setNewForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newForm.name?.trim()) {
+      onAdd({
+        name: newForm.name.trim(),
+        address: newForm.address?.trim(),
+        city: newForm.city?.trim(),
+        region: newForm.region?.trim(),
+        phone1: newForm.phone1?.trim(),
+        phone2: newForm.phone2?.trim(),
+        phone3: newForm.phone3?.trim(),
+        geoLocation: newForm.geoLocation?.trim(),
+        color: newForm.color || 'blue'
+      });
+      setNewForm({ color: 'blue' });
+    }
+  };
+
+  const startEdit = (category: TaskCategory) => {
+    setIsEditing(category.id);
+    setEditForm({ ...category });
+  };
+
+  const handleEditChange = (field: keyof TaskCategory, value: string) => {
+    setEditForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const cancelEdit = () => {
+    setIsEditing(null);
+    setEditForm({});
+  };
+
+  const saveEdit = (id: string) => {
+    if (editForm.name?.trim()) {
+      onUpdate({
+        id,
+        name: editForm.name.trim(),
+        address: editForm.address?.trim(),
+        city: editForm.city?.trim(),
+        region: editForm.region?.trim(),
+        phone1: editForm.phone1?.trim(),
+        phone2: editForm.phone2?.trim(),
+        phone3: editForm.phone3?.trim(),
+        geoLocation: editForm.geoLocation?.trim(),
+        color: editForm.color || 'blue'
+      } as TaskCategory);
+      setIsEditing(null);
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-5xl mx-auto animate-fade-in">
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900">Customers</h2>
+        <p className="text-gray-500">Manage customer list, addresses, and contact details</p>
+      </div>
+
+      {/* Add New Category */}
+      <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
+        <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Plus size={16} className="text-indigo-600"/> Add New Customer
+        </h3>
+        <form onSubmit={handleAdd} className="space-y-4">
+          <CustomerFormFields form={newForm} onChange={handleAddChange} />
+          
+          <div className="flex justify-end pt-2 border-t border-gray-50 mt-4">
+            <button
+              type="submit"
+              className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-md shadow-indigo-100"
+            >
+              <Plus size={18} /> Add Customer
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* List Categories */}
+      <div className="space-y-4">
+        {categories.map((category) => (
+          <div 
+            key={category.id} 
+            className={`bg-white rounded-xl border transition-all overflow-hidden group ${isEditing === category.id ? 'border-indigo-500 shadow-md ring-1 ring-indigo-500' : 'border-gray-200 shadow-sm hover:border-gray-300'}`}
+          >
+            {isEditing === category.id ? (
+              <div className="p-6 bg-indigo-50/30">
+                 <div className="flex justify-between items-center mb-4">
+                   <h4 className="font-semibold text-indigo-900">Editing Customer</h4>
+                   <div className="flex items-center gap-2">
+                    <button 
+                      onClick={() => saveEdit(category.id)}
+                      className="flex items-center gap-1 px-3 py-1.5 text-white bg-green-600 hover:bg-green-700 rounded-lg text-sm font-medium transition-colors shadow-sm"
+                    >
+                      <Check size={16} /> Save
+                    </button>
+                    <button 
+                      onClick={cancelEdit}
+                      className="flex items-center gap-1 px-3 py-1.5 text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
+                    >
+                      <X size={16} /> Cancel
+                    </button>
+                  </div>
+                 </div>
+                 <CustomerFormFields form={editForm} onChange={handleEditChange} />
+              </div>
+            ) : (
+              <div className="p-4 flex items-start gap-4">
+                <div className={`shrink-0 w-12 h-12 rounded-xl bg-${category.color}-100 text-${category.color}-600 flex items-center justify-center shadow-sm`}>
+                   <Building2 size={24} />
+                </div>
+                
+                <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <h4 className="font-bold text-gray-900 text-lg mb-1">{category.name}</h4>
+                    <div className="space-y-1">
+                       {category.address && (
+                        <div className="flex items-start gap-2 text-sm text-gray-600">
+                          <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" /> 
+                          <span>
+                            {category.address}
+                            {(category.city || category.region) && <br/>}
+                            {category.city}{category.city && category.region && ', '}{category.region}
+                          </span>
+                        </div>
+                      )}
+                       {category.geoLocation && (
+                        <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline mt-1">
+                          <Globe size={12} /> View Map Location
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {(category.phone1 || category.phone2 || category.phone3) && (
+                      <div className="text-sm text-gray-600">
+                         <div className="flex items-center gap-2 text-xs font-medium text-gray-400 uppercase mb-1">
+                            <Phone size={12} /> Contact Numbers
+                         </div>
+                         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                           {category.phone1 && <span>{category.phone1} <span className="text-gray-400 text-[10px]">(Main)</span></span>}
+                           {category.phone2 && <span>{category.phone2}</span>}
+                           {category.phone3 && <span>{category.phone3}</span>}
+                         </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity self-center pl-2 border-l border-gray-100">
+                  <button 
+                    onClick={() => startEdit(category)}
+                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    title="Edit Customer"
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                  <button 
+                    onClick={() => onDelete(category.id)}
+                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Delete Customer"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        {categories.length === 0 && (
+          <div className="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300 text-gray-400">
+            <p>No customers defined yet.</p>
+            <p className="text-sm">Add your first customer above.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CategoryManagement;

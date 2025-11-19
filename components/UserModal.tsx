@@ -1,0 +1,188 @@
+
+import React, { useState, useEffect } from 'react';
+import { X, User as UserIcon, Shield, Mail, Phone, Lock } from 'lucide-react';
+import { User, Role } from '../types';
+
+interface UserModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (user: Omit<User, 'id'> | User) => void;
+  existingUser?: User | null;
+}
+
+const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existingUser }) => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [role, setRole] = useState<Role>(Role.EMPLOYEE);
+  const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      if (existingUser) {
+        setName(existingUser.name);
+        setEmail(existingUser.email);
+        setPhoneNumber(existingUser.phoneNumber || '');
+        setRole(existingUser.role);
+        setPassword(existingUser.password || '');
+      } else {
+        setName('');
+        setEmail('');
+        setPhoneNumber('');
+        setRole(Role.EMPLOYEE);
+        setPassword('password123'); // Default for new users
+      }
+    }
+  }, [isOpen, existingUser]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const userData = {
+      name,
+      email,
+      phoneNumber,
+      role,
+      password,
+      ...(existingUser && { id: existingUser.id })
+    };
+
+    onSave(userData as any); 
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+          <h2 className="text-xl font-semibold text-gray-900">
+            {existingUser ? 'Edit Member' : 'Add Team Member'}
+          </h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
+          {/* Name Input */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+              <UserIcon size={14} /> Full Name
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              placeholder="e.g., Sarah Jones"
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+            />
+          </div>
+
+          {/* Email Input */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+              <Mail size={14} /> Email Address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="sarah@company.com"
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+            />
+          </div>
+
+          {/* Phone Input */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+              <Phone size={14} /> Phone Number (E.164)
+            </label>
+            <input
+              type="tel"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder="e.g., +15550123456"
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+            />
+            <p className="text-[10px] text-gray-400">Format: +[CountryCode][Number] (e.g. +15551234567)</p>
+          </div>
+
+          {/* Password Input */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+              <Lock size={14} /> {existingUser ? 'Reset Password' : 'Password'}
+            </label>
+            <input
+              type="text"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="Set password"
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-mono text-sm"
+            />
+          </div>
+
+          {/* Role Selection */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+              <Shield size={14} /> Role
+            </label>
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                { r: Role.MANAGER, label: 'Manager', desc: 'Full access to tasks and users.' },
+                { r: Role.EMPLOYEE, label: 'Employee', desc: 'Can view and update assigned tasks.' },
+                { r: Role.VIEWER, label: 'Viewer', desc: 'Read-only access to all tasks.' },
+              ].map((option) => (
+                <button
+                  key={option.r}
+                  type="button"
+                  onClick={() => setRole(option.r)}
+                  className={`flex items-center p-3 rounded-lg border text-left transition-all ${
+                    role === option.r
+                      ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                      : 'border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center mr-3 ${
+                    role === option.r ? 'border-indigo-600' : 'border-gray-400'
+                  }`}>
+                    {role === option.r && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
+                  </div>
+                  <div>
+                    <div className={`text-sm font-medium ${role === option.r ? 'text-indigo-900' : 'text-gray-900'}`}>
+                      {option.label}
+                    </div>
+                    <div className="text-xs text-gray-500">{option.desc}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="pt-2 flex gap-3">
+             <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:scale-[1.02]"
+            >
+              {existingUser ? 'Save Changes' : 'Add Member'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default UserModal;

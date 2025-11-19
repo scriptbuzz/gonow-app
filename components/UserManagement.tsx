@@ -1,0 +1,304 @@
+
+import React, { useState, useMemo } from 'react';
+import { User, Role, Todo, Status, TaskCategory } from '../types';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
+import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
+
+interface UserManagementProps {
+  users: User[];
+  currentUser: User;
+  todos: Todo[];
+  categories: TaskCategory[];
+  onAddUser: () => void;
+  onEditUser: (user: User) => void;
+  onDeleteUser: (userId: string) => void;
+  onTaskClick: (task: Todo) => void;
+}
+
+const RoleBadge = ({ role }: { role: Role }) => {
+  switch (role) {
+    case Role.MANAGER:
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+          <Shield size={10} /> Manager
+        </span>
+      );
+    case Role.EMPLOYEE:
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+          <UserIcon size={10} /> Employee
+        </span>
+      );
+    case Role.VIEWER:
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+          <Eye size={10} /> Viewer
+        </span>
+      );
+  }
+};
+
+const StatusIcon = ({ status }: { status: Status }) => {
+  switch (status) {
+    case Status.COMPLETED: return <CheckCircle2 size={16} className="text-green-600" />;
+    case Status.PENDING: return <CircleDashed size={16} className="text-amber-600" />;
+  }
+};
+
+const UserAvatar = ({ name, size = 'md' }: { name: string, size?: 'sm' | 'md' | 'lg' }) => {
+  const dimensions = size === 'sm' ? 'w-8 h-8 text-xs' : size === 'lg' ? 'w-12 h-12 text-lg' : 'w-10 h-10 text-sm';
+  
+  const getInitials = (n: string) => {
+    const parts = n.trim().split(/\s+/);
+    if (parts.length === 0) return '';
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
+  return (
+    <div className={`${dimensions} rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border-2 border-white shadow-sm shrink-0`}>
+      {getInitials(name)}
+    </div>
+  );
+};
+
+const UserManagement: React.FC<UserManagementProps> = ({ 
+  users, 
+  currentUser, 
+  todos, 
+  categories,
+  onAddUser, 
+  onEditUser, 
+  onDeleteUser,
+  onTaskClick
+}) => {
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
+  const [daysFilter, setDaysFilter] = useState<'ALL' | 'TODAY' | 'WEEK' | 'OVERDUE'>('ALL');
+
+  const isManager = currentUser.role === Role.MANAGER;
+
+  // Filter tasks for the selected user
+  const filteredTodos = useMemo(() => {
+    if (!selectedUser) return [];
+    
+    const now = new Date();
+    const todayStart = startOfDay(now);
+    
+    return todos.filter(todo => {
+       if (todo.assigneeId !== selectedUser.id) return false;
+       
+       // Status Filter
+       if (statusFilter !== 'ALL' && todo.status !== statusFilter) return false;
+  
+       // Days Filter
+       if (daysFilter === 'TODAY') {
+         return isSameDay(todayStart, todo.dueDate);
+       }
+       if (daysFilter === 'WEEK') {
+         return isWithinInterval(todo.dueDate, { start: todayStart, end: addDays(todayStart, 7) });
+       }
+       if (daysFilter === 'OVERDUE') {
+         return isPast(todo.dueDate) && !isSameDay(todayStart, todo.dueDate) && todo.status !== Status.COMPLETED;
+       }
+       
+       return true;
+    }).sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+  }, [selectedUser, todos, statusFilter, daysFilter]);
+
+  // --- Render Task List View for Selected User ---
+  if (selectedUser) {
+    return (
+      <div className="p-6 max-w-5xl mx-auto animate-fade-in">
+        <div className="flex items-center gap-4 mb-8">
+          <button 
+            onClick={() => setSelectedUser(null)}
+            className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
+          >
+            <ChevronLeft size={24} />
+          </button>
+          <UserAvatar name={selectedUser.name} size="lg" />
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">{selectedUser.name}</h2>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <RoleBadge role={selectedUser.role} />
+              <span>•</span>
+              <span>{filteredTodos.length} tasks found</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+           <div className="space-y-1">
+             <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
+             <select 
+               value={statusFilter}
+               onChange={(e) => setStatusFilter(e.target.value as any)}
+               className="block w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+             >
+               <option value="ALL">All Statuses</option>
+               <option value={Status.PENDING}>Pending</option>
+               <option value={Status.COMPLETED}>Completed</option>
+             </select>
+           </div>
+           
+           <div className="space-y-1">
+             <label className="text-xs font-medium text-gray-500 uppercase">Timeframe</label>
+             <select 
+               value={daysFilter}
+               onChange={(e) => setDaysFilter(e.target.value as any)}
+               className="block w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+             >
+               <option value="ALL">All Time</option>
+               <option value="TODAY">Due Today</option>
+               <option value="WEEK">Due This Week</option>
+               <option value="OVERDUE">Overdue</option>
+             </select>
+           </div>
+        </div>
+
+        {/* Task List */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          {filteredTodos.length === 0 ? (
+            <div className="p-12 text-center text-gray-400 flex flex-col items-center">
+              <ListTodo size={48} className="mb-4 opacity-20" />
+              <p className="font-medium">No tasks found matching your filters.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {filteredTodos.map(todo => {
+                 // Find primary customer from destinations
+                 const primaryCustomerId = todo.destinations?.[0]?.customerId;
+                 const category = categories.find(c => c.id === primaryCustomerId);
+                 const isOverdue = isPast(todo.dueDate) && !isSameDay(new Date(), todo.dueDate) && todo.status !== Status.COMPLETED;
+                 const stopCount = todo.destinations?.length || 0;
+
+                 return (
+                   <div 
+                     key={todo.id}
+                     onClick={() => onTaskClick(todo)}
+                     className="p-4 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-4 group"
+                   >
+                     <div className="shrink-0">
+                       <StatusIcon status={todo.status} />
+                     </div>
+                     
+                     <div className="flex-1 min-w-0">
+                       <div className="flex items-center gap-2 mb-1">
+                         <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
+                           {todo.title}
+                         </span>
+                         {category && (
+                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700`}>
+                             {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
+                           </span>
+                         )}
+                       </div>
+                       <p className="text-sm text-gray-500 truncate">{todo.description}</p>
+                     </div>
+
+                     <div className="shrink-0 text-right">
+                        <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
+                          {format(todo.dueDate, 'MMM d')}
+                        </div>
+                        {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">Overdue</div>}
+                     </div>
+                   </div>
+                 );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // --- Render User Grid (Default) ---
+  return (
+    <div className="p-6 max-w-6xl mx-auto animate-fade-in">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Team Members</h2>
+          <p className="text-gray-500">Manage your team access and roles</p>
+        </div>
+        {isManager && (
+          <button
+            onClick={onAddUser}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+          >
+            <Plus size={18} />
+            <span>Add Member</span>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {users.map((user) => (
+          <div key={user.id} className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-4">
+                <UserAvatar name={user.name} size="lg" />
+                <div>
+                  <h3 className="font-semibold text-gray-900">{user.name}</h3>
+                  <RoleBadge role={user.role} />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm text-gray-600 py-2">
+              <div className="flex items-center gap-2">
+                <Mail size={14} className="text-gray-400" />
+                <span className="truncate">{user.email}</span>
+              </div>
+              {user.phoneNumber && (
+                <div className="flex items-center gap-2">
+                  <Phone size={14} className="text-gray-400" />
+                  <span>{user.phoneNumber}</span>
+                </div>
+              )}
+            </div>
+            
+            {isManager && (
+               <div className="pt-4 border-t border-gray-50 mt-auto space-y-2">
+                 <button 
+                    onClick={() => setSelectedUser(user)}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
+                  >
+                    <ListTodo size={16} /> View Tasks
+                  </button>
+                 <div className="flex gap-2">
+                  <button 
+                    onClick={() => onEditUser(user)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition-colors"
+                  >
+                    <Edit2 size={14} /> Edit
+                  </button>
+                  <button 
+                    onClick={() => onDeleteUser(user.id)}
+                    disabled={user.id === currentUser.id}
+                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                      user.id === currentUser.id 
+                        ? 'text-gray-300 cursor-not-allowed bg-gray-50' 
+                        : 'text-red-600 bg-red-50 hover:bg-red-100'
+                    }`}
+                  >
+                    <Trash2 size={14} /> {user.id === currentUser.id ? 'Current' : 'Delete'}
+                  </button>
+                 </div>
+               </div>
+            )}
+            
+            {!isManager && (
+               <div className="pt-4 border-t border-gray-50 mt-auto text-xs text-gray-400 text-center">
+                  View Only Access
+               </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default UserManagement;

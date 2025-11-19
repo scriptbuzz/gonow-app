@@ -1,0 +1,395 @@
+
+import React, { useState, useEffect } from 'react';
+import { X, Sparkles, Loader2, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route } from 'lucide-react';
+import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
+import { generateTaskDetails } from '../services/geminiService';
+import { format } from 'date-fns';
+
+// Fix: Added onDelete to props interface to support task deletion
+interface TaskModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (task: Omit<Todo, 'id' | 'createdAt'> | Todo) => void;
+  onDelete?: (id: string) => void;
+  users: User[];
+  categories: TaskCategory[];
+  currentUser: User;
+  existingTask?: Todo | null;
+}
+
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask }) => {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [assigneeId, setAssigneeId] = useState('');
+  const [dueDate, setDueDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [status, setStatus] = useState<Status>(Status.PENDING);
+  const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
+  const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  // Reset or populate form when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      if (existingTask) {
+        setTitle(existingTask.title);
+        setDescription(existingTask.description);
+        setAssigneeId(existingTask.assigneeId);
+        setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
+        setStatus(existingTask.status);
+        setDestinations(existingTask.destinations || []);
+      } else {
+        setTitle('');
+        setDescription('');
+        setAssigneeId(users.find(u => u.role === Role.EMPLOYEE)?.id || '');
+        setDueDate(format(new Date(), 'yyyy-MM-dd'));
+        setStatus(Status.PENDING);
+        setDestinations([]);
+      }
+      setSelectedCustomerToAdd('');
+    }
+  }, [isOpen, existingTask, users]);
+
+  // Auto-update status based on destinations completion
+  useEffect(() => {
+    if (destinations.length > 0) {
+      const allCompleted = destinations.every(d => d.isCompleted);
+      if (allCompleted) {
+        setStatus(Status.COMPLETED);
+      } else {
+        setStatus(Status.PENDING);
+      }
+    }
+  }, [destinations]);
+
+  const handleGenerateDescription = async () => {
+    if (!title) return;
+    setIsGenerating(true);
+    try {
+      const generatedText = await generateTaskDetails(title);
+      setDescription(prev => prev ? `${prev}\n\n-- AI Suggestion --\n${generatedText}` : generatedText);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleAddDestination = () => {
+    if (!selectedCustomerToAdd) return;
+    
+    const newDest: DeliveryDestination = {
+      id: Math.random().toString(36).substr(2, 9),
+      customerId: selectedCustomerToAdd,
+      isCompleted: false
+    };
+    setDestinations([...destinations, newDest]);
+    setSelectedCustomerToAdd('');
+  };
+
+  const handleRemoveDestination = (id: string) => {
+    setDestinations(destinations.filter(d => d.id !== id));
+  };
+
+  const handleToggleDestination = (id: string) => {
+    setDestinations(destinations.map(d => 
+      d.id === id ? { ...d, isCompleted: !d.isCompleted } : d
+    ));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const taskData = {
+      title,
+      description,
+      assigneeId,
+      dueDate: new Date(dueDate),
+      status,
+      destinations,
+      ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
+    };
+
+    onSave(taskData as any); 
+    onClose();
+  };
+
+  // Fix: Handler for delete button
+  const handleDelete = () => {
+    if (existingTask && onDelete) {
+      if (window.confirm('Are you sure you want to delete this task?')) {
+        onDelete(existingTask.id);
+      }
+    }
+  };
+
+  // Helper to get customer info
+  const getCustomerInfo = (customerId: string) => {
+    return categories.find(c => c.id === customerId);
+  };
+
+  if (!isOpen) return null;
+
+  // Permissions Logic
+  const isManager = currentUser.role === Role.MANAGER;
+  const isViewer = currentUser.role === Role.VIEWER;
+  const isAssignee = existingTask?.assigneeId === currentUser.id;
+  
+  // Manager can edit everything. 
+  // Employee can edit nothing if not assigned.
+  // Viewer can edit nothing.
+  const canEditDetails = isManager && !isViewer;
+  
+  // Manager can always edit status (though it's automated mostly).
+  // Assigned Employee can toggle checkboxes which edits status indirectly.
+  // Viewer cannot edit status.
+  const canEditStatus = !isViewer && (isManager || isAssignee);
+
+  const canSave = !isViewer && (isManager || isAssignee);
+  const readOnlyMode = isViewer || (!isManager && !isAssignee);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+          <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            {existingTask ? 'Edit Task' : 'Create New Task'}
+            {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> Read Only</span>}
+          </h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          {/* Title Input */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700">Task Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              disabled={!canEditDetails}
+              required
+              placeholder="e.g., Morning Delivery Run"
+              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${
+                canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+              }`}
+            />
+          </div>
+
+          {/* Description with AI */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <label className="block text-sm font-medium text-gray-700">Description</label>
+              {canEditDetails && !existingTask && (
+                <button
+                  type="button"
+                  onClick={handleGenerateDescription}
+                  disabled={isGenerating || !title}
+                  className={`text-xs flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+                    !title ? 'text-gray-300 cursor-not-allowed' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100'
+                  }`}
+                >
+                  {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                  {isGenerating ? 'Thinking...' : 'AI Assist'}
+                </button>
+              )}
+            </div>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              disabled={!canEditDetails}
+              rows={3}
+              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all resize-none ${
+                canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+              }`}
+              placeholder="General instructions for this delivery run..."
+            />
+          </div>
+
+          {/* Customer Delivery Route */}
+          <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+                <Route size={14} className="text-indigo-500" /> Customer Delivery Route
+              </label>
+              <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} Done</span>
+            </div>
+            
+            {/* Add Destination (Manager Only) */}
+            {canEditDetails && (
+              <div className="flex gap-2">
+                <select
+                  value={selectedCustomerToAdd}
+                  onChange={(e) => setSelectedCustomerToAdd(e.target.value)}
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white"
+                >
+                  <option value="">Select Customer to add to route...</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleAddDestination}
+                  disabled={!selectedCustomerToAdd}
+                  className={`px-3 py-2 rounded-lg transition-colors ${
+                    selectedCustomerToAdd ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  }`}
+                >
+                  <Plus size={18} />
+                </button>
+              </div>
+            )}
+
+            {/* Destinations List */}
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {destinations.length === 0 && (
+                <div className="text-xs text-center text-gray-400 py-2 italic">No customers in route yet</div>
+              )}
+              {destinations.map((dest, index) => {
+                const customer = getCustomerInfo(dest.customerId);
+                return (
+                  <div key={dest.id} className="flex items-start gap-3 bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm">
+                     <button
+                      type="button"
+                      disabled={!canEditStatus}
+                      onClick={() => handleToggleDestination(dest.id)}
+                      className={`mt-0.5 transition-colors shrink-0 ${canEditStatus ? 'text-indigo-600 hover:text-indigo-700' : 'text-gray-300 cursor-not-allowed'}`}
+                    >
+                      {dest.isCompleted ? <CheckSquare size={18} /> : <Square size={18} />}
+                    </button>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className={`flex items-center gap-2 ${dest.isCompleted ? 'opacity-50' : ''}`}>
+                         <span className="text-xs font-bold bg-gray-100 text-gray-600 px-1.5 rounded">#{index + 1}</span>
+                         <span className={`font-medium text-sm truncate ${dest.isCompleted ? 'line-through' : 'text-gray-800'}`}>
+                           {customer?.name || 'Unknown Customer'}
+                         </span>
+                         {customer && (
+                           <div className={`w-2 h-2 rounded-full bg-${customer.color}-500 shrink-0`} />
+                         )}
+                      </div>
+                      {customer?.address && (
+                        <div className={`text-xs text-gray-500 flex items-center gap-1 mt-0.5 ${dest.isCompleted ? 'line-through opacity-75' : ''}`}>
+                           <MapPin size={10} /> {customer.address}
+                        </div>
+                      )}
+                    </div>
+
+                    {canEditDetails && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveDestination(dest.id)}
+                        className="text-gray-400 hover:text-red-500 transition-colors shrink-0"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Metadata Grid */}
+          <div className="grid grid-cols-2 gap-4">
+            {/* Assignee */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+                <UserIcon size={14} /> Assignee
+              </label>
+              <select
+                value={assigneeId}
+                onChange={(e) => setAssigneeId(e.target.value)}
+                disabled={!canEditDetails}
+                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${
+                    canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                }`}
+              >
+                {users.map(u => (
+                  <option key={u.id} value={u.id}>{u.name}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Due Date */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+                <CalendarIcon size={14} /> Due Date
+              </label>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                disabled={!canEditDetails}
+                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${
+                    canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Status - Read Only or Manual Override */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700">Task Status</label>
+            <div className="flex gap-2">
+              {(Object.values(Status) as Status[]).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  disabled={!canEditStatus}
+                  onClick={() => setStatus(s)}
+                  className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                    status === s
+                      ? s === Status.COMPLETED 
+                        ? 'bg-green-50 border-green-200 text-green-700'
+                        : 'bg-amber-50 border-amber-200 text-amber-700'
+                      : canEditStatus 
+                        ? 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'
+                        : 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed opacity-60'
+                  }`}
+                >
+                  {s.charAt(0) + s.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-gray-400 italic">
+              * Status updates automatically when deliveries are completed.
+            </p>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="pt-4 flex gap-3">
+             {/* Fix: Added delete button if task exists and onDelete provided */}
+             {canSave && existingTask && onDelete && (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="px-3 py-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
+                  title="Delete Task"
+                >
+                  <Trash2 size={18} />
+                </button>
+             )}
+             <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
+            >
+              {canSave ? 'Cancel' : 'Close'}
+            </button>
+            {canSave && (
+              <button
+                type="submit"
+                className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:scale-[1.02]"
+              >
+                {existingTask ? 'Update Task' : 'Create Task'}
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default TaskModal;

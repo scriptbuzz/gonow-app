@@ -1,0 +1,62 @@
+
+export enum Role {
+  MANAGER = 'MANAGER',
+  EMPLOYEE = 'EMPLOYEE',
+  VIEWER = 'VIEWER'
+}
+
+export enum Status {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED'
+}
+
+export enum ViewMode {
+  MONTH = 'MONTH',
+  WEEK = 'WEEK',
+  DAY = 'DAY'
+}
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  email: string;
+  phoneNumber?: string;
+  password?: string; // For mock authentication
+}
+
+export interface TaskCategory {
+  id: string;
+  name: string;
+  address?: string; // Street Address
+  city?: string;
+  region?: string;
+  phone1?: string;
+  phone2?: string;
+  phone3?: string;
+  geoLocation?: string; // Google Maps Link or Coords
+  color: string; // e.g. 'red', 'blue', 'green' - used for Tailwind classes
+}
+
+export interface DeliveryDestination {
+  id: string;
+  customerId: string; // Reference to TaskCategory
+  isCompleted: boolean;
+}
+
+export interface Todo {
+  id: string;
+  title: string;
+  description: string;
+  assigneeId: string;
+  dueDate: Date;
+  status: Status;
+  createdAt: Date;
+  destinations: DeliveryDestination[];
+}
+
+export interface CalendarDay {
+  date: Date;
+  isCurrentMonth: boolean;
+  isToday: boolean;
+}
