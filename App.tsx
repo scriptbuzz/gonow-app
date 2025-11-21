@@ -1,11 +1,11 @@
 
 import React, { useState, useMemo } from 'react';
-import { 
-  LayoutDashboard, 
-  Calendar as CalendarIcon, 
-  Plus, 
-  ChevronLeft, 
-  ChevronRight, 
+import {
+  LayoutDashboard,
+  Calendar as CalendarIcon,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
   Users,
   LogOut,
   Building2,
@@ -19,6 +19,7 @@ import TaskModal from './components/TaskModal';
 import UserManagement from './components/UserManagement';
 import CategoryManagement from './components/CategoryManagement';
 import UserModal from './components/UserModal';
+import ConfirmationModal from './components/ConfirmationModal';
 import LoginPage from './components/LoginPage';
 
 // --- Helper for Initials ---
@@ -31,41 +32,41 @@ const getInitials = (name: string) => {
 
 // --- Mock Data Initializer ---
 const INITIAL_USERS: User[] = [
-  { 
-    id: 'u1', 
-    name: 'Rabee Zureikat', 
+  {
+    id: 'u1',
+    name: 'Rabee Zureikat',
     email: 'rabee@company.com',
     phoneNumber: '+962790000001', // E.164 format
     password: 'password123',
     role: Role.MANAGER
   },
-  { 
-    id: 'u5', 
-    name: 'Lama Khatib', 
+  {
+    id: 'u5',
+    name: 'Lama Khatib',
     email: 'lama@company.com',
     phoneNumber: '+962790000002',
     password: 'password123',
     role: Role.MANAGER
   },
-  { 
-    id: 'u2', 
-    name: 'Mohammed Ali', 
+  {
+    id: 'u2',
+    name: 'Mohammed Ali',
     email: 'mohammed@company.com',
     phoneNumber: '+15551234567',
     password: 'password123',
     role: Role.EMPLOYEE
   },
-  { 
-    id: 'u3', 
-    name: 'Sara Ahmed', 
+  {
+    id: 'u3',
+    name: 'Sara Ahmed',
     email: 'sara@company.com',
     phoneNumber: '+15557654321',
     password: 'password123',
     role: Role.EMPLOYEE
   },
-  { 
-    id: 'u4', 
-    name: 'Omar Khalid', 
+  {
+    id: 'u4',
+    name: 'Omar Khalid',
     email: 'omar@company.com',
     phoneNumber: '+15559876543',
     password: 'password123',
@@ -74,97 +75,97 @@ const INITIAL_USERS: User[] = [
 ];
 
 const INITIAL_CATEGORIES: TaskCategory[] = [
-  { 
-    id: 'c1', 
-    name: 'Miles', 
-    address: 'Mecca Street', 
+  {
+    id: 'c1',
+    name: 'Miles',
+    address: 'Mecca Street',
     city: 'Amman',
     region: 'West Amman',
     contactName: 'Fadi Jaber',
     phone1: '+96265510001',
     phone2: '+962795551001',
     geoLocation: 'https://maps.google.com/?q=31.9632,35.9304',
-    color: 'blue' 
+    color: 'blue'
   },
-  { 
-    id: 'c2', 
-    name: 'Rex Bakery', 
-    address: 'Rainbow Street', 
+  {
+    id: 'c2',
+    name: 'Rex Bakery',
+    address: 'Rainbow Street',
     city: 'Amman',
     region: 'Jabal Amman',
     contactName: 'Mahmoud Abbas',
     phone1: '+96264620002',
     geoLocation: 'https://maps.google.com/?q=31.9500,35.9333',
-    color: 'orange' 
+    color: 'orange'
   },
-  { 
-    id: 'c3', 
-    name: 'Safeway', 
-    address: '7th Circle', 
+  {
+    id: 'c3',
+    name: 'Safeway',
+    address: '7th Circle',
     city: 'Amman',
     region: 'Seventh Circle',
     contactName: 'Rania Obeidat',
     phone1: '+96265850003',
     phone2: '+962775552003',
     geoLocation: 'https://maps.google.com/?q=31.9550,35.8950',
-    color: 'red' 
+    color: 'red'
   },
-  { 
-    id: 'c4', 
-    name: 'Qabalan Bakery', 
-    address: 'Madina Munawara St', 
+  {
+    id: 'c4',
+    name: 'Qabalan Bakery',
+    address: 'Madina Munawara St',
     city: 'Amman',
     region: 'Tla Al Ali',
     contactName: 'Khaled Qabalan',
     phone1: '+96265660004',
     geoLocation: 'https://maps.google.com/?q=31.9800,35.8900',
-    color: 'amber' 
+    color: 'amber'
   },
-  { 
-    id: 'c5', 
-    name: 'Mukhtar Supermarket', 
-    address: 'Sport City Circle', 
+  {
+    id: 'c5',
+    name: 'Mukhtar Supermarket',
+    address: 'Sport City Circle',
     city: 'Amman',
     region: 'Sport City',
     contactName: 'Samir Khalil',
     phone1: '+96265150005',
     geoLocation: 'https://maps.google.com/?q=31.9900,35.9100',
-    color: 'green' 
+    color: 'green'
   },
-  { 
-    id: 'c6', 
-    name: 'Yassir Supermarket', 
-    address: 'Gardens Street', 
+  {
+    id: 'c6',
+    name: 'Yassir Supermarket',
+    address: 'Gardens Street',
     city: 'Amman',
     region: 'Gardens',
     contactName: 'Yassir Al-Hajj',
     phone1: '+96265690006',
     phone2: '+962785553006',
     geoLocation: 'https://maps.google.com/?q=31.9750,35.8980',
-    color: 'emerald' 
+    color: 'emerald'
   },
-  { 
-    id: 'c7', 
-    name: 'Centro', 
-    address: 'Abdoun Circle', 
+  {
+    id: 'c7',
+    name: 'Centro',
+    address: 'Abdoun Circle',
     city: 'Amman',
     region: 'Abdoun',
     contactName: 'Layla Naber',
     phone1: '+96265920007',
     geoLocation: 'https://maps.google.com/?q=31.9480,35.8880',
-    color: 'purple' 
+    color: 'purple'
   },
-  { 
-    id: 'c8', 
-    name: 'Cozmo', 
-    address: '7th Circle', 
+  {
+    id: 'c8',
+    name: 'Cozmo',
+    address: '7th Circle',
     city: 'Amman',
     region: 'Sweifieh',
     contactName: 'George Khoury',
     phone1: '+96265800008',
     phone2: '+962796664008',
     geoLocation: 'https://maps.google.com/?q=31.9560,35.8600',
-    color: 'indigo' 
+    color: 'indigo'
   },
 ];
 
@@ -199,13 +200,13 @@ const generateInitialTodos = (): Todo[] => {
         if (completedCount === destinations.length) status = Status.COMPLETED;
         // else remain PENDING
       } else if (day < 0) {
-         status = Status.COMPLETED; // Past days assumed done
+        status = Status.COMPLETED; // Past days assumed done
       }
 
       todos.push({
         id: `task-${emp.id}-${day}`,
         title: `Route #${routeId} - ${selectedCustomers.length} Stops`,
-        description: `Daily delivery manifest for ${format(date, 'EEEE, MMMM do')}.\n\nAssigned Route:\n${selectedCustomers.map((c, i) => `${i+1}. ${c.name} (${c.address})`).join('\n')}\n\nInstructions:\n- Verify ID for deliveries to ${selectedCustomers[0].name}\n- Collect signatures on all stops`,
+        description: `Daily delivery manifest for ${format(date, 'EEEE, MMMM do')}.\n\nAssigned Route:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name} (${c.address})`).join('\n')}\n\nInstructions:\n- Verify ID for deliveries to ${selectedCustomers[0].name}\n- Collect signatures on all stops`,
         assigneeId: emp.id,
         dueDate: date,
         status: status,
@@ -227,14 +228,14 @@ const App = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [todos, setTodos] = useState<Todo[]>(INITIAL_TODOS);
   const [categories, setCategories] = useState<TaskCategory[]>(INITIAL_CATEGORIES);
-  
+
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.MONTH);
   const [currentDate, setCurrentDate] = useState(new Date());
-  
+
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
-  
+
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
@@ -258,7 +259,7 @@ const App = () => {
     setCurrentView('CALENDAR');
     // Reset date to today
     setCurrentDate(new Date());
-    
+
     // If Employee, default to DAY view for focus. Managers default to MONTH.
     if (user.role === Role.EMPLOYEE) {
       setViewMode(ViewMode.DAY);
@@ -318,6 +319,9 @@ const App = () => {
     setIsMobileMenuOpen(false);
   };
 
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+
   // --- User CRUD ---
   const handleSaveUser = (userData: Omit<User, 'id'> | User) => {
     if ('id' in userData) {
@@ -336,8 +340,17 @@ const App = () => {
   };
 
   const handleDeleteUser = (userId: string) => {
-    if (window.confirm('Are you sure you want to remove this user? Assigned tasks will remain.')) {
-      setUsers(prev => prev.filter(u => u.id !== userId));
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      setUserToDelete(user);
+      setIsDeleteModalOpen(true);
+    }
+  };
+
+  const confirmDeleteUser = () => {
+    if (userToDelete) {
+      setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
+      setUserToDelete(null);
     }
   };
 
@@ -379,33 +392,33 @@ const App = () => {
           <span>GoNow Planner</span>
         </div>
         <button className="md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}>
-           <X size={24} />
+          <X size={24} />
         </button>
       </div>
 
       <div className="flex-1 p-4 space-y-8 overflow-y-auto">
         {/* User Profile Snippet */}
         <div className="flex items-center gap-3 px-2 py-3 bg-gray-50 rounded-xl border border-gray-100">
-            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-200 shrink-0">
-              {currentUser && getInitials(currentUser.name)}
-            </div>
-            <div className="overflow-hidden">
-              <div className="text-sm font-bold truncate">{currentUser?.name}</div>
-              <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser?.role}</div>
-            </div>
+          <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-200 shrink-0">
+            {currentUser && getInitials(currentUser.name)}
+          </div>
+          <div className="overflow-hidden">
+            <div className="text-sm font-bold truncate">{currentUser?.name}</div>
+            <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser?.role}</div>
+          </div>
         </div>
 
         {/* Main Navigation */}
         <div className="space-y-1">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">Menu</p>
-          <button 
+          <button
             onClick={() => { setCurrentView('CALENDAR'); setIsMobileMenuOpen(false); }}
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             <CalendarIcon size={18} />
             Calendar
           </button>
-            <button 
+          <button
             onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
           >
@@ -413,7 +426,7 @@ const App = () => {
             Team Members
           </button>
           {isManager && (
-            <button 
+            <button
               onClick={() => { setCurrentView('CATEGORIES'); setIsMobileMenuOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
@@ -423,15 +436,15 @@ const App = () => {
           )}
         </div>
       </div>
-      
+
       <div className="p-4 border-t border-gray-100">
-          <button 
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
-          >
-            <LogOut size={16} />
-            <span>Log out</span>
-          </button>
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+        >
+          <LogOut size={16} />
+          <span>Log out</span>
+        </button>
       </div>
     </div>
   );
@@ -444,19 +457,19 @@ const App = () => {
   // --- Main App Render ---
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
-      
+
       {/* Desktop Sidebar */}
       <aside className="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex">
-         <SidebarContent />
+        <SidebarContent />
       </aside>
 
       {/* Mobile Sidebar Overlay */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
-           <aside className="absolute inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl animate-slide-in-left">
-              <SidebarContent />
-           </aside>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl animate-slide-in-left">
+            <SidebarContent />
+          </aside>
         </div>
       )}
 
@@ -465,71 +478,70 @@ const App = () => {
         {/* Header */}
         <header className="bg-white border-b border-gray-200 h-auto min-h-[64px] flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-2 md:py-0 shrink-0 gap-2 md:gap-0">
           <div className="flex items-center justify-between w-full md:w-auto gap-4">
-             <div className="flex items-center gap-2">
-                <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                  <Menu size={24} />
-                </button>
-                <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
-                  {currentView === 'CALENDAR' ? (
-                    viewMode === ViewMode.DAY 
-                      ? format(currentDate, 'MMM d') 
-                      : format(currentDate, 'MMMM yyyy')
-                  ) : currentView === 'TEAM' ? 'Team' : 'Customers'}
-                </h1>
-             </div>
-             
-             {/* Mobile New Task Button (Icon Only) */}
-             {isManager && currentView === 'CALENDAR' && (
-                <button 
-                  onClick={handleCreateTaskClick}
-                  className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
-                >
-                  <Plus size={20} />
-                </button>
-             )}
+            <div className="flex items-center gap-2">
+              <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                <Menu size={24} />
+              </button>
+              <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                {currentView === 'CALENDAR' ? (
+                  viewMode === ViewMode.DAY
+                    ? format(currentDate, 'MMM d')
+                    : format(currentDate, 'MMMM yyyy')
+                ) : currentView === 'TEAM' ? 'Team' : 'Customers'}
+              </h1>
+            </div>
+
+            {/* Mobile New Task Button (Icon Only) */}
+            {isManager && currentView === 'CALENDAR' && (
+              <button
+                onClick={handleCreateTaskClick}
+                className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
+              >
+                <Plus size={20} />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
-             {currentView === 'CALENDAR' && (
-               <>
-                 <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
-                   <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={16}/></button>
-                   <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">Today</button>
-                   <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={16}/></button>
-                 </div>
+            {currentView === 'CALENDAR' && (
+              <>
+                <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                  <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={16} /></button>
+                  <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">Today</button>
+                  <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={16} /></button>
+                </div>
 
-                 <div className="flex bg-gray-100 p-1 rounded-lg overflow-x-auto">
-                   {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
-                     <button
+                <div className="flex bg-gray-100 p-1 rounded-lg overflow-x-auto">
+                  {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
+                    <button
                       key={mode}
                       onClick={() => setViewMode(mode)}
-                      className={`px-2 md:px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${
-                        viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                     >
-                       {mode.toLowerCase()}
-                     </button>
-                   ))}
-                 </div>
-               </>
-             )}
+                      className={`px-2 md:px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                        }`}
+                    >
+                      {mode.toLowerCase()}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
-             {isManager && currentView === 'CALENDAR' && (
-               <button 
+            {isManager && currentView === 'CALENDAR' && (
+              <button
                 onClick={handleCreateTaskClick}
                 className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
-               >
-                 <Plus size={18} />
-                 <span>New Task</span>
-               </button>
-             )}
+              >
+                <Plus size={18} />
+                <span>New Task</span>
+              </button>
+            )}
           </div>
         </header>
 
         {/* View Area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50">
           {currentView === 'CALENDAR' && (
-            <CalendarView 
+            <CalendarView
               currentDate={currentDate}
               todos={visibleTodos}
               categories={categories}
@@ -538,7 +550,7 @@ const App = () => {
             />
           )}
           {currentView === 'TEAM' && (
-            <UserManagement 
+            <UserManagement
               users={users}
               currentUser={currentUser}
               todos={visibleTodos}
@@ -572,12 +584,22 @@ const App = () => {
         currentUser={currentUser}
         existingTask={selectedTask}
       />
-      
+
       <UserModal
         isOpen={isUserModalOpen}
         onClose={() => setIsUserModalOpen(false)}
         onSave={handleSaveUser}
         existingUser={selectedUser}
+      />
+
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={confirmDeleteUser}
+        title="Delete Team Member"
+        message={`Are you sure you want to remove ${userToDelete?.name}? They will no longer be able to log in. Assigned tasks will remain but may need reassignment.`}
+        confirmLabel="Delete User"
+        isDanger={true}
       />
     </div>
   );

@@ -19,8 +19,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ users, onLogin }) => {
     setError('');
 
     // Find user by email OR phone number
-    const user = users.find(u => 
-      (u.email.toLowerCase() === identifier.toLowerCase() || u.phoneNumber === identifier) && 
+    const user = users.find(u =>
+      (u.email.toLowerCase() === identifier.toLowerCase() || u.phoneNumber === identifier) &&
       u.password === password
     );
 
@@ -113,7 +113,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ users, onLogin }) => {
               <button onClick={() => demoLogin('rabee@company.com')} className="text-xs py-1.5 px-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded text-gray-600 transition-colors">
                 Login as Manager
               </button>
-               <button onClick={() => demoLogin('mohammed@company.com')} className="text-xs py-1.5 px-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded text-gray-600 transition-colors">
+              <button onClick={() => demoLogin('mohammed@company.com')} className="text-xs py-1.5 px-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded text-gray-600 transition-colors">
                 Login as Employee
               </button>
             </div>
