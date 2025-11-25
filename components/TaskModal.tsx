@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Loader2, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route } from 'lucide-react';
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
-import { generateTaskDetails } from '../services/geminiService';
+import { generateTaskDetails } from '../services/aiService';
 import { format } from 'date-fns';
 
 // Fix: Added onDelete to props interface to support task deletion

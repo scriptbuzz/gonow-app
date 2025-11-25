@@ -11,8 +11,9 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [react()],
       define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+        // Map a generic AI key into `process.env.API_KEY` at build time.
+        // Set `API_KEY` in your `.env.local` (or another env) when running locally.
+        'process.env.API_KEY': JSON.stringify(env.API_KEY || env.AI_API_KEY || ''),
       },
       resolve: {
         alias: {
