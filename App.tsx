@@ -10,7 +10,8 @@ import {
   LogOut,
   Building2,
   Menu,
-  X
+  X,
+  BarChart
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
@@ -21,6 +22,7 @@ import CategoryManagement from './components/CategoryManagement';
 import UserModal from './components/UserModal';
 import ConfirmationModal from './components/ConfirmationModal';
 import LoginPage from './components/LoginPage';
+import Reporting from './components/Reporting';
 
 // --- Helper for Initials ---
 const getInitials = (name: string) => {
@@ -220,7 +222,7 @@ const generateInitialTodos = (): Todo[] => {
 
 const INITIAL_TODOS: Todo[] = generateInitialTodos();
 
-type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES';
+type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS';
 
 const App = () => {
   // --- State ---
@@ -458,6 +460,15 @@ const App = () => {
               Customers
             </button>
           )}
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <BarChart size={18} />
+              Reporting
+            </button>
+          )}
         </div>
       </div>
 
@@ -511,7 +522,7 @@ const App = () => {
                   viewMode === ViewMode.DAY
                     ? format(currentDate, 'MMM d')
                     : format(currentDate, 'MMMM yyyy')
-                ) : currentView === 'TEAM' ? 'Team' : 'Customers'}
+                ) : currentView === 'TEAM' ? 'Team' : currentView === 'CATEGORIES' ? 'Customers' : 'Reports'}
               </h1>
             </div>
 
@@ -628,6 +639,12 @@ const App = () => {
               onAdd={handleAddCategory}
               onUpdate={handleUpdateCategory}
               onDelete={handleDeleteCategory}
+            />
+          )}
+          {currentView === 'REPORTS' && (
+            <Reporting
+              categories={categories}
+              todos={todos}
             />
           )}
         </div>
