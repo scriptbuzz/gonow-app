@@ -12,7 +12,7 @@ import {
   Menu,
   X
 } from 'lucide-react';
-import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay } from 'date-fns';
+import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
 import CalendarView from './components/CalendarView';
 import TaskModal from './components/TaskModal';
@@ -233,6 +233,11 @@ const App = () => {
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.MONTH);
   const [currentDate, setCurrentDate] = useState(new Date());
 
+  // --- Filters ---
+  const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
+  const [filterStartDate, setFilterStartDate] = useState<Date | null>(null);
+  const [filterEndDate, setFilterEndDate] = useState<Date | null>(null);
+
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
 
@@ -244,14 +249,33 @@ const App = () => {
   // --- Helpers ---
   const isManager = currentUser?.role === Role.MANAGER;
 
-  // Filter todos based on user role
+  // Filter todos based on user role, status and optional date range
   const visibleTodos = useMemo(() => {
     if (!currentUser) return [];
-    // Manager and Viewer see everything
-    if (currentUser.role === Role.MANAGER || currentUser.role === Role.VIEWER) return todos;
-    // Employee sees only assigned
-    return todos.filter(t => t.assigneeId === currentUser.id);
-  }, [todos, currentUser]);
+
+    // Start from role-based visibility
+    let list = todos;
+    if (currentUser.role === Role.EMPLOYEE) {
+      list = list.filter(t => t.assigneeId === currentUser.id);
+    }
+
+    // Apply status filter
+    if (statusFilter !== 'ALL') {
+      list = list.filter(t => t.status === statusFilter);
+    }
+
+    // Apply date range (inclusive)
+    if (filterStartDate) {
+      const s = startOfDay(filterStartDate);
+      list = list.filter(t => !isBefore(t.dueDate, s));
+    }
+    if (filterEndDate) {
+      const e = endOfDay(filterEndDate);
+      list = list.filter(t => !isAfter(t.dueDate, e));
+    }
+
+    return list;
+  }, [todos, currentUser, statusFilter, filterStartDate, filterEndDate]);
 
   // --- Authentication ---
   const handleLogin = (user: User) => {
@@ -522,6 +546,42 @@ const App = () => {
                       {mode.toLowerCase()}
                     </button>
                   ))}
+                </div>
+                {/* Filters - status + date range (desktop) */}
+                <div className="hidden md:flex items-center gap-2 ml-3">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
+                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value={Status.PENDING}>Pending</option>
+                    <option value={Status.COMPLETED}>Completed</option>
+                  </select>
+
+                  <input
+                    type="date"
+                    value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
+                    onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
+                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
+                    title="Start date"
+                  />
+
+                  <input
+                    type="date"
+                    value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
+                    onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
+                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
+                    title="End date"
+                  />
+
+                  <button
+                    onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
+                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-gray-50"
+                    title="Clear filters"
+                  >
+                    Clear
+                  </button>
                 </div>
               </>
             )}
