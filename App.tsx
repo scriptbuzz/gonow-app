@@ -15,6 +15,7 @@ import {
   Filter
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
+import { enUS, ar } from 'date-fns/locale';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
 import CalendarView from './components/CalendarView';
 import TaskModal from './components/TaskModal';
@@ -29,6 +30,8 @@ import { db } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
 import { getInitials, formatName } from './utils';
+import LanguageSwitcher from './components/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -132,6 +135,8 @@ const INITIAL_CATEGORIES: TaskCategory[] = [
 type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS';
 
 const App = () => {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language === 'ar' ? ar : enUS;
 
   // --- State ---
   const [users, setUsers] = useState<User[]>([]);
@@ -469,7 +474,10 @@ const App = () => {
       <div className="p-6 border-b border-gray-100 flex justify-between items-center">
         <div className="flex items-center gap-3 text-indigo-600 font-bold text-xl">
           <LayoutDashboard />
-          <span>GoNow Planner</span>
+          <div className="flex flex-col">
+            <span>{t('appTitle')}</span>
+            <span className="text-[10px] text-gray-400 font-normal">v0.1.0</span>
+          </div>
         </div>
         <button className="md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}>
           <X size={24} />
@@ -496,14 +504,14 @@ const App = () => {
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             <CalendarIcon size={18} />
-            Calendar
+            {t('nav.calendar')}
           </button>
           <button
             onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             <Users size={18} />
-            Team Members
+            {t('nav.team')}
           </button>
           {isManager && (
             <button
@@ -511,7 +519,7 @@ const App = () => {
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Building2 size={18} />
-              Customers
+              {t('nav.customers')}
             </button>
           )}
           {isManager && (
@@ -520,7 +528,7 @@ const App = () => {
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <BarChart size={18} />
-              Reporting
+              {t('nav.reports')}
             </button>
           )}
         </div>
@@ -532,7 +540,7 @@ const App = () => {
           className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
         >
           <LogOut size={16} />
-          <span>Log out</span>
+          <span>{t('login.signOut')}</span>
         </button>
       </div>
     </div>
@@ -578,9 +586,9 @@ const App = () => {
               <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
                 {currentView === 'CALENDAR' ? (
                   viewMode === ViewMode.DAY
-                    ? format(currentDate, 'MMM d')
-                    : format(currentDate, 'MMMM yyyy')
-                ) : currentView === 'TEAM' ? 'Team' : currentView === 'CATEGORIES' ? 'Customers' : 'Reports'}
+                    ? format(currentDate, 'MMM d', { locale: dateLocale })
+                    : format(currentDate, 'MMMM yyyy', { locale: dateLocale })
+                ) : currentView === 'TEAM' ? t('nav.team') : currentView === 'CATEGORIES' ? t('nav.customers') : t('nav.reports')}
               </h1>
             </div>
 
@@ -596,6 +604,7 @@ const App = () => {
           </div>
 
           <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
+            <LanguageSwitcher />
             {currentView === 'CALENDAR' && (
               <>
                 <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
@@ -618,7 +627,7 @@ const App = () => {
                 </div>
                 {/* Filters - status + date range (desktop) */}
                 {/* Filters Toggle */}
-                <div className="relative ml-2 hidden md:block">
+                <div className="relative ms-2 hidden md:block">
                   <button
                     onClick={() => setIsFilterOpen(!isFilterOpen)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isFilterOpen || statusFilter !== 'ALL' || filterStartDate || filterEndDate

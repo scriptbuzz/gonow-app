@@ -1,0 +1,26 @@
+{
+    "appTitle": "GoNow Planner",
+    "login": {
+        "title": "Login",
+        "email": "Email",
+        "password": "Password",
+        "signIn": "Sign In",
+        "signOut": "Sign Out"
+    },
+    "nav": {
+        "dashboard": "Dashboard",
+        "calendar": "Calendar",
+        "tasks": "Tasks",
+        "customers": "Customers",
+        "team": "Team",
+        "reports": "Reports"
+    },
+    "common": {
+        "add": "Add",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save",
+        "cancel": "Cancel",
+        "loading": "Loading..."
+    }
+}

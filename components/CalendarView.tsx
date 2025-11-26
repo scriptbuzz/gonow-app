@@ -1,14 +1,14 @@
 
 import React, { useMemo } from 'react';
-import { 
-  format, 
-  startOfWeek, 
-  endOfWeek, 
-  eachDayOfInterval, 
-  startOfMonth, 
-  endOfMonth, 
-  isSameMonth, 
-  isSameDay, 
+import {
+  format,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  startOfMonth,
+  endOfMonth,
+  isSameMonth,
+  isSameDay,
   startOfDay
 } from 'date-fns';
 import { Todo, Status, ViewMode, TaskCategory } from '../types';
@@ -37,7 +37,7 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
 };
 
 const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categories, viewMode, onTaskClick }) => {
-  
+
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
     if (viewMode === ViewMode.MONTH) {
@@ -84,8 +84,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
           const isCurrentMonth = isSameMonth(day, currentDate);
 
           return (
-            <div 
-              key={day.toString()} 
+            <div
+              key={day.toString()}
               className={`min-h-[100px] md:min-h-[120px] bg-white p-1 md:p-2 transition-colors hover:bg-gray-50 flex flex-col gap-1
                 ${!isCurrentMonth ? 'bg-gray-50/50 text-gray-400' : ''}
               `}
@@ -95,7 +95,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
               `}>
                 {format(day, 'd')}
               </div>
-              
+
               <div className="flex-1 flex flex-col gap-1 overflow-y-auto max-h-[60px] md:max-h-[80px] no-scrollbar">
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
@@ -108,9 +108,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                       className={`text-[10px] md:text-xs px-1.5 py-1 rounded border flex items-center gap-1.5 text-left truncate w-full ${getStatusColor(todo.status)} relative overflow-hidden`}
                     >
                       {catColor && (
-                        <div className={`absolute left-0 top-0 bottom-0 w-1 bg-${catColor}-500`} />
+                        <div className={`absolute start-0 top-0 bottom-0 w-1 bg-${catColor}-500`} />
                       )}
-                      <span className={`shrink-0 ${catColor ? 'pl-1' : ''}`}><StatusIcon status={todo.status} size={10} /></span>
+                      <span className={`shrink-0 ${catColor ? 'ps-1' : ''}`}><StatusIcon status={todo.status} size={10} /></span>
                       <span className="truncate font-medium">{todo.title}</span>
                     </button>
                   );
@@ -136,7 +136,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 <div className="text-xs opacity-75 uppercase tracking-wide mb-1">{format(day, 'EEE')}</div>
                 <div className="text-xl font-bold">{format(day, 'd')}</div>
               </div>
-              
+
               <div className="flex-1 bg-gray-50 rounded-xl border border-gray-100 p-2 space-y-2 overflow-y-auto">
                 {dayTodos.length === 0 && (
                   <div className="h-full flex items-center justify-center text-gray-300 text-xs italic">
@@ -146,19 +146,19 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
                   const catColor = primaryCustomer?.color;
-                  
+
                   return (
-                    <div 
+                    <div
                       key={todo.id}
                       onClick={() => onTaskClick(todo)}
                       className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow group relative overflow-hidden"
                     >
-                       {catColor && (
-                        <div className={`absolute top-0 right-0 w-0 h-0 border-t-[24px] border-l-[24px] border-t-${catColor}-500 border-l-transparent`} />
+                      {catColor && (
+                        <div className={`absolute top-0 end-0 w-0 h-0 border-t-[24px] border-s-[24px] border-t-${catColor}-500 border-s-transparent`} />
                       )}
-                      <div className="flex justify-between items-start mb-2 pr-4">
+                      <div className="flex justify-between items-start mb-2 pe-4">
                         <div className={`p-1 rounded-md ${getStatusColor(todo.status)}`}>
-                           <StatusIcon status={todo.status} size={12} />
+                          <StatusIcon status={todo.status} size={12} />
                         </div>
                       </div>
                       <h4 className="text-sm font-semibold text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
@@ -183,8 +183,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
       <div className="max-w-3xl mx-auto bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="bg-indigo-50 p-4 md:p-6 border-b border-indigo-100 flex justify-between items-center">
           <div>
-             <h2 className="text-xl md:text-2xl font-bold text-indigo-900">{format(day, 'EEEE')}</h2>
-             <p className="text-sm md:text-base text-indigo-600">{format(day, 'MMMM d, yyyy')}</p>
+            <h2 className="text-xl md:text-2xl font-bold text-indigo-900">{format(day, 'EEEE')}</h2>
+            <p className="text-sm md:text-base text-indigo-600">{format(day, 'MMMM d, yyyy')}</p>
           </div>
           <div className="text-right">
             <div className="text-2xl md:text-3xl font-bold text-indigo-900">{dayTodos.length}</div>
@@ -202,28 +202,28 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
             dayTodos.map(todo => {
               const primaryCustomer = getPrimaryCustomer(todo);
               const catColor = primaryCustomer?.color;
-              
+
               return (
-                <div 
-                  key={todo.id} 
+                <div
+                  key={todo.id}
                   onClick={() => onTaskClick(todo)}
                   className="p-4 md:p-5 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-3 md:gap-4 group relative overflow-hidden"
                 >
-                   {catColor && (
-                      <div className={`absolute left-0 top-0 bottom-0 w-1.5 bg-${catColor}-500`} />
-                    )}
+                  {catColor && (
+                    <div className={`absolute start-0 top-0 bottom-0 w-1.5 bg-${catColor}-500`} />
+                  )}
                   <div className={`shrink-0 p-2 rounded-full ${getStatusColor(todo.status)}`}>
                     <StatusIcon status={todo.status} size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                       <h3 className="text-base font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors truncate max-w-full">{todo.title}</h3>
-                       {primaryCustomer && (
-                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${primaryCustomer.color}-100 text-${primaryCustomer.color}-700 whitespace-nowrap`}>
-                           {primaryCustomer.name}
-                           {todo.destinations.length > 1 && ` +${todo.destinations.length - 1}`}
-                         </span>
-                       )}
+                      <h3 className="text-base font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors truncate max-w-full">{todo.title}</h3>
+                      {primaryCustomer && (
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${primaryCustomer.color}-100 text-${primaryCustomer.color}-700 whitespace-nowrap`}>
+                          {primaryCustomer.name}
+                          {todo.destinations.length > 1 && ` +${todo.destinations.length - 1}`}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-gray-500 mt-1 line-clamp-2">{todo.description}</p>
                   </div>

@@ -1,0 +1,26 @@
+{
+    "appTitle": "GoNow مخطط",
+    "login": {
+        "title": "تسجيل الدخول",
+        "email": "البريد الإلكتروني",
+        "password": "كلمة المرور",
+        "signIn": "دخول",
+        "signOut": "خروج"
+    },
+    "nav": {
+        "dashboard": "لوحة التحكم",
+        "calendar": "التقويم",
+        "tasks": "المهام",
+        "customers": "العملاء",
+        "team": "الفريق",
+        "reports": "التقارير"
+    },
+    "common": {
+        "add": "إضافة",
+        "edit": "تعديل",
+        "delete": "حذف",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "loading": "جاري التحميل..."
+    }
+}

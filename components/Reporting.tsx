@@ -86,7 +86,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="px-2 py-1 rounded-lg border border-gray-200" />
           <label className="text-sm text-gray-600">End</label>
           <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="px-2 py-1 rounded-lg border border-gray-200" />
-          <button onClick={() => { setStartDate(''); setEndDate(''); }} className="ml-2 text-sm px-3 py-1 rounded-lg border border-gray-200 bg-gray-50">Clear</button>
+          <button onClick={() => { setStartDate(''); setEndDate(''); }} className="ms-2 text-sm px-3 py-1 rounded-lg border border-gray-200 bg-gray-50">Clear</button>
         </div>
 
         <div className="grid md:grid-cols-3 gap-4">

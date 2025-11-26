@@ -37,7 +37,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const userData = {
       name,
       email,
@@ -47,7 +47,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
       ...(existingUser && { id: existingUser.id })
     };
 
-    onSave(userData as any); 
+    onSave(userData as any);
     onClose();
   };
 
@@ -141,15 +141,13 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
                   key={option.r}
                   type="button"
                   onClick={() => setRole(option.r)}
-                  className={`flex items-center p-3 rounded-lg border text-left transition-all ${
-                    role === option.r
+                  className={`flex items-center p-3 rounded-lg border text-left transition-all ${role === option.r
                       ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
                       : 'border-gray-200 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
-                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center mr-3 ${
-                    role === option.r ? 'border-indigo-600' : 'border-gray-400'
-                  }`}>
+                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center me-3 ${role === option.r ? 'border-indigo-600' : 'border-gray-400'
+                    }`}>
                     {role === option.r && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
                   </div>
                   <div>
@@ -165,7 +163,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
 
           {/* Footer Actions */}
           <div className="pt-2 flex gap-3 shrink-0 pb-safe">
-             <button
+            <button
               type="button"
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"

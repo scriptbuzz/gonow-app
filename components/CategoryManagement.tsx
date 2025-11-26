@@ -339,7 +339,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-center pl-2 border-l border-gray-100">
+                <div className="flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-center ps-2 border-s border-gray-100">
                   <button
                     onClick={() => startEdit(category)}
                     className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
