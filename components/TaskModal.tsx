@@ -6,7 +6,6 @@ import { generateTaskDetails } from '../services/aiService';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 
-// Fix: Added onDelete to props interface to support task deletion
 interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -16,9 +15,10 @@ interface TaskModalProps {
   categories: TaskCategory[];
   currentUser: User;
   existingTask?: Todo | null;
+  initialAssigneeId?: string | null;
 }
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState('');
@@ -41,14 +41,15 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       } else {
         setTitle('');
         setDescription('');
-        setAssigneeId(users.find(u => u.role === Role.EMPLOYEE)?.id || '');
+        // Use initialAssigneeId if provided, otherwise default logic
+        setAssigneeId(initialAssigneeId || users.find(u => u.role === Role.EMPLOYEE)?.id || '');
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
         setDestinations([]);
       }
       setSelectedCustomerToAdd('');
     }
-  }, [isOpen, existingTask, users]);
+  }, [isOpen, existingTask, users, initialAssigneeId]);
 
   // Auto-update status based on destinations completion
   useEffect(() => {

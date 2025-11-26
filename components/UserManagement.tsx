@@ -14,6 +14,7 @@ interface UserManagementProps {
   onEditUser: (user: User) => void;
   onDeleteUser: (userId: string) => void;
   onTaskClick: (task: Todo) => void;
+  onAddTask: (userId: string) => void;
 }
 
 const RoleBadge = ({ role }: { role: Role }) => {
@@ -64,7 +65,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
   onAddUser,
   onEditUser,
   onDeleteUser,
-  onTaskClick
+  onTaskClick,
+  onAddTask
 }) => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
@@ -104,22 +106,34 @@ const UserManagement: React.FC<UserManagementProps> = ({
   if (selectedUser) {
     return (
       <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
-        <div className="flex items-center gap-4 mb-6 md:mb-8">
-          <button
-            onClick={() => setSelectedUser(null)}
-            className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
-          >
-            <ChevronLeft size={24} />
-          </button>
-          <UserAvatar name={selectedUser.name} size="lg" />
-          <div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900">{formatName(selectedUser.name)}</h2>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <RoleBadge role={selectedUser.role} />
-              <span>•</span>
-              <span>{filteredTodos.length} tasks found</span>
+        <div className="flex items-center justify-between mb-6 md:mb-8">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSelectedUser(null)}
+              className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <UserAvatar name={selectedUser.name} size="lg" />
+            <div>
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900">{formatName(selectedUser.name)}</h2>
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <RoleBadge role={selectedUser.role} />
+                <span>•</span>
+                <span>{filteredTodos.length} tasks found</span>
+              </div>
             </div>
           </div>
+
+          {isManager && (
+            <button
+              onClick={() => onAddTask(selectedUser.id)}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+            >
+              <Plus size={18} />
+              <span className="hidden md:inline">New Task</span>
+            </button>
+          )}
         </div>
 
         {/* Filters */}

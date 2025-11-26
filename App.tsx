@@ -11,7 +11,8 @@ import {
   Building2,
   Menu,
   X,
-  BarChart
+  BarChart,
+  Filter
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
@@ -221,14 +222,30 @@ const App = () => {
 
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
+  const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
 
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // --- Helpers ---
   const isManager = currentUser?.role === Role.MANAGER;
+
+  // ... (visibleTodos logic)
+
+  // ... (handleLogin, handleLogout, handlePrev, handleNext)
+
+  // --- Task CRUD ---
+  // ... (handleSaveTask, handleDeleteTask, handleTaskClick)
+
+  const handleCreateTaskClick = (assigneeId?: string) => {
+    setSelectedTask(null);
+    setInitialAssigneeId(assigneeId || null);
+    setIsTaskModalOpen(true);
+    setIsMobileMenuOpen(false);
+  };
 
   // Filter todos based on user role, status and optional date range
   const visibleTodos = useMemo(() => {
@@ -342,11 +359,7 @@ const App = () => {
     setIsTaskModalOpen(true);
   };
 
-  const handleCreateTaskClick = () => {
-    setSelectedTask(null);
-    setIsTaskModalOpen(true);
-    setIsMobileMenuOpen(false);
-  };
+
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
@@ -574,7 +587,7 @@ const App = () => {
             {/* Mobile New Task Button (Icon Only) */}
             {isManager && currentView === 'CALENDAR' && (
               <button
-                onClick={handleCreateTaskClick}
+                onClick={() => handleCreateTaskClick()}
                 className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
               >
                 <Plus size={20} />
@@ -604,47 +617,81 @@ const App = () => {
                   ))}
                 </div>
                 {/* Filters - status + date range (desktop) */}
-                <div className="hidden md:flex items-center gap-2 ml-3">
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
-                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
-                  >
-                    <option value="ALL">All Statuses</option>
-                    <option value={Status.PENDING}>Pending</option>
-                    <option value={Status.COMPLETED}>Completed</option>
-                  </select>
-
-                  <input
-                    type="date"
-                    value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
-                    onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
-                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
-                    title="Start date"
-                  />
-
-                  <input
-                    type="date"
-                    value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
-                    onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
-                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-white"
-                    title="End date"
-                  />
-
+                {/* Filters Toggle */}
+                <div className="relative ml-2 hidden md:block">
                   <button
-                    onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
-                    className="text-sm px-2 py-1 rounded-lg border border-gray-200 bg-gray-50"
-                    title="Clear filters"
+                    onClick={() => setIsFilterOpen(!isFilterOpen)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isFilterOpen || statusFilter !== 'ALL' || filterStartDate || filterEndDate
+                      ? 'bg-indigo-50 text-indigo-600'
+                      : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                      }`}
                   >
-                    Clear
+                    <Filter size={16} />
+                    <span>Filters</span>
+                    {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
+                      <span className="flex h-2 w-2 rounded-full bg-indigo-600"></span>
+                    )}
                   </button>
+
+                  {isFilterOpen && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setIsFilterOpen(false)} />
+                      <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-20 flex flex-col gap-3 animate-scale-in origin-top-right">
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
+                          <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
+                            className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-indigo-100"
+                          >
+                            <option value="ALL">All Statuses</option>
+                            <option value={Status.PENDING}>Pending</option>
+                            <option value={Status.COMPLETED}>Completed</option>
+                          </select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-gray-500 uppercase">Date Range</label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-0.5">
+                              <span className="text-[10px] text-gray-400">From</span>
+                              <input
+                                type="date"
+                                value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
+                                onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
+                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
+                              />
+                            </div>
+                            <div className="space-y-0.5">
+                              <span className="text-[10px] text-gray-400">To</span>
+                              <input
+                                type="date"
+                                value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
+                                onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
+                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
+                          <button
+                            onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
+                            className="text-xs text-red-500 hover:text-red-600 font-medium py-1 text-center border-t border-gray-50 mt-1"
+                          >
+                            Clear Active Filters
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               </>
             )}
 
             {isManager && currentView === 'CALENDAR' && (
               <button
-                onClick={handleCreateTaskClick}
+                onClick={() => handleCreateTaskClick()}
                 className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
               >
                 <Plus size={18} />
@@ -675,6 +722,7 @@ const App = () => {
               onEditUser={handleEditUser}
               onDeleteUser={handleDeleteUser}
               onTaskClick={handleTaskClick}
+              onAddTask={handleCreateTaskClick}
             />
           )}
           {currentView === 'CATEGORIES' && (
@@ -705,6 +753,7 @@ const App = () => {
         categories={categories}
         currentUser={currentUser}
         existingTask={selectedTask}
+        initialAssigneeId={initialAssigneeId}
       />
 
       <UserModal
