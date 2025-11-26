@@ -106,90 +106,156 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
           </div>
         </div>
 
-        <div className="mt-6 space-y-6">
-          <section className="p-4 bg-white rounded-lg border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-start gap-4">
-            <div className="w-full md:w-1/12 flex items-start">
-              <div className="mt-1">
-                <CheckCircle className="text-green-500" />
-              </div>
-            </div>
-            <div className="w-full md:w-11/12">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">Visited Customers</h3>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-green-700 font-bold">{visited.length}</span>
-                  <button onClick={() => downloadCSV('visited-customers.csv', visited)} className="text-xs px-2 py-1 rounded-lg border border-gray-200 bg-white">Export CSV</button>
+        <div className="mt-8 space-y-8">
+          {/* Visited Section */}
+          <section className="bg-white rounded-xl border border-green-200 shadow-sm overflow-hidden">
+            <div className="bg-green-50/50 px-6 py-4 border-b border-green-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                  <CheckCircle size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Visited Customers</h3>
+                  <p className="text-sm text-gray-500">Customers with completed deliveries in this period</p>
                 </div>
               </div>
-              <div className="mt-3 divide-y">
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold">
+                  {visited.length}
+                </span>
+                <button
+                  onClick={() => downloadCSV('visited-customers.csv', visited)}
+                  className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="divide-y divide-gray-100">
                 {visited.map(c => (
-                  <div key={c.id} className="py-2 flex justify-between items-center">
+                  <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
                     <div>
-                      <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-gray-500">{c.address} • {c.city}</div>
+                      <div className="font-medium text-gray-900">{c.name}</div>
+                      <div className="text-sm text-gray-500 flex items-center gap-2">
+                        <span>{c.address}</span>
+                        <span className="text-gray-300">•</span>
+                        <span>{c.city}</span>
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-400">{c.region}</div>
+                    <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                      {c.region}
+                    </div>
                   </div>
                 ))}
-                {visited.length === 0 && <div className="text-sm text-gray-500 mt-2">No visited customers in range.</div>}
+                {visited.length === 0 && (
+                  <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
+                    No visited customers in range.
+                  </div>
+                )}
               </div>
             </div>
           </section>
 
-          <section className="p-4 bg-white rounded-lg border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-start gap-4">
-            <div className="w-full md:w-1/12 flex items-start">
-              <div className="mt-1">
-                <XCircle className="text-red-500" />
-              </div>
-            </div>
-            <div className="w-full md:w-11/12">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">Not Visited (assigned but not completed)</h3>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-red-700 font-bold">{notVisited.length}</span>
-                  <button onClick={() => downloadCSV('not-visited-customers.csv', notVisited)} className="text-xs px-2 py-1 rounded-lg border border-gray-200 bg-white">Export CSV</button>
+          {/* Not Visited Section */}
+          <section className="bg-white rounded-xl border border-red-200 shadow-sm overflow-hidden">
+            <div className="bg-red-50/50 px-6 py-4 border-b border-red-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-red-100 rounded-lg text-red-600">
+                  <XCircle size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">Not Visited</h3>
+                  <p className="text-sm text-gray-500">Assigned but not completed</p>
                 </div>
               </div>
-              <div className="mt-3 divide-y">
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-bold">
+                  {notVisited.length}
+                </span>
+                <button
+                  onClick={() => downloadCSV('not-visited-customers.csv', notVisited)}
+                  className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="divide-y divide-gray-100">
                 {notVisited.map(c => (
-                  <div key={c.id} className="py-2 flex justify-between items-center">
+                  <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
                     <div>
-                      <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-gray-500">{c.address} • {c.city}</div>
+                      <div className="font-medium text-gray-900">{c.name}</div>
+                      <div className="text-sm text-gray-500 flex items-center gap-2">
+                        <span>{c.address}</span>
+                        <span className="text-gray-300">•</span>
+                        <span>{c.city}</span>
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-400">{c.region}</div>
+                    <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                      {c.region}
+                    </div>
                   </div>
                 ))}
-                {notVisited.length === 0 && <div className="text-sm text-gray-500 mt-2">No not-visited customers in range.</div>}
+                {notVisited.length === 0 && (
+                  <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
+                    No not-visited customers in range.
+                  </div>
+                )}
               </div>
             </div>
           </section>
 
-          <section className="p-4 bg-white rounded-lg border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-start gap-4">
-            <div className="w-full md:w-1/12 flex items-start">
-              <div className="mt-1">
-                <Archive className="text-amber-500" />
-              </div>
-            </div>
-            <div className="w-full md:w-11/12">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">No Assignments</h3>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-amber-700 font-bold">{noAssignments.length}</span>
-                  <button onClick={() => downloadCSV('no-assignments-customers.csv', noAssignments)} className="text-xs px-2 py-1 rounded-lg border border-gray-200 bg-white">Export CSV</button>
+          {/* No Assignments Section */}
+          <section className="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
+            <div className="bg-amber-50/50 px-6 py-4 border-b border-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-amber-100 rounded-lg text-amber-600">
+                  <Archive size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">No Assignments</h3>
+                  <p className="text-sm text-gray-500">Customers with no tasks in this period</p>
                 </div>
               </div>
-              <div className="mt-3 divide-y">
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm font-bold">
+                  {noAssignments.length}
+                </span>
+                <button
+                  onClick={() => downloadCSV('no-assignments-customers.csv', noAssignments)}
+                  className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="divide-y divide-gray-100">
                 {noAssignments.map(c => (
-                  <div key={c.id} className="py-2 flex justify-between items-center">
+                  <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
                     <div>
-                      <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-gray-500">{c.address} • {c.city}</div>
+                      <div className="font-medium text-gray-900">{c.name}</div>
+                      <div className="text-sm text-gray-500 flex items-center gap-2">
+                        <span>{c.address}</span>
+                        <span className="text-gray-300">•</span>
+                        <span>{c.city}</span>
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-400">{c.region}</div>
+                    <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                      {c.region}
+                    </div>
                   </div>
                 ))}
-                {noAssignments.length === 0 && <div className="text-sm text-gray-500 mt-2">All customers have assignments in the selected range.</div>}
+                {noAssignments.length === 0 && (
+                  <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
+                    All customers have assignments in the selected range.
+                  </div>
+                )}
               </div>
             </div>
           </section>
