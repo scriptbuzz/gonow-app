@@ -11,18 +11,35 @@ interface CategoryManagementProps {
   onDelete: (id: string) => void;
 }
 
-const AVAILABLE_COLORS = [
-  'slate', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 
-  'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 
-  'purple', 'fuchsia', 'pink', 'rose'
-];
+const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
+  slate: { bg: '#f1f5f9', text: '#475569', base: '#64748b' },
+  red: { bg: '#fee2e2', text: '#dc2626', base: '#ef4444' },
+  orange: { bg: '#ffedd5', text: '#ea580c', base: '#f97316' },
+  amber: { bg: '#fef3c7', text: '#d97706', base: '#f59e0b' },
+  yellow: { bg: '#fef9c3', text: '#ca8a04', base: '#eab308' },
+  lime: { bg: '#ecfccb', text: '#65a30d', base: '#84cc16' },
+  green: { bg: '#dcfce7', text: '#16a34a', base: '#22c55e' },
+  emerald: { bg: '#d1fae5', text: '#059669', base: '#10b981' },
+  teal: { bg: '#ccfbf1', text: '#0d9488', base: '#14b8a6' },
+  cyan: { bg: '#cffafe', text: '#0891b2', base: '#06b6d4' },
+  sky: { bg: '#e0f2fe', text: '#0284c7', base: '#0ea5e9' },
+  blue: { bg: '#dbeafe', text: '#2563eb', base: '#3b82f6' },
+  indigo: { bg: '#e0e7ff', text: '#4f46e5', base: '#6366f1' },
+  violet: { bg: '#ede9fe', text: '#7c3aed', base: '#8b5cf6' },
+  purple: { bg: '#f3e8ff', text: '#9333ea', base: '#a855f7' },
+  fuchsia: { bg: '#fae8ff', text: '#c026d3', base: '#d946ef' },
+  pink: { bg: '#fce7f3', text: '#db2777', base: '#ec4899' },
+  rose: { bg: '#ffe4e6', text: '#e11d48', base: '#f43f5e' },
+};
 
-const CustomerFormFields = ({ 
-  form, 
-  onChange 
-}: { 
-  form: Partial<TaskCategory>, 
-  onChange: (field: keyof TaskCategory, value: string) => void 
+const AVAILABLE_COLORS = Object.keys(COLOR_MAP);
+
+const CustomerFormFields = ({
+  form,
+  onChange
+}: {
+  form: Partial<TaskCategory>,
+  onChange: (field: keyof TaskCategory, value: string) => void
 }) => (
   <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
     <div className="md:col-span-4 space-y-1">
@@ -34,7 +51,7 @@ const CustomerFormFields = ({
         placeholder="e.g. Global Logistics"
         className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
         required
-        autoFocus={!form.name} 
+        autoFocus={!form.name}
       />
     </div>
     <div className="md:col-span-4 space-y-1">
@@ -48,8 +65,8 @@ const CustomerFormFields = ({
       />
     </div>
     <div className="md:col-span-2 space-y-1">
-       <label className="text-xs font-medium text-gray-500">City</label>
-       <input
+      <label className="text-xs font-medium text-gray-500">City</label>
+      <input
         type="text"
         value={form.city || ''}
         onChange={(e) => onChange('city', e.target.value)}
@@ -58,8 +75,8 @@ const CustomerFormFields = ({
       />
     </div>
     <div className="md:col-span-2 space-y-1">
-       <label className="text-xs font-medium text-gray-500">Region</label>
-       <input
+      <label className="text-xs font-medium text-gray-500">Region</label>
+      <input
         type="text"
         value={form.region || ''}
         onChange={(e) => onChange('region', e.target.value)}
@@ -113,32 +130,32 @@ const CustomerFormFields = ({
 
     {/* Color Picker */}
     <div className="md:col-span-12 flex items-center gap-4 pt-2">
-       <label className="text-xs font-medium text-gray-500">Label Color:</label>
-       <div className="flex items-center gap-2 p-1.5 border border-gray-200 rounded-lg bg-white">
-          <div className={`w-5 h-5 rounded-full bg-${form.color}-500`} />
-          <select 
-            value={form.color}
-            onChange={(e) => onChange('color', e.target.value)}
-            className="text-sm bg-transparent outline-none cursor-pointer w-24"
-          >
-            {AVAILABLE_COLORS.map(c => (
-              <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
-            ))}
-          </select>
-       </div>
+      <label className="text-xs font-medium text-gray-500">Label Color:</label>
+      <div className="flex items-center gap-2 p-1.5 border border-gray-200 rounded-lg bg-white">
+        <div className="w-5 h-5 rounded-full" style={{ backgroundColor: COLOR_MAP[form.color || 'blue']?.base || '#3b82f6' }} />
+        <select
+          value={form.color}
+          onChange={(e) => onChange('color', e.target.value)}
+          className="text-sm bg-transparent outline-none cursor-pointer w-24"
+        >
+          {AVAILABLE_COLORS.map(c => (
+            <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+          ))}
+        </select>
+      </div>
     </div>
   </div>
 );
 
-const CategoryManagement: React.FC<CategoryManagementProps> = ({ 
-  categories, 
-  currentUser, 
-  onAdd, 
-  onUpdate, 
-  onDelete 
+const CategoryManagement: React.FC<CategoryManagementProps> = ({
+  categories,
+  currentUser,
+  onAdd,
+  onUpdate,
+  onDelete
 }) => {
   const [isEditing, setIsEditing] = useState<string | null>(null);
-  
+
   // Edit State
   const [editForm, setEditForm] = useState<Partial<TaskCategory>>({});
 
@@ -163,18 +180,21 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (newForm.name?.trim()) {
-      onAdd({
+      const cleanData: any = {
         name: newForm.name.trim(),
-        address: newForm.address?.trim(),
-        city: newForm.city?.trim(),
-        region: newForm.region?.trim(),
-        contactName: newForm.contactName?.trim(),
-        phone1: newForm.phone1?.trim(),
-        phone2: newForm.phone2?.trim(),
-        phone3: newForm.phone3?.trim(),
-        geoLocation: newForm.geoLocation?.trim(),
         color: newForm.color || 'blue'
-      });
+      };
+
+      if (newForm.address?.trim()) cleanData.address = newForm.address.trim();
+      if (newForm.city?.trim()) cleanData.city = newForm.city.trim();
+      if (newForm.region?.trim()) cleanData.region = newForm.region.trim();
+      if (newForm.contactName?.trim()) cleanData.contactName = newForm.contactName.trim();
+      if (newForm.phone1?.trim()) cleanData.phone1 = newForm.phone1.trim();
+      if (newForm.phone2?.trim()) cleanData.phone2 = newForm.phone2.trim();
+      if (newForm.phone3?.trim()) cleanData.phone3 = newForm.phone3.trim();
+      if (newForm.geoLocation?.trim()) cleanData.geoLocation = newForm.geoLocation.trim();
+
+      onAdd(cleanData);
       setNewForm({ color: 'blue' });
     }
   };
@@ -195,19 +215,22 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
 
   const saveEdit = (id: string) => {
     if (editForm.name?.trim()) {
-      onUpdate({
+      const cleanData: any = {
         id,
         name: editForm.name.trim(),
-        address: editForm.address?.trim(),
-        city: editForm.city?.trim(),
-        region: editForm.region?.trim(),
-        contactName: editForm.contactName?.trim(),
-        phone1: editForm.phone1?.trim(),
-        phone2: editForm.phone2?.trim(),
-        phone3: editForm.phone3?.trim(),
-        geoLocation: editForm.geoLocation?.trim(),
         color: editForm.color || 'blue'
-      } as TaskCategory);
+      };
+
+      if (editForm.address?.trim()) cleanData.address = editForm.address.trim();
+      if (editForm.city?.trim()) cleanData.city = editForm.city.trim();
+      if (editForm.region?.trim()) cleanData.region = editForm.region.trim();
+      if (editForm.contactName?.trim()) cleanData.contactName = editForm.contactName.trim();
+      if (editForm.phone1?.trim()) cleanData.phone1 = editForm.phone1.trim();
+      if (editForm.phone2?.trim()) cleanData.phone2 = editForm.phone2.trim();
+      if (editForm.phone3?.trim()) cleanData.phone3 = editForm.phone3.trim();
+      if (editForm.geoLocation?.trim()) cleanData.geoLocation = editForm.geoLocation.trim();
+
+      onUpdate(cleanData as TaskCategory);
       setIsEditing(null);
     }
   };
@@ -222,11 +245,11 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
       {/* Add New Category */}
       <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
         <h3 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Plus size={16} className="text-indigo-600"/> Add New Customer
+          <Plus size={16} className="text-indigo-600" /> Add New Customer
         </h3>
         <form onSubmit={handleAdd} className="space-y-4">
           <CustomerFormFields form={newForm} onChange={handleAddChange} />
-          
+
           <div className="flex justify-end pt-2 border-t border-gray-50 mt-4">
             <button
               type="submit"
@@ -241,58 +264,58 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
       {/* List Categories */}
       <div className="space-y-4">
         {categories.map((category) => (
-          <div 
-            key={category.id} 
+          <div
+            key={category.id}
             className={`bg-white rounded-xl border transition-all overflow-hidden group ${isEditing === category.id ? 'border-indigo-500 shadow-md ring-1 ring-indigo-500' : 'border-gray-200 shadow-sm hover:border-gray-300'}`}
           >
             {isEditing === category.id ? (
               <div className="p-4 md:p-6 bg-indigo-50/30">
-                 <div className="flex justify-between items-center mb-4">
-                   <h4 className="font-semibold text-indigo-900">Editing Customer</h4>
-                   <div className="flex items-center gap-2">
-                    <button 
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="font-semibold text-indigo-900">Editing Customer</h4>
+                  <div className="flex items-center gap-2">
+                    <button
                       onClick={() => saveEdit(category.id)}
                       className="flex items-center gap-1 px-3 py-1.5 text-white bg-green-600 hover:bg-green-700 rounded-lg text-sm font-medium transition-colors shadow-sm"
                     >
                       <Check size={16} /> Save
                     </button>
-                    <button 
+                    <button
                       onClick={cancelEdit}
                       className="flex items-center gap-1 px-3 py-1.5 text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors"
                     >
                       <X size={16} /> Cancel
                     </button>
                   </div>
-                 </div>
-                 <CustomerFormFields form={editForm} onChange={handleEditChange} />
+                </div>
+                <CustomerFormFields form={editForm} onChange={handleEditChange} />
               </div>
             ) : (
               <div className="p-4 flex items-start gap-4">
-                <div className={`shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl bg-${category.color}-100 text-${category.color}-600 flex items-center justify-center shadow-sm`}>
-                   <Building2 size={20} className="md:w-6 md:h-6" />
+                <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[category.color]?.bg || '#f3f4f6', color: COLOR_MAP[category.color]?.text || '#4b5563' }}>
+                  <Building2 size={20} className="md:w-6 md:h-6" />
                 </div>
-                
+
                 <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
                   <div>
                     <h4 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{category.name}</h4>
                     <div className="space-y-1">
-                       {category.contactName && (
-                         <div className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-1">
-                           <UserIcon size={14} className="text-gray-400 shrink-0" /> 
-                           {category.contactName}
-                         </div>
-                       )}
-                       {category.address && (
+                      {category.contactName && (
+                        <div className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-1">
+                          <UserIcon size={14} className="text-gray-400 shrink-0" />
+                          {category.contactName}
+                        </div>
+                      )}
+                      {category.address && (
                         <div className="flex items-start gap-2 text-sm text-gray-600">
-                          <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" /> 
+                          <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />
                           <span className="break-words">
                             {category.address}
-                            {(category.city || category.region) && <br/>}
+                            {(category.city || category.region) && <br />}
                             {category.city}{category.city && category.region && ', '}{category.region}
                           </span>
                         </div>
                       )}
-                       {category.geoLocation && (
+                      {category.geoLocation && (
                         <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline mt-1">
                           <Globe size={12} /> View Map Location
                         </a>
@@ -303,28 +326,28 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                   <div className="space-y-2 pt-1">
                     {(category.phone1 || category.phone2 || category.phone3) && (
                       <div className="text-sm text-gray-600">
-                         <div className="flex items-center gap-2 text-xs font-medium text-gray-400 uppercase mb-1">
-                            <Phone size={12} /> Contact Numbers
-                         </div>
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
-                           {category.phone1 && <span>{category.phone1} <span className="text-gray-400 text-[10px]">(Main)</span></span>}
-                           {category.phone2 && <span>{category.phone2}</span>}
-                           {category.phone3 && <span>{category.phone3}</span>}
-                         </div>
+                        <div className="flex items-center gap-2 text-xs font-medium text-gray-400 uppercase mb-1">
+                          <Phone size={12} /> Contact Numbers
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
+                          {category.phone1 && <span>{category.phone1} <span className="text-gray-400 text-[10px]">(Main)</span></span>}
+                          {category.phone2 && <span>{category.phone2}</span>}
+                          {category.phone3 && <span>{category.phone3}</span>}
+                        </div>
                       </div>
                     )}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-center pl-2 border-l border-gray-100">
-                  <button 
+                  <button
                     onClick={() => startEdit(category)}
                     className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                     title="Edit Customer"
                   >
                     <Edit2 size={18} />
                   </button>
-                  <button 
+                  <button
                     onClick={() => onDelete(category.id)}
                     className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                     title="Delete Customer"

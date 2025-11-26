@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { User, Role, Todo, Status, TaskCategory } from '../types';
 import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
+import { getInitials, formatName } from '../utils';
 
 interface UserManagementProps {
   users: User[];
@@ -47,13 +48,6 @@ const StatusIcon = ({ status }: { status: Status }) => {
 
 const UserAvatar = ({ name, size = 'md' }: { name: string, size?: 'sm' | 'md' | 'lg' }) => {
   const dimensions = size === 'sm' ? 'w-8 h-8 text-xs' : size === 'lg' ? 'w-12 h-12 text-lg' : 'w-10 h-10 text-sm';
-  
-  const getInitials = (n: string) => {
-    const parts = n.trim().split(/\s+/);
-    if (parts.length === 0) return '';
-    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-  };
 
   return (
     <div className={`${dimensions} rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border-2 border-white shadow-sm shrink-0`}>
@@ -62,13 +56,13 @@ const UserAvatar = ({ name, size = 'md' }: { name: string, size?: 'sm' | 'md' | 
   );
 };
 
-const UserManagement: React.FC<UserManagementProps> = ({ 
-  users, 
-  currentUser, 
-  todos, 
+const UserManagement: React.FC<UserManagementProps> = ({
+  users,
+  currentUser,
+  todos,
   categories,
-  onAddUser, 
-  onEditUser, 
+  onAddUser,
+  onEditUser,
   onDeleteUser,
   onTaskClick
 }) => {
@@ -81,28 +75,28 @@ const UserManagement: React.FC<UserManagementProps> = ({
   // Filter tasks for the selected user
   const filteredTodos = useMemo(() => {
     if (!selectedUser) return [];
-    
+
     const now = new Date();
     const todayStart = startOfDay(now);
-    
+
     return todos.filter(todo => {
-       if (todo.assigneeId !== selectedUser.id) return false;
-       
-       // Status Filter
-       if (statusFilter !== 'ALL' && todo.status !== statusFilter) return false;
-  
-       // Days Filter
-       if (daysFilter === 'TODAY') {
-         return isSameDay(todayStart, todo.dueDate);
-       }
-       if (daysFilter === 'WEEK') {
-         return isWithinInterval(todo.dueDate, { start: todayStart, end: addDays(todayStart, 7) });
-       }
-       if (daysFilter === 'OVERDUE') {
-         return isPast(todo.dueDate) && !isSameDay(todayStart, todo.dueDate) && todo.status !== Status.COMPLETED;
-       }
-       
-       return true;
+      if (todo.assigneeId !== selectedUser.id) return false;
+
+      // Status Filter
+      if (statusFilter !== 'ALL' && todo.status !== statusFilter) return false;
+
+      // Days Filter
+      if (daysFilter === 'TODAY') {
+        return isSameDay(todayStart, todo.dueDate);
+      }
+      if (daysFilter === 'WEEK') {
+        return isWithinInterval(todo.dueDate, { start: todayStart, end: addDays(todayStart, 7) });
+      }
+      if (daysFilter === 'OVERDUE') {
+        return isPast(todo.dueDate) && !isSameDay(todayStart, todo.dueDate) && todo.status !== Status.COMPLETED;
+      }
+
+      return true;
     }).sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
   }, [selectedUser, todos, statusFilter, daysFilter]);
 
@@ -111,7 +105,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     return (
       <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
         <div className="flex items-center gap-4 mb-6 md:mb-8">
-          <button 
+          <button
             onClick={() => setSelectedUser(null)}
             className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
           >
@@ -119,7 +113,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
           </button>
           <UserAvatar name={selectedUser.name} size="lg" />
           <div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900">{selectedUser.name}</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900">{formatName(selectedUser.name)}</h2>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <RoleBadge role={selectedUser.role} />
               <span>•</span>
@@ -130,32 +124,32 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-           <div className="space-y-1 w-full md:w-auto">
-             <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
-             <select 
-               value={statusFilter}
-               onChange={(e) => setStatusFilter(e.target.value as any)}
-               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
-             >
-               <option value="ALL">All Statuses</option>
-               <option value={Status.PENDING}>Pending</option>
-               <option value={Status.COMPLETED}>Completed</option>
-             </select>
-           </div>
-           
-           <div className="space-y-1 w-full md:w-auto">
-             <label className="text-xs font-medium text-gray-500 uppercase">Timeframe</label>
-             <select 
-               value={daysFilter}
-               onChange={(e) => setDaysFilter(e.target.value as any)}
-               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
-             >
-               <option value="ALL">All Time</option>
-               <option value="TODAY">Due Today</option>
-               <option value="WEEK">Due This Week</option>
-               <option value="OVERDUE">Overdue</option>
-             </select>
-           </div>
+          <div className="space-y-1 w-full md:w-auto">
+            <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as any)}
+              className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value={Status.PENDING}>Pending</option>
+              <option value={Status.COMPLETED}>Completed</option>
+            </select>
+          </div>
+
+          <div className="space-y-1 w-full md:w-auto">
+            <label className="text-xs font-medium text-gray-500 uppercase">Timeframe</label>
+            <select
+              value={daysFilter}
+              onChange={(e) => setDaysFilter(e.target.value as any)}
+              className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="ALL">All Time</option>
+              <option value="TODAY">Due Today</option>
+              <option value="WEEK">Due This Week</option>
+              <option value="OVERDUE">Overdue</option>
+            </select>
+          </div>
         </div>
 
         {/* Task List */}
@@ -168,44 +162,44 @@ const UserManagement: React.FC<UserManagementProps> = ({
           ) : (
             <div className="divide-y divide-gray-100">
               {filteredTodos.map(todo => {
-                 // Find primary customer from destinations
-                 const primaryCustomerId = todo.destinations?.[0]?.customerId;
-                 const category = categories.find(c => c.id === primaryCustomerId);
-                 const isOverdue = isPast(todo.dueDate) && !isSameDay(new Date(), todo.dueDate) && todo.status !== Status.COMPLETED;
-                 const stopCount = todo.destinations?.length || 0;
+                // Find primary customer from destinations
+                const primaryCustomerId = todo.destinations?.[0]?.customerId;
+                const category = categories.find(c => c.id === primaryCustomerId);
+                const isOverdue = isPast(todo.dueDate) && !isSameDay(new Date(), todo.dueDate) && todo.status !== Status.COMPLETED;
+                const stopCount = todo.destinations?.length || 0;
 
-                 return (
-                   <div 
-                     key={todo.id}
-                     onClick={() => onTaskClick(todo)}
-                     className="p-4 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-4 group"
-                   >
-                     <div className="shrink-0">
-                       <StatusIcon status={todo.status} />
-                     </div>
-                     
-                     <div className="flex-1 min-w-0">
-                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                         <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
-                           {todo.title}
-                         </span>
-                         {category && (
-                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700 whitespace-nowrap`}>
-                             {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
-                           </span>
-                         )}
-                       </div>
-                       <p className="text-sm text-gray-500 truncate">{todo.description}</p>
-                     </div>
+                return (
+                  <div
+                    key={todo.id}
+                    onClick={() => onTaskClick(todo)}
+                    className="p-4 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-4 group"
+                  >
+                    <div className="shrink-0">
+                      <StatusIcon status={todo.status} />
+                    </div>
 
-                     <div className="shrink-0 text-right">
-                        <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
-                          {format(todo.dueDate, 'MMM d')}
-                        </div>
-                        {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">Overdue</div>}
-                     </div>
-                   </div>
-                 );
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
+                          {todo.title}
+                        </span>
+                        {category && (
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700 whitespace-nowrap`}>
+                            {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-500 truncate">{todo.description}</p>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
+                        {format(todo.dueDate, 'MMM d')}
+                      </div>
+                      {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">Overdue</div>}
+                    </div>
+                  </div>
+                );
               })}
             </div>
           )}
@@ -240,7 +234,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
               <div className="flex items-center gap-4">
                 <UserAvatar name={user.name} size="lg" />
                 <div>
-                  <h3 className="font-semibold text-gray-900">{user.name}</h3>
+                  <h3 className="font-semibold text-gray-900">{formatName(user.name)}</h3>
                   <RoleBadge role={user.role} />
                 </div>
               </div>
@@ -258,41 +252,40 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 </div>
               )}
             </div>
-            
+
             {isManager && (
-               <div className="pt-4 border-t border-gray-50 mt-auto space-y-2">
-                 <button 
-                    onClick={() => setSelectedUser(user)}
-                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
-                  >
-                    <ListTodo size={16} /> View Tasks
-                  </button>
-                 <div className="flex gap-2">
-                  <button 
+              <div className="pt-4 border-t border-gray-50 mt-auto space-y-2">
+                <button
+                  onClick={() => setSelectedUser(user)}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
+                >
+                  <ListTodo size={16} /> View Tasks
+                </button>
+                <div className="flex gap-2">
+                  <button
                     onClick={() => onEditUser(user)}
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition-colors"
                   >
                     <Edit2 size={14} /> Edit
                   </button>
-                  <button 
+                  <button
                     onClick={() => onDeleteUser(user.id)}
                     disabled={user.id === currentUser.id}
-                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${
-                      user.id === currentUser.id 
-                        ? 'text-gray-300 cursor-not-allowed bg-gray-50' 
-                        : 'text-red-600 bg-red-50 hover:bg-red-100'
-                    }`}
+                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm rounded-md transition-colors ${user.id === currentUser.id
+                      ? 'text-gray-300 cursor-not-allowed bg-gray-50'
+                      : 'text-red-600 bg-red-50 hover:bg-red-100'
+                      }`}
                   >
                     <Trash2 size={14} /> {user.id === currentUser.id ? 'Current' : 'Delete'}
                   </button>
-                 </div>
-               </div>
+                </div>
+              </div>
             )}
-            
+
             {!isManager && (
-               <div className="pt-4 border-t border-gray-50 mt-auto text-xs text-gray-400 text-center">
-                  View Only Access
-               </div>
+              <div className="pt-4 border-t border-gray-50 mt-auto text-xs text-gray-400 text-center">
+                View Only Access
+              </div>
             )}
           </div>
         ))}

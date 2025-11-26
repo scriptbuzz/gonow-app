@@ -4,6 +4,7 @@ import { X, Sparkles, Loader2, Calendar as CalendarIcon, User as UserIcon, Lock,
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
 import { generateTaskDetails } from '../services/aiService';
 import { format } from 'date-fns';
+import { formatName } from '../utils';
 
 // Fix: Added onDelete to props interface to support task deletion
 interface TaskModalProps {
@@ -74,7 +75,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
   const handleAddDestination = () => {
     if (!selectedCustomerToAdd) return;
-    
+
     const newDest: DeliveryDestination = {
       id: Math.random().toString(36).substr(2, 9),
       customerId: selectedCustomerToAdd,
@@ -87,21 +88,21 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const handleRemoveDestination = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (window.confirm("Remove this stop from the delivery route?")) {
       setDestinations(prev => prev.filter(d => d.id !== id));
     }
   };
 
   const handleToggleDestination = (id: string) => {
-    setDestinations(destinations.map(d => 
+    setDestinations(destinations.map(d =>
       d.id === id ? { ...d, isCompleted: !d.isCompleted } : d
     ));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const taskData = {
       title,
       description,
@@ -112,7 +113,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
     };
 
-    onSave(taskData as any); 
+    onSave(taskData as any);
     onClose();
   };
 
@@ -139,12 +140,12 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const isManager = currentUser.role === Role.MANAGER;
   const isViewer = currentUser.role === Role.VIEWER;
   const isAssignee = existingTask?.assigneeId === currentUser.id;
-  
+
   // Manager can edit everything. 
   // Employee can edit nothing if not assigned.
   // Viewer can edit nothing.
   const canEditDetails = isManager && !isViewer;
-  
+
   // Manager can always edit status (though it's automated mostly).
   // Assigned Employee can toggle checkboxes which edits status indirectly.
   // Viewer cannot edit status.
@@ -177,9 +178,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               disabled={!canEditDetails}
               required
               placeholder="e.g., Morning Delivery Run"
-              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${
-                canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
-              }`}
+              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                }`}
             />
           </div>
 
@@ -192,9 +192,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   type="button"
                   onClick={handleGenerateDescription}
                   disabled={isGenerating || !title}
-                  className={`text-xs flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
-                    !title ? 'text-gray-300 cursor-not-allowed' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100'
-                  }`}
+                  className={`text-xs flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${!title ? 'text-gray-300 cursor-not-allowed' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100'
+                    }`}
                 >
                   {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                   {isGenerating ? 'Thinking...' : 'AI Assist'}
@@ -206,9 +205,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               onChange={(e) => setDescription(e.target.value)}
               disabled={!canEditDetails}
               rows={3}
-              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all resize-none ${
-                canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
-              }`}
+              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all resize-none ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                }`}
               placeholder="General instructions for this delivery run..."
             />
           </div>
@@ -221,7 +219,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               </label>
               <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} Done</span>
             </div>
-            
+
             {/* Add Destination (Manager Only) */}
             {canEditDetails && (
               <div className="flex gap-2">
@@ -239,9 +237,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   type="button"
                   onClick={handleAddDestination}
                   disabled={!selectedCustomerToAdd}
-                  className={`px-3 py-2 rounded-lg transition-colors ${
-                    selectedCustomerToAdd ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  }`}
+                  className={`px-3 py-2 rounded-lg transition-colors ${selectedCustomerToAdd ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    }`}
                 >
                   <Plus size={18} />
                 </button>
@@ -257,7 +254,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 const customer = getCustomerInfo(dest.customerId);
                 return (
                   <div key={dest.id} className="flex items-start gap-3 bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm">
-                     <button
+                    <button
                       type="button"
                       disabled={!canEditStatus}
                       onClick={() => handleToggleDestination(dest.id)}
@@ -265,20 +262,20 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                     >
                       {dest.isCompleted ? <CheckSquare size={18} /> : <Square size={18} />}
                     </button>
-                    
+
                     <div className="flex-1 min-w-0">
                       <div className={`flex items-center gap-2 ${dest.isCompleted ? 'opacity-50' : ''}`}>
-                         <span className="text-xs font-bold bg-gray-100 text-gray-600 px-1.5 rounded">#{index + 1}</span>
-                         <span className={`font-medium text-sm truncate ${dest.isCompleted ? 'line-through' : 'text-gray-800'}`}>
-                           {customer?.name || 'Unknown Customer'}
-                         </span>
-                         {customer && (
-                           <div className={`w-2 h-2 rounded-full bg-${customer.color}-500 shrink-0`} />
-                         )}
+                        <span className="text-xs font-bold bg-gray-100 text-gray-600 px-1.5 rounded">#{index + 1}</span>
+                        <span className={`font-medium text-sm truncate ${dest.isCompleted ? 'line-through' : 'text-gray-800'}`}>
+                          {customer?.name || 'Unknown Customer'}
+                        </span>
+                        {customer && (
+                          <div className={`w-2 h-2 rounded-full bg-${customer.color}-500 shrink-0`} />
+                        )}
                       </div>
                       {customer?.address && (
                         <div className={`text-xs text-gray-500 flex items-center gap-1 mt-0.5 ${dest.isCompleted ? 'line-through opacity-75' : ''}`}>
-                           <MapPin size={10} /> {customer.address}
+                          <MapPin size={10} /> {customer.address}
                         </div>
                       )}
                     </div>
@@ -309,12 +306,11 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 disabled={!canEditDetails}
-                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${
-                    canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
-                }`}
+                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                  }`}
               >
                 {users.map(u => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
+                  <option key={u.id} value={u.id}>{formatName(u.name)}</option>
                 ))}
               </select>
             </div>
@@ -329,9 +325,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
                 disabled={!canEditDetails}
-                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${
-                    canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
-                }`}
+                className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
+                  }`}
               />
             </div>
           </div>
@@ -346,15 +341,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   type="button"
                   disabled={!canEditStatus}
                   onClick={() => setStatus(s)}
-                  className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-colors ${
-                    status === s
-                      ? s === Status.COMPLETED 
-                        ? 'bg-green-50 border-green-200 text-green-700'
-                        : 'bg-amber-50 border-amber-200 text-amber-700'
-                      : canEditStatus 
-                        ? 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'
-                        : 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed opacity-60'
-                  }`}
+                  className={`flex-1 py-2 text-xs font-medium rounded-lg border transition-colors ${status === s
+                    ? s === Status.COMPLETED
+                      ? 'bg-green-50 border-green-200 text-green-700'
+                      : 'bg-amber-50 border-amber-200 text-amber-700'
+                    : canEditStatus
+                      ? 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'
+                      : 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed opacity-60'
+                    }`}
                 >
                   {s.charAt(0) + s.slice(1).toLowerCase()}
                 </button>
@@ -367,18 +361,18 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
           {/* Footer Actions */}
           <div className="pt-4 flex gap-3 shrink-0 pb-safe">
-             {/* Fix: Added delete button if task exists and onDelete provided */}
-             {canSave && existingTask && onDelete && (
-                <button
-                  type="button"
-                  onClick={handleDeleteClick}
-                  className="px-3 py-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
-                  title="Delete Task"
-                >
-                  <Trash2 size={18} />
-                </button>
-             )}
-             <button
+            {/* Fix: Added delete button if task exists and onDelete provided */}
+            {canSave && existingTask && onDelete && (
+              <button
+                type="button"
+                onClick={handleDeleteClick}
+                className="px-3 py-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
+                title="Delete Task"
+              >
+                <Trash2 size={18} />
+              </button>
+            )}
+            <button
               type="button"
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"

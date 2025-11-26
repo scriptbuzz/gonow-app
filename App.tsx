@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   LayoutDashboard,
   Calendar as CalendarIcon,
@@ -21,60 +21,15 @@ import UserManagement from './components/UserManagement';
 import CategoryManagement from './components/CategoryManagement';
 import UserModal from './components/UserModal';
 import ConfirmationModal from './components/ConfirmationModal';
-import LoginPage from './components/LoginPage';
+import Auth from './components/Auth';
+import { useAuth } from './contexts/AuthContext';
 import Reporting from './components/Reporting';
+import { db } from './services/firebase';
+import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
-// --- Helper for Initials ---
-const getInitials = (name: string) => {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0) return '';
-  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-};
+import { getInitials, formatName } from './utils';
 
-// --- Mock Data Initializer ---
-const INITIAL_USERS: User[] = [
-  {
-    id: 'u1',
-    name: 'Rabee Zureikat',
-    email: 'rabee@company.com',
-    phoneNumber: '+962790000001', // E.164 format
-    password: 'password123',
-    role: Role.MANAGER
-  },
-  {
-    id: 'u5',
-    name: 'Lama Khatib',
-    email: 'lama@company.com',
-    phoneNumber: '+962790000002',
-    password: 'password123',
-    role: Role.MANAGER
-  },
-  {
-    id: 'u2',
-    name: 'Mohammed Ali',
-    email: 'mohammed@company.com',
-    phoneNumber: '+15551234567',
-    password: 'password123',
-    role: Role.EMPLOYEE
-  },
-  {
-    id: 'u3',
-    name: 'Sara Ahmed',
-    email: 'sara@company.com',
-    phoneNumber: '+15557654321',
-    password: 'password123',
-    role: Role.EMPLOYEE
-  },
-  {
-    id: 'u4',
-    name: 'Omar Khalid',
-    email: 'omar@company.com',
-    phoneNumber: '+15559876543',
-    password: 'password123',
-    role: Role.VIEWER
-  },
-];
+
 
 const INITIAL_CATEGORIES: TaskCategory[] = [
   {
@@ -171,65 +126,89 @@ const INITIAL_CATEGORIES: TaskCategory[] = [
   },
 ];
 
-// Generate mock delivery tasks
-const generateInitialTodos = (): Todo[] => {
-  const todos: Todo[] = [];
-  const employees = INITIAL_USERS.filter(u => u.role === Role.EMPLOYEE);
-  const startDate = startOfDay(new Date());
 
-  employees.forEach(emp => {
-    // Generate for next 7 days
-    for (let day = 0; day < 7; day++) {
-      const date = addDays(startDate, day);
-      const routeId = Math.floor(Math.random() * 10000) + 1000;
-
-      // Select 3 to 5 unique customers for this route
-      const shuffledCustomers = [...INITIAL_CATEGORIES].sort(() => 0.5 - Math.random());
-      const selectedCustomers = shuffledCustomers.slice(0, Math.floor(Math.random() * 3) + 3);
-
-      // Create destinations
-      const destinations: DeliveryDestination[] = selectedCustomers.map(customer => ({
-        id: Math.random().toString(36).substr(2, 9),
-        customerId: customer.id,
-        // If it's today (day 0), randomize completion status for realism
-        isCompleted: day === 0 ? Math.random() > 0.6 : false
-      }));
-
-      // Determine status based on destinations completion
-      let status = Status.PENDING;
-      if (day === 0) {
-        const completedCount = destinations.filter(d => d.isCompleted).length;
-        if (completedCount === destinations.length) status = Status.COMPLETED;
-        // else remain PENDING
-      } else if (day < 0) {
-        status = Status.COMPLETED; // Past days assumed done
-      }
-
-      todos.push({
-        id: `task-${emp.id}-${day}`,
-        title: `Route #${routeId} - ${selectedCustomers.length} Stops`,
-        description: `Daily delivery manifest for ${format(date, 'EEEE, MMMM do')}.\n\nAssigned Route:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name} (${c.address})`).join('\n')}\n\nInstructions:\n- Verify ID for deliveries to ${selectedCustomers[0].name}\n- Collect signatures on all stops`,
-        assigneeId: emp.id,
-        dueDate: date,
-        status: status,
-        createdAt: new Date(),
-        destinations: destinations
-      });
-    }
-  });
-  return todos;
-};
-
-const INITIAL_TODOS: Todo[] = generateInitialTodos();
 
 type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS';
 
 const App = () => {
+
   // --- State ---
-  const [users, setUsers] = useState<User[]>(INITIAL_USERS);
+  const [users, setUsers] = useState<User[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [todos, setTodos] = useState<Todo[]>(INITIAL_TODOS);
-  const [categories, setCategories] = useState<TaskCategory[]>(INITIAL_CATEGORIES);
+  const { currentUser: firebaseUser, loading } = useAuth();
+
+  // Subscribe to users collection
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
+      const fetchedUsers: User[] = [];
+      snapshot.forEach((doc) => {
+        fetchedUsers.push(doc.data() as User);
+      });
+      setUsers(fetchedUsers);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Sync current user to Firestore
+  useEffect(() => {
+    const syncUser = async () => {
+      if (firebaseUser) {
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          setCurrentUser(userSnap.data() as User);
+        } else {
+          const newUser: User = {
+            id: firebaseUser.uid,
+            name: firebaseUser.displayName || 'New User',
+            email: firebaseUser.email || '',
+            phoneNumber: firebaseUser.phoneNumber || '',
+            password: '',
+            role: Role.VIEWER // Default role
+          };
+          await setDoc(userRef, newUser);
+          setCurrentUser(newUser);
+        }
+      } else {
+        setCurrentUser(null);
+      }
+    };
+
+    syncUser();
+  }, [firebaseUser]);
+  // Subscribe to categories
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'categories'), (snapshot) => {
+      const fetchedCategories: TaskCategory[] = [];
+      snapshot.forEach((doc) => {
+        fetchedCategories.push(doc.data() as TaskCategory);
+      });
+      setCategories(fetchedCategories);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Subscribe to todos
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'todos'), (snapshot) => {
+      const fetchedTodos: Todo[] = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        fetchedTodos.push({
+          ...data,
+          dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+        } as Todo);
+      });
+      setTodos(fetchedTodos);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [categories, setCategories] = useState<TaskCategory[]>([]);
 
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.MONTH);
@@ -294,10 +273,15 @@ const App = () => {
     }
   };
 
-  const handleLogout = () => {
-    setCurrentUser(null);
-    setCurrentView('CALENDAR');
-    setIsMobileMenuOpen(false);
+  const handleLogout = async () => {
+    try {
+      await import('./services/firebase').then(m => m.auth.signOut());
+      setCurrentUser(null);
+      setCurrentView('CALENDAR');
+      setIsMobileMenuOpen(false);
+    } catch (error) {
+      console.error("Error logging out", error);
+    }
   };
 
   // --- Calendar Nav Handlers ---
@@ -314,24 +298,43 @@ const App = () => {
   };
 
   // --- Task CRUD ---
-  const handleSaveTask = (taskData: Omit<Todo, 'id' | 'createdAt'> | Todo) => {
-    if ('id' in taskData) {
-      setTodos(prev => prev.map(t => t.id === taskData.id ? { ...t, ...taskData } : t));
-    } else {
-      const newTask: Todo = {
-        ...taskData,
-        id: Math.random().toString(36).substr(2, 9),
-        createdAt: new Date()
-      };
-      setTodos(prev => [...prev, newTask]);
+  const handleSaveTask = async (taskData: Omit<Todo, 'id' | 'createdAt'> | Todo) => {
+    try {
+      if ('id' in taskData) {
+        // Update existing task
+        const taskRef = doc(db, 'todos', taskData.id);
+        await setDoc(taskRef, {
+          ...taskData,
+          dueDate: taskData.dueDate, // Firestore handles Date objects
+        }, { merge: true });
+      } else {
+        // Create new task with auto-generated ID
+        const newTaskId = doc(collection(db, 'todos')).id;
+        const newTask: Todo = {
+          ...taskData,
+          id: newTaskId,
+          createdAt: new Date()
+        };
+
+        await setDoc(doc(db, 'todos', newTaskId), newTask);
+      }
+      setSelectedTask(null);
+    } catch (error) {
+      console.error("Error saving task:", error);
+      alert("Failed to save task");
     }
-    setSelectedTask(null);
   };
 
-  const handleDeleteTask = (taskId: string) => {
-    setTodos(prev => prev.filter(t => t.id !== taskId));
-    setIsTaskModalOpen(false);
-    setSelectedTask(null);
+  const handleDeleteTask = async (taskId: string) => {
+    if (window.confirm('Are you sure you want to delete this task?')) {
+      try {
+        await deleteDoc(doc(db, 'todos', taskId));
+        setIsTaskModalOpen(false);
+        setSelectedTask(null);
+      } catch (error) {
+        console.error("Error deleting task:", error);
+      }
+    }
   };
 
   const handleTaskClick = (task: Todo) => {
@@ -349,20 +352,43 @@ const App = () => {
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
   // --- User CRUD ---
-  const handleSaveUser = (userData: Omit<User, 'id'> | User) => {
-    if ('id' in userData) {
-      setUsers(prev => prev.map(u => u.id === userData.id ? { ...u, ...userData } : u));
-      if (currentUser && currentUser.id === userData.id) {
-        setCurrentUser({ ...currentUser, ...userData } as User);
+  const handleSaveUser = async (userData: Omit<User, 'id'> | User) => {
+    try {
+      if ('id' in userData) {
+        // Update existing user
+        const userRef = doc(db, 'users', userData.id);
+        await setDoc(userRef, userData, { merge: true });
+
+        // Optimistic update (though subscription will handle it)
+        setUsers(prev => prev.map(u => u.id === userData.id ? { ...u, ...userData } : u));
+        if (currentUser && currentUser.id === userData.id) {
+          setCurrentUser({ ...currentUser, ...userData } as User);
+        }
+      } else {
+        // Create new user
+        // 1. Create in Firebase Auth
+        const { createSecondaryUser } = await import('./services/adminService');
+        // Use a default password if not provided (should be handled in UI ideally)
+        const password = userData.password || 'password123';
+        const newUserAuth = await createSecondaryUser(userData.email, password, userData.name);
+
+        // 2. Create in Firestore
+        const newUser: User = {
+          ...userData,
+          id: newUserAuth.uid,
+          password: '', // Don't store password in Firestore
+        };
+
+        await setDoc(doc(db, 'users', newUser.id), newUser);
+
+        // Optimistic update
+        setUsers(prev => [...prev, newUser]);
       }
-    } else {
-      const newUser: User = {
-        ...userData,
-        id: Math.random().toString(36).substr(2, 9),
-      };
-      setUsers(prev => [...prev, newUser]);
+      setSelectedUser(null);
+    } catch (error: any) {
+      console.error("Error saving user:", error);
+      alert(`Failed to save user: ${error.message}`);
     }
-    setSelectedUser(null);
   };
 
   const handleDeleteUser = (userId: string) => {
@@ -391,21 +417,36 @@ const App = () => {
   };
 
   // --- Category CRUD ---
-  const handleAddCategory = (category: Omit<TaskCategory, 'id'>) => {
-    const newCategory: TaskCategory = {
-      ...category,
-      id: Math.random().toString(36).substr(2, 9)
-    };
-    setCategories(prev => [...prev, newCategory]);
+  const handleAddCategory = async (category: Omit<TaskCategory, 'id'>) => {
+    try {
+      const newCatId = doc(collection(db, 'categories')).id;
+      const newCategory: TaskCategory = {
+        ...category,
+        id: newCatId
+      };
+      await setDoc(doc(db, 'categories', newCatId), newCategory);
+    } catch (error: any) {
+      console.error("Error adding category:", error);
+      alert(`Failed to add category: ${error.message || 'Unknown error'}`);
+    }
   };
 
-  const handleUpdateCategory = (category: TaskCategory) => {
-    setCategories(prev => prev.map(c => c.id === category.id ? category : c));
+  const handleUpdateCategory = async (category: TaskCategory) => {
+    try {
+      const catRef = doc(db, 'categories', category.id);
+      await setDoc(catRef, category, { merge: true });
+    } catch (error) {
+      console.error("Error updating category:", error);
+    }
   };
 
-  const handleDeleteCategory = (id: string) => {
+  const handleDeleteCategory = async (id: string) => {
     if (window.confirm('Delete this customer? Tasks associated with them will lose the customer label.')) {
-      setCategories(prev => prev.filter(c => c.id !== id));
+      try {
+        await deleteDoc(doc(db, 'categories', id));
+      } catch (error) {
+        console.error("Error deleting category:", error);
+      }
     }
   };
 
@@ -429,7 +470,7 @@ const App = () => {
             {currentUser && getInitials(currentUser.name)}
           </div>
           <div className="overflow-hidden">
-            <div className="text-sm font-bold truncate">{currentUser?.name}</div>
+            <div className="text-sm font-bold truncate">{currentUser && formatName(currentUser.name)}</div>
             <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser?.role}</div>
           </div>
         </div>
@@ -485,8 +526,12 @@ const App = () => {
   );
 
   // --- Login Guard ---
+  if (loading) {
+    return <div className="flex items-center justify-center h-screen bg-gray-50"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div></div>;
+  }
+
   if (!currentUser) {
-    return <LoginPage users={users} onLogin={handleLogin} />;
+    return <Auth onLoginSuccess={() => { }} />;
   }
 
   // --- Main App Render ---
@@ -674,7 +719,7 @@ const App = () => {
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDeleteUser}
         title="Delete Team Member"
-        message={`Are you sure you want to remove ${userToDelete?.name}? They will no longer be able to log in. Assigned tasks will remain but may need reassignment.`}
+        message={`Are you sure you want to remove ${userToDelete ? formatName(userToDelete.name) : ''}? They will no longer be able to log in. Assigned tasks will remain but may need reassignment.`}
         confirmLabel="Delete User"
         isDanger={true}
       />
