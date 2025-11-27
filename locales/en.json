@@ -101,5 +101,29 @@
         "noVisited": "No visited customers in range.",
         "noNotVisited": "No not-visited customers in range.",
         "allAssigned": "All customers have assignments in the selected range."
+    },
+    "help": {
+        "title": "Help & Features",
+        "intro": "Welcome to GoNow Planner! Here is a detailed guide to help you navigate and utilize all features of the application.",
+        "dashboard": {
+            "title": "Dashboard & Calendar",
+            "desc": "Your central hub for managing daily operations. Use the Month, Week, and Day views to visualize workload. The 'Today' button quickly returns you to the current date. Use the arrow keys to navigate through time."
+        },
+        "calendar": {
+            "title": "Task Management",
+            "desc": "The core of your operations. Click 'New Task' to create a delivery assignment. You can set a title, description, assign a driver, and set a due date. Add multiple delivery stops (customers) to a single task to create a route. Mark stops as complete as they are done."
+        },
+        "team": {
+            "title": "Team Management",
+            "desc": "Manage your workforce. Add new members and assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only). You can also view contact details and track task assignments per user."
+        },
+        "customers": {
+            "title": "Customer Database",
+            "desc": "Your address book. Store customer details including location, contact person, and phone numbers. These customers can be quickly added as stops in your delivery tasks. Use the map link to view their location."
+        },
+        "reports": {
+            "title": "Reporting",
+            "desc": "Gain insights into your performance. Track which customers have been visited and which haven't within a specific date range. Export these lists to CSV for further analysis or external reporting."
+        }
     }
 }

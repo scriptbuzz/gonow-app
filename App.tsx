@@ -12,7 +12,8 @@ import {
   Menu,
   X,
   BarChart,
-  Filter
+  Filter,
+  HelpCircle
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
@@ -31,6 +32,7 @@ import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase
 
 import { getInitials, formatName } from './utils';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import HelpModal from './components/HelpModal';
 import { useTranslation } from 'react-i18next';
 
 
@@ -242,6 +244,7 @@ const App = () => {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // --- Helpers ---
   const isManager = currentUser?.role === Role.MANAGER;
@@ -612,6 +615,13 @@ const App = () => {
           </div>
 
           <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
+            <button
+              onClick={() => setIsHelpOpen(true)}
+              className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+              title={t('help.title')}
+            >
+              <HelpCircle size={20} />
+            </button>
             <LanguageSwitcher />
             {currentView === 'CALENDAR' && (
               <>
@@ -788,6 +798,11 @@ const App = () => {
         message={`Are you sure you want to remove ${userToDelete ? formatName(userToDelete.name) : ''}? They will no longer be able to log in. Assigned tasks will remain but may need reassignment.`}
         confirmLabel="Delete User"
         isDanger={true}
+      />
+
+      <HelpModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
       />
     </div>
   );
