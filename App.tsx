@@ -34,6 +34,7 @@ import { getInitials, formatName } from './utils';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import HelpModal from './components/HelpModal';
 import { useTranslation } from 'react-i18next';
+import { version } from './package.json';
 
 
 
@@ -487,7 +488,7 @@ const App = () => {
           <LayoutDashboard />
           <div className="flex flex-col">
             <span>{t('appTitle')}</span>
-            <span className="text-[10px] text-gray-400 font-normal">v0.1.0</span>
+            <span className="text-[10px] text-gray-400 font-normal">v{version}</span>
           </div>
         </div>
         <button className="md:hidden text-gray-500" onClick={() => setIsMobileMenuOpen(false)}>

@@ -10,7 +10,10 @@ interface UserModalProps {
   existingUser?: User | null;
 }
 
+import { useTranslation } from 'react-i18next';
+
 const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existingUser }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -58,7 +61,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
       <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900">
-            {existingUser ? 'Edit Member' : 'Add Team Member'}
+            {existingUser ? t('userModal.editMember') : t('userModal.addMember')}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
             <X size={24} />
@@ -69,14 +72,14 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           {/* Name Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-              <UserIcon size={14} /> Full Name
+              <UserIcon size={14} /> {t('userModal.fullName')}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              placeholder="e.g., Sarah Jones"
+              placeholder={t('userModal.fullNamePlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
             />
           </div>
@@ -84,14 +87,14 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           {/* Email Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-              <Mail size={14} /> Email Address
+              <Mail size={14} /> {t('userModal.email')}
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="sarah@company.com"
+              placeholder={t('userModal.emailPlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
             />
           </div>
@@ -99,29 +102,29 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           {/* Phone Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-              <Phone size={14} /> Phone Number (E.164)
+              <Phone size={14} /> {t('userModal.phone')}
             </label>
             <input
               type="tel"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="e.g., +15550123456"
+              placeholder={t('userModal.phonePlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
             />
-            <p className="text-[10px] text-gray-400">Format: +[CountryCode][Number] (e.g. +15551234567)</p>
+            <p className="text-[10px] text-gray-400">{t('userModal.phoneFormat')}</p>
           </div>
 
           {/* Password Input */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-              <Lock size={14} /> {existingUser ? 'Reset Password' : 'Password'}
+              <Lock size={14} /> {existingUser ? t('userModal.resetPassword') : t('userModal.password')}
             </label>
             <input
               type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              placeholder="Set password"
+              placeholder={t('userModal.passwordPlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-mono text-sm"
             />
           </div>
@@ -129,21 +132,21 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           {/* Role Selection */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-              <Shield size={14} /> Role
+              <Shield size={14} /> {t('userModal.role')}
             </label>
             <div className="grid grid-cols-1 gap-2">
               {[
-                { r: Role.MANAGER, label: 'Manager', desc: 'Full access to tasks and users.' },
-                { r: Role.EMPLOYEE, label: 'Employee', desc: 'Can view and update assigned tasks.' },
-                { r: Role.VIEWER, label: 'Viewer', desc: 'Read-only access to all tasks.' },
+                { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
+                { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
+                { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
               ].map((option) => (
                 <button
                   key={option.r}
                   type="button"
                   onClick={() => setRole(option.r)}
                   className={`flex items-center p-3 rounded-lg border text-left transition-all ${role === option.r
-                      ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
-                      : 'border-gray-200 hover:bg-gray-50'
+                    ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                    : 'border-gray-200 hover:bg-gray-50'
                     }`}
                 >
                   <div className={`w-4 h-4 rounded-full border flex items-center justify-center me-3 ${role === option.r ? 'border-indigo-600' : 'border-gray-400'
@@ -168,13 +171,13 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:scale-[1.02]"
             >
-              {existingUser ? 'Save Changes' : 'Add Member'}
+              {existingUser ? t('userModal.saveChanges') : t('team.addMember')}
             </button>
           </div>
         </form>

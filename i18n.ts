@@ -17,7 +17,12 @@ i18n
                 translation: ar
             }
         },
-        fallbackLng: 'en',
+        lng: 'ar', // Force default to Arabic on initial load if no detection
+        fallbackLng: 'ar',
+        detection: {
+            order: ['localStorage'], // Only look at local storage
+            caches: ['localStorage'], // Only cache to local storage
+        },
         interpolation: {
             escapeValue: false // react already safes from xss
         }

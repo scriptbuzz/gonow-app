@@ -3,6 +3,9 @@ import { startOfDay, endOfDay, isBefore, isAfter } from 'date-fns';
 import { TaskCategory, Todo } from '../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+
+const COLORS = ['#22c55e', '#ef4444', '#f59e0b']; // Green, Red, Amber
 
 type Props = {
   categories: TaskCategory[];
@@ -104,6 +107,39 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
           <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
             <div className="text-sm text-amber-600">{t('reporting.noAssignments')}</div>
             <div className="text-2xl font-bold mt-2 text-amber-700">{noAssignments.length}</div>
+          </div>
+        </div>
+
+        {/* Chart Section */}
+        <div className="mt-8 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+          <h3 className="text-lg font-bold text-gray-900 mb-4">{t('reporting.chartTitle')}</h3>
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: t('reporting.visited'), value: visited.length },
+                    { name: t('reporting.notVisited'), value: notVisited.length },
+                    { name: t('reporting.noAssignments'), value: noAssignments.length },
+                  ]}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  fill="#8884d8"
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {
+                    [visited.length, notVisited.length, noAssignments.length].map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))
+                  }
+                </Pie>
+                <Tooltip />
+                <Legend verticalAlign="bottom" height={36} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </div>
 

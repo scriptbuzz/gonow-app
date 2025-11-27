@@ -98,6 +98,7 @@
         "noAssignmentsTitle": "No Assignments",
         "noAssignmentsSubtitle": "Customers with no tasks in this period",
         "exportCSV": "Export CSV",
+        "chartTitle": "Visit Status Distribution",
         "noVisited": "No visited customers in range.",
         "noNotVisited": "No not-visited customers in range.",
         "allAssigned": "All customers have assignments in the selected range."
@@ -125,5 +126,57 @@
             "title": "Reporting",
             "desc": "Gain insights into your performance. Track which customers have been visited and which haven't within a specific date range. Export these lists to CSV for further analysis or external reporting."
         }
+    },
+    "userModal": {
+        "editMember": "Edit Member",
+        "addMember": "Add Team Member",
+        "fullName": "Full Name",
+        "fullNamePlaceholder": "e.g., Sarah Jones",
+        "email": "Email Address",
+        "emailPlaceholder": "sarah@company.com",
+        "phone": "Phone Number (E.164)",
+        "phonePlaceholder": "e.g., +15550123456",
+        "phoneFormat": "Format: +[CountryCode][Number] (e.g. +15551234567)",
+        "resetPassword": "Reset Password",
+        "password": "Password",
+        "passwordPlaceholder": "Set password",
+        "role": "Role",
+        "managerDesc": "Full access to tasks and users.",
+        "employeeDesc": "Can view and update assigned tasks.",
+        "viewerDesc": "Read-only access to all tasks.",
+        "saveChanges": "Save Changes"
+    },
+    "customerManagement": {
+        "title": "Customers",
+        "subtitle": "Manage customer list, addresses, and contact details",
+        "addNew": "Add New Customer",
+        "addBtn": "Add Customer",
+        "editing": "Editing Customer",
+        "onlyManagers": "Only Managers can manage customers.",
+        "noCustomers": "No customers defined yet.",
+        "addFirst": "Add your first customer above.",
+        "form": {
+            "name": "Customer Name *",
+            "namePlaceholder": "e.g. Global Logistics",
+            "address": "Street Address",
+            "addressPlaceholder": "e.g. 123 Main St",
+            "city": "City",
+            "cityPlaceholder": "City",
+            "region": "Region",
+            "regionPlaceholder": "Region",
+            "contactName": "Contact Name",
+            "contactNamePlaceholder": "Manager Name",
+            "phone1": "Phone 1 (Main)",
+            "phonePlaceholder": "+962...",
+            "phone2": "Phone 2",
+            "geoLocation": "Geo Location (URL)",
+            "geoLocationPlaceholder": "Google Maps Link",
+            "labelColor": "Label Color:"
+        },
+        "viewMap": "View Map Location",
+        "contactNumbers": "Contact Numbers",
+        "main": "(Main)",
+        "editTooltip": "Edit Customer",
+        "deleteTooltip": "Delete Customer"
     }
 }

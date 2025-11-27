@@ -98,6 +98,7 @@
         "noAssignmentsTitle": "بدون مهام",
         "noAssignmentsSubtitle": "العملاء الذين ليس لديهم مهام في هذه الفترة",
         "exportCSV": "تصدير CSV",
+        "chartTitle": "توزيع حالة الزيارات",
         "noVisited": "لا يوجد عملاء تمت زيارتهم في الفترة المحددة.",
         "noNotVisited": "لا يوجد عملاء لم تتم زيارتهم في الفترة المحددة.",
         "allAssigned": "جميع العملاء لديهم مهام في الفترة المحددة."
@@ -125,5 +126,57 @@
             "title": "التقارير",
             "desc": "احصل على رؤى حول أدائك. تتبع العملاء الذين تمت زيارتهم والذين لم تتم زيارتهم خلال نطاق تاريخي محدد. قم بتصدير هذه القوائم إلى CSV لمزيد من التحليل أو التقارير الخارجية."
         }
+    },
+    "userModal": {
+        "editMember": "تعديل العضو",
+        "addMember": "إضافة عضو جديد",
+        "fullName": "الاسم الكامل",
+        "fullNamePlaceholder": "مثال: سارة أحمد",
+        "email": "البريد الإلكتروني",
+        "emailPlaceholder": "sarah@company.com",
+        "phone": "رقم الهاتف (E.164)",
+        "phonePlaceholder": "مثال: +962791234567",
+        "phoneFormat": "التنسيق: +[رمز الدولة][الرقم] (مثال: +962791234567)",
+        "resetPassword": "إعادة تعيين كلمة المرور",
+        "password": "كلمة المرور",
+        "passwordPlaceholder": "تعيين كلمة المرور",
+        "role": "الدور",
+        "managerDesc": "وصول كامل للمهام والمستخدمين.",
+        "employeeDesc": "يمكنه عرض وتحديث المهام المسندة إليه.",
+        "viewerDesc": "وصول للقراءة فقط لجميع المهام.",
+        "saveChanges": "حفظ التغييرات"
+    },
+    "customerManagement": {
+        "title": "العملاء",
+        "subtitle": "إدارة قائمة العملاء والعناوين وتفاصيل الاتصال",
+        "addNew": "إضافة عميل جديد",
+        "addBtn": "إضافة عميل",
+        "editing": "تعديل العميل",
+        "onlyManagers": "يمكن للمديرين فقط إدارة العملاء.",
+        "noCustomers": "لم يتم تعريف أي عملاء بعد.",
+        "addFirst": "أضف عميلك الأول أعلاه.",
+        "form": {
+            "name": "اسم العميل *",
+            "namePlaceholder": "مثال: الخدمات اللوجستية العالمية",
+            "address": "العنوان",
+            "addressPlaceholder": "مثال: شارع المدينة المنورة",
+            "city": "المدينة",
+            "cityPlaceholder": "المدينة",
+            "region": "المنطقة",
+            "regionPlaceholder": "المنطقة",
+            "contactName": "اسم المسؤول",
+            "contactNamePlaceholder": "اسم المدير",
+            "phone1": "الهاتف 1 (الرئيسي)",
+            "phonePlaceholder": "+962...",
+            "phone2": "الهاتف 2",
+            "geoLocation": "الموقع الجغرافي (رابط)",
+            "geoLocationPlaceholder": "رابط خرائط جوجل",
+            "labelColor": "لون التصنيف:"
+        },
+        "viewMap": "عرض الموقع على الخريطة",
+        "contactNumbers": "أرقام الاتصال",
+        "main": "(رئيسي)",
+        "editTooltip": "تعديل العميل",
+        "deleteTooltip": "حذف العميل"
     }
 }
