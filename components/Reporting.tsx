@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { startOfDay, endOfDay, isBefore, isAfter } from 'date-fns';
 import { TaskCategory, Todo } from '../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   categories: TaskCategory[];
@@ -9,6 +10,7 @@ type Props = {
 };
 
 const Reporting: React.FC<Props> = ({ categories, todos }) => {
+  const { t } = useTranslation();
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
 
@@ -79,29 +81,28 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
   return (
     <div className="max-w-5xl mx-auto w-full">
       <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-        <h2 className="text-lg font-bold mb-3">Reporting</h2>
-
+        <h2 className="text-lg font-bold mb-3">{t('reporting.title')}</h2>
         <div className="flex flex-wrap gap-2 items-center mb-4">
-          <label className="text-sm text-gray-600">Start</label>
+          <label className="text-sm text-gray-600">{t('reporting.start')}</label>
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="px-2 py-1 rounded-lg border border-gray-200" />
-          <label className="text-sm text-gray-600">End</label>
+          <label className="text-sm text-gray-600">{t('reporting.end')}</label>
           <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="px-2 py-1 rounded-lg border border-gray-200" />
-          <button onClick={() => { setStartDate(''); setEndDate(''); }} className="ms-2 text-sm px-3 py-1 rounded-lg border border-gray-200 bg-gray-50">Clear</button>
+          <button onClick={() => { setStartDate(''); setEndDate(''); }} className="ms-2 text-sm px-3 py-1 rounded-lg border border-gray-200 bg-gray-50">{t('reporting.clear')}</button>
         </div>
 
         <div className="grid md:grid-cols-3 gap-4">
           <div className="p-3 bg-green-50 rounded-lg border border-green-100">
-            <div className="text-sm text-green-600">Visited</div>
+            <div className="text-sm text-green-600">{t('reporting.visited')}</div>
             <div className="text-2xl font-bold mt-2 text-green-700">{visited.length}</div>
           </div>
 
           <div className="p-3 bg-red-50 rounded-lg border border-red-100">
-            <div className="text-sm text-red-600">Not Visited</div>
+            <div className="text-sm text-red-600">{t('reporting.notVisited')}</div>
             <div className="text-2xl font-bold mt-2 text-red-700">{notVisited.length}</div>
           </div>
 
           <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
-            <div className="text-sm text-amber-600">No Assignments</div>
+            <div className="text-sm text-amber-600">{t('reporting.noAssignments')}</div>
             <div className="text-2xl font-bold mt-2 text-amber-700">{noAssignments.length}</div>
           </div>
         </div>
@@ -115,8 +116,8 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   <CheckCircle size={20} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Visited Customers</h3>
-                  <p className="text-sm text-gray-500">Customers with completed deliveries in this period</p>
+                  <h3 className="font-bold text-gray-900">{t('reporting.visitedTitle')}</h3>
+                  <p className="text-sm text-gray-500">{t('reporting.visitedSubtitle')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -127,7 +128,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   onClick={() => downloadCSV('visited-customers.csv', visited)}
                   className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
                 >
-                  Export CSV
+                  {t('reporting.exportCSV')}
                 </button>
               </div>
             </div>
@@ -151,7 +152,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                 ))}
                 {visited.length === 0 && (
                   <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
-                    No visited customers in range.
+                    {t('reporting.noVisited')}
                   </div>
                 )}
               </div>
@@ -166,8 +167,8 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   <XCircle size={20} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Not Visited</h3>
-                  <p className="text-sm text-gray-500">Assigned but not completed</p>
+                  <h3 className="font-bold text-gray-900">{t('reporting.notVisitedTitle')}</h3>
+                  <p className="text-sm text-gray-500">{t('reporting.notVisitedSubtitle')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -178,7 +179,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   onClick={() => downloadCSV('not-visited-customers.csv', notVisited)}
                   className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
                 >
-                  Export CSV
+                  {t('reporting.exportCSV')}
                 </button>
               </div>
             </div>
@@ -202,7 +203,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                 ))}
                 {notVisited.length === 0 && (
                   <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
-                    No not-visited customers in range.
+                    {t('reporting.noNotVisited')}
                   </div>
                 )}
               </div>
@@ -217,8 +218,8 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   <Archive size={20} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900">No Assignments</h3>
-                  <p className="text-sm text-gray-500">Customers with no tasks in this period</p>
+                  <h3 className="font-bold text-gray-900">{t('reporting.noAssignmentsTitle')}</h3>
+                  <p className="text-sm text-gray-500">{t('reporting.noAssignmentsSubtitle')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -229,7 +230,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                   onClick={() => downloadCSV('no-assignments-customers.csv', noAssignments)}
                   className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
                 >
-                  Export CSV
+                  {t('reporting.exportCSV')}
                 </button>
               </div>
             </div>
@@ -253,7 +254,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                 ))}
                 {noAssignments.length === 0 && (
                   <div className="text-center py-8 text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200">
-                    All customers have assignments in the selected range.
+                    {t('reporting.allAssigned')}
                   </div>
                 )}
               </div>

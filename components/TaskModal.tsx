@@ -1,10 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Loader2, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route } from 'lucide-react';
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
-import { generateTaskDetails } from '../services/aiService';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
+import { useTranslation } from 'react-i18next';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -19,6 +19,7 @@ interface TaskModalProps {
 }
 
 const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId }) => {
+  const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState('');
@@ -26,7 +27,6 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const [status, setStatus] = useState<Status>(Status.PENDING);
   const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
   const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
 
   // Reset or populate form when modal opens
   useEffect(() => {
@@ -67,17 +67,6 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }
   }, [destinations]);
 
-  const handleGenerateDescription = async () => {
-    if (!title) return;
-    setIsGenerating(true);
-    try {
-      const generatedText = await generateTaskDetails(title);
-      setDescription(prev => prev ? `${prev}\n\n-- AI Suggestion --\n${generatedText}` : generatedText);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
   const handleAddDestination = () => {
     if (!selectedCustomerToAdd) return;
 
@@ -94,7 +83,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     e.preventDefault();
     e.stopPropagation();
 
-    if (window.confirm("Remove this stop from the delivery route?")) {
+    if (window.confirm(t('tasks.removeStopConfirm'))) {
       setDestinations(prev => prev.filter(d => d.id !== id));
     }
   };
@@ -128,7 +117,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     e.stopPropagation();
 
     if (existingTask && onDelete) {
-      if (window.confirm('Are you sure you want to delete this task?')) {
+      if (window.confirm(t('tasks.deleteConfirm'))) {
         onDelete(existingTask.id);
       }
     }
@@ -166,8 +155,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            {existingTask ? 'Edit Task' : 'Create New Task'}
-            {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> Read Only</span>}
+            {existingTask ? t('tasks.editTask') : t('tasks.createNew')}
+            {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> {t('tasks.readOnly')}</span>}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
             <X size={24} />
@@ -177,14 +166,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
           {/* Title Input */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">Task Title</label>
+            <label className="block text-sm font-medium text-gray-700">{t('tasks.title')}</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={!canEditDetails}
               required
-              placeholder="e.g., Morning Delivery Run"
+              placeholder={t('tasks.titlePlaceholder')}
               className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
                 }`}
             />
@@ -193,19 +182,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           {/* Description with AI */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <label className="block text-sm font-medium text-gray-700">Description</label>
-              {canEditDetails && !existingTask && (
-                <button
-                  type="button"
-                  onClick={handleGenerateDescription}
-                  disabled={isGenerating || !title}
-                  className={`text-xs flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${!title ? 'text-gray-300 cursor-not-allowed' : 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100'
-                    }`}
-                >
-                  {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-                  {isGenerating ? 'Thinking...' : 'AI Assist'}
-                </button>
-              )}
+              <label className="block text-sm font-medium text-gray-700">{t('tasks.description')}</label>
             </div>
             <textarea
               value={description}
@@ -214,7 +191,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               rows={3}
               className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all resize-none ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
                 }`}
-              placeholder="General instructions for this delivery run..."
+              placeholder={t('tasks.descriptionPlaceholder')}
             />
           </div>
 
@@ -222,9 +199,9 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           <div className="space-y-3 bg-gray-50 p-3 md:p-4 rounded-xl border border-gray-100">
             <div className="flex items-center justify-between">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <Route size={14} className="text-indigo-500" /> Customer Delivery Route
+                <Route size={14} className="text-indigo-500" /> {t('tasks.deliveryRoute')}
               </label>
-              <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} Done</span>
+              <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} {t('tasks.done')}</span>
             </div>
 
             {/* Add Destination (Manager Only) */}
@@ -235,7 +212,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   onChange={(e) => setSelectedCustomerToAdd(e.target.value)}
                   className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white min-w-0"
                 >
-                  <option value="">Select Customer to add...</option>
+                  <option value="">{t('tasks.selectCustomer')}</option>
                   {categories.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -255,7 +232,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {/* Destinations List */}
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {destinations.length === 0 && (
-                <div className="text-xs text-center text-gray-400 py-2 italic">No customers in route yet</div>
+                <div className="text-xs text-center text-gray-400 py-2 italic">{t('tasks.noCustomers')}</div>
               )}
               {destinations.map((dest, index) => {
                 const customer = getCustomerInfo(dest.customerId);
@@ -307,7 +284,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {/* Assignee */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <UserIcon size={14} /> Assignee
+                <UserIcon size={14} /> {t('tasks.assignee')}
               </label>
               <select
                 value={assigneeId}
@@ -325,7 +302,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {/* Due Date */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <CalendarIcon size={14} /> Due Date
+                <CalendarIcon size={14} /> {t('tasks.dueDate')}
               </label>
               <input
                 type="date"
@@ -340,7 +317,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
           {/* Status - Read Only or Manual Override */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">Task Status</label>
+            <label className="block text-sm font-medium text-gray-700">{t('tasks.status')}</label>
             <div className="flex gap-2">
               {(Object.values(Status) as Status[]).map((s) => (
                 <button
@@ -362,7 +339,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               ))}
             </div>
             <p className="text-[10px] text-gray-400 italic">
-              * Status updates automatically when deliveries are completed.
+              {t('tasks.statusNote')}
             </p>
           </div>
 
@@ -384,14 +361,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               onClick={onClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
             >
-              {canSave ? 'Cancel' : 'Close'}
+              {canSave ? t('common.cancel') : t('common.close')}
             </button>
             {canSave && (
               <button
                 type="submit"
                 className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:scale-[1.02]"
               >
-                {existingTask ? 'Update Task' : 'Create Task'}
+                {existingTask ? t('tasks.update') : t('tasks.create')}
               </button>
             )}
           </div>

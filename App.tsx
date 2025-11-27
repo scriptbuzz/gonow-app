@@ -617,7 +617,7 @@ const App = () => {
               <>
                 <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                   <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={16} /></button>
-                  <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">Today</button>
+                  <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">{t('view.today')}</button>
                   <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={16} /></button>
                 </div>
 
@@ -629,7 +629,7 @@ const App = () => {
                       className={`px-2 md:px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                         }`}
                     >
-                      {mode.toLowerCase()}
+                      {t(`view.${mode.toLowerCase()}`)}
                     </button>
                   ))}
                 </div>
@@ -644,7 +644,7 @@ const App = () => {
                       }`}
                   >
                     <Filter size={16} />
-                    <span>Filters</span>
+                    <span>{t('filters.title')}</span>
                     {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
                       <span className="flex h-2 w-2 rounded-full bg-indigo-600"></span>
                     )}
@@ -655,23 +655,23 @@ const App = () => {
                       <div className="fixed inset-0 z-10" onClick={() => setIsFilterOpen(false)} />
                       <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-20 flex flex-col gap-3 animate-scale-in origin-top-right">
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
+                          <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.status')}</label>
                           <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
                             className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-indigo-100"
                           >
-                            <option value="ALL">All Statuses</option>
-                            <option value={Status.PENDING}>Pending</option>
-                            <option value={Status.COMPLETED}>Completed</option>
+                            <option value="ALL">{t('filters.allStatuses')}</option>
+                            <option value={Status.PENDING}>{t('filters.pending')}</option>
+                            <option value={Status.COMPLETED}>{t('filters.completed')}</option>
                           </select>
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-gray-500 uppercase">Date Range</label>
+                          <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.dateRange')}</label>
                           <div className="grid grid-cols-2 gap-2">
                             <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">From</span>
+                              <span className="text-[10px] text-gray-400">{t('filters.from')}</span>
                               <input
                                 type="date"
                                 value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
@@ -680,7 +680,7 @@ const App = () => {
                               />
                             </div>
                             <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">To</span>
+                              <span className="text-[10px] text-gray-400">{t('filters.to')}</span>
                               <input
                                 type="date"
                                 value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
@@ -696,7 +696,7 @@ const App = () => {
                             onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
                             className="text-xs text-red-500 hover:text-red-600 font-medium py-1 text-center border-t border-gray-50 mt-1"
                           >
-                            Clear Active Filters
+                            {t('filters.clear')}
                           </button>
                         )}
                       </div>
@@ -712,7 +712,7 @@ const App = () => {
                 className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
               >
                 <Plus size={18} />
-                <span>New Task</span>
+                <span>{t('tasks.newTask')}</span>
               </button>
             )}
           </div>

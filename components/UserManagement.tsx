@@ -4,6 +4,7 @@ import { User, Role, Todo, Status, TaskCategory } from '../types';
 import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
+import { useTranslation } from 'react-i18next';
 
 interface UserManagementProps {
   users: User[];
@@ -18,23 +19,24 @@ interface UserManagementProps {
 }
 
 const RoleBadge = ({ role }: { role: Role }) => {
+  const { t } = useTranslation();
   switch (role) {
     case Role.MANAGER:
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-          <Shield size={10} /> Manager
+          <Shield size={10} /> {t('team.manager')}
         </span>
       );
     case Role.EMPLOYEE:
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-          <UserIcon size={10} /> Employee
+          <UserIcon size={10} /> {t('team.employee')}
         </span>
       );
     case Role.VIEWER:
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-          <Eye size={10} /> Viewer
+          <Eye size={10} /> {t('team.viewer')}
         </span>
       );
   }
@@ -68,6 +70,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
   onTaskClick,
   onAddTask
 }) => {
+  const { t } = useTranslation();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
   const [daysFilter, setDaysFilter] = useState<'ALL' | 'TODAY' | 'WEEK' | 'OVERDUE'>('ALL');
@@ -120,7 +123,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <RoleBadge role={selectedUser.role} />
                 <span>•</span>
-                <span>{filteredTodos.length} tasks found</span>
+                <span>{filteredTodos.length} {t('team.tasksFound')}</span>
               </div>
             </div>
           </div>
@@ -131,7 +134,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
             >
               <Plus size={18} />
-              <span className="hidden md:inline">New Task</span>
+              <span className="hidden md:inline">{t('tasks.newTask')}</span>
             </button>
           )}
         </div>
@@ -139,29 +142,29 @@ const UserManagement: React.FC<UserManagementProps> = ({
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
           <div className="space-y-1 w-full md:w-auto">
-            <label className="text-xs font-medium text-gray-500 uppercase">Status</label>
+            <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.status')}</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
             >
-              <option value="ALL">All Statuses</option>
-              <option value={Status.PENDING}>Pending</option>
-              <option value={Status.COMPLETED}>Completed</option>
+              <option value="ALL">{t('filters.allStatuses')}</option>
+              <option value={Status.PENDING}>{t('filters.pending')}</option>
+              <option value={Status.COMPLETED}>{t('filters.completed')}</option>
             </select>
           </div>
 
           <div className="space-y-1 w-full md:w-auto">
-            <label className="text-xs font-medium text-gray-500 uppercase">Timeframe</label>
+            <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.timeframe')}</label>
             <select
               value={daysFilter}
               onChange={(e) => setDaysFilter(e.target.value as any)}
               className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
             >
-              <option value="ALL">All Time</option>
-              <option value="TODAY">Due Today</option>
-              <option value="WEEK">Due This Week</option>
-              <option value="OVERDUE">Overdue</option>
+              <option value="ALL">{t('filters.allTime')}</option>
+              <option value="TODAY">{t('filters.dueToday')}</option>
+              <option value="WEEK">{t('filters.dueThisWeek')}</option>
+              <option value="OVERDUE">{t('filters.overdue')}</option>
             </select>
           </div>
         </div>
@@ -171,7 +174,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
           {filteredTodos.length === 0 ? (
             <div className="p-8 md:p-12 text-center text-gray-400 flex flex-col items-center">
               <ListTodo size={48} className="mb-4 opacity-20" />
-              <p className="font-medium">No tasks found matching your filters.</p>
+              <p className="font-medium">{t('filters.noTasks')}</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
@@ -210,7 +213,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                       <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
                         {format(todo.dueDate, 'MMM d')}
                       </div>
-                      {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">Overdue</div>}
+                      {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">{t('filters.overdue')}</div>}
                     </div>
                   </div>
                 );
@@ -227,8 +230,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
     <div className="p-4 md:p-6 max-w-6xl mx-auto animate-fade-in">
       <div className="flex justify-between items-center mb-6 md:mb-8">
         <div>
-          <h2 className="text-xl md:text-2xl font-bold text-gray-900">Team Members</h2>
-          <p className="text-sm md:text-base text-gray-500">Manage your team access and roles</p>
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900">{t('team.title')}</h2>
+          <p className="text-sm md:text-base text-gray-500">{t('team.subtitle')}</p>
         </div>
         {isManager && (
           <button
@@ -236,7 +239,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
             className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
           >
             <Plus size={18} />
-            <span className="hidden md:inline">Add Member</span>
+            <span className="hidden md:inline">{t('team.addMember')}</span>
           </button>
         )}
       </div>
@@ -273,14 +276,14 @@ const UserManagement: React.FC<UserManagementProps> = ({
                   onClick={() => setSelectedUser(user)}
                   className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
                 >
-                  <ListTodo size={16} /> View Tasks
+                  <ListTodo size={16} /> {t('team.viewTasks')}
                 </button>
                 <div className="flex gap-2">
                   <button
                     onClick={() => onEditUser(user)}
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 text-sm text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition-colors"
                   >
-                    <Edit2 size={14} /> Edit
+                    <Edit2 size={14} /> {t('common.edit')}
                   </button>
                   <button
                     onClick={() => onDeleteUser(user.id)}
@@ -290,7 +293,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                       : 'text-red-600 bg-red-50 hover:bg-red-100'
                       }`}
                   >
-                    <Trash2 size={14} /> {user.id === currentUser.id ? 'Current' : 'Delete'}
+                    <Trash2 size={14} /> {user.id === currentUser.id ? t('team.current') : t('common.delete')}
                   </button>
                 </div>
               </div>
@@ -298,7 +301,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
             {!isManager && (
               <div className="pt-4 border-t border-gray-50 mt-auto text-xs text-gray-400 text-center">
-                View Only Access
+                {t('team.viewOnly')}
               </div>
             )}
           </div>
