@@ -164,7 +164,15 @@ const App = () => {
         const userSnap = await getDoc(userRef);
 
         if (userSnap.exists()) {
-          setCurrentUser(userSnap.data() as User);
+          const userData = userSnap.data() as User;
+          setCurrentUser(userData);
+
+          // Redirect employees to Today's Tasks
+          if (userData.role === Role.EMPLOYEE) {
+            setViewMode(ViewMode.DAY);
+            setCurrentView('CALENDAR');
+            setCurrentDate(new Date());
+          }
         } else {
           const newUser: User = {
             id: firebaseUser.uid,
@@ -593,7 +601,7 @@ const App = () => {
             </div>
 
             {/* Mobile New Task Button (Icon Only) */}
-            {isManager && currentView === 'CALENDAR' && (
+            {currentView === 'CALENDAR' && (
               <button
                 onClick={() => handleCreateTaskClick()}
                 className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
@@ -698,7 +706,7 @@ const App = () => {
               </>
             )}
 
-            {isManager && currentView === 'CALENDAR' && (
+            {currentView === 'CALENDAR' && (
               <button
                 onClick={() => handleCreateTaskClick()}
                 className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"

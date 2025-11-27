@@ -41,8 +41,12 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       } else {
         setTitle('');
         setDescription('');
-        // Use initialAssigneeId if provided, otherwise default logic
-        setAssigneeId(initialAssigneeId || users.find(u => u.role === Role.EMPLOYEE)?.id || '');
+        // If current user is Employee, default to them. Otherwise use initialAssigneeId or find first employee.
+        if (currentUser.role === Role.EMPLOYEE) {
+          setAssigneeId(currentUser.id);
+        } else {
+          setAssigneeId(initialAssigneeId || users.find(u => u.role === Role.EMPLOYEE)?.id || '');
+        }
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
         setDestinations([]);
@@ -141,19 +145,21 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const isManager = currentUser.role === Role.MANAGER;
   const isViewer = currentUser.role === Role.VIEWER;
   const isAssignee = existingTask?.assigneeId === currentUser.id;
+  const isNewTask = !existingTask;
 
-  // Manager can edit everything. 
-  // Employee can edit nothing if not assigned.
-  // Viewer can edit nothing.
-  const canEditDetails = isManager && !isViewer;
+  // Allow editing if:
+  // 1. User is Manager
+  // 2. It is a new task (and user is not Viewer)
+  // 3. User is the Assignee (and user is not Viewer)
+  const canEditDetails = !isViewer && (isManager || isNewTask || isAssignee);
 
-  // Manager can always edit status (though it's automated mostly).
+  // Manager can always edit status.
   // Assigned Employee can toggle checkboxes which edits status indirectly.
-  // Viewer cannot edit status.
-  const canEditStatus = !isViewer && (isManager || isAssignee);
+  // Creator of new task can set initial status.
+  const canEditStatus = !isViewer && (isManager || isAssignee || isNewTask);
 
-  const canSave = !isViewer && (isManager || isAssignee);
-  const readOnlyMode = isViewer || (!isManager && !isAssignee);
+  const canSave = canEditDetails;
+  const readOnlyMode = !canSave;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
