@@ -65,7 +65,11 @@ const About = () => {
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Progress Tracking:</strong> Mark individual stops as completed and track route progress in real-time.</span>
+                                    <span><strong>Progress Tracking:</strong> Mark individual stops as completed with automatic timestamps.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Delivery Notes:</strong> Add specific comments and observations for each delivery destination.</span>
                                 </li>
                             </ul>
                         </div>
@@ -143,6 +147,10 @@ const About = () => {
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Visit History:</strong> View detailed history of customer visits, sorted by date or name.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span><strong>Gap Analysis:</strong> Identify customers who haven't been assigned deliveries recently.</span>
                                 </li>
                             </ul>
@@ -175,12 +183,34 @@ const About = () => {
                         </div>
                     </div>
                 </section>
-            </div>
+
+                {/* App Status */}
+                <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+                    <div className="flex items-start gap-4">
+                        <div className="p-3 bg-cyan-100 text-cyan-600 rounded-xl">
+                            <BarChart3 size={24} />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">System Health & Status</h2>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Real-time Monitoring:</strong> Check system connectivity and database status instantly.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Resource Usage:</strong> View total counts of users, tasks, and customers to monitor growth.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div >
 
             <div className="mt-12 text-center text-gray-400 text-sm">
                 <p>© 2025 All Rights Reserved</p>
             </div>
-        </div>
+        </div >
     );
 };
 

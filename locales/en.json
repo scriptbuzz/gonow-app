@@ -127,7 +127,7 @@
         },
         "calendar": {
             "title": "Task Management",
-            "desc": "The core of your operations. Click 'New Task' to create a delivery assignment. You can set a title, description, assign a driver, and set a due date. Add multiple delivery stops (customers) to a single task to create a route. Mark stops as complete as they are done."
+            "desc": "The core of your operations. Click 'New Task' to create a delivery assignment. You can set a title, description, assign a driver, and set a due date. Add multiple delivery stops (customers) to a single task to create a route. Mark stops as complete as they are done, and add specific comments for each delivery."
         },
         "team": {
             "title": "Team Management",
@@ -139,7 +139,11 @@
         },
         "reports": {
             "title": "Reporting",
-            "desc": "Gain insights into your performance. Track which customers have been visited and which haven't within a specific date range. Export these lists to CSV for further analysis or external reporting."
+            "desc": "Gain insights into your performance. Track which customers have been visited and which haven't within a specific date range. View the 'Customer Visit History' to see a detailed log of all visits, sorted by date or customer name. Export these lists to CSV for further analysis."
+        },
+        "appStatus": {
+            "title": "System Status",
+            "desc": "Monitor the health of the application. Check real-time connectivity, database status, and view usage statistics for users, tasks, and customers."
         }
     },
     "userModal": {

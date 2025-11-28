@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart } from 'lucide-react';
+import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface HelpModalProps {
@@ -37,6 +37,11 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             icon: <BarChart className="text-indigo-600" size={24} />,
             title: t('help.reports.title'),
             description: t('help.reports.desc')
+        },
+        {
+            icon: <Activity className="text-indigo-600" size={24} />,
+            title: t('help.appStatus.title'),
+            description: t('help.appStatus.desc')
         }
     ];
 
