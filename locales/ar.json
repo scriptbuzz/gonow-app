@@ -13,7 +13,9 @@
         "tasks": "المهام",
         "customers": "العملاء",
         "team": "الفريق",
-        "reports": "التقارير"
+        "reports": "التقارير",
+        "about": "حول التطبيق",
+        "appStatus": "حالة التطبيق"
     },
     "common": {
         "add": "إضافة",
@@ -178,5 +180,27 @@
         "main": "(رئيسي)",
         "editTooltip": "تعديل العميل",
         "deleteTooltip": "حذف العميل"
+    },
+    "appStatus": {
+        "title": "حالة التطبيق",
+        "subtitle": "صحة النظام والاتصال ومراقبة البنية التحتية",
+        "systemHealth": "صحة النظام",
+        "version": "إصدار التطبيق",
+        "connectivity": "الاتصال",
+        "online": "متصل",
+        "offline": "غير متصل",
+        "database": "قاعدة البيانات",
+        "connected": "متصل",
+        "resourceUsage": "استخدام الموارد",
+        "totalUsers": "إجمالي المستخدمين",
+        "totalTasks": "إجمالي المهام",
+        "totalCustomers": "إجمالي العملاء",
+        "infrastructure": "البنية التحتية والفوترة",
+        "billingNoteTitle": "الوصول إلى الفوترة",
+        "billingNoteDesc": "لأسباب أمنية، لا يمكن الوصول إلى بيانات الفوترة المباشرة من التطبيق. يرجى استخدام الروابط أدناه لعرض معلومات الاستخدام والفوترة التفصيلية في وحدة تحكم Firebase.",
+        "firebaseConsole": "وحدة تحكم Firebase",
+        "viewUsage": "عرض تفاصيل الاستخدام والحصص",
+        "billingDashboard": "فوترة Google Cloud",
+        "viewCosts": "عرض الفوترة الحالية وتوقعات التكلفة"
     }
 }

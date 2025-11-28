@@ -5,7 +5,7 @@ import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
-const COLORS = ['#22c55e', '#ef4444', '#d97706']; // Green, Red, Amber-600
+const COLORS = ['#22c55e', '#ef4444', '#f97316']; // Green, Red, Orange-500
 
 type Props = {
   categories: TaskCategory[];
@@ -104,9 +104,9 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
             <div className="text-2xl font-bold mt-2 text-red-700">{notVisited.length}</div>
           </div>
 
-          <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
-            <div className="text-sm text-amber-600">{t('reporting.noAssignments')}</div>
-            <div className="text-2xl font-bold mt-2 text-amber-700">{noAssignments.length}</div>
+          <div className="p-3 bg-orange-50 rounded-lg border border-orange-100">
+            <div className="text-sm text-orange-600">{t('reporting.noAssignments')}</div>
+            <div className="text-2xl font-bold mt-2 text-orange-700">{noAssignments.length}</div>
           </div>
         </div>
 
@@ -247,10 +247,10 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
           </section>
 
           {/* No Assignments Section */}
-          <section className="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
-            <div className="bg-amber-50/50 px-6 py-4 border-b border-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <section className="bg-white rounded-xl border border-orange-200 shadow-sm overflow-hidden">
+            <div className="bg-orange-50/50 px-6 py-4 border-b border-orange-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 rounded-lg text-amber-600">
+                <div className="p-2 bg-orange-100 rounded-lg text-orange-600">
                   <Archive size={20} />
                 </div>
                 <div>
@@ -259,7 +259,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm font-bold">
+                <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-bold">
                   {noAssignments.length}
                 </span>
                 <button

@@ -13,7 +13,9 @@
         "tasks": "Tasks",
         "customers": "Customers",
         "team": "Team",
-        "reports": "Reports"
+        "reports": "Reports",
+        "about": "About",
+        "appStatus": "App Status"
     },
     "common": {
         "add": "Add",
@@ -178,5 +180,27 @@
         "main": "(Main)",
         "editTooltip": "Edit Customer",
         "deleteTooltip": "Delete Customer"
+    },
+    "appStatus": {
+        "title": "App Status",
+        "subtitle": "System health, connectivity, and infrastructure monitoring",
+        "systemHealth": "System Health",
+        "version": "App Version",
+        "connectivity": "Connectivity",
+        "online": "Online",
+        "offline": "Offline",
+        "database": "Database",
+        "connected": "Connected",
+        "resourceUsage": "Resource Usage",
+        "totalUsers": "Total Users",
+        "totalTasks": "Total Tasks",
+        "totalCustomers": "Total Customers",
+        "infrastructure": "Infrastructure & Billing",
+        "billingNoteTitle": "Billing Access",
+        "billingNoteDesc": "For security reasons, live billing data is not directly accessible from the application. Please use the links below to view detailed usage and billing information in the Firebase Console.",
+        "firebaseConsole": "Firebase Console",
+        "viewUsage": "View usage details and quotas",
+        "billingDashboard": "Google Cloud Billing",
+        "viewCosts": "View current billing and cost forecast"
     }
 }

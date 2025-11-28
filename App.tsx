@@ -13,7 +13,9 @@ import {
   X,
   BarChart,
   Filter,
-  HelpCircle
+  HelpCircle,
+  Info,
+  Activity
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
@@ -27,6 +29,8 @@ import ConfirmationModal from './components/ConfirmationModal';
 import Auth from './components/Auth';
 import { useAuth } from './contexts/AuthContext';
 import Reporting from './components/Reporting';
+import About from './components/About';
+import AppStatus from './components/AppStatus';
 import { db } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
@@ -135,7 +139,7 @@ const INITIAL_CATEGORIES: TaskCategory[] = [
 
 
 
-type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS';
+type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS' | 'ABOUT' | 'APP_STATUS';
 
 const App = () => {
   const { t, i18n } = useTranslation();
@@ -537,6 +541,22 @@ const App = () => {
               {t('nav.reports')}
             </button>
           )}
+          <button
+            onClick={() => { setCurrentView('ABOUT'); setIsMobileMenuOpen(false); }}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+          >
+            <Info size={18} />
+            {t('nav.about')}
+          </button>
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'APP_STATUS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Activity size={18} />
+              {t('nav.appStatus')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -762,6 +782,12 @@ const App = () => {
               categories={categories}
               todos={todos}
             />
+          )}
+          {currentView === 'ABOUT' && (
+            <About />
+          )}
+          {currentView === 'APP_STATUS' && isManager && (
+            <AppStatus />
           )}
         </div>
       </main>
