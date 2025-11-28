@@ -218,6 +218,27 @@
         "firebaseConsole": "Firebase Console",
         "viewUsage": "View usage details and quotas",
         "billingDashboard": "Google Cloud Billing",
-        "viewCosts": "View current billing and cost forecast"
+        "viewCosts": "View current billing and cost forecast",
+        "reportIssue": "Report an Issue",
+        "issueDescription": "Describe the issue...",
+        "submitIssue": "Submit Issue",
+        "issueHistory": "Issue History",
+        "status": "Status",
+        "pending": "Pending",
+        "closed": "Closed",
+        "developerComment": "Developer Comment",
+        "reportedBy": "Reported By",
+        "date": "Date",
+        "closeIssue": "Close Issue",
+        "addComment": "Add Comment",
+        "ticketNumber": "Ticket #",
+        "severity": "Severity",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical",
+        "editIssue": "Edit Issue",
+        "saveChanges": "Save Changes",
+        "cancel": "Cancel"
     }
 }

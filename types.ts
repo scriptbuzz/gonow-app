@@ -63,3 +63,15 @@ export interface CalendarDay {
   isCurrentMonth: boolean;
   isToday: boolean;
 }
+
+export interface AppIssue {
+  id: string;
+  ticketNumber: string;
+  userId: string;
+  userName: string;
+  reportedAt: Date;
+  issueDescription: string;
+  severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  status: 'PENDING' | 'CLOSED';
+  developerComment?: string;
+}

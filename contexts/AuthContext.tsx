@@ -1,23 +1,50 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../services/firebase';
+import { User as FirebaseUser, onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../services/firebase';
+import { User, Role } from '../types';
 
 interface AuthContextType {
-    currentUser: User | null;
+    currentUser: FirebaseUser | null;
+    userProfile: User | null;
+    userRole: Role | undefined;
     loading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType>({ currentUser: null, loading: true });
+const AuthContext = createContext<AuthContextType>({
+    currentUser: null,
+    userProfile: null,
+    userRole: undefined,
+    loading: true
+});
 
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
+    const [userProfile, setUserProfile] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
             setCurrentUser(user);
+
+            if (user) {
+                try {
+                    const userDoc = await getDoc(doc(db, 'users', user.uid));
+                    if (userDoc.exists()) {
+                        setUserProfile(userDoc.data() as User);
+                    } else {
+                        setUserProfile(null);
+                    }
+                } catch (error) {
+                    console.error("Error fetching user profile:", error);
+                    setUserProfile(null);
+                }
+            } else {
+                setUserProfile(null);
+            }
+
             setLoading(false);
         });
 
@@ -26,6 +53,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const value = {
         currentUser,
+        userProfile,
+        userRole: userProfile?.role,
         loading
     };
 

@@ -218,6 +218,27 @@
         "firebaseConsole": "وحدة تحكم Firebase",
         "viewUsage": "عرض تفاصيل الاستخدام والحصص",
         "billingDashboard": "فوترة Google Cloud",
-        "viewCosts": "عرض الفوترة الحالية وتوقعات التكلفة"
+        "viewCosts": "عرض الفوترة الحالية وتوقعات التكلفة",
+        "reportIssue": "الإبلاغ عن مشكلة",
+        "issueDescription": "صف المشكلة...",
+        "submitIssue": "إرسال المشكلة",
+        "issueHistory": "سجل المشاكل",
+        "status": "الحالة",
+        "pending": "قيد الانتظار",
+        "closed": "مغلق",
+        "developerComment": "تعليق المطور",
+        "reportedBy": "تم الإبلاغ بواسطة",
+        "date": "التاريخ",
+        "closeIssue": "إغلاق المشكلة",
+        "addComment": "إضافة تعليق",
+        "ticketNumber": "رقم التذكرة",
+        "severity": "الأهمية",
+        "low": "منخفضة",
+        "medium": "متوسطة",
+        "high": "عالية",
+        "critical": "حرجة",
+        "editIssue": "تعديل المشكلة",
+        "saveChanges": "حفظ التغييرات",
+        "cancel": "إلغاء"
     }
 }
