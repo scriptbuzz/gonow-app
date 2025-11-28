@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare } from 'lucide-react';
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
@@ -89,8 +89,22 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   };
 
   const handleToggleDestination = (id: string) => {
+    setDestinations(destinations.map(d => {
+      if (d.id === id) {
+        const newIsCompleted = !d.isCompleted;
+        return {
+          ...d,
+          isCompleted: newIsCompleted,
+          completedAt: newIsCompleted ? new Date() : undefined
+        };
+      }
+      return d;
+    }));
+  };
+
+  const handleDestinationCommentChange = (id: string, comment: string) => {
     setDestinations(destinations.map(d =>
-      d.id === id ? { ...d, isCompleted: !d.isCompleted } : d
+      d.id === id ? { ...d, comments: comment } : d
     ));
   };
 
@@ -256,12 +270,31 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                         {customer && (
                           <div className={`w-2 h-2 rounded-full bg-${customer.color}-500 shrink-0`} />
                         )}
+                        {dest.isCompleted && dest.completedAt && (
+                          <span className="text-[10px] text-gray-400 ml-auto">
+                            {format(dest.completedAt, 'MMM d, HH:mm')}
+                          </span>
+                        )}
                       </div>
                       {customer?.address && (
                         <div className={`text-xs text-gray-500 flex items-center gap-1 mt-0.5 ${dest.isCompleted ? 'line-through opacity-75' : ''}`}>
                           <MapPin size={10} /> {customer.address}
                         </div>
                       )}
+
+                      {/* Comment Input */}
+                      <div className="mt-2 relative">
+                        <MessageSquare size={12} className="absolute left-2 top-2 text-gray-400" />
+                        <input
+                          type="text"
+                          value={dest.comments || ''}
+                          onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
+                          placeholder={t('tasks.commentPlaceholder')}
+                          disabled={!canEditStatus}
+                          className="w-full pl-7 pr-3 py-1.5 text-xs rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors placeholder-gray-400"
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </div>
                     </div>
 
                     {canEditDetails && (

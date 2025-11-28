@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { startOfDay, endOfDay, isBefore, isAfter } from 'date-fns';
+import { startOfDay, endOfDay, isBefore, isAfter, format, addDays } from 'date-fns';
 import { TaskCategory, Todo } from '../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
-const COLORS = ['#22c55e', '#ef4444', '#f97316']; // Green, Red, Orange-500
+const COLORS = ['#22c55e', '#ef4444', '#eab308']; // Green, Red, Yellow-500
 
 type Props = {
   categories: TaskCategory[];
@@ -14,8 +14,8 @@ type Props = {
 
 const Reporting: React.FC<Props> = ({ categories, todos }) => {
   const { t } = useTranslation();
-  const [startDate, setStartDate] = useState<string>('');
-  const [endDate, setEndDate] = useState<string>('');
+  const [startDate, setStartDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
+  const [endDate, setEndDate] = useState<string>(format(addDays(new Date(), 6), 'yyyy-MM-dd'));
 
   const start = startDate ? startOfDay(new Date(startDate)) : null;
   const end = endDate ? endOfDay(new Date(endDate)) : null;
@@ -104,9 +104,9 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
             <div className="text-2xl font-bold mt-2 text-red-700">{notVisited.length}</div>
           </div>
 
-          <div className="p-3 bg-orange-50 rounded-lg border border-orange-100">
-            <div className="text-sm text-orange-600">{t('reporting.noAssignments')}</div>
-            <div className="text-2xl font-bold mt-2 text-orange-700">{noAssignments.length}</div>
+          <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-100">
+            <div className="text-sm text-yellow-600">{t('reporting.noAssignments')}</div>
+            <div className="text-2xl font-bold mt-2 text-yellow-700">{noAssignments.length}</div>
           </div>
         </div>
 
@@ -247,10 +247,10 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
           </section>
 
           {/* No Assignments Section */}
-          <section className="bg-white rounded-xl border border-orange-200 shadow-sm overflow-hidden">
-            <div className="bg-orange-50/50 px-6 py-4 border-b border-orange-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <section className="bg-white rounded-xl border border-yellow-200 shadow-sm overflow-hidden">
+            <div className="bg-yellow-50/50 px-6 py-4 border-b border-yellow-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-orange-100 rounded-lg text-orange-600">
+                <div className="p-2 bg-yellow-100 rounded-lg text-yellow-600">
                   <Archive size={20} />
                 </div>
                 <div>
@@ -259,7 +259,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-bold">
+                <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
                   {noAssignments.length}
                 </span>
                 <button

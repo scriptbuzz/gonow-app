@@ -218,7 +218,11 @@ const App = () => {
         fetchedTodos.push({
           ...data,
           dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
+          destinations: data.destinations?.map((d: any) => ({
+            ...d,
+            completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
+          })) || []
         } as Todo);
       });
       setTodos(fetchedTodos);
@@ -332,21 +336,33 @@ const App = () => {
   // --- Task CRUD ---
   const handleSaveTask = async (taskData: Omit<Todo, 'id' | 'createdAt'> | Todo) => {
     try {
+      // Sanitize destinations to remove undefined values
+      const sanitizedDestinations = taskData.destinations.map(d => ({
+        ...d,
+        comments: d.comments || null,
+        completedAt: d.completedAt || null
+      }));
+
+      const sanitizedTaskData = {
+        ...taskData,
+        destinations: sanitizedDestinations
+      };
+
       if ('id' in taskData) {
         // Update existing task
         const taskRef = doc(db, 'todos', taskData.id);
         await setDoc(taskRef, {
-          ...taskData,
+          ...sanitizedTaskData,
           dueDate: taskData.dueDate, // Firestore handles Date objects
         }, { merge: true });
       } else {
         // Create new task with auto-generated ID
         const newTaskId = doc(collection(db, 'todos')).id;
         const newTask: Todo = {
-          ...taskData,
+          ...sanitizedTaskData,
           id: newTaskId,
           createdAt: new Date()
-        };
+        } as Todo;
 
         await setDoc(doc(db, 'todos', newTaskId), newTask);
       }
@@ -614,7 +630,11 @@ const App = () => {
                   viewMode === ViewMode.DAY
                     ? format(currentDate, 'MMM d', { locale: dateLocale })
                     : format(currentDate, 'MMMM yyyy', { locale: dateLocale })
-                ) : currentView === 'TEAM' ? t('nav.team') : currentView === 'CATEGORIES' ? t('nav.customers') : t('nav.reports')}
+                ) : currentView === 'TEAM' ? t('nav.team')
+                  : currentView === 'CATEGORIES' ? t('nav.customers')
+                    : currentView === 'ABOUT' ? t('nav.about')
+                      : currentView === 'APP_STATUS' ? t('nav.appStatus')
+                        : t('nav.reports')}
               </h1>
             </div>
 

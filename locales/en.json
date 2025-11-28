@@ -48,7 +48,8 @@
         "update": "Update Task",
         "create": "Create Task",
         "deleteConfirm": "Are you sure you want to delete this task?",
-        "removeStopConfirm": "Remove this stop from the delivery route?"
+        "removeStopConfirm": "Remove this stop from the delivery route?",
+        "commentPlaceholder": "Add delivery notes..."
     },
     "view": {
         "today": "Today",

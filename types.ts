@@ -43,6 +43,8 @@ export interface DeliveryDestination {
   id: string;
   customerId: string; // Reference to TaskCategory
   isCompleted: boolean;
+  comments?: string;
+  completedAt?: Date;
 }
 
 export interface Todo {
