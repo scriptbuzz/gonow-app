@@ -98,7 +98,9 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
                 <div className="p-8">
                     <div className="text-center mb-8">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                        <img src="/logo.png" alt="GoNow Logo" className="w-16 h-16 mx-auto mb-2 object-contain" />
+                        <h1 className="text-xl font-bold text-indigo-600 mb-6">GoNow Planner</h1>
+                        <h2 className="text-2xl font-bold text-gray-900 mb-2">
                             Welcome Back
                         </h2>
                         <p className="text-gray-500">

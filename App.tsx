@@ -499,7 +499,7 @@ const App = () => {
     <div className="flex flex-col h-full">
       <div className="p-6 border-b border-gray-100 flex justify-between items-center">
         <div className="flex items-center gap-3 text-indigo-600 font-bold text-xl">
-          <LayoutDashboard />
+          <img src="/logo.png" alt="GoNow Logo" className="w-8 h-8 object-contain" />
           <div className="flex flex-col">
             <span>{t('appTitle')}</span>
             <span className="text-[10px] text-gray-400 font-normal">v{version}</span>
@@ -557,13 +557,6 @@ const App = () => {
               {t('nav.reports')}
             </button>
           )}
-          <button
-            onClick={() => { setCurrentView('ABOUT'); setIsMobileMenuOpen(false); }}
-            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-          >
-            <Info size={18} />
-            {t('nav.about')}
-          </button>
           {isManager && (
             <button
               onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
@@ -573,6 +566,13 @@ const App = () => {
               {t('nav.appStatus')}
             </button>
           )}
+          <button
+            onClick={() => { setCurrentView('ABOUT'); setIsMobileMenuOpen(false); }}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+          >
+            <Info size={18} />
+            {t('nav.about')}
+          </button>
         </div>
       </div>
 
@@ -585,7 +585,7 @@ const App = () => {
           <span>{t('login.signOut')}</span>
         </button>
       </div>
-    </div>
+    </div >
   );
 
   // --- Login Guard ---

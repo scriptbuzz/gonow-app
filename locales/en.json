@@ -104,7 +104,19 @@
         "chartTitle": "Visit Status Distribution",
         "noVisited": "No visited customers in range.",
         "noNotVisited": "No not-visited customers in range.",
-        "allAssigned": "All customers have assignments in the selected range."
+        "allAssigned": "All customers have assignments in the selected range.",
+        "visitHistoryTitle": "Customer Visit History",
+        "lastVisit": "Last Visit",
+        "neverVisited": "Never Visited",
+        "sortBy": "Sort By",
+        "groupBy": "Group By",
+        "name": "Name",
+        "date": "Date",
+        "region": "Region",
+        "city": "City",
+        "none": "None",
+        "ascending": "Ascending",
+        "descending": "Descending"
     },
     "help": {
         "title": "Help & Features",
