@@ -11,13 +11,15 @@ import {
   isSameDay,
   startOfDay
 } from 'date-fns';
-import { Todo, Status, ViewMode, TaskCategory } from '../types';
+import { Todo, Status, ViewMode, TaskCategory, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed } from 'lucide-react';
+import { getInitials } from '../utils';
 
 interface CalendarViewProps {
   currentDate: Date;
   todos: Todo[];
   categories: TaskCategory[];
+  users: User[];
   viewMode: ViewMode;
   onTaskClick: (task: Todo) => void;
 }
@@ -36,7 +38,7 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
   }
 };
 
-const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categories, viewMode, onTaskClick }) => {
+const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categories, users, viewMode, onTaskClick }) => {
 
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
@@ -66,6 +68,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
     if (!todo.destinations || todo.destinations.length === 0) return null;
     const firstDest = todo.destinations[0];
     return categories.find(c => c.id === firstDest.customerId);
+  };
+
+  const getAssignee = (assigneeId: string) => {
+    return users.find(u => u.id === assigneeId);
   };
 
   // --- Renderers ---
@@ -100,6 +106,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
                   const catColor = primaryCustomer?.color;
+                  const assignee = getAssignee(todo.assigneeId);
 
                   return (
                     <button
@@ -111,7 +118,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                         <div className={`absolute start-0 top-0 bottom-0 w-1 bg-${catColor}-500`} />
                       )}
                       <span className={`shrink-0 ${catColor ? 'ps-1' : ''}`}><StatusIcon status={todo.status} size={10} /></span>
-                      <span className="truncate font-medium">{todo.title}</span>
+                      <span className="truncate font-medium flex-1">{todo.title}</span>
+                      {assignee && (
+                        <div className="shrink-0 w-4 h-4 rounded-full bg-indigo-200 text-indigo-800 flex items-center justify-center text-[8px] font-bold border border-white" title={assignee.name}>
+                          {getInitials(assignee.name)}
+                        </div>
+                      )}
                     </button>
                   );
                 })}
@@ -146,6 +158,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
                   const catColor = primaryCustomer?.color;
+                  const assignee = getAssignee(todo.assigneeId);
 
                   return (
                     <div
@@ -160,6 +173,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                         <div className={`p-1 rounded-md ${getStatusColor(todo.status)}`}>
                           <StatusIcon status={todo.status} size={12} />
                         </div>
+                        {assignee && (
+                          <div className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded-full border border-gray-100">
+                            <div className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[8px] font-bold">
+                              {getInitials(assignee.name)}
+                            </div>
+                            <span className="text-[10px] text-gray-600 truncate max-w-[60px]">{assignee.name.split(' ')[0]}</span>
+                          </div>
+                        )}
                       </div>
                       <h4 className="text-sm font-semibold text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
                       <p className="text-xs text-gray-500 line-clamp-2">{todo.description}</p>
@@ -202,6 +223,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
             dayTodos.map(todo => {
               const primaryCustomer = getPrimaryCustomer(todo);
               const catColor = primaryCustomer?.color;
+              const assignee = getAssignee(todo.assigneeId);
 
               return (
                 <div
@@ -227,6 +249,19 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                     </div>
                     <p className="text-sm text-gray-500 mt-1 line-clamp-2">{todo.description}</p>
                   </div>
+
+                  {assignee && (
+                    <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold">
+                        {getInitials(assignee.name)}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-medium text-gray-700">{assignee.name}</span>
+                        <span className="text-[10px] text-gray-400 leading-none">{assignee.role}</span>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="hidden md:block text-xs font-medium text-gray-400 bg-gray-100 px-2 py-1 rounded shrink-0">
                     {format(todo.dueDate, 'MMM d')}
                   </div>

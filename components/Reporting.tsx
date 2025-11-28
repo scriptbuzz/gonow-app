@@ -5,7 +5,7 @@ import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
-const COLORS = ['#22c55e', '#ef4444', '#f59e0b']; // Green, Red, Amber
+const COLORS = ['#22c55e', '#ef4444', '#d97706']; // Green, Red, Amber-600
 
 type Props = {
   categories: TaskCategory[];

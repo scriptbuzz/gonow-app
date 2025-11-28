@@ -170,12 +170,10 @@ const App = () => {
           const userData = userSnap.data() as User;
           setCurrentUser(userData);
 
-          // Redirect employees to Today's Tasks
-          if (userData.role === Role.EMPLOYEE) {
-            setViewMode(ViewMode.DAY);
-            setCurrentView('CALENDAR');
-            setCurrentDate(new Date());
-          }
+          // Redirect all users to Today's Tasks
+          setViewMode(ViewMode.DAY);
+          setCurrentView('CALENDAR');
+          setCurrentDate(new Date());
         } else {
           const newUser: User = {
             id: firebaseUser.uid,
@@ -299,12 +297,8 @@ const App = () => {
     // Reset date to today
     setCurrentDate(new Date());
 
-    // If Employee, default to DAY view for focus. Managers default to MONTH.
-    if (user.role === Role.EMPLOYEE) {
-      setViewMode(ViewMode.DAY);
-    } else {
-      setViewMode(ViewMode.MONTH);
-    }
+    // Default to DAY view for all users
+    setViewMode(ViewMode.DAY);
   };
 
   const handleLogout = async () => {
@@ -615,29 +609,29 @@ const App = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
+          <div className="flex items-center gap-1 md:gap-4 w-full md:w-auto justify-between md:justify-end">
             <button
               onClick={() => setIsHelpOpen(true)}
-              className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+              className="p-1.5 md:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
               title={t('help.title')}
             >
-              <HelpCircle size={20} />
+              <HelpCircle size={18} className="md:w-5 md:h-5" />
             </button>
             <LanguageSwitcher />
             {currentView === 'CALENDAR' && (
               <>
-                <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
-                  <button onClick={handlePrev} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={16} /></button>
-                  <button onClick={() => setCurrentDate(new Date())} className="text-xs font-medium px-2 text-gray-600 hover:text-indigo-600">{t('view.today')}</button>
-                  <button onClick={handleNext} className="p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={16} /></button>
+                <div className="flex items-center gap-0.5 md:gap-1 bg-gray-100 rounded-lg p-0.5 md:p-1">
+                  <button onClick={handlePrev} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={14} className="md:w-4 md:h-4" /></button>
+                  <button onClick={() => setCurrentDate(new Date())} className="text-[10px] md:text-xs font-medium px-1.5 md:px-2 text-gray-600 hover:text-indigo-600">{t('view.today')}</button>
+                  <button onClick={handleNext} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={14} className="md:w-4 md:h-4" /></button>
                 </div>
 
-                <div className="flex bg-gray-100 p-1 rounded-lg overflow-x-auto">
+                <div className="flex bg-gray-100 p-0.5 md:p-1 rounded-lg overflow-x-auto">
                   {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
                     <button
                       key={mode}
                       onClick={() => setViewMode(mode)}
-                      className={`px-2 md:px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                      className={`px-1.5 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                         }`}
                     >
                       {t(`view.${mode.toLowerCase()}`)}
@@ -736,6 +730,7 @@ const App = () => {
               currentDate={currentDate}
               todos={visibleTodos}
               categories={categories}
+              users={users}
               viewMode={viewMode}
               onTaskClick={handleTaskClick}
             />
