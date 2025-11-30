@@ -26,7 +26,7 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
     },
     {
       id: 'customer-history',
-      title: t('reporting.customerHistoryTitle', 'Customer Delivery History'),
+      title: t('reporting.customerHistoryTitle', 'Customer Last Delivery History'),
       description: t('reporting.customerHistoryDesc', 'Track the last delivery date for each customer with sorting and grouping options.'),
       icon: History,
       color: 'bg-purple-50 text-purple-600',
