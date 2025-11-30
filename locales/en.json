@@ -140,24 +140,24 @@
             "desc": "Your central hub for managing daily operations. Use the Month, Week, and Day views to visualize workload. The 'Today' button quickly returns you to the current date. Use the arrow keys to navigate through time."
         },
         "calendar": {
-            "title": "Task Management",
-            "desc": "The core of your operations. Click 'New Task' to create a delivery assignment. You can set a title, description, assign a driver, and set a due date. Add multiple delivery stops (customers) to a single task to create a route. Mark stops as complete as they are done, and add specific comments for each delivery."
+            "title": "Delivery Tasks",
+            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers (auto-assigned to creator), and track progress. Use the 'Manage Delivery' page to quickly select multiple customers and create a route instantly."
         },
         "team": {
             "title": "Team Management",
             "desc": "Manage your workforce. Add new members and assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only). You can also view contact details and track task assignments per user."
         },
         "customers": {
-            "title": "Customer Database",
-            "desc": "Your address book. Store customer details including location, contact person, and phone numbers. These customers can be quickly added as stops in your delivery tasks. Use the map link to view their location."
+            "title": "Manage Delivery & Customers",
+            "desc": "Your central customer database. Store details, locations, and contacts. Use the new Search and Sort features to find customers quickly. Select multiple customers to generate delivery routes in seconds."
         },
         "reports": {
-            "title": "Reporting",
-            "desc": "Gain insights into your performance. Track which customers have been visited and which haven't within a specific date range. View the 'Customer Visit History' to see a detailed log of all visits, sorted by date or customer name. Export these lists to CSV for further analysis."
+            "title": "Analytics & Reporting",
+            "desc": "Gain insights into performance. Track 'Delivery Status' (Delivered vs. Not Delivered), monitor 'Employee Delivery Performance', and view detailed 'Customer Visit History'. Export data to CSV for further analysis."
         },
         "appStatus": {
-            "title": "System Status",
-            "desc": "Monitor the health of the application. Check real-time connectivity, database status, and view usage statistics for users, tasks, and customers."
+            "title": "System Health & Support",
+            "desc": "Monitor application health, connectivity, and resource usage. Use the 'Report Issues' feature to submit bugs or feedback directly to the development team."
         }
     },
     "userModal": {

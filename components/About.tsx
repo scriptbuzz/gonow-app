@@ -53,11 +53,11 @@ const About = () => {
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Route Optimization:</strong> Create multi-stop delivery routes efficiently.</span>
+                                    <span><strong>Delivery Tasks:</strong> Create and manage detailed delivery tasks with auto-assignment to creators.</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Customer Integration:</strong> Select destinations directly from your customer database.</span>
+                                    <span><strong>Quick Route Creation:</strong> Select multiple customers from the 'Manage Delivery' list to instantly create a route.</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
@@ -83,11 +83,15 @@ const About = () => {
                             <Users size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Customer Database</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">Manage Delivery & Customers</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span><strong>Centralized Profiles:</strong> Store complete details including location, contact persons, and phone numbers.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Search & Sort:</strong> Quickly find customers by name, phone, or region, and sort by newest or name.</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
@@ -139,7 +143,11 @@ const About = () => {
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Performance Insights:</strong> Track visited vs. unvisited customers.</span>
+                                    <span><strong>Delivery Status:</strong> Track delivered vs. not delivered customers with 'Delivery Status Report'.</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span><strong>Employee Performance:</strong> Monitor team efficiency with the 'Employee Delivery Performance' report.</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
@@ -148,10 +156,6 @@ const About = () => {
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span><strong>Visit History:</strong> View detailed history of customer visits, sorted by date or name.</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Gap Analysis:</strong> Identify customers who haven't been assigned deliveries recently.</span>
                                 </li>
                             </ul>
                         </div>
@@ -191,15 +195,15 @@ const About = () => {
                             <BarChart3 size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">System Health & Status</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">System Health & Support</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Real-time Monitoring:</strong> Check system connectivity and database status instantly.</span>
+                                    <span><strong>App Health:</strong> Monitor system connectivity, database status, and resource usage.</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Resource Usage:</strong> View total counts of users, tasks, and customers to monitor growth.</span>
+                                    <span><strong>Report Issues:</strong> Submit bug reports or feature requests directly to the development team.</span>
                                 </li>
                             </ul>
                         </div>
