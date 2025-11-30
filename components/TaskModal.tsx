@@ -16,9 +16,10 @@ interface TaskModalProps {
   currentUser: User;
   existingTask?: Todo | null;
   initialAssigneeId?: string | null;
+  initialDestinations?: DeliveryDestination[];
 }
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId, initialDestinations }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -49,11 +50,11 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         }
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
-        setDestinations([]);
+        setDestinations(initialDestinations || []);
       }
       setSelectedCustomerToAdd('');
     }
-  }, [isOpen, existingTask, users, initialAssigneeId]);
+  }, [isOpen, existingTask, users, initialAssigneeId, initialDestinations]);
 
   // Auto-update status based on destinations completion
   useEffect(() => {

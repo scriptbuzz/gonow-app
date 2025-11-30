@@ -173,6 +173,7 @@
     "customerManagement": {
         "title": "Customers",
         "subtitle": "Manage customer list, addresses, and contact details",
+        "featureInfo": "Tip: Select multiple customers from the list below to quickly create a delivery route.",
         "addNew": "Add New Customer",
         "addBtn": "Add Customer",
         "editing": "Editing Customer",
@@ -201,7 +202,9 @@
         "contactNumbers": "Contact Numbers",
         "main": "(Main)",
         "editTooltip": "Edit Customer",
-        "deleteTooltip": "Delete Customer"
+        "deleteTooltip": "Delete Customer",
+        "selected": "selected",
+        "createTask": "Create Task"
     },
     "appStatus": {
         "title": "App Status",

@@ -173,6 +173,7 @@
     "customerManagement": {
         "title": "العملاء",
         "subtitle": "إدارة قائمة العملاء والعناوين وتفاصيل الاتصال",
+        "featureInfo": "تلميح: قم بتحديد عدة عملاء من القائمة أدناه لإنشاء مسار توصيل بسرعة.",
         "addNew": "إضافة عميل جديد",
         "addBtn": "إضافة عميل",
         "editing": "تعديل العميل",
@@ -201,7 +202,9 @@
         "contactNumbers": "أرقام الاتصال",
         "main": "(رئيسي)",
         "editTooltip": "تعديل العميل",
-        "deleteTooltip": "حذف العميل"
+        "deleteTooltip": "حذف العميل",
+        "selected": "محدد",
+        "createTask": "إنشاء مهمة"
     },
     "appStatus": {
         "title": "حالة التطبيق",

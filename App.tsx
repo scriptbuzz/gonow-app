@@ -245,6 +245,7 @@ const App = () => {
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
   const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
+  const [initialDestinations, setInitialDestinations] = useState<DeliveryDestination[]>([]);
 
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -266,8 +267,21 @@ const App = () => {
   const handleCreateTaskClick = (assigneeId?: string) => {
     setSelectedTask(null);
     setInitialAssigneeId(assigneeId || null);
+    setInitialDestinations([]);
     setIsTaskModalOpen(true);
     setIsMobileMenuOpen(false);
+  };
+
+  const handleCreateTaskFromCustomers = (customerIds: string[]) => {
+    const destinations: DeliveryDestination[] = customerIds.map(id => ({
+      id: Math.random().toString(36).substr(2, 9),
+      customerId: id,
+      isCompleted: false
+    }));
+    setInitialDestinations(destinations);
+    setInitialAssigneeId(null);
+    setSelectedTask(null);
+    setIsTaskModalOpen(true);
   };
 
   // Filter todos based on user role, status and optional date range
@@ -795,6 +809,7 @@ const App = () => {
               onAdd={handleAddCategory}
               onUpdate={handleUpdateCategory}
               onDelete={handleDeleteCategory}
+              onCreateTask={handleCreateTaskFromCustomers}
             />
           )}
           {currentView === 'REPORTS' && (
@@ -823,6 +838,7 @@ const App = () => {
         currentUser={currentUser}
         existingTask={selectedTask}
         initialAssigneeId={initialAssigneeId}
+        initialDestinations={initialDestinations}
       />
 
       <UserModal
@@ -836,8 +852,8 @@ const App = () => {
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDeleteUser}
-        title="Delete Team Member"
-        message={`Are you sure you want to remove ${userToDelete ? formatName(userToDelete.name) : ''}? They will no longer be able to log in. Assigned tasks will remain but may need reassignment.`}
+        title={t('users.deleteTitle')}
+        message={t('users.deleteMessage', { name: userToDelete?.name })}
         confirmLabel="Delete User"
         isDanger={true}
       />
