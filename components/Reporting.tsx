@@ -19,15 +19,15 @@ const Reporting: React.FC<Props> = ({ categories, todos }) => {
   const reports = [
     {
       id: 'visit-status',
-      title: t('reporting.visitStatusTitle', 'Visit Status Report'),
-      description: t('reporting.visitStatusDesc', 'View visit status cards, charts, and detailed lists of visited/not visited customers.'),
+      title: t('reporting.visitStatusTitle', 'Delivery Status Report'),
+      description: t('reporting.visitStatusDesc', 'View delivery status cards, charts, and detailed lists of delivered/not delivered customers.'),
       icon: LayoutDashboard,
       color: 'bg-blue-50 text-blue-600',
     },
     {
       id: 'customer-history',
-      title: t('reporting.customerHistoryTitle', 'Customer Visit History'),
-      description: t('reporting.customerHistoryDesc', 'Track the last visit date for each customer with sorting and grouping options.'),
+      title: t('reporting.customerHistoryTitle', 'Customer Delivery History'),
+      description: t('reporting.customerHistoryDesc', 'Track the last delivery date for each customer with sorting and grouping options.'),
       icon: History,
       color: 'bg-purple-50 text-purple-600',
     },

@@ -159,7 +159,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos }) => {
                 {visited.length}
               </span>
               <button
-                onClick={() => downloadCSV('visited-customers.csv', visited)}
+                onClick={() => downloadCSV('delivered-customers.csv', visited)}
                 className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
               >
                 {t('reporting.exportCSV')}
@@ -210,7 +210,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos }) => {
                 {notVisited.length}
               </span>
               <button
-                onClick={() => downloadCSV('not-visited-customers.csv', notVisited)}
+                onClick={() => downloadCSV('not-delivered-customers.csv', notVisited)}
                 className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
               >
                 {t('reporting.exportCSV')}
