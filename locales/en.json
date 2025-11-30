@@ -10,8 +10,8 @@
     "nav": {
         "dashboard": "Dashboard",
         "calendar": "Delivery Calendar",
-        "tasks": "Tasks",
-        "customers": "Customers",
+        "tasks": "Delivery Tasks",
+        "customers": "Manage Delivery",
         "team": "Team",
         "reports": "Reports",
         "about": "About",
@@ -27,11 +27,11 @@
         "loading": "Loading..."
     },
     "tasks": {
-        "newTask": "New Task",
-        "createNew": "Create New Task",
-        "editTask": "Edit Task",
+        "newTask": "New Delivery Task",
+        "createNew": "Create New Delivery Task",
+        "editTask": "Edit Delivery Task",
         "readOnly": "Read Only",
-        "title": "Task Title",
+        "title": "Delivery Task Title",
         "titlePlaceholder": "e.g., Morning Delivery Run",
         "description": "Description",
         "descriptionPlaceholder": "General instructions for this delivery run...",
@@ -43,11 +43,11 @@
         "noCustomers": "No customers in route yet",
         "assignee": "Assignee",
         "dueDate": "Due Date",
-        "status": "Task Status",
+        "status": "Delivery Task Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",
-        "update": "Update Task",
-        "create": "Create Task",
-        "deleteConfirm": "Are you sure you want to delete this task?",
+        "update": "Update Delivery Task",
+        "create": "Create Delivery Task",
+        "deleteConfirm": "Are you sure you want to delete this delivery task?",
         "removeStopConfirm": "Remove this stop from the delivery route?",
         "commentPlaceholder": "Add delivery notes..."
     },
@@ -61,8 +61,8 @@
         "title": "Team Members",
         "subtitle": "Manage your team access and roles",
         "addMember": "Add Member",
-        "viewTasks": "View Tasks",
-        "tasksFound": "tasks found",
+        "viewTasks": "View Delivery Tasks",
+        "tasksFound": "delivery tasks found",
         "viewOnly": "View Only Access",
         "current": "Current",
         "manager": "Manager",
@@ -84,7 +84,7 @@
         "dueToday": "Due Today",
         "dueThisWeek": "Due This Week",
         "overdue": "Overdue",
-        "noTasks": "No tasks found matching your filters."
+        "noTasks": "No delivery tasks found matching your filters."
     },
     "reporting": {
         "title": "Reporting",
@@ -171,8 +171,8 @@
         "saveChanges": "Save Changes"
     },
     "customerManagement": {
-        "title": "Customers",
-        "subtitle": "Manage customer list, addresses, and contact details",
+        "title": "Manage Delivery",
+        "subtitle": "Select multiple customers from the list below to quickly create a delivery route.",
         "featureInfo": "Tip: Select multiple customers from the list below to quickly create a delivery route.",
         "addNew": "Add New Customer",
         "addBtn": "Add Customer",
@@ -204,7 +204,15 @@
         "editTooltip": "Edit Customer",
         "deleteTooltip": "Delete Customer",
         "selected": "selected",
-        "createTask": "Create Task"
+        "createTask": "Create Delivery Task",
+        "searchPlaceholder": "Search customers...",
+        "sort": {
+            "label": "Sort by",
+            "nameAsc": "Name (A-Z)",
+            "nameDesc": "Name (Z-A)",
+            "newest": "Newest First",
+            "oldest": "Oldest First"
+        }
     },
     "appStatus": {
         "title": "App Status",
@@ -218,7 +226,7 @@
         "connected": "Connected",
         "resourceUsage": "Resource Usage",
         "totalUsers": "Total Users",
-        "totalTasks": "Total Tasks",
+        "totalTasks": "Total Delivery Tasks",
         "totalCustomers": "Total Customers",
         "infrastructure": "Infrastructure & Billing",
         "billingNoteTitle": "Billing Access",

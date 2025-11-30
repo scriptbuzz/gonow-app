@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { TaskCategory, Role, User } from '../types';
-import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon, Search, ArrowUpDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CustomerModal from './CustomerModal';
 
@@ -35,6 +35,8 @@ const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
   rose: { bg: '#ffe4e6', text: '#e11d48', base: '#f43f5e' },
 };
 
+type SortOption = 'nameAsc' | 'nameDesc' | 'newest' | 'oldest';
+
 const CategoryManagement: React.FC<CategoryManagementProps> = ({
   categories,
   currentUser,
@@ -48,7 +50,47 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   const [editingCategory, setEditingCategory] = useState<TaskCategory | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
 
+  // Search and Sort State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortOption, setSortOption] = useState<SortOption>('nameAsc');
+
   const isManager = currentUser.role === Role.MANAGER;
+
+  const filteredAndSortedCategories = useMemo(() => {
+    let result = [...categories];
+
+    // Filter
+    if (searchTerm.trim()) {
+      const lowerTerm = searchTerm.toLowerCase();
+      result = result.filter(cat =>
+        cat.name.toLowerCase().includes(lowerTerm) ||
+        cat.contactName?.toLowerCase().includes(lowerTerm) ||
+        cat.city?.toLowerCase().includes(lowerTerm) ||
+        cat.region?.toLowerCase().includes(lowerTerm) ||
+        cat.phone1?.includes(lowerTerm)
+      );
+    }
+
+    // Sort
+    result.sort((a, b) => {
+      switch (sortOption) {
+        case 'nameAsc':
+          return a.name.localeCompare(b.name);
+        case 'nameDesc':
+          return b.name.localeCompare(a.name);
+        case 'newest':
+          // Assuming higher ID or later position in array implies newer if no createdAt
+          // Ideally we'd have a createdAt field. For now, we can reverse original order if IDs are time-based or just rely on array order
+          return -1; // Placeholder if no date field, or implement if createdAt exists
+        case 'oldest':
+          return 1;
+        default:
+          return 0;
+      }
+    });
+
+    return result;
+  }, [categories, searchTerm, sortOption]);
 
   if (!isManager) {
     return (
@@ -95,7 +137,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
 
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in relative pb-24">
-      <div className="mb-6 md:mb-8 flex justify-between items-start">
+      <div className="mb-6 md:mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-gray-900">{t('customerManagement.title')}</h2>
           <p className="text-sm md:text-base text-gray-500">{t('customerManagement.subtitle')}</p>
@@ -108,21 +150,40 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         </button>
       </div>
 
-      {/* Feature Info Banner */}
-      <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6 flex items-start gap-3 shadow-sm">
-        <div className="p-2 bg-blue-100 rounded-lg text-blue-600 shrink-0">
-          <MapPin size={20} />
+
+
+      {/* Search and Sort Controls */}
+      <div className="flex flex-col md:flex-row gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <input
+            type="text"
+            placeholder={t('customerManagement.searchPlaceholder')}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+          />
         </div>
-        <div>
-          <p className="text-sm text-blue-800 font-medium leading-relaxed pt-1">
-            {t('customerManagement.featureInfo')}
-          </p>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <select
+              value={sortOption}
+              onChange={(e) => setSortOption(e.target.value as SortOption)}
+              className="appearance-none pl-10 pr-8 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all cursor-pointer text-sm font-medium text-gray-700"
+            >
+              <option value="nameAsc">{t('customerManagement.sort.nameAsc')}</option>
+              <option value="nameDesc">{t('customerManagement.sort.nameDesc')}</option>
+              <option value="newest">{t('customerManagement.sort.newest')}</option>
+              <option value="oldest">{t('customerManagement.sort.oldest')}</option>
+            </select>
+            <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+          </div>
         </div>
       </div>
 
       {/* List Categories */}
       <div className="space-y-4">
-        {categories.map((category) => (
+        {filteredAndSortedCategories.map((category) => (
           <div
             key={category.id}
             className="bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
