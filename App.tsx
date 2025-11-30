@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  LayoutDashboard,
+
   Calendar as CalendarIcon,
   Plus,
   ChevronLeft,
@@ -42,100 +42,7 @@ import { version } from './package.json';
 
 
 
-const INITIAL_CATEGORIES: TaskCategory[] = [
-  {
-    id: 'c1',
-    name: 'Miles',
-    address: 'Mecca Street',
-    city: 'Amman',
-    region: 'West Amman',
-    contactName: 'Fadi Jaber',
-    phone1: '+96265510001',
-    phone2: '+962795551001',
-    geoLocation: 'https://maps.google.com/?q=31.9632,35.9304',
-    color: 'blue'
-  },
-  {
-    id: 'c2',
-    name: 'Rex Bakery',
-    address: 'Rainbow Street',
-    city: 'Amman',
-    region: 'Jabal Amman',
-    contactName: 'Mahmoud Abbas',
-    phone1: '+96264620002',
-    geoLocation: 'https://maps.google.com/?q=31.9500,35.9333',
-    color: 'orange'
-  },
-  {
-    id: 'c3',
-    name: 'Safeway',
-    address: '7th Circle',
-    city: 'Amman',
-    region: 'Seventh Circle',
-    contactName: 'Rania Obeidat',
-    phone1: '+96265850003',
-    phone2: '+962775552003',
-    geoLocation: 'https://maps.google.com/?q=31.9550,35.8950',
-    color: 'red'
-  },
-  {
-    id: 'c4',
-    name: 'Qabalan Bakery',
-    address: 'Madina Munawara St',
-    city: 'Amman',
-    region: 'Tla Al Ali',
-    contactName: 'Khaled Qabalan',
-    phone1: '+96265660004',
-    geoLocation: 'https://maps.google.com/?q=31.9800,35.8900',
-    color: 'amber'
-  },
-  {
-    id: 'c5',
-    name: 'Mukhtar Supermarket',
-    address: 'Sport City Circle',
-    city: 'Amman',
-    region: 'Sport City',
-    contactName: 'Samir Khalil',
-    phone1: '+96265150005',
-    geoLocation: 'https://maps.google.com/?q=31.9900,35.9100',
-    color: 'green'
-  },
-  {
-    id: 'c6',
-    name: 'Yassir Supermarket',
-    address: 'Gardens Street',
-    city: 'Amman',
-    region: 'Gardens',
-    contactName: 'Yassir Al-Hajj',
-    phone1: '+96265690006',
-    phone2: '+962785553006',
-    geoLocation: 'https://maps.google.com/?q=31.9750,35.8980',
-    color: 'emerald'
-  },
-  {
-    id: 'c7',
-    name: 'Centro',
-    address: 'Abdoun Circle',
-    city: 'Amman',
-    region: 'Abdoun',
-    contactName: 'Layla Naber',
-    phone1: '+96265920007',
-    geoLocation: 'https://maps.google.com/?q=31.9480,35.8880',
-    color: 'purple'
-  },
-  {
-    id: 'c8',
-    name: 'Cozmo',
-    address: '7th Circle',
-    city: 'Amman',
-    region: 'Sweifieh',
-    contactName: 'George Khoury',
-    phone1: '+96265800008',
-    phone2: '+962796664008',
-    geoLocation: 'https://maps.google.com/?q=31.9560,35.8600',
-    color: 'indigo'
-  },
-];
+
 
 
 
