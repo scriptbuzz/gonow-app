@@ -10,15 +10,12 @@ const COLORS = ['#22c55e', '#ef4444', '#eab308']; // Green, Red, Yellow-500
 type Props = {
   categories: TaskCategory[];
   todos: Todo[];
+  startDate: Date;
+  endDate: Date;
 };
 
-const VisitStatusReport: React.FC<Props> = ({ categories, todos }) => {
+const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endDate }) => {
   const { t } = useTranslation();
-  const [startDate, setStartDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
-  const [endDate, setEndDate] = useState<string>(format(addDays(new Date(), 6), 'yyyy-MM-dd'));
-
-  const start = startDate ? startOfDay(new Date(startDate)) : null;
-  const end = endDate ? endOfDay(new Date(endDate)) : null;
 
   const { visited, notVisited, noAssignments } = useMemo(() => {
     // initialize counters
@@ -27,8 +24,8 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos }) => {
 
     // filter todos by date range
     const todosInRange = todos.filter(t => {
-      if (start && isBefore(t.dueDate, start)) return false;
-      if (end && isAfter(t.dueDate, end)) return false;
+      if (startDate && isBefore(t.dueDate, startDate)) return false;
+      if (endDate && isAfter(t.dueDate, endDate)) return false;
       return true;
     });
 
@@ -83,13 +80,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos }) => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap gap-2 items-center mb-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
-        <label className="text-sm text-gray-600 font-medium">{t('reporting.start')}</label>
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="px-2 py-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
-        <label className="text-sm text-gray-600 font-medium ms-2">{t('reporting.end')}</label>
-        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="px-2 py-1 rounded-md border border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
-        <button onClick={() => { setStartDate(''); setEndDate(''); }} className="ms-auto text-sm px-3 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition-colors">{t('reporting.clear')}</button>
-      </div>
+
 
       <div className="grid md:grid-cols-3 gap-4">
         <div className="p-4 bg-green-50 rounded-xl border border-green-100 shadow-sm">

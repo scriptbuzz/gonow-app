@@ -186,80 +186,79 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         {filteredAndSortedCategories.map((category) => (
           <div
             key={category.id}
-            className="bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
+            className="bg-white rounded-lg border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
           >
-            <div className="p-4 flex items-start gap-4">
-              <div className="pt-1">
+            <div className="p-2 md:p-3 flex items-center gap-3">
+              <div className="shrink-0 flex items-center">
                 <input
                   type="checkbox"
                   checked={selectedCategories.has(category.id)}
                   onChange={() => toggleSelection(category.id)}
-                  className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                 />
               </div>
 
-              <div className="shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[category.color]?.bg || '#f3f4f6', color: COLOR_MAP[category.color]?.text || '#4b5563' }}>
-                <Building2 size={20} className="md:w-6 md:h-6" />
+              <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[category.color]?.bg || '#f3f4f6', color: COLOR_MAP[category.color]?.text || '#4b5563' }}>
+                <Building2 size={16} />
               </div>
 
-              <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
-                <div>
-                  <h4 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{category.name}</h4>
-                  <div className="space-y-1">
-                    {category.contactName && (
-                      <div className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-1">
-                        <UserIcon size={14} className="text-gray-400 shrink-0" />
-                        {category.contactName}
-                      </div>
-                    )}
-                    {category.address && (
-                      <div className="flex items-start gap-2 text-sm text-gray-600">
-                        <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />
-                        <span className="break-words">
-                          {category.address}
-                          {(category.city || category.region) && <br />}
-                          {category.city}{category.city && category.region && ', '}{category.region}
-                        </span>
-                      </div>
-                    )}
+              <div className="flex-1 min-w-0 flex items-center gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-semibold text-gray-900 text-sm truncate">{category.name}</h4>
                     {category.geoLocation && (
-                      <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline mt-1">
-                        <Globe size={12} /> {t('customerManagement.viewMap')}
+                      <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
+                        <Globe size={12} />
                       </a>
                     )}
                   </div>
+                  {(category.contactName || category.phone1) && (
+                    <div className="text-xs text-gray-500 truncate md:hidden">
+                      {[category.contactName, category.phone1].filter(Boolean).join(' • ')}
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-2 pt-1">
-                  {(category.phone1 || category.phone2 || category.phone3) && (
-                    <div className="text-sm text-gray-600">
-                      <div className="flex items-center gap-2 text-xs font-medium text-gray-400 uppercase mb-1">
-                        <Phone size={12} /> {t('customerManagement.contactNumbers')}
-                      </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
-                        {category.phone1 && <span>{category.phone1} <span className="text-gray-400 text-[10px]">{t('customerManagement.main')}</span></span>}
-                        {category.phone2 && <span>{category.phone2}</span>}
-                        {category.phone3 && <span>{category.phone3}</span>}
-                      </div>
+                <div className="hidden md:flex items-center gap-6 text-sm text-gray-500">
+                  {category.contactName && (
+                    <div className="flex items-center gap-1.5 w-32 truncate" title={category.contactName}>
+                      <UserIcon size={14} className="shrink-0 text-gray-400" />
+                      <span className="truncate">{category.contactName}</span>
+                    </div>
+                  )}
+
+                  {(category.city || category.region) && (
+                    <div className="flex items-center gap-1.5 w-32 truncate">
+                      <MapPin size={14} className="shrink-0 text-gray-400" />
+                      <span className="truncate">
+                        {[category.city, category.region].filter(Boolean).join(', ')}
+                      </span>
+                    </div>
+                  )}
+
+                  {category.phone1 && (
+                    <div className="flex items-center gap-1.5 w-28 truncate">
+                      <Phone size={14} className="shrink-0 text-gray-400" />
+                      <span className="truncate">{category.phone1}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-center ps-2 border-s border-gray-100">
+              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                 <button
                   onClick={() => handleEditClick(category)}
-                  className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                  className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                   title={t('customerManagement.editTooltip')}
                 >
-                  <Edit2 size={18} />
+                  <Edit2 size={16} />
                 </button>
                 <button
                   onClick={() => onDelete(category.id)}
-                  className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                   title={t('customerManagement.deleteTooltip')}
                 >
-                  <Trash2 size={18} />
+                  <Trash2 size={16} />
                 </button>
               </div>
             </div>

@@ -43,11 +43,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         setTitle('');
         setDescription('');
         // If current user is Employee, default to them. Otherwise use initialAssigneeId or find first employee.
-        if (currentUser.role === Role.EMPLOYEE) {
-          setAssigneeId(currentUser.id);
-        } else {
-          setAssigneeId(initialAssigneeId || users.find(u => u.role === Role.EMPLOYEE)?.id || '');
-        }
+        // Default assignee to current user
+        setAssigneeId(initialAssigneeId || currentUser.id);
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
         setDestinations(initialDestinations || []);

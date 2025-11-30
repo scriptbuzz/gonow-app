@@ -110,6 +110,8 @@
         "visitStatusDesc": "View delivery status cards, charts, and detailed lists of delivered/not delivered customers.",
         "customerHistoryTitle": "Customer Last Delivery History",
         "customerHistoryDesc": "Track the last delivery date for each customer with sorting and grouping options.",
+        "employeePerformanceTitle": "Employee Delivery Performance",
+        "employeePerformanceDesc": "View delivery completion stats per employee over a selected date range.",
         "backToReports": "Back to Reports",
         "lastVisit": "Last Delivery",
         "neverVisited": "Never Delivered",
@@ -121,7 +123,14 @@
         "city": "City",
         "none": "None",
         "ascending": "Ascending",
-        "descending": "Descending"
+        "descending": "Descending",
+        "employee": "Employee",
+        "totalDeliveries": "Total Deliveries",
+        "completedDeliveries": "Completed",
+        "pendingDeliveries": "Pending",
+        "completionRate": "Completion Rate",
+        "allEmployees": "All Employees",
+        "selectEmployee": "Select Employee"
     },
     "help": {
         "title": "Help & Features",

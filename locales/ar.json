@@ -110,6 +110,8 @@
         "visitStatusDesc": "عرض بطاقات حالة التوصيل والرسوم البيانية وقوائم مفصلة للعملاء الذين تم/لم يتم التوصيل لهم.",
         "customerHistoryTitle": "سجل آخر توصيل للعملاء",
         "customerHistoryDesc": "تتبع تاريخ آخر توصيل لكل عميل مع خيارات الترتيب والتجميع.",
+        "employeePerformanceTitle": "أداء توصيل الموظفين",
+        "employeePerformanceDesc": "عرض إحصائيات إكمال التوصيل لكل موظف خلال فترة زمنية محددة.",
         "backToReports": "العودة للتقارير",
         "lastVisit": "آخر توصيل",
         "neverVisited": "لم يتم التوصيل له أبداً",
@@ -121,7 +123,14 @@
         "city": "المدينة",
         "none": "بلا",
         "ascending": "تصاعدي",
-        "descending": "تنازلي"
+        "descending": "تنازلي",
+        "employee": "الموظف",
+        "totalDeliveries": "إجمالي التوصيلات",
+        "completedDeliveries": "مكتملة",
+        "pendingDeliveries": "قيد الانتظار",
+        "completionRate": "نسبة الإنجاز",
+        "allEmployees": "جميع الموظفين",
+        "selectEmployee": "اختر الموظف"
     },
     "help": {
         "title": "المساعدة والميزات",

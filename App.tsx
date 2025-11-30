@@ -816,6 +816,7 @@ const App = () => {
             <Reporting
               categories={categories}
               todos={todos}
+              users={users}
             />
           )}
           {currentView === 'ABOUT' && (
