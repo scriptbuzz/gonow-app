@@ -66,6 +66,7 @@
         "viewOnly": "View Only Access",
         "current": "Current",
         "manager": "Manager",
+        "administrator": "Administrator",
         "employee": "Employee",
         "viewer": "Viewer"
     },
@@ -157,7 +158,7 @@
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor application health, connectivity, and resource usage. Use the 'Report Issues' feature to submit bugs or feedback directly to the development team."
+            "desc": "Monitor application health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track ticket status, view developer comments, and monitor resolution progress."
         }
     },
     "userModal": {
@@ -175,9 +176,12 @@
         "passwordPlaceholder": "Set password",
         "role": "Role",
         "managerDesc": "Full access to tasks and users.",
+        "administratorDesc": "Full system access.",
         "employeeDesc": "Can view and update assigned tasks.",
         "viewerDesc": "Read-only access to all tasks.",
-        "saveChanges": "Save Changes"
+        "saveChanges": "Save Changes",
+        "deleteTitle": "Delete Team Member",
+        "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone."
     },
     "customerManagement": {
         "title": "Manage Delivery",

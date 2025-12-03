@@ -25,13 +25,13 @@ import TaskModal from './components/TaskModal';
 import UserManagement from './components/UserManagement';
 import CategoryManagement from './components/CategoryManagement';
 import UserModal from './components/UserModal';
-import ConfirmationModal from './components/ConfirmationModal';
+import ConfirmationModal, { ModalVariant } from './components/ConfirmationModal';
 import Auth from './components/Auth';
 import { useAuth } from './contexts/AuthContext';
 import Reporting from './components/Reporting';
 import About from './components/About';
 import AppStatus from './components/AppStatus';
-import { db } from './services/firebase';
+import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
 import { getInitials, formatName } from './utils';
@@ -161,8 +161,50 @@ const App = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
+  // --- Generic Modal State ---
+  const [modalConfig, setModalConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: ModalVariant;
+    showCancel: boolean;
+    confirmLabel?: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    variant: 'info',
+    showCancel: true,
+    onConfirm: () => { },
+  });
+
+  const showAlert = (title: string, message: string, variant: ModalVariant = 'info') => {
+    setModalConfig({
+      isOpen: true,
+      title,
+      message,
+      variant,
+      showCancel: false,
+      confirmLabel: 'OK',
+      onConfirm: () => setModalConfig(prev => ({ ...prev, isOpen: false })),
+    });
+  };
+
+  const showConfirm = (title: string, message: string, onConfirm: () => void, variant: ModalVariant = 'warning', confirmLabel = 'Confirm') => {
+    setModalConfig({
+      isOpen: true,
+      title,
+      message,
+      variant,
+      showCancel: true,
+      confirmLabel,
+      onConfirm,
+    });
+  };
+
   // --- Helpers ---
-  const isManager = currentUser?.role === Role.MANAGER;
+  const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR;
 
   // ... (visibleTodos logic)
 
@@ -232,7 +274,7 @@ const App = () => {
 
   const handleLogout = async () => {
     try {
-      await import('./services/firebase').then(m => m.auth.signOut());
+      await auth.signOut();
       setCurrentUser(null);
       setCurrentView('CALENDAR');
       setIsMobileMenuOpen(false);
@@ -264,8 +306,37 @@ const App = () => {
         completedAt: d.completedAt || null
       }));
 
+      // Auto-generate title if empty
+      let finalTitle = taskData.title;
+      if (!finalTitle || finalTitle.trim() === '') {
+        // Use new Date() to get the current local browser time
+        const dateToUse = new Date();
+        const dateStr = format(dateToUse, 'EEE MMM dd yyyy hh:mm a');
+
+        if (sanitizedDestinations.length > 0) {
+          const firstCustomer = categories.find(c => c.id === sanitizedDestinations[0].customerId);
+          const customerName = firstCustomer ? firstCustomer.name : 'Unknown';
+          finalTitle = `Delivery for ${customerName} - ${dateStr}`;
+        } else {
+          finalTitle = `Daily delivery manifest for ${dateStr}`;
+        }
+      }
+
+      // Auto-generate description if empty
+      let finalDescription = taskData.description;
+      if ((!finalDescription || finalDescription.trim() === '') && sanitizedDestinations.length > 0) {
+        const routeList = sanitizedDestinations.map((d, index) => {
+          const customer = categories.find(c => c.id === d.customerId);
+          const name = customer ? customer.name : 'Unknown Customer';
+          return `${index + 1}. ${name}`;
+        }).join('\n');
+        finalDescription = `Assigned Route:\n${routeList}`;
+      }
+
       const sanitizedTaskData = {
         ...taskData,
+        title: finalTitle,
+        description: finalDescription,
         destinations: sanitizedDestinations
       };
 
@@ -290,20 +361,28 @@ const App = () => {
       setSelectedTask(null);
     } catch (error) {
       console.error("Error saving task:", error);
-      alert("Failed to save task");
+      showAlert("Error", "Failed to save task", 'danger');
     }
   };
 
-  const handleDeleteTask = async (taskId: string) => {
-    if (window.confirm('Are you sure you want to delete this task?')) {
-      try {
-        await deleteDoc(doc(db, 'todos', taskId));
-        setIsTaskModalOpen(false);
-        setSelectedTask(null);
-      } catch (error) {
-        console.error("Error deleting task:", error);
-      }
-    }
+  const handleDeleteTask = (taskId: string) => {
+    showConfirm(
+      'Delete Task',
+      'Are you sure you want to delete this task?',
+      async () => {
+        try {
+          await deleteDoc(doc(db, 'todos', taskId));
+          setIsTaskModalOpen(false);
+          setSelectedTask(null);
+          showAlert('Success', 'Task deleted successfully', 'success');
+        } catch (error) {
+          console.error("Error deleting task:", error);
+          showAlert('Error', 'Failed to delete task', 'danger');
+        }
+      },
+      'danger',
+      'Delete'
+    );
   };
 
   const handleTaskClick = (task: Todo) => {
@@ -352,7 +431,7 @@ const App = () => {
       setSelectedUser(null);
     } catch (error: any) {
       console.error("Error saving user:", error);
-      alert(`Failed to save user: ${error.message}`);
+      showAlert("Error", `Failed to save user: ${error.message}`, 'danger');
     }
   };
 
@@ -364,10 +443,20 @@ const App = () => {
     }
   };
 
-  const confirmDeleteUser = () => {
+  const confirmDeleteUser = async () => {
     if (userToDelete) {
-      setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
-      setUserToDelete(null);
+      try {
+        await deleteDoc(doc(db, 'users', userToDelete.id));
+        // Optimistic update
+        setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
+        showAlert('Success', 'Team member deleted successfully', 'success');
+      } catch (error) {
+        console.error("Error deleting user:", error);
+        showAlert('Error', 'Failed to delete team member', 'danger');
+      } finally {
+        setUserToDelete(null);
+        setIsDeleteModalOpen(false);
+      }
     }
   };
 
@@ -392,7 +481,7 @@ const App = () => {
       await setDoc(doc(db, 'categories', newCatId), newCategory);
     } catch (error: any) {
       console.error("Error adding category:", error);
-      alert(`Failed to add category: ${error.message || 'Unknown error'}`);
+      showAlert("Error", `Failed to add category: ${error.message || 'Unknown error'}`, 'danger');
     }
   };
 
@@ -405,14 +494,22 @@ const App = () => {
     }
   };
 
-  const handleDeleteCategory = async (id: string) => {
-    if (window.confirm('Delete this customer? Tasks associated with them will lose the customer label.')) {
-      try {
-        await deleteDoc(doc(db, 'categories', id));
-      } catch (error) {
-        console.error("Error deleting category:", error);
-      }
-    }
+  const handleDeleteCategory = (id: string) => {
+    showConfirm(
+      'Delete Customer',
+      'Delete this customer? Tasks associated with them will lose the customer label.',
+      async () => {
+        try {
+          await deleteDoc(doc(db, 'categories', id));
+          showAlert('Success', 'Customer deleted successfully', 'success');
+        } catch (error) {
+          console.error("Error deleting category:", error);
+          showAlert('Error', 'Failed to delete customer', 'danger');
+        }
+      },
+      'danger',
+      'Delete'
+    );
   };
 
   // --- Sidebar Content (Reusable) ---
@@ -747,6 +844,7 @@ const App = () => {
         existingTask={selectedTask}
         initialAssigneeId={initialAssigneeId}
         initialDestinations={initialDestinations}
+        onConfirm={showConfirm}
       />
 
       <UserModal
@@ -760,15 +858,26 @@ const App = () => {
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDeleteUser}
-        title={t('users.deleteTitle')}
-        message={t('users.deleteMessage', { name: userToDelete?.name })}
+        title={t('userModal.deleteTitle')}
+        message={t('userModal.deleteMessage', { name: userToDelete?.name })}
         confirmLabel="Delete User"
-        isDanger={true}
+        variant="danger"
       />
 
       <HelpModal
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
+      />
+
+      <ConfirmationModal
+        isOpen={modalConfig.isOpen}
+        onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={modalConfig.onConfirm}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        variant={modalConfig.variant}
+        showCancel={modalConfig.showCancel}
+        confirmLabel={modalConfig.confirmLabel}
       />
     </div>
   );

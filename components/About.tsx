@@ -203,7 +203,7 @@ const About = () => {
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Report Issues:</strong> Submit bug reports or feature requests directly to the development team.</span>
+                                    <span><strong>Report Issues:</strong> Submit bug reports with severity levels, track ticket status, and view developer comments.</span>
                                 </li>
                             </ul>
                         </div>

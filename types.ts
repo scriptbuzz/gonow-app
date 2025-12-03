@@ -2,7 +2,8 @@
 export enum Role {
   MANAGER = 'MANAGER',
   EMPLOYEE = 'EMPLOYEE',
-  VIEWER = 'VIEWER'
+  VIEWER = 'VIEWER',
+  ADMINISTRATOR = 'ADMINISTRATOR'
 }
 
 export enum Status {

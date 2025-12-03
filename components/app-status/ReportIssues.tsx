@@ -36,7 +36,7 @@ const ReportIssues = () => {
         setLoadingIssues(true);
         try {
             let q;
-            if (userRole === Role.MANAGER) {
+            if (userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) {
                 q = query(collection(db, 'app_issues'), orderBy('reportedAt', 'desc'));
             } else {
                 q = query(collection(db, 'app_issues'), where('userId', '==', currentUser.uid), orderBy('reportedAt', 'desc'));
@@ -282,7 +282,7 @@ const ReportIssues = () => {
                                                 </span>
                                             </div>
                                             <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>
-                                            {userRole === Role.MANAGER && (
+                                            {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
                                                 <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                                                     <User size={12} />
                                                     {t('appStatus.reportedBy')}: {issue.userName}
@@ -290,7 +290,7 @@ const ReportIssues = () => {
                                             )}
                                         </div>
 
-                                        {userRole === Role.MANAGER && (
+                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
                                             <button
                                                 onClick={() => startEditing(issue)}
                                                 className="ml-2 text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg transition-colors"
@@ -309,7 +309,7 @@ const ReportIssues = () => {
                                     )}
 
                                     {/* Add Comment (Manager Only) */}
-                                    {userRole === Role.MANAGER && !issue.developerComment && (
+                                    {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && !issue.developerComment && (
                                         <div className="mt-3 flex gap-2">
                                             <input
                                                 type="text"

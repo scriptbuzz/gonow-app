@@ -54,7 +54,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('nameAsc');
 
-  const isManager = currentUser.role === Role.MANAGER;
+  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
 
   const filteredAndSortedCategories = useMemo(() => {
     let result = [...categories];

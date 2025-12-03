@@ -21,6 +21,7 @@ interface UserManagementProps {
 const RoleBadge = ({ role }: { role: Role }) => {
   const { t } = useTranslation();
   switch (role) {
+    case Role.ADMINISTRATOR:
     case Role.MANAGER:
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
@@ -75,7 +76,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
   const [daysFilter, setDaysFilter] = useState<'ALL' | 'TODAY' | 'WEEK' | 'OVERDUE'>('ALL');
 
-  const isManager = currentUser.role === Role.MANAGER;
+  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
 
   // Filter tasks for the selected user
   const filteredTodos = useMemo(() => {

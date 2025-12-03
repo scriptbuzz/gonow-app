@@ -136,6 +136,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
             </label>
             <div className="grid grid-cols-1 gap-2">
               {[
+                { r: Role.ADMINISTRATOR, label: t('team.administrator'), desc: t('userModal.administratorDesc') },
                 { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
                 { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
                 { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },

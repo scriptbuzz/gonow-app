@@ -140,6 +140,11 @@ Firestore Database:
 - User management (create, edit, delete users)
 - All MANAGER permissions
 
+### ADMINISTRATOR
+- Full system access
+- Can manage all aspects of the application (users, tasks, customers, reports, app status)
+- Equivalent to Super User
+
 ### MANAGER  
 - Task management (create, edit, delete any task)
 - Category management
@@ -208,6 +213,135 @@ Firestore Database:
   - Color picker for categories
   - Add/edit/delete operations
   - Usage tracking
+
+## Detailed Feature Specifications (from APP_FEATURES.md)
+
+### 1. Authentication & User Management
+*   **Secure Login**: Firebase Authentication using Email and Password.
+*   **Role-Based Access Control (RBAC)**:
+    *   **Manager**: Full administrative access. Can manage users, customers, tasks, and view reports.
+    *   **Employee**: Can view and manage their assigned tasks. Restricted from administrative functions.
+    *   **Viewer**: Read-only access to the calendar and tasks.
+*   **Team Management**:
+    *   Managers can add new team members directly through the UI.
+    *   Edit user details (Name, Email, Phone, Role).
+    *   Remove users (soft delete/access revocation).
+    *   **Name Formatting**: User names are displayed professionally as "First Initial. Last Name" (e.g., "R. Zureikat").
+*   **Domain Standardization**: System enforces/manages users within the `@qmehalbarakeh.com` domain.
+
+### 2. Task Management (Delivery Routes)
+*   **Comprehensive Task CRUD**: Create, Read, Update, and Delete delivery tasks.
+*   **Route Planning**:
+    *   **Multi-Stop Routes**: Add multiple customers (destinations) to a single task.
+    *   **Customer Integration**: Select destinations directly from the managed customer list.
+    *   **Stop Tracking**: Mark individual stops as "Completed" or "Pending" within a route.
+    *   **Auto-Completion**: Task status automatically updates to "Completed" when all stops in the route are finished.
+*   **Assignment**: Assign tasks to specific employees.
+*   **AI Assistance**: Generate detailed task descriptions and instructions using AI.
+*   **Scheduling**: Set due dates for delivery runs.
+
+### 3. Customer Management
+*   **Customer Database**: Centralized repository for all client information.
+*   **Detailed Profiles**: Store Name, Address, City, Region, Contact Person, Phone Numbers, and GeoLocation links.
+*   **Visual Coding**: Assign unique colors to customers for quick visual identification on the calendar.
+*   **Management**: Managers can add, edit, and delete customer profiles.
+
+### 4. Calendar & Planning View
+*   **Interactive Calendar**:
+    *   **Multiple Views**: Toggle between Month, Week, and Day views.
+    *   **Smart Navigation**: Jump to today, previous/next periods.
+*   **Visual Indicators**: Tasks are color-coded based on the primary customer in the route.
+*   **Advanced Filtering**:
+    *   **By Status**: Filter by Pending or Completed tasks.
+    *   **By Date**: Custom date range filtering.
+    *   **Role-Based Visibility**: Employees only see their assigned tasks, while Managers see the full team schedule.
+
+### 5. Reporting & Analytics
+*   **Manager Dashboard**: Dedicated view for tracking delivery performance.
+*   **Key Metrics**:
+    *   **Visited**: Customers who have received a delivery within the selected timeframe.
+    *   **Not Visited**: Customers assigned to a route but not yet visited.
+    *   **No Assignments**: Customers who were not scheduled for any deliveries in the timeframe.
+*   **Data Export**: Download detailed CSV reports for each metric category (Visited, Not Visited, No Assignments) for offline analysis.
+
+### 6. Technical & UI/UX Features
+*   **Mobile-First Design**:
+    *   **Verified Responsiveness**: All core views (Calendar, Team, Customers) use responsive grid layouts (`grid-cols-1` on mobile -> multi-column on desktop).
+    *   **Touch-Optimized**: Buttons and interactive elements have appropriate touch targets.
+    *   **Adaptive Navigation**: Sidebar transforms into a slide-out drawer on mobile devices; header adjusts layout for smaller screens.
+    *   **Mobile-Specific UI**: "Add" buttons condense to icons on mobile to save space; forms stack vertically for better readability.
+*   **Real-time Updates**: Data syncs instantly across devices using Firebase Firestore.
+*   **Modern UI**: Clean, professional interface built with Tailwind CSS.
+*   **Data Integrity**:
+    *   Sanitized inputs for data consistency.
+    *   Production-grade unique IDs for all records.
+    *   Confirmation modals for destructive actions to prevent accidental data loss.
+
+## Git Workflow (Multi-Device)
+
+To work on this project from multiple laptops (e.g., Laptop A and Laptop B) without conflicts, follow this "Happy Path" routine.
+
+### The Golden Rule
+**Always PULL before you start working, and PUSH when you are done.**
+
+### Step-by-Step Routine
+
+#### 1. Starting Work (On Laptop A)
+**Before you touch any code:**
+```powershell
+git checkout gonow-arabic
+git pull origin gonow-arabic
+```
+*This ensures you have the latest changes from Laptop B.*
+
+#### 2. Doing the Work
+- Make your changes.
+- Test your changes.
+
+#### 3. Finishing Work (On Laptop A)
+**Before you switch devices:**
+```powershell
+git add .
+git commit -m "Describe what you did"
+git push origin gonow-arabic
+```
+*This saves your work to the cloud (GitHub/GitLab).*
+
+---
+
+#### 4. Switching to Laptop B
+**Before you start working on Laptop B:**
+```powershell
+git checkout gonow-arabic
+git pull origin gonow-arabic
+```
+*Now Laptop B has exactly what Laptop A pushed.*
+
+### Handling Conflicts (If you forget)
+
+If you forget to push from Laptop A and start working on Laptop B, you might get a "Merge Conflict" when you eventually try to push/pull.
+
+1. **Stash your changes** (saves them temporarily):
+   ```powershell
+   git stash
+   ```
+2. **Pull the remote changes**:
+   ```powershell
+   git pull origin gonow-arabic
+   ```
+3. **Apply your stashed changes**:
+   ```powershell
+   git stash pop
+   ```
+4. **Resolve Conflicts**:
+   - VS Code will show files with conflicts (highlighted in red/purple).
+   - Open them and choose "Accept Current", "Accept Incoming", or "Accept Both".
+5. **Commit and Push**:
+   ```powershell
+   git add .
+   git commit -m "Resolved conflicts"
+   git push origin gonow-arabic
+   ```
 
 ## Dependencies
 

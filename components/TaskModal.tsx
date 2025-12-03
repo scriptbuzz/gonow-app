@@ -5,6 +5,7 @@ import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
+import { ModalVariant } from './ConfirmationModal';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -17,9 +18,10 @@ interface TaskModalProps {
   existingTask?: Todo | null;
   initialAssigneeId?: string | null;
   initialDestinations?: DeliveryDestination[];
+  onConfirm: (title: string, message: string, onConfirm: () => void, variant?: ModalVariant, confirmLabel?: string) => void;
 }
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId, initialDestinations }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -81,9 +83,15 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     e.preventDefault();
     e.stopPropagation();
 
-    if (window.confirm(t('tasks.removeStopConfirm'))) {
-      setDestinations(prev => prev.filter(d => d.id !== id));
-    }
+    onConfirm(
+      'Remove Stop',
+      t('tasks.removeStopConfirm'),
+      () => {
+        setDestinations(prev => prev.filter(d => d.id !== id));
+      },
+      'warning',
+      'Remove'
+    );
   };
 
   const handleToggleDestination = (id: string) => {
@@ -129,9 +137,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     e.stopPropagation();
 
     if (existingTask && onDelete) {
-      if (window.confirm(t('tasks.deleteConfirm'))) {
-        onDelete(existingTask.id);
-      }
+      // onDelete in App.tsx already calls showConfirm, so we can just call it directly.
+      // Wait, onDelete in App.tsx calls showConfirm.
+      // If I call onDelete(id), it will trigger the confirmation modal from App.tsx.
+      // So I don't need to wrap it in another confirm here IF onDelete handles it.
+      // Let's check App.tsx again.
+      // App.tsx: handleDeleteTask calls showConfirm.
+      // So here I should just call onDelete.
+      onDelete(existingTask.id);
     }
   };
 
@@ -143,7 +156,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   if (!isOpen) return null;
 
   // Permissions Logic
-  const isManager = currentUser.role === Role.MANAGER;
+  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
   const isViewer = currentUser.role === Role.VIEWER;
   const isAssignee = existingTask?.assigneeId === currentUser.id;
   const isNewTask = !existingTask;
@@ -184,7 +197,6 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={!canEditDetails}
-              required
               placeholder={t('tasks.titlePlaceholder')}
               className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
                 }`}
