@@ -21,24 +21,24 @@ const db = admin.firestore();
 
 const usersToSeed = [
     {
+        uid: 'admin-user-uid', // Placeholder, will be resolved by email if exists
+        email: 'admin@yourcompany.com',
+        name: 'System Administrator',
+        password: 'Antigravity=6',
+        phoneNumber: '',
+        role: 'ADMINISTRATOR'
+    },
+    {
         uid: 'Spbqz0eg4vcJykVXUZPDZr61j2B2',
-        email: 'manager@qmehalbarakeh.com',
+        email: 'manager@yourcompany.com',
         name: 'Test Manager',
         password: 'password123',
         phoneNumber: '',
         role: 'MANAGER'
     },
     {
-        uid: 'a7XMhYsFlFY8p5Ndj1ayiNEyg4r2',
-        email: 'rabee@qmehalbarakeh.com',
-        name: 'Rabee Zureikat',
-        password: 'password123',
-        phoneNumber: '',
-        role: 'MANAGER'
-    },
-    {
         uid: 'dsyl5VCyGTUUQ3iIG83TxqbNI5u2',
-        email: 'saleem@qmehalbarakeh.com',
+        email: 'saleem@yourcompany.com',
         name: 'Saleem Nimer',
         password: 'password123',
         phoneNumber: '',
@@ -46,23 +46,15 @@ const usersToSeed = [
     },
     {
         uid: 'evIJc99NmUW21aYeJVqUAs30w4p1',
-        email: 'khalil@qmehalbarakeh.com',
+        email: 'khalil@yourcompany.com',
         name: 'Khalil Adel',
         password: 'password123',
         phoneNumber: '',
         role: 'EMPLOYEE'
     },
     {
-        uid: 'hCq6Abs7n2WLJcOmuJpEMpHOMyt2',
-        email: 'lama@qmehalbarakeh.com',
-        name: 'Lama Khatib',
-        password: 'password123',
-        phoneNumber: '',
-        role: 'MANAGER'
-    },
-    {
         uid: 'sNp7YCz139d28SDJsfnm2Di8Zvm1',
-        email: 'huda@qmehalbarakeh.com',
+        email: 'huda@yourcompany.com',
         name: 'Huda Abed',
         password: 'password123',
         phoneNumber: '',
@@ -335,6 +327,8 @@ async function seedFirestore() {
     console.log('---------------------------------------------');
 
     for (const user of usersToSeed) {
+        let finalUid = user.uid;
+
         // 1. Create or Update Auth User
         try {
             await admin.auth().createUser({
@@ -347,12 +341,27 @@ async function seedFirestore() {
             });
             console.log(`   ✅ Created Auth user: ${user.email}`);
         } catch (error: any) {
-            if (error.code === 'auth/uid-already-exists' || error.code === 'auth/email-already-exists') {
+            if (error.code === 'auth/email-already-exists') {
+                try {
+                    const existingUser = await admin.auth().getUserByEmail(user.email);
+                    finalUid = existingUser.uid;
+                    await admin.auth().updateUser(finalUid, {
+                        email: user.email,
+                        password: user.password,
+                        displayName: user.name,
+                        disabled: false
+                    });
+                    console.log(`   ✅ Updated Auth user: ${user.email} (UID: ${finalUid})`);
+                } catch (updateError) {
+                    console.error(`   ❌ Error updating Auth user ${user.email}:`, updateError);
+                }
+            } else if (error.code === 'auth/uid-already-exists') {
                 try {
                     await admin.auth().updateUser(user.uid, {
                         email: user.email,
                         password: user.password,
-                        displayName: user.name
+                        displayName: user.name,
+                        disabled: false
                     });
                     console.log(`   ✅ Updated Auth user: ${user.email}`);
                 } catch (updateError) {
@@ -365,8 +374,8 @@ async function seedFirestore() {
 
         // 2. Sync to Firestore
         try {
-            await db.collection('users').doc(user.uid).set({
-                id: user.uid,
+            await db.collection('users').doc(finalUid).set({
+                id: finalUid,
                 name: user.name,
                 email: user.email,
                 phoneNumber: user.phoneNumber,

@@ -11,9 +11,11 @@ interface UserModalProps {
 }
 
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
 
 const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existingUser }) => {
   const { t } = useTranslation();
+  const { userRole } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -55,6 +57,19 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
   };
 
   if (!isOpen) return null;
+
+  const roleOptions = [
+    { r: Role.ADMINISTRATOR, label: t('team.administrator'), desc: t('userModal.administratorDesc') },
+    { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
+    { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
+    { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
+  ].filter(option => {
+    // Only Administrators can create/assign Administrator role
+    if (option.r === Role.ADMINISTRATOR && userRole !== Role.ADMINISTRATOR) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
@@ -135,12 +150,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               <Shield size={14} /> {t('userModal.role')}
             </label>
             <div className="grid grid-cols-1 gap-2">
-              {[
-                { r: Role.ADMINISTRATOR, label: t('team.administrator'), desc: t('userModal.administratorDesc') },
-                { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
-                { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
-                { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
-              ].map((option) => (
+              {roleOptions.map((option) => (
                 <button
                   key={option.r}
                   type="button"

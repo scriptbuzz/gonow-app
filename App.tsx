@@ -358,7 +358,15 @@ const App = () => {
 
         await setDoc(doc(db, 'todos', newTaskId), newTask);
       }
+
+      // Switch to calendar view and set date to task's due date
+      setCurrentView('CALENDAR');
+      setCurrentDate(taskData.dueDate);
+      setViewMode(ViewMode.DAY); // Switch to Day view for better visibility
+
       setSelectedTask(null);
+      setIsTaskModalOpen(false);
+      showAlert('Success', 'Delivery task saved successfully', 'success');
     } catch (error) {
       console.error("Error saving task:", error);
       showAlert("Error", "Failed to save task", 'danger');
@@ -550,14 +558,16 @@ const App = () => {
             <CalendarIcon size={18} />
             {t('nav.calendar')}
           </button>
-          <button
-            onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
-            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-          >
-            <Users size={18} />
-            {t('nav.team')}
-          </button>
           {isManager && (
+            <button
+              onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Users size={18} />
+              {t('nav.team')}
+            </button>
+          )}
+          {(isManager || currentUser?.role === Role.EMPLOYEE) && (
             <button
               onClick={() => { setCurrentView('CATEGORIES'); setIsMobileMenuOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -827,7 +837,7 @@ const App = () => {
             <About />
           )}
           {currentView === 'APP_STATUS' && isManager && (
-            <AppStatus />
+            <AppStatus onConfirm={showConfirm} />
           )}
         </div>
       </main>

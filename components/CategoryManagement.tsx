@@ -55,6 +55,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   const [sortOption, setSortOption] = useState<SortOption>('nameAsc');
 
   const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
+  const canView = isManager || currentUser.role === Role.EMPLOYEE;
 
   const filteredAndSortedCategories = useMemo(() => {
     let result = [...categories];
@@ -92,7 +93,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
     return result;
   }, [categories, searchTerm, sortOption]);
 
-  if (!isManager) {
+  if (!canView) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400">
         <Building2 size={48} className="mb-4 opacity-20" />
@@ -142,12 +143,14 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
           <h2 className="text-xl md:text-2xl font-bold text-gray-900">{t('customerManagement.title')}</h2>
           <p className="text-sm md:text-base text-gray-500">{t('customerManagement.subtitle')}</p>
         </div>
-        <button
-          onClick={handleAddClick}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-md shadow-indigo-100"
-        >
-          <Plus size={18} /> {t('customerManagement.addNew')}
-        </button>
+        {isManager && (
+          <button
+            onClick={handleAddClick}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-md shadow-indigo-100"
+          >
+            <Plus size={18} /> {t('customerManagement.addNew')}
+          </button>
+        )}
       </div>
 
 
@@ -245,22 +248,24 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
-                <button
-                  onClick={() => handleEditClick(category)}
-                  className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                  title={t('customerManagement.editTooltip')}
-                >
-                  <Edit2 size={16} />
-                </button>
-                <button
-                  onClick={() => onDelete(category.id)}
-                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                  title={t('customerManagement.deleteTooltip')}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
+              {isManager && (
+                <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
+                  <button
+                    onClick={() => handleEditClick(category)}
+                    className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    title={t('customerManagement.editTooltip')}
+                  >
+                    <Edit2 size={16} />
+                  </button>
+                  <button
+                    onClick={() => onDelete(category.id)}
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title={t('customerManagement.deleteTooltip')}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ))}

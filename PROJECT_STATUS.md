@@ -227,7 +227,7 @@ Firestore Database:
     *   Edit user details (Name, Email, Phone, Role).
     *   Remove users (soft delete/access revocation).
     *   **Name Formatting**: User names are displayed professionally as "First Initial. Last Name" (e.g., "R. Zureikat").
-*   **Domain Standardization**: System enforces/manages users within the `@qmehalbarakeh.com` domain.
+*   **Domain Standardization**: System enforces/manages users within the `@yourcompany.com` domain.
 
 ### 2. Task Management (Delivery Routes)
 *   **Comprehensive Task CRUD**: Create, Read, Update, and Delete delivery tasks.

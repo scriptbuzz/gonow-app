@@ -76,3 +76,18 @@ export interface AppIssue {
   status: 'PENDING' | 'CLOSED';
   developerComment?: string;
 }
+
+export interface LoginLog {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  timestamp: Date; // Server timestamp
+  browserTime: string; // Local browser time string
+  userAgent: string;
+  platform: string;
+  ipAddress?: string;
+  type: 'LOGIN';
+  status: 'SUCCESS' | 'FAILURE';
+  failureReason?: string;
+}

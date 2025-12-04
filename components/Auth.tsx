@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { auth } from '../services/firebase';
+import { logUserLogin } from '../services/audit';
 import {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
@@ -48,9 +49,11 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            await logUserLogin('SUCCESS', userCredential.user);
             onLoginSuccess(userCredential.user);
         } catch (err: any) {
             setError(err.message);
+            await logUserLogin('FAILURE', email, err.message);
         } finally {
             setLoading(false);
         }
@@ -71,6 +74,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                 window.recaptchaVerifier.clear();
                 window.recaptchaVerifier = undefined;
             }
+            await logUserLogin('FAILURE', phoneNumber, `OTP Send Failed: ${err.message}`);
         } finally {
             setLoading(false);
         }
@@ -85,9 +89,11 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
         try {
             const result = await confirmationResult.confirm(otp);
+            await logUserLogin('SUCCESS', result.user);
             onLoginSuccess(result.user);
         } catch (err: any) {
             setError(err.message);
+            await logUserLogin('FAILURE', phoneNumber, `OTP Verify Failed: ${err.message}`);
         } finally {
             setLoading(false);
         }

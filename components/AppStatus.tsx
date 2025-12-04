@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Activity, MessageSquare, ChevronRight } from 'lucide-react';
+import { Activity, MessageSquare, ChevronRight, History } from 'lucide-react';
 import AppHealth from './app-status/AppHealth';
 import ReportIssues from './app-status/ReportIssues';
+import LoginHistory from './app-status/LoginHistory';
+import { Role } from '../types';
+import { useAuth } from '../contexts/AuthContext';
 
-type AppStatusView = 'health' | 'issues';
+type AppStatusView = 'health' | 'issues' | 'logins';
 
-const AppStatus = () => {
+interface AppStatusProps {
+    onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
+}
+
+const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
     const { t } = useTranslation();
+    const { userRole } = useAuth();
     const [selectedView, setSelectedView] = useState<AppStatusView | null>(null);
 
     const views = [
@@ -17,6 +25,7 @@ const AppStatus = () => {
             description: t('appStatus.subtitle', 'System health, connectivity, and infrastructure monitoring'),
             icon: Activity,
             color: 'bg-green-50 text-green-600',
+            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]
         },
         {
             id: 'issues',
@@ -24,8 +33,19 @@ const AppStatus = () => {
             description: t('appStatus.reportIssueDesc', 'Report bugs or issues and track their status.'),
             icon: MessageSquare,
             color: 'bg-red-50 text-red-600',
+            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]
+        },
+        {
+            id: 'logins',
+            title: t('appStatus.loginHistory', 'Login History'),
+            description: t('appStatus.loginHistoryDesc', 'View recent user login activity and device info.'),
+            icon: History,
+            color: 'bg-blue-50 text-blue-600',
+            allowedRoles: [Role.ADMINISTRATOR]
         },
     ];
+
+    const filteredViews = views.filter(view => view.allowedRoles.includes(userRole || Role.VIEWER));
 
     const renderView = () => {
         switch (selectedView) {
@@ -33,6 +53,8 @@ const AppStatus = () => {
                 return <AppHealth />;
             case 'issues':
                 return <ReportIssues />;
+            case 'logins':
+                return <LoginHistory onConfirm={onConfirm} />;
             default:
                 return null;
         }
@@ -69,7 +91,7 @@ const AppStatus = () => {
 
             {!selectedView ? (
                 <div className="grid md:grid-cols-2 gap-6">
-                    {views.map((view) => (
+                    {filteredViews.map((view) => (
                         <button
                             key={view.id}
                             onClick={() => setSelectedView(view.id as AppStatusView)}

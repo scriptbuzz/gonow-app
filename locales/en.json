@@ -14,7 +14,7 @@
         "customers": "Manage Delivery",
         "team": "Team",
         "reports": "Reports",
-        "about": "About",
+        "about": "About App",
         "appStatus": "App Status"
     },
     "common": {
@@ -24,7 +24,8 @@
         "save": "Save",
         "cancel": "Cancel",
         "close": "Close",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "unknown": "Unknown"
     },
     "tasks": {
         "newTask": "New Delivery Task",
@@ -34,12 +35,12 @@
         "title": "Delivery Task Title",
         "titlePlaceholder": "e.g., Morning Delivery Run",
         "description": "Description",
-        "descriptionPlaceholder": "General instructions for this delivery run...",
+        "descriptionPlaceholder": "General instructions for the delivery run...",
         "aiAssist": "AI Assist",
         "thinking": "Thinking...",
         "deliveryRoute": "Customer Delivery Route",
         "done": "Done",
-        "selectCustomer": "Select Customer to add...",
+        "selectCustomer": "Select customer to add...",
         "noCustomers": "No customers in route yet",
         "assignee": "Assignee",
         "dueDate": "Due Date",
@@ -59,7 +60,7 @@
     },
     "team": {
         "title": "Team Members",
-        "subtitle": "Manage your team access and roles",
+        "subtitle": "Manage team permissions and roles",
         "addMember": "Add Member",
         "viewTasks": "View Delivery Tasks",
         "tasksFound": "delivery tasks found",
@@ -71,7 +72,7 @@
         "viewer": "Viewer"
     },
     "filters": {
-        "title": "Filters",
+        "title": "Filter",
         "status": "Status",
         "allStatuses": "All Statuses",
         "pending": "Pending",
@@ -79,16 +80,16 @@
         "dateRange": "Date Range",
         "from": "From",
         "to": "To",
-        "clear": "Clear Active Filters",
+        "clear": "Clear Filters",
         "timeframe": "Timeframe",
         "allTime": "All Time",
         "dueToday": "Due Today",
         "dueThisWeek": "Due This Week",
         "overdue": "Overdue",
-        "noTasks": "No delivery tasks found matching your filters."
+        "noTasks": "No delivery tasks match the filters."
     },
     "reporting": {
-        "title": "Reporting",
+        "title": "Reports",
         "start": "Start",
         "end": "End",
         "clear": "Clear",
@@ -96,23 +97,23 @@
         "notVisited": "Not Delivered",
         "noAssignments": "No Assignments",
         "visitedTitle": "Delivered Customers",
-        "visitedSubtitle": "Customers with completed deliveries in this period",
+        "visitedSubtitle": "Customers who have been successfully delivered to in this period",
         "notVisitedTitle": "Not Delivered",
-        "notVisitedSubtitle": "Assigned but not completed",
+        "notVisitedSubtitle": "Tasks were assigned but not completed",
         "noAssignmentsTitle": "No Assignments",
         "noAssignmentsSubtitle": "Customers with no tasks in this period",
         "exportCSV": "Export CSV",
         "chartTitle": "Delivery Status Distribution",
-        "noVisited": "No delivered customers in range.",
-        "noNotVisited": "No not-delivered customers in range.",
-        "allAssigned": "All customers have assignments in the selected range.",
+        "noVisited": "No customers delivered to in the selected period.",
+        "noNotVisited": "No customers missed delivery in the selected period.",
+        "allAssigned": "All customers have tasks in the selected period.",
         "visitHistoryTitle": "Customer Last Delivery History",
         "visitStatusTitle": "Delivery Status Report",
         "visitStatusDesc": "View delivery status cards, charts, and detailed lists of delivered/not delivered customers.",
         "customerHistoryTitle": "Customer Last Delivery History",
         "customerHistoryDesc": "Track the last delivery date for each customer with sorting and grouping options.",
         "employeePerformanceTitle": "Employee Delivery Performance",
-        "employeePerformanceDesc": "View delivery completion stats per employee over a selected date range.",
+        "employeePerformanceDesc": "View delivery completion statistics for each employee over a specific time period.",
         "backToReports": "Back to Reports",
         "lastVisit": "Last Delivery",
         "neverVisited": "Never Delivered",
@@ -135,45 +136,45 @@
     },
     "help": {
         "title": "Help & Features",
-        "intro": "Welcome to GoNow Planner! Here is a detailed guide to help you navigate and utilize all features of the application.",
+        "intro": "Welcome to GoNow Planner! Here is a detailed guide to help you navigate and use all the app features.",
         "dashboard": {
             "title": "Dashboard & Calendar",
-            "desc": "Your central hub for managing daily operations. Use the Month, Week, and Day views to visualize workload. The 'Today' button quickly returns you to the current date. Use the arrow keys to navigate through time."
+            "desc": "The main hub for managing daily operations. Use Month, Week, and Day views to visualize workload. The 'Today' button quickly brings you back to the current date. Use arrow keys to navigate through time."
         },
         "calendar": {
             "title": "Delivery Tasks",
-            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers (auto-assigned to creator), and track progress. Use the 'Manage Delivery' page to quickly select multiple customers and create a route instantly."
+            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers (auto-assigned to creator), and track progress. Use the 'Manage Delivery' page to select multiple customers quickly and create a route instantly."
         },
         "team": {
             "title": "Team Management",
-            "desc": "Manage your workforce. Add new members and assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only). You can also view contact details and track task assignments per user."
+            "desc": "Manage your workforce. Add new members and assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only). You can also view contact details and track task assignments for each user."
         },
         "customers": {
             "title": "Manage Delivery & Customers",
-            "desc": "Your central customer database. Store details, locations, and contacts. Use the new Search and Sort features to find customers quickly. Select multiple customers to generate delivery routes in seconds."
+            "desc": "Your central customer database. Store details, locations, and contacts. Use new search and sort features to find customers quickly. Select multiple customers to create delivery routes in seconds."
         },
         "reports": {
-            "title": "Analytics & Reporting",
-            "desc": "Gain insights into performance. Track 'Delivery Status' (Delivered vs. Not Delivered), monitor 'Employee Delivery Performance', and view detailed 'Customer Visit History'. Export data to CSV for further analysis."
+            "title": "Analytics & Reports",
+            "desc": "Get insights into performance. Track 'Delivery Status' (Delivered vs. Not Delivered), monitor 'Employee Delivery Performance', and view detailed 'Customer Visit History'. Export data to CSV for further analysis."
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor application health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track ticket status, view developer comments, and monitor resolution progress."
+            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track login history, including device details and IP addresses for enhanced security."
         }
     },
     "userModal": {
         "editMember": "Edit Member",
-        "addMember": "Add Team Member",
+        "addMember": "Add New Member",
         "fullName": "Full Name",
-        "fullNamePlaceholder": "e.g., Sarah Jones",
-        "email": "Email Address",
+        "fullNamePlaceholder": "e.g., Sarah Ahmed",
+        "email": "Email",
         "emailPlaceholder": "sarah@company.com",
         "phone": "Phone Number (E.164)",
-        "phonePlaceholder": "e.g., +15550123456",
-        "phoneFormat": "Format: +[CountryCode][Number] (e.g. +15551234567)",
+        "phonePlaceholder": "e.g., +962791234567",
+        "phoneFormat": "Format: +[CountryCode][Number] (e.g., +962791234567)",
         "resetPassword": "Reset Password",
         "password": "Password",
-        "passwordPlaceholder": "Set password",
+        "passwordPlaceholder": "Set Password",
         "role": "Role",
         "managerDesc": "Full access to tasks and users.",
         "administratorDesc": "Full system access.",
@@ -189,47 +190,91 @@
         "featureInfo": "Tip: Select multiple customers from the list below to quickly create a delivery route.",
         "addNew": "Add New Customer",
         "addBtn": "Add Customer",
-        "editing": "Editing Customer",
+        "editing": "Edit Customer",
         "onlyManagers": "Only Managers can manage customers.",
         "noCustomers": "No customers defined yet.",
         "addFirst": "Add your first customer above.",
         "form": {
             "name": "Customer Name *",
-            "namePlaceholder": "e.g. Global Logistics",
-            "address": "Street Address",
-            "addressPlaceholder": "e.g. 123 Main St",
+            "namePlaceholder": "e.g., Global Logistics",
+            "address": "Address",
+            "addressPlaceholder": "e.g., Al-Madina St",
             "city": "City",
             "cityPlaceholder": "City",
             "region": "Region",
             "regionPlaceholder": "Region",
-            "contactName": "Contact Name",
+            "contactName": "Contact Person",
             "contactNamePlaceholder": "Manager Name",
             "phone1": "Phone 1 (Main)",
             "phonePlaceholder": "+962...",
             "phone2": "Phone 2",
-            "geoLocation": "Geo Location (URL)",
+            "geoLocation": "Geo Location (Link)",
             "geoLocationPlaceholder": "Google Maps Link",
             "labelColor": "Label Color:"
         },
-        "viewMap": "View Map Location",
+        "viewMap": "View Location on Map",
         "contactNumbers": "Contact Numbers",
         "main": "(Main)",
         "editTooltip": "Edit Customer",
         "deleteTooltip": "Delete Customer",
-        "selected": "selected",
+        "selected": "Selected",
         "createTask": "Create Delivery Task",
         "searchPlaceholder": "Search customers...",
         "sort": {
-            "label": "Sort by",
+            "label": "Sort By",
             "nameAsc": "Name (A-Z)",
             "nameDesc": "Name (Z-A)",
             "newest": "Newest First",
             "oldest": "Oldest First"
         }
     },
+    "aboutPage": {
+        "title": "GoNow Planner",
+        "copyright": "© 2025 Hazim Bitar",
+        "subtitle": "A comprehensive solution for delivery management, team coordination, and route planning.",
+        "auth": {
+            "title": "Authentication & User Management",
+            "secureLogin": "Secure Login: Email/Password authentication with persistent sessions.",
+            "roleBased": "Role-Based Access: Granular permissions for Managers, Employees, and Viewers.",
+            "profile": "User Profiles: Manage contact details and passwords easily."
+        },
+        "tasks": {
+            "title": "Task Management & Delivery",
+            "create": "Create & Assign: Easily create delivery tasks and assign them to team members.",
+            "track": "Track Progress: Monitor status (Pending/Completed) in real-time.",
+            "routes": "Smart Routes: Group multiple customers into a single delivery run.",
+            "calendar": "Calendar View: Visualize schedule with Month, Week, and Day views."
+        },
+        "customers": {
+            "title": "Customer Management",
+            "database": "Central Database: Store customer locations, contacts, and details.",
+            "search": "Quick Search: Find customers instantly by name or region.",
+            "mapping": "Geo-Mapping: Integrated Google Maps links for precise navigation."
+        },
+        "reports": {
+            "title": "Reporting & Analytics",
+            "status": "Delivery Status: Visual breakdown of delivered vs. pending tasks.",
+            "performance": "Employee Performance: Monitor team efficiency with performance reports.",
+            "export": "Data Export: Download detailed CSV reports for offline analysis.",
+            "history": "Visit History: View detailed history of customer visits."
+        },
+        "mobile": {
+            "title": "Mobile-First Experience",
+            "responsive": "Fully Responsive: Optimized for smartphones, tablets, and desktops.",
+            "touch": "Touch Optimized: Designed for easy navigation on touch screens.",
+            "sync": "Real-Time Sync: Changes update instantly across all your devices."
+        },
+        "system": {
+            "title": "System Health & Support",
+            "health": "App Health: Monitor system connectivity, database status, and resource usage.",
+            "issues": "Report Issues: Submit bug reports with severity levels and track status.",
+            "loginHistory": "Login History: Track user login activity, including device details and IP address."
+        },
+        "footer": "© 2025 All Rights Reserved"
+    },
     "appStatus": {
         "title": "App Status",
-        "subtitle": "System health, connectivity, and infrastructure monitoring",
+        "subtitle": "System Health, Connectivity, and Infrastructure Monitoring",
         "systemHealth": "System Health",
         "version": "App Version",
         "connectivity": "Connectivity",
@@ -243,11 +288,11 @@
         "totalCustomers": "Total Customers",
         "infrastructure": "Infrastructure & Billing",
         "billingNoteTitle": "Billing Access",
-        "billingNoteDesc": "For security reasons, live billing data is not directly accessible from the application. Please use the links below to view detailed usage and billing information in the Firebase Console.",
+        "billingNoteDesc": "For security reasons, direct billing data cannot be accessed from the app. Please use the links below to view detailed usage and billing information in the Firebase Console.",
         "firebaseConsole": "Firebase Console",
-        "viewUsage": "View usage details and quotas",
+        "viewUsage": "View Usage Details & Quotas",
         "billingDashboard": "Google Cloud Billing",
-        "viewCosts": "View current billing and cost forecast",
+        "viewCosts": "View Current Billing & Cost Forecasts",
         "reportIssue": "Report an Issue",
         "reportIssueDesc": "Report bugs or issues and track their status.",
         "issueDescription": "Describe the issue...",
@@ -261,7 +306,7 @@
         "date": "Date",
         "closeIssue": "Close Issue",
         "addComment": "Add Comment",
-        "ticketNumber": "Ticket #",
+        "ticketNumber": "Ticket Number",
         "severity": "Severity",
         "low": "Low",
         "medium": "Medium",
@@ -269,6 +314,27 @@
         "critical": "Critical",
         "editIssue": "Edit Issue",
         "saveChanges": "Save Changes",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "loginHistory": "Login History",
+        "loginHistoryDesc": "View user login activity and device information.",
+        "recentActivity": "Recent Login Activity",
+        "clickForDetails": "Click on a row to view full details",
+        "user": "User",
+        "browserTime": "Browser Time",
+        "deviceInfo": "Device Info",
+        "noActivity": "No login activity recorded yet.",
+        "loginDetails": "Login Details",
+        "id": "ID",
+        "platform": "Platform",
+        "userAgent": "User Agent",
+        "ipAddress": "IP Address",
+        "logId": "Log ID",
+        "resetHistory": "Reset History",
+        "resetHistoryConfirm": "Are you sure you want to delete all login history? This action cannot be undone.",
+        "resetHistorySuccess": "Login history has been reset successfully.",
+        "success": "Success",
+        "failure": "Failure",
+        "loginSuccess": "Login Successful",
+        "loginFailed": "Login Failed"
     }
 }

@@ -8,10 +8,10 @@ const About = () => {
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-8">
             <div className="text-center mb-12">
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">GoNow Planner</h1>
-                <p className="text-sm text-gray-500 mb-4">© 2025 Hazim Bitar</p>
+                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{t('aboutPage.title')}</h1>
+                <p className="text-sm text-gray-500 mb-4">{t('aboutPage.copyright')}</p>
                 <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                    A comprehensive solution for delivery management, team coordination, and route planning.
+                    {t('aboutPage.subtitle')}
                 </p>
             </div>
 
@@ -23,19 +23,19 @@ const About = () => {
                             <Shield size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Authentication & Team Management</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.auth.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Secure Access:</strong> Enterprise-grade security with role-based access control.</span>
+                                    <span>{t('aboutPage.auth.secureLogin')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Roles:</strong> Distinct permissions for Managers (full access), Employees (task management), and Viewers (read-only).</span>
+                                    <span>{t('aboutPage.auth.roleBased')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Team Control:</strong> Managers can easily add, edit, and manage team members directly from the dashboard.</span>
+                                    <span>{t('aboutPage.auth.profile')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -49,27 +49,23 @@ const About = () => {
                             <Truck size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Smart Delivery Planning</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.tasks.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Delivery Tasks:</strong> Create and manage detailed delivery tasks with auto-assignment to creators.</span>
+                                    <span>{t('aboutPage.tasks.create')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Quick Route Creation:</strong> Select multiple customers from the 'Manage Delivery' list to instantly create a route.</span>
+                                    <span>{t('aboutPage.tasks.routes')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>AI Assistance:</strong> Generate detailed task descriptions and instructions automatically.</span>
+                                    <span>{t('aboutPage.tasks.track')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Progress Tracking:</strong> Mark individual stops as completed with automatic timestamps.</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Delivery Notes:</strong> Add specific comments and observations for each delivery destination.</span>
+                                    <span>{t('aboutPage.tasks.calendar')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -83,49 +79,19 @@ const About = () => {
                             <Users size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Manage Delivery & Customers</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.customers.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Centralized Profiles:</strong> Store complete details including location, contact persons, and phone numbers.</span>
+                                    <span>{t('aboutPage.customers.database')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Search & Sort:</strong> Quickly find customers by name, phone, or region, and sort by newest or name.</span>
+                                    <span>{t('aboutPage.customers.search')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Visual Coding:</strong> Assign unique colors to customers for quick identification on the calendar.</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Geo-Location:</strong> Integrated map links for precise navigation.</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Calendar & Planning */}
-                <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
-                    <div className="flex items-start gap-4">
-                        <div className="p-3 bg-purple-100 text-purple-600 rounded-xl">
-                            <Calendar size={24} />
-                        </div>
-                        <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Interactive Calendar</h2>
-                            <ul className="space-y-3 text-gray-600">
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Flexible Views:</strong> Switch seamlessly between Month, Week, and Day views.</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Smart Filtering:</strong> Filter tasks by status, date range, or assignee.</span>
-                                </li>
-                                <li className="flex items-start gap-2">
-                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Visual Indicators:</strong> Color-coded tasks help you identify routes and priorities at a glance.</span>
+                                    <span>{t('aboutPage.customers.mapping')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -139,23 +105,23 @@ const About = () => {
                             <BarChart3 size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Analytics & Reporting</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.reports.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Delivery Status:</strong> Track delivered vs. not delivered customers with 'Delivery Status Report'.</span>
+                                    <span>{t('aboutPage.reports.status')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Employee Performance:</strong> Monitor team efficiency with the 'Employee Delivery Performance' report.</span>
+                                    <span>{t('aboutPage.reports.performance')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Data Export:</strong> Download detailed CSV reports for offline analysis.</span>
+                                    <span>{t('aboutPage.reports.export')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Visit History:</strong> View detailed history of customer visits, sorted by date or name.</span>
+                                    <span>{t('aboutPage.reports.history')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -169,19 +135,19 @@ const About = () => {
                             <Smartphone size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Mobile-First Experience</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.mobile.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Fully Responsive:</strong> Optimized for smartphones, tablets, and desktops.</span>
+                                    <span>{t('aboutPage.mobile.responsive')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Touch Optimized:</strong> Designed for easy navigation on touch screens.</span>
+                                    <span>{t('aboutPage.mobile.touch')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Real-Time Sync:</strong> Changes update instantly across all your devices.</span>
+                                    <span>{t('aboutPage.mobile.sync')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -195,15 +161,19 @@ const About = () => {
                             <BarChart3 size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">System Health & Support</h2>
+                            <h2 className="text-xl font-bold text-gray-900 mb-4">{t('aboutPage.system.title')}</h2>
                             <ul className="space-y-3 text-gray-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>App Health:</strong> Monitor system connectivity, database status, and resource usage.</span>
+                                    <span>{t('aboutPage.system.health')}</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
-                                    <span><strong>Report Issues:</strong> Submit bug reports with severity levels, track ticket status, and view developer comments.</span>
+                                    <span>{t('aboutPage.system.issues')}</span>
+                                </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span>{t('aboutPage.system.loginHistory')}</span>
                                 </li>
                             </ul>
                         </div>
@@ -212,7 +182,7 @@ const About = () => {
             </div >
 
             <div className="mt-12 text-center text-gray-400 text-sm">
-                <p>© 2025 All Rights Reserved</p>
+                <p>{t('aboutPage.footer')}</p>
             </div>
         </div >
     );

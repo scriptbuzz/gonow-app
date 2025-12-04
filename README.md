@@ -6,6 +6,16 @@
 
 GoNow is a comprehensive delivery management and route planning application. It features role-based access control, real-time task tracking, customer management, and detailed reporting.
 
+## ✨ Key Features
+
+-   **Smart Delivery Planning**: Create routes, auto-assign tasks, and use AI for task descriptions.
+-   **Interactive Calendar**: Month, Week, and Day views with drag-and-drop support.
+-   **Team Management**: Role-based access (Manager, Administrator, Employee, Viewer).
+-   **Customer Management**: Centralized database with geo-location and bulk route creation.
+-   **Analytics & Reporting**: Track delivery performance, visit history, and export data.
+-   **App Status & Security**: Monitor system health, report issues, and track **Login History** with IP address logging.
+-   **Multi-language Support**: Full support for Arabic and English.
+
 ## 📚 Documentation
 
 **For detailed project status, features, and development workflow, please refer to:**
@@ -40,5 +50,5 @@ This file serves as the master documentation and active development log for the 
 - **Backend:** Firebase (Authentication, Firestore)
 
 ---
-*Note: This README provides a high-level overview. All detailed documentation has been consolidated into `CLINE_PROJECT_TRACKER.md`.*
+*Note: This README provides a high-level overview. All detailed documentation has been consolidated into `PROJECT_STATUS.md`.*
 
