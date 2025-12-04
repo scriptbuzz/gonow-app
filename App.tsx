@@ -20,23 +20,24 @@ import {
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
-import CalendarView from './components/CalendarView';
-import TaskModal from './components/TaskModal';
-import UserManagement from './components/UserManagement';
-import CategoryManagement from './components/CategoryManagement';
-import UserModal from './components/UserModal';
-import ConfirmationModal, { ModalVariant } from './components/ConfirmationModal';
-import Auth from './components/Auth';
+import { ModalVariant } from './components/ConfirmationModal';
+const CalendarView = React.lazy(() => import('./components/CalendarView'));
+const TaskModal = React.lazy(() => import('./components/TaskModal'));
+const UserManagement = React.lazy(() => import('./components/UserManagement'));
+const CategoryManagement = React.lazy(() => import('./components/CategoryManagement'));
+const UserModal = React.lazy(() => import('./components/UserModal'));
+const ConfirmationModal = React.lazy(() => import('./components/ConfirmationModal'));
+const Auth = React.lazy(() => import('./components/Auth'));
 import { useAuth } from './contexts/AuthContext';
-import Reporting from './components/Reporting';
-import About from './components/About';
-import AppStatus from './components/AppStatus';
+const Reporting = React.lazy(() => import('./components/Reporting'));
+const About = React.lazy(() => import('./components/About'));
+const AppStatus = React.lazy(() => import('./components/AppStatus'));
 import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
 import { getInitials, formatName } from './utils';
 import LanguageSwitcher from './components/LanguageSwitcher';
-import HelpModal from './components/HelpModal';
+const HelpModal = React.lazy(() => import('./components/HelpModal'));
 import { useTranslation } from 'react-i18next';
 import { version } from './package.json';
 
@@ -627,269 +628,275 @@ const App = () => {
 
   // --- Main App Render ---
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
+    <React.Suspense fallback={
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    }>
+      <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
 
-      {/* Desktop Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex">
-        <SidebarContent />
-      </aside>
+        {/* Desktop Sidebar */}
+        <aside className="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex">
+          <SidebarContent />
+        </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl animate-slide-in-left">
-            <SidebarContent />
-          </aside>
-        </div>
-      )}
+        {/* Mobile Sidebar Overlay */}
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 md:hidden">
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+            <aside className="absolute inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl animate-slide-in-left">
+              <SidebarContent />
+            </aside>
+          </div>
+        )}
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative w-full">
-        {/* Header */}
-        <header className="bg-white border-b border-gray-200 h-auto min-h-[64px] flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-2 md:py-0 shrink-0 gap-2 md:gap-0">
-          <div className="flex items-center justify-between w-full md:w-auto gap-4">
-            <div className="flex items-center gap-2">
-              <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <Menu size={24} />
-              </button>
-              <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
-                {currentView === 'CALENDAR' ? (
-                  viewMode === ViewMode.DAY
-                    ? format(currentDate, 'MMM d', { locale: dateLocale })
-                    : format(currentDate, 'MMMM yyyy', { locale: dateLocale })
-                ) : currentView === 'TEAM' ? t('nav.team')
-                  : currentView === 'CATEGORIES' ? t('nav.customers')
-                    : currentView === 'ABOUT' ? t('nav.about')
-                      : currentView === 'APP_STATUS' ? t('nav.appStatus')
-                        : t('nav.reports')}
-              </h1>
+        {/* Main Content */}
+        <main className="flex-1 flex flex-col h-full overflow-hidden relative w-full">
+          {/* Header */}
+          <header className="bg-white border-b border-gray-200 h-auto min-h-[64px] flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-2 md:py-0 shrink-0 gap-2 md:gap-0">
+            <div className="flex items-center justify-between w-full md:w-auto gap-4">
+              <div className="flex items-center gap-2">
+                <button onClick={() => setIsMobileMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                  <Menu size={24} />
+                </button>
+                <h1 className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                  {currentView === 'CALENDAR' ? (
+                    viewMode === ViewMode.DAY
+                      ? format(currentDate, 'MMM d', { locale: dateLocale })
+                      : format(currentDate, 'MMMM yyyy', { locale: dateLocale })
+                  ) : currentView === 'TEAM' ? t('nav.team')
+                    : currentView === 'CATEGORIES' ? t('nav.customers')
+                      : currentView === 'ABOUT' ? t('nav.about')
+                        : currentView === 'APP_STATUS' ? t('nav.appStatus')
+                          : t('nav.reports')}
+                </h1>
+              </div>
+
+              {/* Mobile New Task Button (Icon Only) */}
+              {currentView === 'CALENDAR' && (
+                <button
+                  onClick={() => handleCreateTaskClick()}
+                  className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
+                >
+                  <Plus size={20} />
+                </button>
+              )}
             </div>
 
-            {/* Mobile New Task Button (Icon Only) */}
-            {currentView === 'CALENDAR' && (
+            <div className="flex items-center gap-1 md:gap-4 w-full md:w-auto justify-between md:justify-end">
               <button
-                onClick={() => handleCreateTaskClick()}
-                className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
+                onClick={() => setIsHelpOpen(true)}
+                className="p-1.5 md:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                title={t('help.title')}
               >
-                <Plus size={20} />
+                <HelpCircle size={18} className="md:w-5 md:h-5" />
               </button>
-            )}
-          </div>
+              <LanguageSwitcher />
+              {currentView === 'CALENDAR' && (
+                <>
+                  <div className="flex items-center gap-0.5 md:gap-1 bg-gray-100 rounded-lg p-0.5 md:p-1">
+                    <button onClick={handlePrev} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={14} className="md:w-4 md:h-4" /></button>
+                    <button onClick={() => setCurrentDate(new Date())} className="text-[10px] md:text-xs font-medium px-1.5 md:px-2 text-gray-600 hover:text-indigo-600">{t('view.today')}</button>
+                    <button onClick={handleNext} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={14} className="md:w-4 md:h-4" /></button>
+                  </div>
 
-          <div className="flex items-center gap-1 md:gap-4 w-full md:w-auto justify-between md:justify-end">
-            <button
-              onClick={() => setIsHelpOpen(true)}
-              className="p-1.5 md:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-              title={t('help.title')}
-            >
-              <HelpCircle size={18} className="md:w-5 md:h-5" />
-            </button>
-            <LanguageSwitcher />
-            {currentView === 'CALENDAR' && (
-              <>
-                <div className="flex items-center gap-0.5 md:gap-1 bg-gray-100 rounded-lg p-0.5 md:p-1">
-                  <button onClick={handlePrev} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={14} className="md:w-4 md:h-4" /></button>
-                  <button onClick={() => setCurrentDate(new Date())} className="text-[10px] md:text-xs font-medium px-1.5 md:px-2 text-gray-600 hover:text-indigo-600">{t('view.today')}</button>
-                  <button onClick={handleNext} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={14} className="md:w-4 md:h-4" /></button>
-                </div>
-
-                <div className="flex bg-gray-100 p-0.5 md:p-1 rounded-lg overflow-x-auto">
-                  {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
+                  <div className="flex bg-gray-100 p-0.5 md:p-1 rounded-lg overflow-x-auto">
+                    {[ViewMode.MONTH, ViewMode.WEEK, ViewMode.DAY].map((mode) => (
+                      <button
+                        key={mode}
+                        onClick={() => setViewMode(mode)}
+                        className={`px-1.5 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                          }`}
+                      >
+                        {t(`view.${mode.toLowerCase()}`)}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Filters - status + date range (desktop) */}
+                  {/* Filters Toggle */}
+                  <div className="relative ms-2 hidden md:block">
                     <button
-                      key={mode}
-                      onClick={() => setViewMode(mode)}
-                      className={`px-1.5 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                      onClick={() => setIsFilterOpen(!isFilterOpen)}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isFilterOpen || statusFilter !== 'ALL' || filterStartDate || filterEndDate
+                        ? 'bg-indigo-50 text-indigo-600'
+                        : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                     >
-                      {t(`view.${mode.toLowerCase()}`)}
+                      <Filter size={16} />
+                      <span>{t('filters.title')}</span>
+                      {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
+                        <span className="flex h-2 w-2 rounded-full bg-indigo-600"></span>
+                      )}
                     </button>
-                  ))}
-                </div>
-                {/* Filters - status + date range (desktop) */}
-                {/* Filters Toggle */}
-                <div className="relative ms-2 hidden md:block">
-                  <button
-                    onClick={() => setIsFilterOpen(!isFilterOpen)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isFilterOpen || statusFilter !== 'ALL' || filterStartDate || filterEndDate
-                      ? 'bg-indigo-50 text-indigo-600'
-                      : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                      }`}
-                  >
-                    <Filter size={16} />
-                    <span>{t('filters.title')}</span>
-                    {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
-                      <span className="flex h-2 w-2 rounded-full bg-indigo-600"></span>
-                    )}
-                  </button>
 
-                  {isFilterOpen && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setIsFilterOpen(false)} />
-                      <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-20 flex flex-col gap-3 animate-scale-in origin-top-right">
-                        <div className="space-y-1">
-                          <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.status')}</label>
-                          <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
-                            className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-indigo-100"
-                          >
-                            <option value="ALL">{t('filters.allStatuses')}</option>
-                            <option value={Status.PENDING}>{t('filters.pending')}</option>
-                            <option value={Status.COMPLETED}>{t('filters.completed')}</option>
-                          </select>
-                        </div>
+                    {isFilterOpen && (
+                      <>
+                        <div className="fixed inset-0 z-10" onClick={() => setIsFilterOpen(false)} />
+                        <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-20 flex flex-col gap-3 animate-scale-in origin-top-right">
+                          <div className="space-y-1">
+                            <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.status')}</label>
+                            <select
+                              value={statusFilter}
+                              onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
+                              className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-indigo-100"
+                            >
+                              <option value="ALL">{t('filters.allStatuses')}</option>
+                              <option value={Status.PENDING}>{t('filters.pending')}</option>
+                              <option value={Status.COMPLETED}>{t('filters.completed')}</option>
+                            </select>
+                          </div>
 
-                        <div className="space-y-1">
-                          <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.dateRange')}</label>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">{t('filters.from')}</span>
-                              <input
-                                type="date"
-                                value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
-                                onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
-                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
-                              />
-                            </div>
-                            <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">{t('filters.to')}</span>
-                              <input
-                                type="date"
-                                value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
-                                onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
-                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
-                              />
+                          <div className="space-y-1">
+                            <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.dateRange')}</label>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="space-y-0.5">
+                                <span className="text-[10px] text-gray-400">{t('filters.from')}</span>
+                                <input
+                                  type="date"
+                                  value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
+                                  onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
+                                  className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
+                                />
+                              </div>
+                              <div className="space-y-0.5">
+                                <span className="text-[10px] text-gray-400">{t('filters.to')}</span>
+                                <input
+                                  type="date"
+                                  value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
+                                  onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
+                                  className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
+                                />
+                              </div>
                             </div>
                           </div>
+
+                          {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
+                            <button
+                              onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
+                              className="text-xs text-red-500 hover:text-red-600 font-medium py-1 text-center border-t border-gray-50 mt-1"
+                            >
+                              {t('filters.clear')}
+                            </button>
+                          )}
                         </div>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
 
-                        {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
-                          <button
-                            onClick={() => { setStatusFilter('ALL'); setFilterStartDate(null); setFilterEndDate(null); }}
-                            className="text-xs text-red-500 hover:text-red-600 font-medium py-1 text-center border-t border-gray-50 mt-1"
-                          >
-                            {t('filters.clear')}
-                          </button>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </>
-            )}
+              {currentView === 'CALENDAR' && (
+                <button
+                  onClick={() => handleCreateTaskClick()}
+                  className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
+                >
+                  <Plus size={18} />
+                  <span>{t('tasks.newTask')}</span>
+                </button>
+              )}
+            </div>
+          </header>
 
+          {/* View Area */}
+          <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50">
             {currentView === 'CALENDAR' && (
-              <button
-                onClick={() => handleCreateTaskClick()}
-                className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
-              >
-                <Plus size={18} />
-                <span>{t('tasks.newTask')}</span>
-              </button>
+              <CalendarView
+                currentDate={currentDate}
+                todos={visibleTodos}
+                categories={categories}
+                users={users}
+                viewMode={viewMode}
+                onTaskClick={handleTaskClick}
+              />
+            )}
+            {currentView === 'TEAM' && (
+              <UserManagement
+                users={users}
+                currentUser={currentUser}
+                todos={visibleTodos}
+                categories={categories}
+                onAddUser={handleAddUserClick}
+                onEditUser={handleEditUser}
+                onDeleteUser={handleDeleteUser}
+                onTaskClick={handleTaskClick}
+                onAddTask={handleCreateTaskClick}
+              />
+            )}
+            {currentView === 'CATEGORIES' && (
+              <CategoryManagement
+                categories={categories}
+                currentUser={currentUser}
+                onAdd={handleAddCategory}
+                onUpdate={handleUpdateCategory}
+                onDelete={handleDeleteCategory}
+                onCreateTask={handleCreateTaskFromCustomers}
+              />
+            )}
+            {currentView === 'REPORTS' && (
+              <Reporting
+                categories={categories}
+                todos={todos}
+                users={users}
+              />
+            )}
+            {currentView === 'ABOUT' && (
+              <About />
+            )}
+            {currentView === 'APP_STATUS' && isManager && (
+              <AppStatus onConfirm={showConfirm} />
             )}
           </div>
-        </header>
+        </main>
 
-        {/* View Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50">
-          {currentView === 'CALENDAR' && (
-            <CalendarView
-              currentDate={currentDate}
-              todos={visibleTodos}
-              categories={categories}
-              users={users}
-              viewMode={viewMode}
-              onTaskClick={handleTaskClick}
-            />
-          )}
-          {currentView === 'TEAM' && (
-            <UserManagement
-              users={users}
-              currentUser={currentUser}
-              todos={visibleTodos}
-              categories={categories}
-              onAddUser={handleAddUserClick}
-              onEditUser={handleEditUser}
-              onDeleteUser={handleDeleteUser}
-              onTaskClick={handleTaskClick}
-              onAddTask={handleCreateTaskClick}
-            />
-          )}
-          {currentView === 'CATEGORIES' && (
-            <CategoryManagement
-              categories={categories}
-              currentUser={currentUser}
-              onAdd={handleAddCategory}
-              onUpdate={handleUpdateCategory}
-              onDelete={handleDeleteCategory}
-              onCreateTask={handleCreateTaskFromCustomers}
-            />
-          )}
-          {currentView === 'REPORTS' && (
-            <Reporting
-              categories={categories}
-              todos={todos}
-              users={users}
-            />
-          )}
-          {currentView === 'ABOUT' && (
-            <About />
-          )}
-          {currentView === 'APP_STATUS' && isManager && (
-            <AppStatus onConfirm={showConfirm} />
-          )}
-        </div>
-      </main>
+        {/* Modals */}
+        <TaskModal
+          isOpen={isTaskModalOpen}
+          onClose={() => setIsTaskModalOpen(false)}
+          onSave={handleSaveTask}
+          onDelete={handleDeleteTask}
+          users={users}
+          categories={categories}
+          currentUser={currentUser}
+          existingTask={selectedTask}
+          initialAssigneeId={initialAssigneeId}
+          initialDestinations={initialDestinations}
+          onConfirm={showConfirm}
+        />
 
-      {/* Modals */}
-      <TaskModal
-        isOpen={isTaskModalOpen}
-        onClose={() => setIsTaskModalOpen(false)}
-        onSave={handleSaveTask}
-        onDelete={handleDeleteTask}
-        users={users}
-        categories={categories}
-        currentUser={currentUser}
-        existingTask={selectedTask}
-        initialAssigneeId={initialAssigneeId}
-        initialDestinations={initialDestinations}
-        onConfirm={showConfirm}
-      />
+        <UserModal
+          isOpen={isUserModalOpen}
+          onClose={() => setIsUserModalOpen(false)}
+          onSave={handleSaveUser}
+          existingUser={selectedUser}
+        />
 
-      <UserModal
-        isOpen={isUserModalOpen}
-        onClose={() => setIsUserModalOpen(false)}
-        onSave={handleSaveUser}
-        existingUser={selectedUser}
-      />
+        <ConfirmationModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onConfirm={confirmDeleteUser}
+          title={t('userModal.deleteTitle')}
+          message={t('userModal.deleteMessage', { name: userToDelete?.name })}
+          confirmLabel="Delete User"
+          variant="danger"
+        />
 
-      <ConfirmationModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDeleteUser}
-        title={t('userModal.deleteTitle')}
-        message={t('userModal.deleteMessage', { name: userToDelete?.name })}
-        confirmLabel="Delete User"
-        variant="danger"
-      />
+        <HelpModal
+          isOpen={isHelpOpen}
+          onClose={() => setIsHelpOpen(false)}
+        />
 
-      <HelpModal
-        isOpen={isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
-      />
-
-      <ConfirmationModal
-        isOpen={modalConfig.isOpen}
-        onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
-        onConfirm={modalConfig.onConfirm}
-        title={modalConfig.title}
-        message={modalConfig.message}
-        variant={modalConfig.variant}
-        showCancel={modalConfig.showCancel}
-        confirmLabel={modalConfig.confirmLabel}
-      />
-    </div>
+        <ConfirmationModal
+          isOpen={modalConfig.isOpen}
+          onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+          onConfirm={modalConfig.onConfirm}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          variant={modalConfig.variant}
+          showCancel={modalConfig.showCancel}
+          confirmLabel={modalConfig.confirmLabel}
+        />
+      </div>
+    </React.Suspense>
   );
 };
 

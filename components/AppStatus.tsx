@@ -52,7 +52,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
             case 'health':
                 return <AppHealth />;
             case 'issues':
-                return <ReportIssues />;
+                return <ReportIssues onConfirm={onConfirm} />;
             case 'logins':
                 return <LoginHistory onConfirm={onConfirm} />;
             default:

@@ -380,6 +380,12 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 3. ✅ Deployed to Firebase Hosting (gonow-web.web.app)
 4. ✅ Renamed "Assignee" to "Delivery Manager" in Task Modal (English & Arabic)
 5. ✅ Re-deployed to Firebase Hosting
+6. ✅ Implemented Lazy Loading for main components to optimize bundle size
+7. ✅ Re-deployed optimized build to Firebase Hosting
+8. ✅ Updated "About" and "Help" sections with latest feature details (English & Arabic)
+9. ✅ Re-deployed content updates to Firebase Hosting
+10. ✅ Added ability for Managers and Admins to delete reported issues
+11. ✅ Re-deployed to Firebase Hosting
 
 ## Known Issues & TODO
 

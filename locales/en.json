@@ -159,7 +159,7 @@
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track login history, including device details and IP addresses for enhanced security."
+            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels (Low to Critical). Track detailed login history, including device type, browser, and IP addresses for enhanced security."
         }
     },
     "userModal": {
@@ -264,11 +264,15 @@
             "touch": "Touch Optimized: Designed for easy navigation on touch screens.",
             "sync": "Real-Time Sync: Changes update instantly across all your devices."
         },
+        "performance": {
+            "title": "High Performance",
+            "desc": "Optimized Experience: Fast load times with lazy loading and optimized asset delivery."
+        },
         "system": {
             "title": "System Health & Support",
             "health": "App Health: Monitor system connectivity, database status, and resource usage.",
-            "issues": "Report Issues: Submit bug reports with severity levels and track status.",
-            "loginHistory": "Login History: Track user login activity, including device details and IP address."
+            "issues": "Report Issues: Submit bug reports with specific severity levels (Low, Medium, High, Critical) and track their resolution status.",
+            "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, and IP address."
         },
         "footer": "© 2025 All Rights Reserved"
     },
@@ -313,6 +317,8 @@
         "high": "High",
         "critical": "Critical",
         "editIssue": "Edit Issue",
+        "deleteIssue": "Delete Issue",
+        "deleteIssueConfirm": "Are you sure you want to delete this issue? This action cannot be undone.",
         "saveChanges": "Save Changes",
         "cancel": "Cancel",
         "loginHistory": "Login History",

@@ -1,15 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare, Clock, User, Send, Activity } from 'lucide-react';
-import { collection, addDoc, query, where, getDocs, orderBy, updateDoc, doc, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, query, where, getDocs, orderBy, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppIssue, Role } from '../../types';
 import { format } from 'date-fns';
 
-const ReportIssues = () => {
+interface ReportIssuesProps {
+    onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
+}
+
+const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
     const { t } = useTranslation();
     const { currentUser, userRole } = useAuth();
+
+    const handleDeleteIssue = async (issueId: string) => {
+        if (!onConfirm) return;
+
+        onConfirm(
+            t('appStatus.deleteIssue'),
+            t('appStatus.deleteIssueConfirm'),
+            async () => {
+                try {
+                    await deleteDoc(doc(db, 'app_issues', issueId));
+                    fetchIssues();
+                } catch (error) {
+                    console.error('Error deleting issue:', error);
+                }
+            },
+            'danger',
+            t('common.delete')
+        );
+    };
 
     // Issue Reporting State
     const [issues, setIssues] = useState<AppIssue[]>([]);
@@ -291,12 +314,20 @@ const ReportIssues = () => {
                                         </div>
 
                                         {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
-                                            <button
-                                                onClick={() => startEditing(issue)}
-                                                className="ml-2 text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg transition-colors"
-                                            >
-                                                {t('appStatus.editIssue')}
-                                            </button>
+                                            <div className="flex gap-2 ml-2">
+                                                <button
+                                                    onClick={() => startEditing(issue)}
+                                                    className="text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg transition-colors"
+                                                >
+                                                    {t('appStatus.editIssue')}
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteIssue(issue.id)}
+                                                    className="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-3 py-1.5 rounded-lg transition-colors"
+                                                >
+                                                    {t('appStatus.deleteIssue')}
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
 
