@@ -510,6 +510,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Cleanup orphaned Auth users (users deleted from Firestore)
+npm run cleanup-users
 ```
 
 ## Project Status: 🟡 In Development

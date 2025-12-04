@@ -1,14 +1,15 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.132",
+  "version": "0.1.140",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "increment-version": "tsx scripts/increment-version.ts",
-    "deploy": "npm run increment-version && npm run build && npx firebase-tools deploy"
+    "deploy": "npm run increment-version && npm run build && npx firebase-tools deploy",
+    "cleanup-users": "tsx scripts/cleanupAuthUsers.ts"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",

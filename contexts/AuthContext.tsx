@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User as FirebaseUser, onAuthStateChanged } from 'firebase/auth';
+import { User as FirebaseUser, onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase';
 import { User, Role } from '../types';
@@ -35,7 +35,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     if (userDoc.exists()) {
                         setUserProfile(userDoc.data() as User);
                     } else {
+                        console.warn("User profile not found in Firestore. Logging out.");
                         setUserProfile(null);
+                        await signOut(auth);
+                        setCurrentUser(null);
                     }
                 } catch (error) {
                     console.error("Error fetching user profile:", error);
