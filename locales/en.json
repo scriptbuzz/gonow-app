@@ -42,7 +42,7 @@
         "done": "Done",
         "selectCustomer": "Select customer to add...",
         "noCustomers": "No customers in route yet",
-        "assignee": "Assignee",
+        "assignee": "Delivery Manager",
         "dueDate": "Due Date",
         "status": "Delivery Task Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",

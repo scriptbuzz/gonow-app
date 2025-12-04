@@ -60,6 +60,27 @@ const UserAvatar = ({ name, size = 'md' }: { name: string, size?: 'sm' | 'md' | 
   );
 };
 
+const TAILWIND_COLORS: Record<string, { bg100: string, text700: string }> = {
+  slate: { bg100: 'bg-slate-100', text700: 'text-slate-700' },
+  red: { bg100: 'bg-red-100', text700: 'text-red-700' },
+  orange: { bg100: 'bg-orange-100', text700: 'text-orange-700' },
+  amber: { bg100: 'bg-amber-100', text700: 'text-amber-700' },
+  yellow: { bg100: 'bg-yellow-100', text700: 'text-yellow-700' },
+  lime: { bg100: 'bg-lime-100', text700: 'text-lime-700' },
+  green: { bg100: 'bg-green-100', text700: 'text-green-700' },
+  emerald: { bg100: 'bg-emerald-100', text700: 'text-emerald-700' },
+  teal: { bg100: 'bg-teal-100', text700: 'text-teal-700' },
+  cyan: { bg100: 'bg-cyan-100', text700: 'text-cyan-700' },
+  sky: { bg100: 'bg-sky-100', text700: 'text-sky-700' },
+  blue: { bg100: 'bg-blue-100', text700: 'text-blue-700' },
+  indigo: { bg100: 'bg-indigo-100', text700: 'text-indigo-700' },
+  violet: { bg100: 'bg-violet-100', text700: 'text-violet-700' },
+  purple: { bg100: 'bg-purple-100', text700: 'text-purple-700' },
+  fuchsia: { bg100: 'bg-fuchsia-100', text700: 'text-fuchsia-700' },
+  pink: { bg100: 'bg-pink-100', text700: 'text-pink-700' },
+  rose: { bg100: 'bg-rose-100', text700: 'text-rose-700' },
+};
+
 const UserManagement: React.FC<UserManagementProps> = ({
   users,
   currentUser,
@@ -202,7 +223,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                           {todo.title}
                         </span>
                         {category && (
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${category.color}-100 text-${category.color}-700 whitespace-nowrap`}>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${TAILWIND_COLORS[category.color]?.bg100 || 'bg-gray-100'} ${TAILWIND_COLORS[category.color]?.text700 || 'text-gray-700'} whitespace-nowrap`}>
                             {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
                           </span>
                         )}

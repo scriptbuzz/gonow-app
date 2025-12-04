@@ -76,6 +76,33 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
 
   // --- Renderers ---
 
+  // --- Color Map for Tailwind Safelist ---
+  const TAILWIND_COLORS: Record<string, { bg500: string, borderT500: string, bg100: string, text700: string }> = {
+    slate: { bg500: 'bg-slate-500', borderT500: 'border-t-slate-500', bg100: 'bg-slate-100', text700: 'text-slate-700' },
+    red: { bg500: 'bg-red-500', borderT500: 'border-t-red-500', bg100: 'bg-red-100', text700: 'text-red-700' },
+    orange: { bg500: 'bg-orange-500', borderT500: 'border-t-orange-500', bg100: 'bg-orange-100', text700: 'text-orange-700' },
+    amber: { bg500: 'bg-amber-500', borderT500: 'border-t-amber-500', bg100: 'bg-amber-100', text700: 'text-amber-700' },
+    yellow: { bg500: 'bg-yellow-500', borderT500: 'border-t-yellow-500', bg100: 'bg-yellow-100', text700: 'text-yellow-700' },
+    lime: { bg500: 'bg-lime-500', borderT500: 'border-t-lime-500', bg100: 'bg-lime-100', text700: 'text-lime-700' },
+    green: { bg500: 'bg-green-500', borderT500: 'border-t-green-500', bg100: 'bg-green-100', text700: 'text-green-700' },
+    emerald: { bg500: 'bg-emerald-500', borderT500: 'border-t-emerald-500', bg100: 'bg-emerald-100', text700: 'text-emerald-700' },
+    teal: { bg500: 'bg-teal-500', borderT500: 'border-t-teal-500', bg100: 'bg-teal-100', text700: 'text-teal-700' },
+    cyan: { bg500: 'bg-cyan-500', borderT500: 'border-t-cyan-500', bg100: 'bg-cyan-100', text700: 'text-cyan-700' },
+    sky: { bg500: 'bg-sky-500', borderT500: 'border-t-sky-500', bg100: 'bg-sky-100', text700: 'text-sky-700' },
+    blue: { bg500: 'bg-blue-500', borderT500: 'border-t-blue-500', bg100: 'bg-blue-100', text700: 'text-blue-700' },
+    indigo: { bg500: 'bg-indigo-500', borderT500: 'border-t-indigo-500', bg100: 'bg-indigo-100', text700: 'text-indigo-700' },
+    violet: { bg500: 'bg-violet-500', borderT500: 'border-t-violet-500', bg100: 'bg-violet-100', text700: 'text-violet-700' },
+    purple: { bg500: 'bg-purple-500', borderT500: 'border-t-purple-500', bg100: 'bg-purple-100', text700: 'text-purple-700' },
+    fuchsia: { bg500: 'bg-fuchsia-500', borderT500: 'border-t-fuchsia-500', bg100: 'bg-fuchsia-100', text700: 'text-fuchsia-700' },
+    pink: { bg500: 'bg-pink-500', borderT500: 'border-t-pink-500', bg100: 'bg-pink-100', text700: 'text-pink-700' },
+    rose: { bg500: 'bg-rose-500', borderT500: 'border-t-rose-500', bg100: 'bg-rose-100', text700: 'text-rose-700' },
+  };
+
+  const getTailwindColor = (colorName?: string) => {
+    if (!colorName || !TAILWIND_COLORS[colorName]) return TAILWIND_COLORS['indigo']; // Default
+    return TAILWIND_COLORS[colorName];
+  };
+
   const renderMonthView = () => (
     <div className="overflow-x-auto pb-2">
       <div className="min-w-[600px] grid grid-cols-7 gap-px bg-gray-200 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
@@ -106,6 +133,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
                   const catColor = primaryCustomer?.color;
+                  const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(todo.assigneeId);
 
                   return (
@@ -115,7 +143,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                       className={`text-[10px] md:text-xs px-1.5 py-1 rounded border flex items-center gap-1.5 text-left truncate w-full ${getStatusColor(todo.status)} relative overflow-hidden`}
                     >
                       {catColor && (
-                        <div className={`absolute start-0 top-0 bottom-0 w-1 bg-${catColor}-500`} />
+                        <div className={`absolute start-0 top-0 bottom-0 w-1 ${colors.bg500}`} />
                       )}
                       <span className={`shrink-0 ${catColor ? 'ps-1' : ''}`}><StatusIcon status={todo.status} size={10} /></span>
                       <span className="truncate font-medium flex-1">{todo.title}</span>
@@ -158,6 +186,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 {dayTodos.map(todo => {
                   const primaryCustomer = getPrimaryCustomer(todo);
                   const catColor = primaryCustomer?.color;
+                  const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(todo.assigneeId);
 
                   return (
@@ -167,7 +196,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                       className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow group relative overflow-hidden"
                     >
                       {catColor && (
-                        <div className={`absolute top-0 end-0 w-0 h-0 border-t-[24px] border-s-[24px] border-t-${catColor}-500 border-s-transparent`} />
+                        <div className={`absolute top-0 end-0 w-0 h-0 border-t-[24px] border-s-[24px] ${colors.borderT500} border-s-transparent`} />
                       )}
                       <div className="flex justify-between items-start mb-2 pe-4">
                         <div className={`p-1 rounded-md ${getStatusColor(todo.status)}`}>
@@ -223,6 +252,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
             dayTodos.map(todo => {
               const primaryCustomer = getPrimaryCustomer(todo);
               const catColor = primaryCustomer?.color;
+              const colors = getTailwindColor(catColor);
               const assignee = getAssignee(todo.assigneeId);
 
               return (
@@ -232,7 +262,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                   className="p-4 md:p-5 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-3 md:gap-4 group relative overflow-hidden"
                 >
                   {catColor && (
-                    <div className={`absolute start-0 top-0 bottom-0 w-1.5 bg-${catColor}-500`} />
+                    <div className={`absolute start-0 top-0 bottom-0 w-1.5 ${colors.bg500}`} />
                   )}
                   <div className={`shrink-0 p-2 rounded-full ${getStatusColor(todo.status)}`}>
                     <StatusIcon status={todo.status} size={20} />
@@ -241,7 +271,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                     <div className="flex flex-wrap items-center gap-2 mb-0.5">
                       <h3 className="text-base font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors truncate max-w-full">{todo.title}</h3>
                       {primaryCustomer && (
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase bg-${primaryCustomer.color}-100 text-${primaryCustomer.color}-700 whitespace-nowrap`}>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} whitespace-nowrap`}>
                           {primaryCustomer.name}
                           {todo.destinations.length > 1 && ` +${todo.destinations.length - 1}`}
                         </span>

@@ -374,11 +374,12 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 
 ## Recent Changes & Fixes
 
-### 2025-11-25
-1. ✅ Fixed `createTestUser.js` script - Converted from CommonJS to ES modules
-2. ✅ Created test user: test@gonow.com with MANAGER role
-3. ✅ Verified Firebase connection is working
-4. ✅ Confirmed app loads successfully on localhost:3001
+### 2025-12-04
+1. ✅ Migrated Tailwind CSS from CDN to PostCSS/Vite build process
+2. ✅ Fixed dynamic class names for Tailwind purge compatibility
+3. ✅ Deployed to Firebase Hosting (gonow-web.web.app)
+4. ✅ Renamed "Assignee" to "Delivery Manager" in Task Modal (English & Arabic)
+5. ✅ Re-deployed to Firebase Hosting
 
 ## Known Issues & TODO
 
@@ -404,7 +405,7 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 - [ ] Add task comments/notes feature
 
 ### Technical Debt
-- [ ] Replace CDN Tailwind with built version for production
+- [x] Replace CDN Tailwind with built version for production
 - [ ] Add proper TypeScript strict mode
 - [ ] Implement proper error logging
 - [ ] Add API rate limiting considerations
@@ -474,7 +475,7 @@ service cloud.firestore {
 1. **Firestore Queries:** Implement pagination for large datasets
 2. **Image Uploads:** Consider compression before upload
 3. **Real-time Updates:** Use Firestore snapshots judiciously
-4. **Bundle Size:** Currently using CDN for Tailwind (not optimal for production)
+4. **Bundle Size:** Tailwind CSS is now optimized via PostCSS purge.
 
 ## Security Considerations
 
@@ -515,12 +516,12 @@ npm run preview
 npm run cleanup-users
 ```
 
-## Project Status: 🟡 In Development
+## Project Status: 🟢 Live / In Development
 
 - ✅ Core features implemented
 - ✅ Firebase configured
+- ✅ Production deployment active (gonow-web.web.app)
 - ⚠️ Testing in progress
-- ❌ Production deployment pending
 - ❌ Comprehensive testing needed
 
 ---

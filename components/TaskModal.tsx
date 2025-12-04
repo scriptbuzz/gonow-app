@@ -21,6 +21,27 @@ interface TaskModalProps {
   onConfirm: (title: string, message: string, onConfirm: () => void, variant?: ModalVariant, confirmLabel?: string) => void;
 }
 
+const TAILWIND_COLORS: Record<string, { bg500: string }> = {
+  slate: { bg500: 'bg-slate-500' },
+  red: { bg500: 'bg-red-500' },
+  orange: { bg500: 'bg-orange-500' },
+  amber: { bg500: 'bg-amber-500' },
+  yellow: { bg500: 'bg-yellow-500' },
+  lime: { bg500: 'bg-lime-500' },
+  green: { bg500: 'bg-green-500' },
+  emerald: { bg500: 'bg-emerald-500' },
+  teal: { bg500: 'bg-teal-500' },
+  cyan: { bg500: 'bg-cyan-500' },
+  sky: { bg500: 'bg-sky-500' },
+  blue: { bg500: 'bg-blue-500' },
+  indigo: { bg500: 'bg-indigo-500' },
+  violet: { bg500: 'bg-violet-500' },
+  purple: { bg500: 'bg-purple-500' },
+  fuchsia: { bg500: 'bg-fuchsia-500' },
+  pink: { bg500: 'bg-pink-500' },
+  rose: { bg500: 'bg-rose-500' },
+};
+
 const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
@@ -278,7 +299,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                           {customer?.name || 'Unknown Customer'}
                         </span>
                         {customer && (
-                          <div className={`w-2 h-2 rounded-full bg-${customer.color}-500 shrink-0`} />
+                          <div className={`w-2 h-2 rounded-full ${TAILWIND_COLORS[customer.color]?.bg500 || 'bg-gray-500'} shrink-0`} />
                         )}
                         {dest.isCompleted && dest.completedAt && (
                           <span className="text-[10px] text-gray-400 ml-auto">
