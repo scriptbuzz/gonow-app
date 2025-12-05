@@ -1,8 +1,12 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.149",
+  "version": "0.1.150",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scriptbuzz/GoNow.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

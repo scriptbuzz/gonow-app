@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-05 11:21 AM (Asia/Amman)
+**Last Updated:** 2025-12-05 12:30 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -289,8 +289,8 @@ To work on this project from multiple laptops (e.g., Laptop A and Laptop B) with
 #### 1. Starting Work (On Laptop A)
 **Before you touch any code:**
 ```powershell
-git checkout gonow-arabic
-git pull origin gonow-arabic
+git checkout main
+git pull origin main
 ```
 *This ensures you have the latest changes from Laptop B.*
 
@@ -303,7 +303,7 @@ git pull origin gonow-arabic
 ```powershell
 git add .
 git commit -m "Describe what you did"
-git push origin gonow-arabic
+git push origin main
 ```
 *This saves your work to the cloud (GitHub/GitLab).*
 
@@ -312,8 +312,8 @@ git push origin gonow-arabic
 #### 4. Switching to Laptop B
 **Before you start working on Laptop B:**
 ```powershell
-git checkout gonow-arabic
-git pull origin gonow-arabic
+git checkout main
+git pull origin main
 ```
 *Now Laptop B has exactly what Laptop A pushed.*
 
@@ -327,7 +327,7 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
    ```
 2. **Pull the remote changes**:
    ```powershell
-   git pull origin gonow-arabic
+   git pull origin main
    ```
 3. **Apply your stashed changes**:
    ```powershell
@@ -340,7 +340,7 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
    ```powershell
    git add .
    git commit -m "Resolved conflicts"
-   git push origin gonow-arabic
+   git push origin main
    ```
 
 ## Dependencies
@@ -391,6 +391,11 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 12. ✅ Added `dev-sync` script for one-command workstation synchronization
 13. ✅ Updated `README.md` with Windows/Mac development workflow and deployment instructions
 14. ✅ Configured project for deployment-first development workflow
+15. ✅ **[Mac Deployment]** Optimized Tailwind build to exclude `node_modules`, reducing build time from 60s+ to ~3s.
+16. ✅ **[Mac Deployment]** Updated `README.md` with Mac-specific deployment prep (security, MCP).
+17. ✅ **[Documentation]** Updated package.json with correct repository URL.
+18. ✅ **[Documentation]** Documented requirement for **Firebase MCP** when using AI tools.
+19. ✅ Successfully deployed version **0.1.150** to Firebase Hosting.
 
 ## Known Issues & TODO
 

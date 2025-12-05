@@ -1,5 +1,5 @@
 <div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/scriptbuzz/GoNow/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
 # GoNow — Delivery Planner (Vite + React + Firebase)
@@ -67,15 +67,39 @@ git config --global core.autocrlf input
 ```
 *This ensures that files are checked out with OS-specific line endings but committed with standard LF line endings.*
 
-### 2. Node.js & Package Management
+### 2. Mac Deployment Preparation (One-time Setup)
+If you are deploying from a new Mac, ensure you optimize the build configuration to avoid long build times:
+
+1.  **Optimize Tailwind Config**:
+    Ensure `tailwind.config.js` excludes `node_modules` and `dist` to prevent unnecessary scanning:
+    ```javascript
+    content: [
+      "./index.html",
+      "./components/**/*.{js,ts,jsx,tsx}",
+      "./contexts/**/*.{js,ts,jsx,tsx}",
+      "./app/**/*.{js,ts,jsx,tsx}",
+      "./*.{js,ts,jsx,tsx}",
+      "!./node_modules/**",
+      "!./dist/**"
+    ],
+    ```
+
+2.  **Secure Sensitive Files**:
+    Add `service-account.json` to your `.gitignore` to prevent accidental commits of credentials.
+
+3.  **Install Firebase Configuration**:
+    - Ensure `firebase-tools` is accessible.
+    - If using AI-assisted tools, install the **Firebase MCP** server to ensure the agent can correctly interact with the database and deployment services.
+
+### 3. Node.js & Package Management
 - Ensure you are using the same Node.js version (v16+ recommended).
 - Use `npm ci` instead of `npm install` when pulling changes to ensure you get the exact dependencies listed in `package-lock.json`.
 
-### 3. Running Scripts
+### 4. Running Scripts
 - The project uses cross-platform compatible scripts.
 - If you encounter issues with shell commands, ensure you are using a compatible terminal (e.g., PowerShell on Windows, Terminal/Zsh on Mac).
 
-### 4. Daily Sync Routine (All Platforms)
+### 5. Daily Sync Routine (All Platforms)
 To keep your local environment in sync with the team, run this **single command** every time you start working:
 
 ```bash
@@ -87,7 +111,7 @@ This script will automatically:
 2.  Pull the latest code from Git.
 3.  Install/Update any new dependencies.
 
-### 5. Deployment & Testing
+### 6. Deployment & Testing
 Since this project relies on Firebase services, we recommend testing directly on the deployed environment.
 
 To build and deploy your latest changes:
