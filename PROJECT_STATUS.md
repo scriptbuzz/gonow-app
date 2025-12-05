@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-11-25 15:11 PM (Asia/Amman)
+**Last Updated:** 2025-12-05 11:21 AM (Asia/Amman)
 
 ## Project Overview
 
@@ -370,6 +370,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 - `npm run dev` - Start development server (port 3001)
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
+- `npm run deploy` - Deploy to Firebase Hosting (increments version automatically)
+- `npm run dev-sync` - Sync workstation (git pull + npm install)
 - `node scripts/createTestUser.js` - Create test user in Firebase
 
 ## Recent Changes & Fixes
@@ -386,6 +388,9 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 9. ✅ Re-deployed content updates to Firebase Hosting
 10. ✅ Added ability for Managers and Admins to delete reported issues
 11. ✅ Re-deployed to Firebase Hosting
+12. ✅ Added `dev-sync` script for one-command workstation synchronization
+13. ✅ Updated `README.md` with Windows/Mac development workflow and deployment instructions
+14. ✅ Configured project for deployment-first development workflow
 
 ## Known Issues & TODO
 
