@@ -63,6 +63,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
     { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
     { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
     { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
+    { r: Role.PENDING, label: t('team.pending') || 'Pending Approval', desc: t('userModal.pendingDesc') || 'New account waiting for approval' },
   ].filter(option => {
     // Only Administrators can create/assign Administrator role
     if (option.r === Role.ADMINISTRATOR && userRole !== Role.ADMINISTRATOR) {
@@ -108,7 +109,6 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
               placeholder={t('userModal.emailPlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
             />
@@ -138,7 +138,6 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
               placeholder={t('userModal.passwordPlaceholder')}
               className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-mono text-sm"
             />

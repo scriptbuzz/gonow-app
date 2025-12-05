@@ -35,10 +35,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     if (userDoc.exists()) {
                         setUserProfile(userDoc.data() as User);
                     } else {
-                        console.warn("User profile not found in Firestore. Logging out.");
+                        // Profile might not exist yet (first login)
+                        // App.tsx will handle creation.
                         setUserProfile(null);
-                        await signOut(auth);
-                        setCurrentUser(null);
                     }
                 } catch (error) {
                     console.error("Error fetching user profile:", error);

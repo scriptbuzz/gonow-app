@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { auth } from '../services/firebase';
+import { auth, db } from '../services/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { Role } from '../types';
 import { logUserLogin } from '../services/audit';
 import {
     signInWithEmailAndPassword,
@@ -7,7 +9,9 @@ import {
     signInWithPhoneNumber,
     RecaptchaVerifier,
     ConfirmationResult,
-    updateProfile
+    updateProfile,
+    getAdditionalUserInfo,
+    User as FirebaseUser
 } from 'firebase/auth';
 import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 
@@ -17,6 +21,7 @@ interface AuthProps {
 
 const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     const [method, setMethod] = useState<'email' | 'phone'>('email');
+    const [isSignUp, setIsSignUp] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -27,19 +32,73 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     const [phoneNumber, setPhoneNumber] = useState('');
     const [otp, setOtp] = useState('');
     const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+    const [pendingUser, setPendingUser] = useState<FirebaseUser | null>(null);
+
+    const createUserProfile = async (user: FirebaseUser, userName: string) => {
+        const userRef = doc(db, 'users', user.uid);
+        await setDoc(userRef, {
+            id: user.uid,
+            name: userName,
+            email: user.email || '',
+            phoneNumber: user.phoneNumber || '',
+            password: '',
+            role: Role.PENDING
+        }, { merge: true });
+    };
+
+    const handleCompleteProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!pendingUser || !name.trim()) return;
+        setLoading(true);
+        try {
+            await updateProfile(pendingUser, { displayName: name });
+            await createUserProfile(pendingUser, name);
+            await logUserLogin('SUCCESS', pendingUser);
+            onLoginSuccess(pendingUser);
+        } catch (err: any) {
+            setError(err.message);
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        if (method === 'phone' && !window.recaptchaVerifier) {
-            window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-                'size': 'normal',
-                'callback': (response: any) => {
-                    // reCAPTCHA solved, allow signInWithPhoneNumber.
-                },
-                'expired-callback': () => {
-                    // Response expired. Ask user to solve reCAPTCHA again.
+        if (method === 'phone') {
+            // Clear existing verifier if it exists (it might be stale)
+            if (window.recaptchaVerifier) {
+                try {
+                    window.recaptchaVerifier.clear();
+                } catch (e) {
+                    console.warn("Failed to clear old recaptcha", e);
                 }
-            });
+                window.recaptchaVerifier = undefined;
+            }
+
+            try {
+                window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                    'size': 'invisible',
+                    'callback': (response: any) => {
+                        // reCAPTCHA solved, allow signInWithPhoneNumber.
+                    },
+                    'expired-callback': () => {
+                        // Response expired. Ask user to solve reCAPTCHA again.
+                    }
+                });
+                window.recaptchaVerifier.render(); // Explicitly render
+            } catch (err) {
+                console.error("Recaptcha Init Error:", err);
+            }
         }
+
+        return () => {
+            if (window.recaptchaVerifier) {
+                try {
+                    window.recaptchaVerifier.clear();
+                } catch (e) {
+                    // ignore element removed error
+                }
+                window.recaptchaVerifier = undefined;
+            }
+        };
     }, [method]);
 
     const handleEmailAuth = async (e: React.FormEvent) => {
@@ -48,13 +107,24 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         setError(null);
 
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            await logUserLogin('SUCCESS', userCredential.user);
+            let userCredential;
+            if (isSignUp) {
+                userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                if (name) {
+                    await updateProfile(userCredential.user, { displayName: name });
+                    await createUserProfile(userCredential.user, name);
+                }
+                await logUserLogin('SUCCESS', userCredential.user);
+            } else {
+                userCredential = await signInWithEmailAndPassword(auth, email, password);
+                await logUserLogin('SUCCESS', userCredential.user);
+            }
             onLoginSuccess(userCredential.user);
+            // Intentionally do NOT set loading to false on success to prevent UI flicker
         } catch (err: any) {
+            console.error("Auth Error:", err);
             setError(err.message);
             await logUserLogin('FAILURE', email, err.message);
-        } finally {
             setLoading(false);
         }
     };
@@ -89,15 +159,86 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
         try {
             const result = await confirmationResult.confirm(otp);
-            await logUserLogin('SUCCESS', result.user);
-            onLoginSuccess(result.user);
+            const user = result.user;
+            const additionalInfo = getAdditionalUserInfo(result);
+            const isNew = additionalInfo?.isNewUser;
+
+            // If explicit sign up with name, update it
+            if (isSignUp && name) {
+                await updateProfile(user, { displayName: name });
+                await createUserProfile(user, name);
+                await logUserLogin('SUCCESS', user);
+                onLoginSuccess(user);
+                return;
+            }
+
+            // If new user (or missing name) and no name provided, force profile completion
+            if ((isNew || !user.displayName) && !name) {
+                setPendingUser(user);
+                setLoading(false);
+                return;
+            }
+
+            await logUserLogin('SUCCESS', user);
+            onLoginSuccess(user);
+            // Intentionally do NOT set loading to false on success
         } catch (err: any) {
+            console.error("OTP Verify Error:", err);
             setError(err.message);
             await logUserLogin('FAILURE', phoneNumber, `OTP Verify Failed: ${err.message}`);
-        } finally {
             setLoading(false);
         }
     };
+
+    if (pendingUser) {
+        return (
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
+                    <div className="p-8">
+                        <div className="text-center mb-8">
+                            <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <UserIcon className="text-indigo-600" size={32} />
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-2">Complete Profile</h2>
+                            <p className="text-gray-500">Please enter your full name to continue.</p>
+                        </div>
+
+                        {error && (
+                            <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg flex items-start gap-3 text-red-600 text-sm">
+                                <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                                <span>{error}</span>
+                            </div>
+                        )}
+
+                        <form onSubmit={handleCompleteProfile} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <div className="relative">
+                                    <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                    <input
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                        placeholder="John Doe"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            >
+                                {loading ? <Loader2 className="animate-spin" size={20} /> : 'Complete Setup'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -107,10 +248,10 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                         <img src="/logo.png" alt="GoNow Logo" className="w-16 h-16 mx-auto mb-2 object-contain" />
                         <h1 className="text-xl font-bold text-indigo-600 mb-6">GoNow Planner</h1>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                            Welcome Back
+                            {isSignUp ? 'Create Account' : 'Welcome Back'}
                         </h2>
                         <p className="text-gray-500">
-                            Sign in to access your planner
+                            {isSignUp ? 'Get started with your planner' : 'Sign in to access your planner'}
                         </p>
                     </div>
 
@@ -135,12 +276,32 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                     {error && (
                         <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg flex items-start gap-3 text-red-600 text-sm">
                             <AlertCircle size={18} className="shrink-0 mt-0.5" />
-                            <span>{error}</span>
+                            <span>
+                                {error.includes('billing-not-enabled')
+                                    ? "Phone authentication requires the project to be on the Blaze (Pay-as-you-go) plan. Please sign in with Email instead."
+                                    : error.replace('Firebase: ', '').replace('Error (', '').replace(').', '')}
+                            </span>
                         </div>
                     )}
 
                     {method === 'email' ? (
                         <form onSubmit={handleEmailAuth} className="space-y-4">
+                            {isSignUp && (
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                    <div className="relative">
+                                        <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                        <input
+                                            type="text"
+                                            value={name}
+                                            onChange={(e) => setName(e.target.value)}
+                                            className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                            placeholder="John Doe"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                            )}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
                                 <div className="relative">
@@ -179,7 +340,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                     <Loader2 className="animate-spin" size={20} />
                                 ) : (
                                     <>
-                                        Sign In
+                                        {isSignUp ? 'Create Account' : 'Sign In'}
                                         <ArrowRight size={18} />
                                     </>
                                 )}
@@ -189,6 +350,22 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                         <div className="space-y-4">
                             {!confirmationResult ? (
                                 <form onSubmit={handleSendOtp} className="space-y-4">
+                                    {isSignUp && (
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                            <div className="relative">
+                                                <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                                <input
+                                                    type="text"
+                                                    value={name}
+                                                    onChange={(e) => setName(e.target.value)}
+                                                    className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                    placeholder="John Doe"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
                                         <div className="relative">
@@ -216,7 +393,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                             <Loader2 className="animate-spin" size={20} />
                                         ) : (
                                             <>
-                                                Send Code
+                                                {isSignUp ? 'Send Verification Code' : 'Send Code'}
                                                 <ArrowRight size={18} />
                                             </>
                                         )}
@@ -260,10 +437,16 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                         </div>
                     )}
 
+                    <div className="mt-6 text-center pt-6 border-t border-gray-100">
+                        <button
+                            onClick={() => { setIsSignUp(!isSignUp); setError(null); }}
+                            className="text-indigo-600 font-medium hover:text-indigo-800 transition-colors text-sm"
+                        >
+                            {isSignUp ? 'Already have an account? Sign In' : 'Don\'t have an account? Sign Up'}
+                        </button>
+                    </div>
+
                     <div className="mt-6 text-center space-y-2">
-                        <p className="text-sm text-gray-600">
-                            Contact your manager to create an account.
-                        </p>
                         <p className="text-xs text-gray-400">
                             v{__APP_VERSION__}
                         </p>

@@ -148,7 +148,9 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                                             </div>
                                             <div>
                                                 <div className="font-medium text-gray-900">{log.userName}</div>
-                                                <div className="text-xs text-gray-500">{log.userEmail}</div>
+                                                <div className="text-xs text-gray-500">
+                                                    {log.userEmail || log.userPhone || t('common.unknown')}
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -227,7 +229,11 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                                 </div>
                                 <div>
                                     <h4 className="font-bold text-gray-900">{selectedLog.userName}</h4>
-                                    <p className="text-sm text-indigo-600 font-medium">{selectedLog.userEmail}</p>
+                                    <p className="text-sm text-indigo-600 font-medium">
+                                        {selectedLog.userEmail}
+                                        {selectedLog.userEmail && selectedLog.userPhone && <span className="text-gray-400 mx-1">•</span>}
+                                        {selectedLog.userPhone}
+                                    </p>
                                     <p className="text-xs text-gray-500 mt-1">{t('appStatus.id')}: {selectedLog.userId}</p>
                                 </div>
                             </div>

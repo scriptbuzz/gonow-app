@@ -5,7 +5,9 @@
         "email": "Email",
         "password": "Password",
         "signIn": "Sign In",
-        "signOut": "Sign Out"
+        "signOut": "Sign Out",
+        "pendingTitle": "Approval Pending",
+        "pendingMessage": "Welcome, {{name}}! Your account has been created but requires administrator approval before you can access the system. Please contact your manager."
     },
     "nav": {
         "dashboard": "Dashboard",
@@ -69,7 +71,8 @@
         "manager": "Manager",
         "administrator": "Administrator",
         "employee": "Employee",
-        "viewer": "Viewer"
+        "viewer": "Viewer",
+        "pending": "Pending Approval"
     },
     "filters": {
         "title": "Filter",
@@ -147,7 +150,7 @@
         },
         "team": {
             "title": "Team Management",
-            "desc": "Manage your workforce. Add new members and assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only). You can also view contact details and track task assignments for each user."
+            "desc": "Manage your workforce. Review and approve new accounts in the 'Pending Approval' queue. Assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only)."
         },
         "customers": {
             "title": "Manage Delivery & Customers",
@@ -182,7 +185,8 @@
         "viewerDesc": "Read-only access to all tasks.",
         "saveChanges": "Save Changes",
         "deleteTitle": "Delete Team Member",
-        "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone."
+        "deleteMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+        "pendingDesc": "New account waiting for approval"
     },
     "customerManagement": {
         "title": "Manage Delivery",
@@ -234,8 +238,8 @@
         "subtitle": "A comprehensive solution for delivery management, team coordination, and route planning.",
         "auth": {
             "title": "Authentication & User Management",
-            "secureLogin": "Secure Login: Email/Password authentication with persistent sessions.",
-            "roleBased": "Role-Based Access: Granular permissions for Managers, Employees, and Viewers.",
+            "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication.",
+            "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers.",
             "profile": "User Profiles: Manage contact details and passwords easily."
         },
         "tasks": {

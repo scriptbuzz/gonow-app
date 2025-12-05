@@ -40,6 +40,12 @@ const RoleBadge = ({ role }: { role: Role }) => {
           <Eye size={10} /> {t('team.viewer')}
         </span>
       );
+    case Role.PENDING:
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+          <CircleDashed size={10} /> {t('team.pending') || 'Pending'}
+        </span>
+      );
   }
 };
 

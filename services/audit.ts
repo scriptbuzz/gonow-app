@@ -16,19 +16,26 @@ export const logUserLogin = async (
         let userId = 'N/A';
         let userName = 'N/A';
         let userEmail = '';
+        let userPhone = '';
 
         if (typeof userOrEmail === 'string') {
             userEmail = userOrEmail;
+            if (userOrEmail.startsWith('+') || /^\d+$/.test(userOrEmail)) {
+                userPhone = userOrEmail;
+                userEmail = '';
+            }
         } else if ('uid' in userOrEmail) {
             // Firebase User
             userId = userOrEmail.uid;
             userName = userOrEmail.displayName || 'Unknown';
-            userEmail = userOrEmail.email || 'No Email';
+            userEmail = userOrEmail.email || '';
+            userPhone = userOrEmail.phoneNumber || '';
         } else {
             // App User
             userId = userOrEmail.id;
             userName = userOrEmail.name;
             userEmail = userOrEmail.email;
+            userPhone = userOrEmail.phoneNumber || '';
         }
 
         let ipAddress = 'Unknown';
@@ -79,6 +86,7 @@ export const logUserLogin = async (
             userId,
             userName,
             userEmail,
+            userPhone,
             timestamp: serverTimestamp(),
             browserTime,
             userAgent,

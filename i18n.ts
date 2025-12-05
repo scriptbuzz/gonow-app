@@ -17,8 +17,8 @@ i18n
                 translation: ar
             }
         },
-        lng: 'ar', // Force default to Arabic on initial load if no detection
-        fallbackLng: 'ar',
+        lng: 'en', // Force default to English on initial load if no detection
+        fallbackLng: 'en',
         detection: {
             order: ['localStorage'], // Only look at local storage
             caches: ['localStorage'], // Only cache to local storage

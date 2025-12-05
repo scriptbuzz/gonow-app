@@ -73,37 +73,48 @@ const App = () => {
 
   // Sync current user to Firestore
   useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
     const syncUser = async () => {
       if (firebaseUser) {
         const userRef = doc(db, 'users', firebaseUser.uid);
-        const userSnap = await getDoc(userRef);
 
-        if (userSnap.exists()) {
-          const userData = userSnap.data() as User;
-          setCurrentUser(userData);
+        unsubscribe = onSnapshot(userRef, async (userSnap) => {
+          if (userSnap.exists()) {
+            const userData = userSnap.data() as User;
+            setCurrentUser(userData);
 
-          // Redirect all users to Today's Tasks
-          setViewMode(ViewMode.DAY);
-          setCurrentView('CALENDAR');
-          setCurrentDate(new Date());
-        } else {
-          const newUser: User = {
-            id: firebaseUser.uid,
-            name: firebaseUser.displayName || 'New User',
-            email: firebaseUser.email || '',
-            phoneNumber: firebaseUser.phoneNumber || '',
-            password: '',
-            role: Role.VIEWER // Default role
-          };
-          await setDoc(userRef, newUser);
-          setCurrentUser(newUser);
-        }
+            // Only redirect if this is the first load (to avoid jumping around on updates)
+            // For now, we keep the simple logic, as updates are rare
+          } else {
+            // Only create if it truly doesn't exist AND we haven't already locally
+            // But usually Auth.tsx handles creation now. 
+            // For safety, checks should be careful not to overwrite meaningful data from Auth.tsx
+            // If Auth.tsx writes it, snapshot will fire again.
+
+            // However, if we are here, it means doc doesn't exist.
+            // We create it.
+            const newUser: User = {
+              id: firebaseUser.uid,
+              name: firebaseUser.displayName || firebaseUser.phoneNumber || 'New User',
+              email: firebaseUser.email || '',
+              phoneNumber: firebaseUser.phoneNumber || '',
+              password: '',
+              role: Role.PENDING // Default role for new signups
+            };
+            await setDoc(userRef, newUser);
+            // Snapshot will fire again with the new user
+          }
+        });
       } else {
         setCurrentUser(null);
       }
     };
 
     syncUser();
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, [firebaseUser]);
   // Subscribe to categories
   useEffect(() => {
@@ -624,6 +635,37 @@ const App = () => {
 
   if (!currentUser) {
     return <Auth onLoginSuccess={() => { }} />;
+  }
+
+  // --- Pending Approval View ---
+  if (currentUser.role === Role.PENDING) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-gray-50 p-4 font-sans text-center">
+        <div className="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full border border-gray-100">
+          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Activity className="text-amber-600" size={32} />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">{t('login.pendingTitle') || 'Approval Pending'}</h1>
+          <p className="text-gray-500 mb-8 leading-relaxed">
+            {t('login.pendingMessage', { name: currentUser.name }) || 'Your account has been created but requires administrator approval before you can access the system. Please contact your manager.'}
+          </p>
+          <div className="space-y-4">
+            <div className="p-4 bg-gray-50 rounded-lg text-sm text-gray-600 border border-gray-200">
+              <p className="font-semibold mb-1">Account Details:</p>
+              <p>{currentUser.name}</p>
+              <p>{currentUser.email || currentUser.phoneNumber}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <LogOut size={18} />
+              <span>{t('login.signOut')}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   // --- Main App Render ---

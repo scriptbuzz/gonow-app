@@ -3,7 +3,8 @@ export enum Role {
   MANAGER = 'MANAGER',
   EMPLOYEE = 'EMPLOYEE',
   VIEWER = 'VIEWER',
-  ADMINISTRATOR = 'ADMINISTRATOR'
+  ADMINISTRATOR = 'ADMINISTRATOR',
+  PENDING = 'PENDING'
 }
 
 export enum Status {
@@ -82,6 +83,7 @@ export interface LoginLog {
   userId: string;
   userName: string;
   userEmail: string;
+  userPhone?: string;
   timestamp: Date; // Server timestamp
   browserTime: string; // Local browser time string
   userAgent: string;
