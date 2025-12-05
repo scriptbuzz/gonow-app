@@ -39,15 +39,62 @@ This file serves as the master documentation and active development log for the 
 2.  **Configure Environment:**
     Create a `.env` file with your Firebase credentials (see `PROJECT_STATUS.md` for details).
 
-3.  **Start Development Server:**
+3.  **Deploy to Firebase:**
     ```bash
-    npm run dev
+    npm run deploy
     ```
 
 ## 🛠️ Tech Stack
 - **Frontend:** React 18, TypeScript, Vite
 - **Styling:** Tailwind CSS
 - **Backend:** Firebase (Authentication, Firestore)
+
+## 💻 Development Workflow (Windows & Mac)
+
+To ensure smooth collaboration across different operating systems, please follow these guidelines:
+
+### 1. Git Configuration
+To prevent line-ending issues (CRLF vs LF), run the following command on your machine **before** cloning or working on the repo:
+
+**For Windows:**
+```powershell
+git config --global core.autocrlf true
+```
+
+**For Mac / Linux:**
+```bash
+git config --global core.autocrlf input
+```
+*This ensures that files are checked out with OS-specific line endings but committed with standard LF line endings.*
+
+### 2. Node.js & Package Management
+- Ensure you are using the same Node.js version (v16+ recommended).
+- Use `npm ci` instead of `npm install` when pulling changes to ensure you get the exact dependencies listed in `package-lock.json`.
+
+### 3. Running Scripts
+- The project uses cross-platform compatible scripts.
+- If you encounter issues with shell commands, ensure you are using a compatible terminal (e.g., PowerShell on Windows, Terminal/Zsh on Mac).
+
+### 4. Daily Sync Routine (All Platforms)
+To keep your local environment in sync with the team, run this **single command** every time you start working:
+
+```bash
+npm run dev-sync
+```
+
+This script will automatically:
+1.  Switch to the `main` branch.
+2.  Pull the latest code from Git.
+3.  Install/Update any new dependencies.
+
+### 5. Deployment & Testing
+Since this project relies on Firebase services, we recommend testing directly on the deployed environment.
+
+To build and deploy your latest changes:
+```bash
+npm run deploy
+```
+*This will output the hosting URL where you can verify your changes.*
 
 ---
 *Note: This README provides a high-level overview. All detailed documentation has been consolidated into `PROJECT_STATUS.md`.*

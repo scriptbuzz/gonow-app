@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "increment-version": "tsx scripts/increment-version.ts",
     "deploy": "npm run increment-version && npm run build && npx firebase-tools deploy",
-    "cleanup-users": "tsx scripts/cleanupAuthUsers.ts"
+    "cleanup-users": "tsx scripts/cleanupAuthUsers.ts",
+    "dev-sync": "tsx scripts/dev-sync.ts"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
