@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-05 12:30 PM (Asia/Amman)
+**Last Updated:** 2025-12-05 02:45 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -164,6 +164,8 @@ Firestore Database:
 - **Purpose:** Root component with authentication state management
 - **Features:**
   - Firebase authentication listener
+  - **Phone Authentication** with Invisible reCAPTCHA
+  - **User Approval System** (Pending Role)
   - Route protection
   - Main navigation (Task List, Calendar, Users, Categories, Reports)
   - User context provider
@@ -394,8 +396,13 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 15. ✅ **[Mac Deployment]** Optimized Tailwind build to exclude `node_modules`, reducing build time from 60s+ to ~3s.
 16. ✅ **[Mac Deployment]** Updated `README.md` with Mac-specific deployment prep (security, MCP).
 17. ✅ **[Documentation]** Updated package.json with correct repository URL.
-18. ✅ **[Documentation]** Documented requirement for **Firebase MCP** when using AI tools.
 19. ✅ Successfully deployed version **0.1.150** to Firebase Hosting.
+20. ✅ **[Feature]** Implemented **Phone Authentication** with Invisible reCAPTCHA.
+21. ✅ **[Feature]** Added **User Approval Workflow**: New users start as `Pending` and require Admin approval.
+22. ✅ **[Feature]** **Complete Profile** step enforces name collection for mobile users.
+23. ✅ **[Enhancement]** Updated **Login History** to track mobile numbers.
+24. ✅ **[Enhancement]** Defaulted app language to English for new users.
+25. ✅ **[Enhancement]** Updated `App.tsx` for real-time user profile sync (fixes specific UI bugs).
 
 ## Known Issues & TODO
 

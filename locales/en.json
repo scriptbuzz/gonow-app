@@ -162,7 +162,7 @@
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels (Low to Critical). Track detailed login history, including device type, browser, and IP addresses for enhanced security."
+            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track detailed login history, including device type, IP address, and phone numbers."
         }
     },
     "userModal": {
@@ -238,7 +238,7 @@
         "subtitle": "A comprehensive solution for delivery management, team coordination, and route planning.",
         "auth": {
             "title": "Authentication & User Management",
-            "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication.",
+            "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication with Invisible reCAPTCHA.",
             "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers.",
             "profile": "User Profiles: Manage contact details and passwords easily."
         },
@@ -276,7 +276,7 @@
             "title": "System Health & Support",
             "health": "App Health: Monitor system connectivity, database status, and resource usage.",
             "issues": "Report Issues: Submit bug reports with specific severity levels (Low, Medium, High, Critical) and track their resolution status.",
-            "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, and IP address."
+            "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, IP address, and phone numbers."
         },
         "footer": "© 2025 All Rights Reserved"
     },
