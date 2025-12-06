@@ -9,6 +9,9 @@
 ## Tech Stack
 
 - **Frontend Framework:** React 18+ with TypeScript
+- **Version Control:** Git (GitHub)
+- **Deployment:** Docker & Firebase Hosting
+- **Setup Guide:** [SETUP_GUIDE.md](./SETUP_GUIDE.md) (For provisioning Mac/Windows environments)
 - **Build Tool:** Vite
 - **Backend:** Firebase (Authentication & Firestore)
 - **UI Components:** Custom React components
