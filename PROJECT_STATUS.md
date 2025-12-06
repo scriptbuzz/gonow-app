@@ -420,6 +420,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 26. ✅ Successfully deployed version **0.1.171** to Firebase Hosting.
 27. ✅ **[Fix]** Fixed Arabic text alignment for customer names on mobile devices (left-justified and auto-direction) to prevent truncation issues.
 28. ✅ **[Feature]** Implemented full testing infrastructure: **Vitest** (Unit), **React Testing Library** (Component), and **Playwright** (E2E).
+29. ✅ **[Doc]** Added comprehensive `SETUP_GUIDE.md` for provisioning Mac/Windows dev environments.
+30. ✅ Successfully deployed version **0.1.172** to Firebase Hosting.
 
 ## Known Issues & TODO
 
