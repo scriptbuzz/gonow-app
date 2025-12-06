@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Todo, User } from '../../types';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { User as UserIcon, CheckCircle, Clock, TrendingUp, Filter } from 'lucide-react';
 
 interface EmployeePerformanceReportProps {
@@ -72,22 +72,25 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
 
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
+            const data = payload[0].payload;
+            const completionRate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+
             return (
                 <div className="bg-white p-4 border border-gray-100 shadow-lg rounded-xl">
                     <p className="font-bold text-gray-900 mb-2">{label}</p>
                     <div className="space-y-1 text-sm">
                         <p className="text-indigo-600">
-                            {t('reporting.totalDeliveries')}: <span className="font-semibold">{payload[0]?.payload.total}</span>
+                            {t('reporting.totalDeliveries')}: <span className="font-semibold">{data.total}</span>
                         </p>
                         <p className="text-emerald-600">
-                            {t('reporting.completedDeliveries')}: <span className="font-semibold">{payload[0]?.value}</span>
+                            {t('reporting.completedDeliveries')}: <span className="font-semibold">{data.completed}</span>
                         </p>
                         <p className="text-amber-500">
-                            {t('reporting.pendingDeliveries')}: <span className="font-semibold">{payload[1]?.value}</span>
+                            {t('reporting.pendingDeliveries')}: <span className="font-semibold">{data.pending}</span>
                         </p>
                         <p className="text-gray-500 pt-1 border-t border-gray-100 mt-1">
                             {t('reporting.completionRate')}: <span className="font-semibold">
-                                {Math.round((payload[0]?.value / payload[0]?.payload.total) * 100)}%
+                                {completionRate}%
                             </span>
                         </p>
                     </div>
@@ -168,15 +171,48 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         <BarChart
                             data={stats}
                             margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                            layout="vertical"
                         >
-                            <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                            <XAxis type="number" />
-                            <YAxis dataKey="name" type="category" width={100} />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Legend />
-                            <Bar dataKey="completed" name={t('reporting.completedDeliveries')} stackId="a" fill="#10b981" radius={[0, 4, 4, 0]} />
-                            <Bar dataKey="pending" name={t('reporting.pendingDeliveries')} stackId="a" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                            <defs>
+                                <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.6} />
+                                </linearGradient>
+                                <linearGradient id="colorPending" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.8} />
+                                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.6} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                            <XAxis
+                                dataKey="name"
+                                tick={{ fill: '#64748b', fontSize: 12 }}
+                                axisLine={false}
+                                tickLine={false}
+                            />
+                            <YAxis
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{ fill: '#64748b', fontSize: 12 }}
+                            />
+                            <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f8fafc' }} />
+                            <Legend wrapperStyle={{ paddingTop: '20px' }} />
+
+                            <Bar
+                                dataKey="completed"
+                                name={t('reporting.completedDeliveries')}
+                                stackId="a"
+                                fill="url(#colorCompleted)"
+                                radius={[0, 0, 4, 4]}
+                                barSize={50}
+                            />
+                            <Bar
+                                dataKey="pending"
+                                name={t('reporting.pendingDeliveries')}
+                                stackId="a"
+                                fill="url(#colorPending)"
+                                radius={[4, 4, 0, 0]}
+                                barSize={50}
+                            />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

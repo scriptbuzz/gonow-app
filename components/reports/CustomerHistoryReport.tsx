@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 type Props = {
     categories: TaskCategory[];
     todos: Todo[];
+    startDate?: Date;
+    endDate?: Date;
 };
 
 const CustomerHistoryReport: React.FC<Props> = ({ categories, todos }) => {

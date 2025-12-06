@@ -117,6 +117,8 @@
         "customerHistoryDesc": "تتبع تاريخ آخر توصيل لكل عميل مع خيارات الترتيب والتجميع.",
         "employeePerformanceTitle": "أداء توصيل الموظفين",
         "employeePerformanceDesc": "عرض إحصائيات إكمال التوصيل لكل موظف خلال فترة زمنية محددة.",
+        "customerDeliveryVolumeTitle": "حجم تسليمات العملاء",
+        "customerDeliveryVolumeDesc": "عرض إجمالي عدد التسليمات المستلمة من قبل كل عميل خلال فترة زمنية محددة.",
         "backToReports": "العودة للتقارير",
         "lastVisit": "آخر توصيل",
         "neverVisited": "لم يتم التوصيل له أبداً",

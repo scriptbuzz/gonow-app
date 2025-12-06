@@ -422,6 +422,15 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 28. ✅ **[Feature]** Implemented full testing infrastructure: **Vitest** (Unit), **React Testing Library** (Component), and **Playwright** (E2E).
 29. ✅ **[Doc]** Added comprehensive `SETUP_GUIDE.md` for provisioning Mac/Windows dev environments.
 30. ✅ Successfully deployed version **0.1.172** to Firebase Hosting.
+31. ✅ **[Feature]** Added **Customer Delivery Volume Report** to Reporting module, allowing users to see total deliveries per customer over a period.
+32. ✅ Successfully deployed version **0.1.173** to Firebase Hosting.
+33. ✅ Successfully deployed version **0.1.174** to Firebase Hosting.
+34. ✅ **[Enhancement]** Updated Customer Delivery Volume Report to show **all customers** (including those with 0 deliveries), sorted by volume descending.
+35. ✅ Successfully deployed version **0.1.175** to Firebase Hosting.
+36. ✅ **[Enhancement]** Improved Employee Performance Report graphs using ComposedChart (Bars + Line) for better visualization of volume and completion rate.
+37. ✅ Successfully deployed version **0.1.176** to Firebase Hosting.
+38. ✅ **[Enhancement]** Reverted to simplified Stacked Bar Chart for Employee Performance report based on user feedback.
+39. ✅ Successfully deployed version **0.1.177** to Firebase Hosting.
 
 ## Known Issues & TODO
 

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TaskCategory, Todo, User } from '../types'; // Import User type
-import { Calendar, FileText, BarChart2, Users } from 'lucide-react'; // Import Users icon
+import { Calendar, FileText, BarChart2, Users, Package } from 'lucide-react'; // Import Package icon
 import VisitStatusReport from './reports/VisitStatusReport';
 import CustomerHistoryReport from './reports/CustomerHistoryReport';
-import EmployeePerformanceReport from './reports/EmployeePerformanceReport'; // Import new report
+import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
+import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport'; // Import new report
 import { startOfMonth, endOfMonth } from 'date-fns';
 
 interface ReportingProps {
@@ -13,7 +14,7 @@ interface ReportingProps {
   users: User[]; // Add users prop
 }
 
-type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE'; // Add new report type
+type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
 
 const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { // Destructure users
   const { t } = useTranslation();
@@ -33,12 +34,12 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
       </div>
 
       {/* Report Navigation */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <button
           onClick={() => setCurrentReport('VISIT_STATUS')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'VISIT_STATUS'
-              ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-              : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
+            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
+            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
             }`}
         >
           <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'VISIT_STATUS' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
@@ -48,7 +49,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           <h3 className={`font-bold mb-1 ${currentReport === 'VISIT_STATUS' ? 'text-indigo-900' : 'text-gray-900'}`}>
             {t('reporting.visitStatusTitle')}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 line-clamp-2">
             {t('reporting.visitStatusDesc')}
           </p>
         </button>
@@ -56,8 +57,8 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
         <button
           onClick={() => setCurrentReport('CUSTOMER_HISTORY')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_HISTORY'
-              ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-              : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
+            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
+            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
             }`}
         >
           <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'CUSTOMER_HISTORY' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
@@ -67,7 +68,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           <h3 className={`font-bold mb-1 ${currentReport === 'CUSTOMER_HISTORY' ? 'text-indigo-900' : 'text-gray-900'}`}>
             {t('reporting.customerHistoryTitle')}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 line-clamp-2">
             {t('reporting.customerHistoryDesc')}
           </p>
         </button>
@@ -75,8 +76,8 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
         <button
           onClick={() => setCurrentReport('EMPLOYEE_PERFORMANCE')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'EMPLOYEE_PERFORMANCE'
-              ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-              : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
+            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
+            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
             }`}
         >
           <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'EMPLOYEE_PERFORMANCE' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
@@ -86,8 +87,27 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           <h3 className={`font-bold mb-1 ${currentReport === 'EMPLOYEE_PERFORMANCE' ? 'text-indigo-900' : 'text-gray-900'}`}>
             {t('reporting.employeePerformanceTitle')}
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 line-clamp-2">
             {t('reporting.employeePerformanceDesc')}
+          </p>
+        </button>
+
+        <button
+          onClick={() => setCurrentReport('CUSTOMER_DELIVERY_VOLUME')}
+          className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_DELIVERY_VOLUME'
+            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
+            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
+            }`}
+        >
+          <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'CUSTOMER_DELIVERY_VOLUME' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
+            }`}>
+            <Package size={24} />
+          </div>
+          <h3 className={`font-bold mb-1 ${currentReport === 'CUSTOMER_DELIVERY_VOLUME' ? 'text-indigo-900' : 'text-gray-900'}`}>
+            {t('reporting.customerDeliveryVolumeTitle')}
+          </h3>
+          <p className="text-sm text-gray-500 line-clamp-2">
+            {t('reporting.customerDeliveryVolumeDesc')}
           </p>
         </button>
       </div>
@@ -137,6 +157,14 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           <EmployeePerformanceReport
             todos={todos}
             users={users}
+            startDate={dateRange.start}
+            endDate={dateRange.end}
+          />
+        )}
+        {currentReport === 'CUSTOMER_DELIVERY_VOLUME' && (
+          <CustomerDeliveryVolumeReport
+            categories={categories}
+            todos={todos}
             startDate={dateRange.start}
             endDate={dateRange.end}
           />
