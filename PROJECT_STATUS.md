@@ -431,6 +431,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 37. ✅ Successfully deployed version **0.1.176** to Firebase Hosting.
 38. ✅ **[Enhancement]** Reverted to simplified Stacked Bar Chart for Employee Performance report based on user feedback.
 39. ✅ Successfully deployed version **0.1.177** to Firebase Hosting.
+40. ✅ **[Enhancement]** Added comprehensive Integration Tests for App component and cleaned up E2E test setup.
+41. ✅ Successfully deployed version **0.1.178** to Firebase Hosting.
 
 ## Known Issues & TODO
 
