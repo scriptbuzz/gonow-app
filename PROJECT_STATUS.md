@@ -71,7 +71,18 @@ GoNow/
   - Date-based task filtering
   - Visual task status indicators
 
-### 4. Category Management
+
+### 4. Testing Strategy (v0.1.171+)
+- **Unit & Component Testing:**
+  - Framework: **Vitest** + **React Testing Library**
+  - Command: `npm run test`
+  - Focus: Utilities, pure logic, component interactions.
+- **End-to-End (E2E) Testing:**
+  - Framework: **Playwright**
+  - Command: `npm run test:e2e`
+  - Focus: Full browser flows, critical paths.
+
+### 5. Category Management
 - **Features:**
   - Create custom categories
   - Edit category names and colors
@@ -405,6 +416,7 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 25. ✅ **[Enhancement]** Updated `App.tsx` for real-time user profile sync (fixes specific UI bugs).
 26. ✅ Successfully deployed version **0.1.171** to Firebase Hosting.
 27. ✅ **[Fix]** Fixed Arabic text alignment for customer names on mobile devices (left-justified and auto-direction) to prevent truncation issues.
+28. ✅ **[Feature]** Implemented full testing infrastructure: **Vitest** (Unit), **React Testing Library** (Component), and **Playwright** (E2E).
 
 ## Known Issues & TODO
 
