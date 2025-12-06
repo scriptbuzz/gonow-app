@@ -45,7 +45,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   onDelete,
   onCreateTask
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<TaskCategory | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
@@ -208,7 +208,12 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
               <div className="flex-1 min-w-0 flex items-center gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-semibold text-gray-900 text-sm truncate">{category.name}</h4>
+                    <h4
+                      className={`font-semibold text-gray-900 text-sm truncate ${i18n.language === 'ar' ? 'text-left md:text-start' : ''}`}
+                      dir="auto"
+                    >
+                      {category.name}
+                    </h4>
                     {category.geoLocation && (
                       <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
                         <Globe size={12} />

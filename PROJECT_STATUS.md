@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-05 02:45 PM (Asia/Amman)
+**Last Updated:** 2025-12-06 04:05 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -403,6 +403,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 23. ✅ **[Enhancement]** Updated **Login History** to track mobile numbers.
 24. ✅ **[Enhancement]** Defaulted app language to English for new users.
 25. ✅ **[Enhancement]** Updated `App.tsx` for real-time user profile sync (fixes specific UI bugs).
+26. ✅ Successfully deployed version **0.1.171** to Firebase Hosting.
+27. ✅ **[Fix]** Fixed Arabic text alignment for customer names on mobile devices (left-justified and auto-direction) to prevent truncation issues.
 
 ## Known Issues & TODO
 
