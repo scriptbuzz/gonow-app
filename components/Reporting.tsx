@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TaskCategory, Todo, User } from '../types'; // Import User type
 import { Calendar, FileText, BarChart2, Users, Package } from 'lucide-react'; // Import Package icon
@@ -24,6 +24,18 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
     end: endOfMonth(new Date()),
   });
 
+  const reportContentRef = useRef<HTMLDivElement>(null);
+
+  const handleReportChange = (report: ReportType) => {
+    setCurrentReport(report);
+    // On small screens, scroll to the report content
+    if (window.innerWidth < 768) {
+      setTimeout(() => {
+        reportContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  };
+
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
       <div className="mb-8">
@@ -36,7 +48,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
       {/* Report Navigation */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <button
-          onClick={() => setCurrentReport('VISIT_STATUS')}
+          onClick={() => handleReportChange('VISIT_STATUS')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'VISIT_STATUS'
             ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
             : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
@@ -55,7 +67,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
         </button>
 
         <button
-          onClick={() => setCurrentReport('CUSTOMER_HISTORY')}
+          onClick={() => handleReportChange('CUSTOMER_HISTORY')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_HISTORY'
             ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
             : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
@@ -74,7 +86,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
         </button>
 
         <button
-          onClick={() => setCurrentReport('EMPLOYEE_PERFORMANCE')}
+          onClick={() => handleReportChange('EMPLOYEE_PERFORMANCE')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'EMPLOYEE_PERFORMANCE'
             ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
             : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
@@ -93,7 +105,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
         </button>
 
         <button
-          onClick={() => setCurrentReport('CUSTOMER_DELIVERY_VOLUME')}
+          onClick={() => handleReportChange('CUSTOMER_DELIVERY_VOLUME')}
           className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_DELIVERY_VOLUME'
             ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
             : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
@@ -136,7 +148,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
       </div>
 
       {/* Report Content */}
-      <div className="min-h-[400px]">
+      <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24">
         {currentReport === 'VISIT_STATUS' && (
           <VisitStatusReport
             categories={categories}
