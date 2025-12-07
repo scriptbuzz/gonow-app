@@ -59,6 +59,14 @@ const usersToSeed = [
         password: 'password123',
         phoneNumber: '',
         role: 'EMPLOYEE'
+    },
+    {
+        uid: 'seeded-employee-uid',
+        email: 'employee@yourcompany.com',
+        name: 'Employee',
+        password: 'password123',
+        phoneNumber: '+15550001234',
+        role: 'EMPLOYEE'
     }
 ];
 
@@ -212,6 +220,7 @@ const CATEGORIES = [
 const EMPLOYEES = [
     'evIJc99NmUW21aYeJVqUAs30w4p1', // Khalil (Employee)
     'sNp7YCz139d28SDJsfnm2Di8Zvm1', // Huda (Employee)
+    'seeded-employee-uid',          // John (New Employee)
     'a7XMhYsFlFY8p5Ndj1ayiNEyg4r2', // Rabee (Manager)
     'dsyl5VCyGTUUQ3iIG83TxqbNI5u2', // Saleem (Manager)
     'hCq6Abs7n2WLJcOmuJpEMpHOMyt2', // Lama (Manager)
@@ -439,29 +448,56 @@ async function seedFirestore() {
     let taskCount = 0;
 
     for (const empId of EMPLOYEES) {
-        // Generate for next 14 days
-        for (let day = 0; day < 14; day++) {
+        // Generate for Past 7 days and Future 14 days
+        for (let day = -7; day < 14; day++) {
+            // Skip some days randomly (simulating days off), except for today (0)
+            if (day !== 0 && Math.random() > 0.8) continue;
+
             const date = addDays(startDate, day);
             const routeId = Math.floor(Math.random() * 10000) + 1000;
 
-            // Select 3 to 6 unique customers for this route
+            // Select 3 to 8 unique customers for this route
             const shuffledCustomers = [...CATEGORIES].sort(() => 0.5 - Math.random());
-            const selectedCustomers = shuffledCustomers.slice(0, Math.floor(Math.random() * 4) + 3);
+            const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
+            const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
-            // Create destinations
-            const destinations = selectedCustomers.map(customer => ({
-                id: Math.random().toString(36).substr(2, 9),
-                customerId: (customer as any).id, // Use the ID we ensured exists
-                isCompleted: day === 0 ? Math.random() > 0.6 : false
-            }));
-
+            // Determine Status & Completion based on date
             let status = 'PENDING';
-            if (day === 0) {
-                const completedCount = destinations.filter(d => d.isCompleted).length;
-                if (completedCount === destinations.length) status = 'COMPLETED';
-            } else if (day < 0) {
-                status = 'COMPLETED';
+            let destinations = [];
+
+            if (day < 0) {
+                // Past tasks: Mostly completed, some missed/pending (overdue)
+                const isMissed = Math.random() > 0.9; // 10% chance of missed task
+                status = isMissed ? 'PENDING' : 'COMPLETED';
+
+                destinations = selectedCustomers.map(customer => ({
+                    id: Math.random().toString(36).substr(2, 9),
+                    customerId: (customer as any).id,
+                    isCompleted: !isMissed // All done if task is complete, none if missed
+                }));
+            } else if (day === 0) {
+                // Today: In progress
+                const progress = Math.random();
+                status = progress > 0.7 ? 'COMPLETED' : 'PENDING'; // 30% chance done already
+
+                destinations = selectedCustomers.map(customer => ({
+                    id: Math.random().toString(36).substr(2, 9),
+                    customerId: (customer as any).id,
+                    isCompleted: status === 'COMPLETED' ? true : (Math.random() > 0.5) // Random stops done
+                }));
+            } else {
+                // Future: All pending
+                status = 'PENDING';
+                destinations = selectedCustomers.map(customer => ({
+                    id: Math.random().toString(36).substr(2, 9),
+                    customerId: (customer as any).id,
+                    isCompleted: false
+                }));
             }
+
+            // Priority
+            const priorities = ['Low', 'Medium', 'High'];
+            const priority = priorities[Math.floor(Math.random() * priorities.length)];
 
             const taskId = `task-${empId}-${day}`;
             const taskRef = db.collection('todos').doc(taskId);
@@ -473,6 +509,7 @@ async function seedFirestore() {
                 assigneeId: empId,
                 dueDate: admin.firestore.Timestamp.fromDate(date),
                 status: status,
+                priority: priority,
                 createdAt: admin.firestore.Timestamp.now(),
                 destinations: destinations
             });
