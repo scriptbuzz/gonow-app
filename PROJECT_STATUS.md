@@ -6,6 +6,12 @@
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
+
+## Recent Updates (Dec 7, 2025)
+- **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
+- **Data Reporting**: Improved seed data generation (sparsified) for more realistic reports. Confirmed report logic accuracy.
+- **Security**: Hardened Firestore rules with strict Role-Based Access Control (RBAC).
+
 ## Tech Stack
 
 - **Frontend Framework:** React 18+ with TypeScript

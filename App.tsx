@@ -928,6 +928,7 @@ const App = () => {
         <HelpModal
           isOpen={isHelpOpen}
           onClose={() => setIsHelpOpen(false)}
+          currentView={currentView}
         />
 
         <ConfirmationModal

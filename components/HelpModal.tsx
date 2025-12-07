@@ -5,83 +5,165 @@ import { useTranslation } from 'react-i18next';
 interface HelpModalProps {
     isOpen: boolean;
     onClose: () => void;
+    currentView?: string;
 }
 
-const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
+const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) => {
     const { t } = useTranslation();
 
     if (!isOpen) return null;
 
-    const features = [
+    // Map AppView to help keys
+    const viewMapping: Record<string, string> = {
+        'CALENDAR': 'dashboard',
+        'TEAM': 'team',
+        'CATEGORIES': 'customers',
+        'REPORTS': 'reports',
+        'APP_STATUS': 'appStatus',
+    };
+
+    const activeKey = currentView ? viewMapping[currentView] : null;
+
+    const allFeatures = [
         {
-            icon: <LayoutDashboard className="text-indigo-600" size={24} />,
+            key: 'dashboard',
+            icon: <LayoutDashboard className="text-white" size={24} />,
+            bg: 'bg-indigo-600',
             title: t('help.dashboard.title'),
-            description: t('help.dashboard.desc')
+            description: t('help.dashboard.desc'),
+            instructions: t('help.dashboard.instructions', { returnObjects: true }) as string[]
         },
         {
-            icon: <Calendar className="text-indigo-600" size={24} />,
+            key: 'calendar', // Represents Task Management specifically
+            icon: <Calendar className="text-white" size={24} />,
+            bg: 'bg-blue-500',
             title: t('help.calendar.title'),
-            description: t('help.calendar.desc')
+            description: t('help.calendar.desc'),
+            instructions: t('help.calendar.instructions', { returnObjects: true }) as string[]
         },
         {
-            icon: <Users className="text-indigo-600" size={24} />,
+            key: 'team',
+            icon: <Users className="text-white" size={24} />,
+            bg: 'bg-purple-500',
             title: t('help.team.title'),
-            description: t('help.team.desc')
+            description: t('help.team.desc'),
+            instructions: t('help.team.instructions', { returnObjects: true }) as string[]
         },
         {
-            icon: <Building2 className="text-indigo-600" size={24} />,
+            key: 'customers',
+            icon: <Building2 className="text-white" size={24} />,
+            bg: 'bg-emerald-500',
             title: t('help.customers.title'),
-            description: t('help.customers.desc')
+            description: t('help.customers.desc'),
+            instructions: t('help.customers.instructions', { returnObjects: true }) as string[]
         },
         {
-            icon: <BarChart className="text-indigo-600" size={24} />,
+            key: 'reports',
+            icon: <BarChart className="text-white" size={24} />,
+            bg: 'bg-orange-500',
             title: t('help.reports.title'),
-            description: t('help.reports.desc')
+            description: t('help.reports.desc'),
+            instructions: t('help.reports.instructions', { returnObjects: true }) as string[]
         },
         {
-            icon: <Activity className="text-indigo-600" size={24} />,
+            key: 'appStatus',
+            icon: <Activity className="text-white" size={24} />,
+            bg: 'bg-rose-500',
             title: t('help.appStatus.title'),
-            description: t('help.appStatus.desc')
+            description: t('help.appStatus.desc'),
+            instructions: t('help.appStatus.instructions', { returnObjects: true }) as string[]
         }
     ];
 
+    // Split into Active and Others
+    const activeFeature = allFeatures.find(f => f.key === activeKey);
+    const otherFeatures = allFeatures.filter(f => f.key !== activeKey);
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
-            <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
-                <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
-                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <HelpCircle className="text-indigo-600" />
+            <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in overflow-hidden">
+                <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0 bg-gray-50/50">
+                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                        <div className="p-2 bg-indigo-100 rounded-lg">
+                            <HelpCircle className="text-indigo-600" size={24} />
+                        </div>
                         {t('help.title')}
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-full">
                         <X size={24} />
                     </button>
                 </div>
 
-                <div className="overflow-y-auto p-6 space-y-6">
-                    <p className="text-gray-600 text-lg">
-                        {t('help.intro')}
-                    </p>
+                <div className="overflow-y-auto p-6 space-y-8">
 
-                    <div className="grid gap-4">
-                        {features.map((feature, index) => (
-                            <div key={index} className="flex gap-4 p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-white hover:shadow-md transition-all">
-                                <div className="shrink-0 p-3 bg-white rounded-lg shadow-sm h-fit">
-                                    {feature.icon}
+                    {/* Active Context Help */}
+                    {activeFeature && (
+                        <div className="space-y-4">
+                            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+                                {t('common.currentView', { defaultValue: 'Current Page Guide' })}
+                            </h3>
+                            <div className="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
+                                <div className="absolute -top-6 -right-6 opacity-10 transform rotate-12 scale-150 pointer-events-none">
+                                    <div className={`text-indigo-900 ${activeFeature.bg.replace('bg-', 'text-')}`}>
+                                        {React.cloneElement(activeFeature.icon as React.ReactElement<any>, { size: 160, className: 'currentColor' })}
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 className="font-bold text-gray-900 mb-1">{feature.title}</h3>
-                                    <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
+
+                                <div className="relative z-10 flex gap-6">
+                                    <div className={`shrink-0 p-4 rounded-xl shadow-lg h-fit ${activeFeature.bg}`}>
+                                        {activeFeature.icon}
+                                    </div>
+                                    <div className="space-y-4 flex-1">
+                                        <div>
+                                            <h3 className="text-xl font-bold text-gray-900">{activeFeature.title}</h3>
+                                            <p className="text-gray-600 mt-1">{activeFeature.description}</p>
+                                        </div>
+
+                                        {activeFeature.instructions && (
+                                            <ul className="grid gap-3 text-sm">
+                                                {activeFeature.instructions.map((inst, i) => (
+                                                    <li key={i} className="flex items-start gap-3 bg-white/60 p-3 rounded-lg border border-indigo-50/50">
+                                                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0 mt-0.5">
+                                                            {i + 1}
+                                                        </span>
+                                                        <span className="text-gray-700 leading-relaxed active-instruction">{inst}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        ))}
+                        </div>
+                    )}
+
+                    {/* All Features Grid */}
+                    <div className="space-y-4">
+                        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
+                            {activeFeature ? t('help.otherFeatures', { defaultValue: 'Other Features' }) : t('help.allFeatures', { defaultValue: 'All Features' })}
+                        </h3>
+                        <div className="grid md:grid-cols-2 gap-4">
+                            {otherFeatures.map((feature, index) => (
+                                <div key={index} className="flex gap-4 p-4 rounded-xl border border-gray-100 bg-white hover:border-indigo-100 hover:shadow-md transition-all group">
+                                    <div className={`shrink-0 p-3 rounded-lg shadow-sm h-fit transition-colors ${feature.bg} bg-opacity-90 group-hover:bg-opacity-100`}>
+                                        {feature.icon}
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-gray-900 mb-1">{feature.title}</h3>
+                                        <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 md:line-clamp-none">
+                                            {feature.description}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
 
-                <div className="p-6 border-t border-gray-100 bg-gray-50 rounded-b-2xl shrink-0 text-right">
+                <div className="p-6 border-t border-gray-100 bg-gray-50 shrink-0 flex justify-end">
                     <button
                         onClick={onClose}
-                        className="px-6 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
+                        className="px-6 py-2 bg-white border border-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
                     >
                         {t('common.close')}
                     </button>

@@ -145,27 +145,68 @@
         "intro": "Welcome to GoNow Planner! Here is a detailed guide to help you navigate and use all the app features.",
         "dashboard": {
             "title": "Dashboard & Calendar",
-            "desc": "The main hub for managing daily operations. Use Month, Week, and Day views to visualize workload. The 'Today' button quickly brings you back to the current date. Use arrow keys to navigate through time."
+            "desc": "The main hub for managing daily operations. Use Month, Week, and Day views to visualize workload.",
+            "instructions": [
+                "Use the view switcher (Month/Week/Day) in the top right to change your calendar perspective.",
+                "Click the 'Today' button to quickly return to the current date.",
+                "Use the arrow keys (< >) to navigate to previous or next periods.",
+                "Click on any task card to open the detailed view where you can edit, delete, or mark stops as complete.",
+                "Status colors indicate task progress: Grey (Pending), Green (Completed)."
+            ]
         },
         "calendar": {
             "title": "Delivery Tasks",
-            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers (auto-assigned to creator), and track progress. Use the 'Manage Delivery' page to select multiple customers quickly and create a route instantly."
+            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers, and track progress.",
+            "instructions": [
+                "Click the '+' button or any day cell to create a new delivery task.",
+                "Assign tasks to specific team members (Managers/Employees).",
+                "Set a priority (Low/Medium/High) to help drivers organize their day.",
+                "Add multiple customers to a single 'Route' task for efficiency.",
+                "Use the 'AI Assist' button to generate task descriptions automatically."
+            ]
         },
         "team": {
             "title": "Team Management",
-            "desc": "Manage your workforce. Review and approve new accounts in the 'Pending Approval' queue. Assign roles: 'Manager' (full access), 'Employee' (can view and update their own tasks), or 'Viewer' (read-only)."
+            "desc": "Manage your workforce, permissions, and roles.",
+            "instructions": [
+                "View all team members and their current roles.",
+                "Click 'Add Member' to invite new users (if using email invites) or approve 'Pending' sign-ups.",
+                "Edit user roles: 'Manager' (Full Access), 'Employee' (Task Access), 'Viewer' (Read Only).",
+                "Remove access by deleting a user from the list.",
+                "Search for team members by name or email."
+            ]
         },
         "customers": {
             "title": "Manage Delivery & Customers",
-            "desc": "Your central customer database. Store details, locations, and contacts. Use new search and sort features to find customers quickly. Select multiple customers to create delivery routes in seconds."
+            "desc": "Your central customer database and route planning tool.",
+            "instructions": [
+                "Search for customers by name, city, or region.",
+                "Click 'Add Customer' to create a new profile with location and contact info.",
+                "**Quick Route Creation**: Select multiple checkboxes next to customer names, then click 'Create Delivery Task' to instantly build a route with those stops.",
+                "Sort the list by Name or Date Added for easier management.",
+                "Click the map pin icon to open the customer's location in Google Maps."
+            ]
         },
         "reports": {
             "title": "Analytics & Reports",
-            "desc": "Get insights into performance. Track 'Delivery Status' (Delivered vs. Not Delivered), monitor 'Employee Delivery Performance', and view detailed 'Customer Visit History'. Export data to CSV for further analysis."
+            "desc": "Get insights into performance and delivery stats.",
+            "instructions": [
+                "Select a report type from the dropdown menu (e.g., Delivery Status, Visit History).",
+                "Choose a predefined date range (This Month, Last Month) or set custom dates.",
+                "View interactive charts (Pie Charts) for visual status breakdown.",
+                "**Export Data**: Click the 'Export CSV' button on any report table to download the raw data for Excel/Sheets analysis.",
+                "Track individual employee performance and customer visit frequencies."
+            ]
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor app health and security. Use the enhanced 'Report Issues' feature to submit bugs. Track detailed login history and security audits including IP addresses and device info."
+            "desc": "Monitor app health, view login history, and report bugs.",
+            "instructions": [
+                "Check 'System Health' indicators for Database and Internet connectivity.",
+                "**Report Issues**: Use the form to submit bugs or feedback directly to the development team.",
+                "View 'Login History' to audit system access (who logged in, when, and from what device).",
+                "Track the status of reported issues (Pending/Closed) and view developer comments."
+            ]
         }
     },
     "userModal": {
