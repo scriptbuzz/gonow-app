@@ -103,7 +103,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
     return (
         <div className="space-y-6 animate-fade-in">
             {/* Employee Filter */}
-            <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3">
+            <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3 no-print">
                 <div className="flex items-center gap-2 text-gray-700 font-medium shrink-0">
                     <Filter size={20} className="text-gray-400" />
                     <span>{t('reporting.selectEmployee')}:</span>

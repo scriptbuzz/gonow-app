@@ -52,31 +52,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
     return { visited, notVisited, noAssignments };
   }, [categories, todos, startDate, endDate]);
 
-  const downloadCSV = (filename: string, rows: TaskCategory[]) => {
-    if (!rows || rows.length === 0) {
-      alert('No rows to export');
-      return;
-    }
 
-    const header = ['Name', 'Address', 'City', 'Region', 'ContactName', 'Phone1', 'Phone2', 'GeoLocation'];
-    const csvRows = [header.join(',')];
-
-    rows.forEach(c => {
-      const vals = [c.name || '', c.address || '', c.city || '', c.region || '', c.contactName || '', c.phone1 || '', c.phone2 || '', c.geoLocation || ''];
-      const escaped = vals.map(v => `"${String(v).replace(/"/g, '""')}"`);
-      csvRows.push(escaped.join(','));
-    });
-
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div className="space-y-8">
@@ -149,12 +125,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold">
                 {visited.length}
               </span>
-              <button
-                onClick={() => downloadCSV('delivered-customers.csv', visited)}
-                className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
-              >
-                {t('reporting.exportCSV')}
-              </button>
+
             </div>
           </div>
 
@@ -200,12 +171,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-bold">
                 {notVisited.length}
               </span>
-              <button
-                onClick={() => downloadCSV('not-delivered-customers.csv', notVisited)}
-                className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
-              >
-                {t('reporting.exportCSV')}
-              </button>
+
             </div>
           </div>
 
@@ -251,12 +217,7 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
                 {noAssignments.length}
               </span>
-              <button
-                onClick={() => downloadCSV('no-assignments-customers.csv', noAssignments)}
-                className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 font-medium transition-colors"
-              >
-                {t('reporting.exportCSV')}
-              </button>
+
             </div>
           </div>
 

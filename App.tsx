@@ -35,7 +35,7 @@ const AppStatus = React.lazy(() => import('./components/AppStatus'));
 import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
-import { getInitials, formatName } from './utils';
+import { getInitials, formatName, getFriendlyErrorMessage } from './utils';
 import LanguageSwitcher from './components/LanguageSwitcher';
 const HelpModal = React.lazy(() => import('./components/HelpModal'));
 import { useTranslation } from 'react-i18next';
@@ -384,7 +384,7 @@ const App = () => {
       showAlert('Success', 'Delivery task saved successfully', 'success');
     } catch (error) {
       console.error("Error saving task:", error);
-      showAlert("Error", "Failed to save task", 'danger');
+      showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
 
@@ -400,7 +400,7 @@ const App = () => {
           showAlert('Success', 'Task deleted successfully', 'success');
         } catch (error) {
           console.error("Error deleting task:", error);
-          showAlert('Error', 'Failed to delete task', 'danger');
+          showAlert('Error', getFriendlyErrorMessage(error), 'danger');
         }
       },
       'danger',
@@ -454,7 +454,7 @@ const App = () => {
       setSelectedUser(null);
     } catch (error: any) {
       console.error("Error saving user:", error);
-      showAlert("Error", `Failed to save user: ${error.message}`, 'danger');
+      showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
 
@@ -475,7 +475,7 @@ const App = () => {
         showAlert('Success', 'Team member deleted successfully', 'success');
       } catch (error) {
         console.error("Error deleting user:", error);
-        showAlert('Error', 'Failed to delete team member', 'danger');
+        showAlert('Error', getFriendlyErrorMessage(error), 'danger');
       } finally {
         setUserToDelete(null);
         setIsDeleteModalOpen(false);
@@ -504,7 +504,7 @@ const App = () => {
       await setDoc(doc(db, 'categories', newCatId), newCategory);
     } catch (error: any) {
       console.error("Error adding category:", error);
-      showAlert("Error", `Failed to add category: ${error.message || 'Unknown error'}`, 'danger');
+      showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
 
@@ -527,7 +527,7 @@ const App = () => {
           showAlert('Success', 'Customer deleted successfully', 'success');
         } catch (error) {
           console.error("Error deleting category:", error);
-          showAlert('Error', 'Failed to delete customer', 'danger');
+          showAlert('Error', getFriendlyErrorMessage(error), 'danger');
         }
       },
       'danger',

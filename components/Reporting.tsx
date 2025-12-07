@@ -1,17 +1,19 @@
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2 } from 'lucide-react'; // Import Package, Download, Loader2 icons
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TaskCategory, Todo, User } from '../types'; // Import User type
-import { Calendar, FileText, BarChart2, Users, Package } from 'lucide-react'; // Import Package icon
+import { TaskCategory, Todo, User } from '../types';
 import VisitStatusReport from './reports/VisitStatusReport';
 import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
-import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport'; // Import new report
+import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
 import { startOfMonth, endOfMonth } from 'date-fns';
 
 interface ReportingProps {
   categories: TaskCategory[];
   todos: Todo[];
-  users: User[]; // Add users prop
+  users: User[];
 }
 
 type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
@@ -23,6 +25,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
     start: startOfMonth(new Date()),
     end: endOfMonth(new Date()),
   });
+  const [isExporting, setIsExporting] = useState(false);
 
   const reportContentRef = useRef<HTMLDivElement>(null);
 
@@ -36,13 +39,132 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
     }
   };
 
+  const handleDownloadPDF = async () => {
+    if (!reportContentRef.current) return;
+
+    try {
+      setIsExporting(true);
+      const element = reportContentRef.current;
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        onclone: (document) => {
+          const elementsToHide = document.querySelectorAll('.no-print');
+          elementsToHide.forEach((el) => {
+            (el as HTMLElement).style.display = 'none';
+          });
+        }
+      });
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 10;
+      const headerHeight = 35; // Space for header on first page
+      const footerHeight = 15; // Space for footer
+      const contentWidth = pdfWidth - (2 * margin);
+
+      const pxPerMm = canvas.width / contentWidth;
+      const page1HeightMm = pdfHeight - headerHeight - footerHeight - 5;
+      const page1HeightPx = page1HeightMm * pxPerMm;
+
+      const subPageHeightMm = pdfHeight - (2 * margin) - footerHeight - 5;
+      const subPageHeightPx = subPageHeightMm * pxPerMm;
+
+      let sourceY = 0;
+      let remainingPx = canvas.height;
+
+      // --- Page 1 ---
+      const p1Canvas = document.createElement('canvas');
+      p1Canvas.width = canvas.width;
+      const h1 = Math.min(page1HeightPx, remainingPx);
+      p1Canvas.height = h1;
+
+      const ctx1 = p1Canvas.getContext('2d');
+      if (ctx1) {
+        ctx1.fillStyle = '#ffffff'; // Fill background white
+        ctx1.fillRect(0, 0, p1Canvas.width, p1Canvas.height);
+        ctx1.drawImage(canvas, 0, 0, canvas.width, h1, 0, 0, canvas.width, h1);
+      }
+
+      // Add Header
+      pdf.setFontSize(18);
+      pdf.setTextColor(40, 40, 40);
+      pdf.text(t(`reporting.${currentReport === 'VISIT_STATUS' ? 'visitStatusTitle' :
+        currentReport === 'CUSTOMER_HISTORY' ? 'customerHistoryTitle' :
+          currentReport === 'EMPLOYEE_PERFORMANCE' ? 'employeePerformanceTitle' :
+            'customerDeliveryVolumeTitle'}`), margin, 20);
+
+      pdf.setFontSize(10);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text(`${t('reporting.start')}: ${dateRange.start.toLocaleDateString()} - ${t('reporting.end')}: ${dateRange.end.toLocaleDateString()}`, margin, 28);
+
+      const p1Img = p1Canvas.toDataURL('image/png');
+      pdf.addImage(p1Img, 'PNG', margin, headerHeight, contentWidth, (h1 / pxPerMm));
+
+      // Footer P1
+      pdf.setFontSize(8);
+      pdf.setTextColor(150, 150, 150);
+      pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString()}`, margin, pdfHeight - 10);
+      pdf.text(`Page 1`, pdfWidth - margin - 20, pdfHeight - 10);
+
+      sourceY += h1;
+      remainingPx -= h1;
+      let pageNum = 2;
+
+      // --- Subsequent Pages ---
+      while (remainingPx > 0) {
+        pdf.addPage();
+        const nextH = Math.min(subPageHeightPx, remainingPx);
+
+        const subCanvas = document.createElement('canvas');
+        subCanvas.width = canvas.width;
+        subCanvas.height = nextH;
+        const subCtx = subCanvas.getContext('2d');
+        if (subCtx) {
+          subCtx.fillStyle = '#ffffff';
+          subCtx.fillRect(0, 0, subCanvas.width, subCanvas.height);
+          subCtx.drawImage(canvas, 0, sourceY, canvas.width, nextH, 0, 0, canvas.width, nextH);
+        }
+
+        const subImg = subCanvas.toDataURL('image/png');
+        pdf.addImage(subImg, 'PNG', margin, margin, contentWidth, (nextH / pxPerMm));
+
+        pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString()}`, margin, pdfHeight - 10);
+        pdf.text(`Page ${pageNum}`, pdfWidth - margin - 20, pdfHeight - 10);
+
+        sourceY += nextH;
+        remainingPx -= nextH;
+        pageNum++;
+      }
+
+      pdf.save(`report-${currentReport.toLowerCase()}-${new Date().toISOString().split('T')[0]}.pdf`);
+    } catch (error) {
+      console.error('Error exporting PDF:', error);
+      alert('Failed to export PDF.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
-      <div className="mb-8">
+      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
           <BarChart2 className="text-indigo-600" />
           {t('reporting.title')}
         </h1>
+
+        <button
+          onClick={handleDownloadPDF}
+          disabled={isExporting}
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+        >
+          {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+          {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
+        </button>
       </div>
 
       {/* Report Navigation */}
@@ -122,6 +244,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
             {t('reporting.customerDeliveryVolumeDesc')}
           </p>
         </button>
+
       </div>
 
       {/* Date Range Picker (Common for all reports) */}

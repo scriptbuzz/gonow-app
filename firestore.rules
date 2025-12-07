@@ -81,7 +81,8 @@ service cloud.firestore {
 
     // 4. App Status (Audit Logs)
     match /app_status/{docId} {
-      allow create: if isAuthenticated();
+      // Allow create for everyone so failed logins (unauthenticated) can be logged
+      allow create: if true;
       allow read, update, delete: if isAuthenticated() && isManager();
     }
 

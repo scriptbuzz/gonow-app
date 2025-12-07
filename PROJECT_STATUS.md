@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-07 11:30 AM (Asia/Amman)
+**Last Updated:** 2025-12-07 09:25 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -10,7 +10,10 @@
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
 - **Login Improvements**: Added "About GoNow" link to the login screen, allowing users to view app features before signing in. Changed default calendar view to 'Week' upon login.
-- **Data Reporting**: Added "Generated At" timestamp to report footer. Improved seed data generation (sparsified) for more realistic reports. Confirmed report logic accuracy.
+- **Data Reporting**: 
+    - **PDF Export**: Implemented professional PDF export for all reports with headers, footers, and multi-page support. Replaced legacy CSV export.
+    - **UI**: Added "Generated At" timestamp to report footer.
+    - **Improved Seed Data**: Generated sparsified data for more realistic reports.
 - **Security**: Hardened Firestore rules with strict Role-Based Access Control (RBAC).
 
 ## Tech Stack
@@ -450,6 +453,17 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 45. ✅ **[UX]** **Mobile Improvements**: Implemented auto-scroll to top when switching reports on mobile devices.
 46. ✅ **[Stability]** **Frontend Hardening**: Updated `App.tsx` to delay data subscriptions until after authentication, preventing permission errors.
 47. ✅ Successfully deployed version **0.1.187** (Secure & Hardened).
+48. ✅ Successfully deployed version **0.1.197** to Firebase Hosting (Fixed failed login history logging).
+49. ✅ **[UX]** **Standardized Error Messages**: Implemented `getFriendlyErrorMessage` to display user-friendly alerts instead of raw error codes across the app.
+50. ✅ Successfully deployed version **0.1.198** to Firebase Hosting.
+51. ✅ **[Feature]** **PDF Reports**: Added ability to download reports as PDF files.
+52. ✅ Successfully deployed version **0.1.199** to Firebase Hosting.
+53. ✅ **[UX]** **Enhanced PDF Reports**: Added headers, footers, standard margins, and hid UI controls (buttons, filters) in generated PDFs for a professional look.
+54. ✅ Successfully deployed version **0.1.200** to Firebase Hosting.
+55. ✅ **[Cleanup]** **Removed CSV Export**: Removed legacy CSV export functionality in favor of the new, more professional PDF reports. Updated documentation to reflect this change.
+56. ✅ Successfully deployed version **0.1.203** to Firebase Hosting.
+57. ✅ **[UI]** **Compact Team Cards**: Redesigned team member cards to be more compact, reducing whitespace and optimizing layout for better density.
+58. ✅ **[UI]** **User Name Display**: Updated name formatting to display full First and Last names instead of abbreviating the First Name (e.g., "Hazim Bitar" instead of "H. Bitar").
 
 ## Known Issues & TODO
 
@@ -461,6 +475,7 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 - [ ] Test all user management features
 
 ### Medium Priority
+- [ ] Test PDF Export pagination on various report sizes
 - [ ] Add unit tests for components
 - [ ] Implement error boundaries
 - [ ] Add loading states for async operations

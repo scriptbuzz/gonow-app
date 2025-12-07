@@ -74,7 +74,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ categories, todos }) => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <h3 className="text-lg font-bold text-gray-900">{t('reporting.visitHistoryTitle')}</h3>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 no-print">
                     {/* Sort Controls */}
                     <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
                         <span className="text-xs text-gray-500 px-2">{t('reporting.sortBy')}</span>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TaskCategory, Todo } from '../../types';
-import { Download, ArrowUpDown, ArrowUp, ArrowDown, Package } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Package } from 'lucide-react';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 
 interface CustomerDeliveryVolumeReportProps {
@@ -92,27 +92,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
         return sortDirection === 'asc' ? <ArrowUp size={14} className="text-indigo-600" /> : <ArrowDown size={14} className="text-indigo-600" />;
     };
 
-    const downloadCSV = () => {
-        const header = [t('reporting.name'), t('reporting.city'), t('reporting.region'), t('reporting.totalDeliveries')];
-        const rows = sortedStats.map(stat => [
-            // Escape commas in strings
-            `"${stat.name.replace(/"/g, '""')}"`,
-            `"${stat.city.replace(/"/g, '""')}"`,
-            `"${stat.region.replace(/"/g, '""')}"`,
-            stat.count
-        ]);
 
-        const csvContent = [header, ...rows].map(e => e.join(",")).join("\n");
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", `delivery-volume-report-${startDate.toISOString().split('T')[0]}-${endDate.toISOString().split('T')[0]}.csv`);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
 
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -122,13 +102,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                     <p className="text-sm text-gray-500">{t('reporting.customerDeliveryVolumeDesc')}</p>
                 </div>
 
-                <button
-                    onClick={downloadCSV}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium transition-colors"
-                >
-                    <Download size={16} />
-                    {t('reporting.exportCSV')}
-                </button>
+
             </div>
 
             <div className="overflow-x-auto">

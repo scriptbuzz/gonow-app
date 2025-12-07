@@ -3,6 +3,7 @@ import { auth, db } from '../services/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { Role } from '../types';
 import { logUserLogin } from '../services/audit';
+import { getFriendlyErrorMessage } from '../utils';
 import {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
@@ -57,7 +58,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
             await logUserLogin('SUCCESS', pendingUser);
             onLoginSuccess(pendingUser);
         } catch (err: any) {
-            setError(err.message);
+            setError(getFriendlyErrorMessage(err));
             setLoading(false);
         }
     };
@@ -124,7 +125,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
             // Intentionally do NOT set loading to false on success to prevent UI flicker
         } catch (err: any) {
             console.error("Auth Error:", err);
-            setError(err.message);
+            setError(getFriendlyErrorMessage(err));
             await logUserLogin('FAILURE', email, err.message);
             setLoading(false);
         }
@@ -140,7 +141,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
             const confirmation = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
             setConfirmationResult(confirmation);
         } catch (err: any) {
-            setError(err.message);
+            setError(getFriendlyErrorMessage(err));
             if (window.recaptchaVerifier) {
                 window.recaptchaVerifier.clear();
                 window.recaptchaVerifier = undefined;
@@ -185,7 +186,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
             // Intentionally do NOT set loading to false on success
         } catch (err: any) {
             console.error("OTP Verify Error:", err);
-            setError(err.message);
+            setError(getFriendlyErrorMessage(err));
             await logUserLogin('FAILURE', phoneNumber, `OTP Verify Failed: ${err.message}`);
             setLoading(false);
         }
@@ -281,11 +282,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                     {error && (
                         <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg flex items-start gap-3 text-red-600 text-sm">
                             <AlertCircle size={18} className="shrink-0 mt-0.5" />
-                            <span>
-                                {error.includes('billing-not-enabled')
-                                    ? "Phone authentication requires the project to be on the Blaze (Pay-as-you-go) plan. Please sign in with Email instead."
-                                    : error.replace('Firebase: ', '').replace('Error (', '').replace(').', '')}
-                            </span>
+                            <span>{error}</span>
                         </div>
                     )}
 
