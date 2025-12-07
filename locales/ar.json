@@ -137,7 +137,8 @@
         "pendingDeliveries": "قيد الانتظار",
         "completionRate": "نسبة الإنجاز",
         "allEmployees": "جميع الموظفين",
-        "selectEmployee": "اختر الموظف"
+        "selectEmployee": "اختر الموظف",
+        "generatedAt": "تم الإنشاء في"
     },
     "help": {
         "title": "المساعدة والميزات",

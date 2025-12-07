@@ -13,7 +13,8 @@ import {
     getAdditionalUserInfo,
     User as FirebaseUser
 } from 'firebase/auth';
-import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X } from 'lucide-react';
+import About from './About';
 
 interface AuthProps {
     onLoginSuccess: (user: any) => void;
@@ -190,11 +191,15 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         }
     };
 
+    const [isAboutOpen, setIsAboutOpen] = useState(false);
+
     if (pendingUser) {
+        // ... (keep existing pendingUser return)
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
                     <div className="p-8">
+                        {/* ... keep existing content ... */}
                         <div className="text-center mb-8">
                             <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <UserIcon className="text-indigo-600" size={32} />
@@ -242,7 +247,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
     return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden relative z-10">
                 <div className="p-8">
                     <div className="text-center mb-8">
                         <img src="/logo.png" alt="GoNow Logo" className="w-16 h-16 mx-auto mb-2 object-contain" />
@@ -451,13 +456,39 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                         </button>
                     </div>
 
-                    <div className="mt-6 text-center space-y-2">
-                        <p className="text-xs text-gray-400">
-                            v{__APP_VERSION__}
-                        </p>
+                    <div className="mt-6 flex items-center justify-center gap-4 text-xs text-gray-400">
+                        <button
+                            onClick={() => setIsAboutOpen(true)}
+                            className="flex items-center gap-1 hover:text-indigo-600 transition-colors"
+                        >
+                            <Info size={14} />
+                            About GoNow
+                        </button>
+                        <span>•</span>
+                        <span>v{__APP_VERSION__}</span>
                     </div>
                 </div>
             </div>
+
+            {/* About Modal */}
+            {isAboutOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
+                    <div className="bg-white w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-scale-in">
+                        <div className="flex justify-between items-center p-4 border-b border-gray-100 shrink-0">
+                            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                                <Info className="text-indigo-600" size={20} />
+                                About Application
+                            </h2>
+                            <button onClick={() => setIsAboutOpen(false)} className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                <X size={24} />
+                            </button>
+                        </div>
+                        <div className="overflow-y-auto flex-1 bg-gray-50">
+                            <About />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

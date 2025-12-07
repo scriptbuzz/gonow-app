@@ -156,7 +156,7 @@ const App = () => {
   const [categories, setCategories] = useState<TaskCategory[]>([]);
 
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
-  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.MONTH);
+  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
   const [currentDate, setCurrentDate] = useState(new Date());
 
   // --- Filters ---
@@ -283,8 +283,8 @@ const App = () => {
     // Reset date to today
     setCurrentDate(new Date());
 
-    // Default to DAY view for all users
-    setViewMode(ViewMode.DAY);
+    // Default to WEEK view for all users
+    setViewMode(ViewMode.WEEK);
   };
 
   const handleLogout = async () => {

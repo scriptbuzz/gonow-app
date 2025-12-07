@@ -17,7 +17,7 @@ interface ReportingProps {
 type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
 
 const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { // Destructure users
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [currentReport, setCurrentReport] = useState<ReportType>('VISIT_STATUS');
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
     start: startOfMonth(new Date()),
@@ -181,6 +181,10 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
             endDate={dateRange.end}
           />
         )}
+      </div>
+
+      <div className="mt-8 pt-4 border-t border-gray-100 text-center text-sm text-gray-400">
+        {t('reporting.generatedAt')}: {new Date().toLocaleString(i18n.language)}
       </div>
     </div>
   );

@@ -9,7 +9,8 @@
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
-- **Data Reporting**: Improved seed data generation (sparsified) for more realistic reports. Confirmed report logic accuracy.
+- **Login Improvements**: Added "About GoNow" link to the login screen, allowing users to view app features before signing in. Changed default calendar view to 'Week' upon login.
+- **Data Reporting**: Added "Generated At" timestamp to report footer. Improved seed data generation (sparsified) for more realistic reports. Confirmed report logic accuracy.
 - **Security**: Hardened Firestore rules with strict Role-Based Access Control (RBAC).
 
 ## Tech Stack
