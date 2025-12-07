@@ -21,7 +21,7 @@ const db = admin.firestore();
 
 const usersToSeed = [
     {
-        uid: 'admin-user-uid', // Placeholder, will be resolved by email if exists
+        uid: 'admin-user-uid', // Placeholder
         email: 'admin@yourcompany.com',
         name: 'System Administrator',
         password: 'Antigravity=6',
@@ -220,7 +220,7 @@ const CATEGORIES = [
 const EMPLOYEES = [
     'evIJc99NmUW21aYeJVqUAs30w4p1', // Khalil (Employee)
     'sNp7YCz139d28SDJsfnm2Di8Zvm1', // Huda (Employee)
-    'seeded-employee-uid',          // John (New Employee)
+    'seeded-employee-uid',          // Employee (New Employee)
     'a7XMhYsFlFY8p5Ndj1ayiNEyg4r2', // Rabee (Manager)
     'dsyl5VCyGTUUQ3iIG83TxqbNI5u2', // Saleem (Manager)
     'hCq6Abs7n2WLJcOmuJpEMpHOMyt2', // Lama (Manager)
@@ -232,14 +232,14 @@ const APP_ISSUES = [
         description: "App crashes when trying to upload a photo of the delivery.",
         severity: "HIGH",
         status: "PENDING",
-        userId: "evIJc99NmUW21aYeJVqUAs30w4p1", // Khalil
+        userId: "evIJc99NmUW21aYeJVqUAs30w4p1",
         userName: "Khalil Adel"
     },
     {
         description: "Map pin is slightly off for Rex Bakery location.",
         severity: "LOW",
         status: "CLOSED",
-        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1", // Huda
+        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1",
         userName: "Huda Abed",
         developerComment: "Fixed coordinates in the database."
     },
@@ -247,21 +247,21 @@ const APP_ISSUES = [
         description: "Cannot change language to Arabic on the login screen.",
         severity: "MEDIUM",
         status: "PENDING",
-        userId: "a7XMhYsFlFY8p5Ndj1ayiNEyg4r2", // Rabee
+        userId: "a7XMhYsFlFY8p5Ndj1ayiNEyg4r2",
         userName: "Rabee Zureikat"
     },
     {
         description: "Battery drain is very high when using GPS tracking.",
         severity: "MEDIUM",
         status: "PENDING",
-        userId: "evIJc99NmUW21aYeJVqUAs30w4p1", // Khalil
+        userId: "evIJc99NmUW21aYeJVqUAs30w4p1",
         userName: "Khalil Adel"
     },
     {
         description: "Sync failed when internet connection was weak.",
         severity: "HIGH",
         status: "CLOSED",
-        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1", // Huda
+        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1",
         userName: "Huda Abed",
         developerComment: "Implemented offline persistence."
     },
@@ -269,7 +269,7 @@ const APP_ISSUES = [
         description: "Font size is too small on my tablet.",
         severity: "LOW",
         status: "PENDING",
-        userId: "dsyl5VCyGTUUQ3iIG83TxqbNI5u2", // Saleem
+        userId: "dsyl5VCyGTUUQ3iIG83TxqbNI5u2",
         userName: "Saleem Nimer"
     }
 ];
@@ -288,12 +288,10 @@ function generateTicketNumber() {
 
 async function seedFirestore() {
     console.log('\n=============================================');
-    console.log('🚀  STARTING DATABASE SEEDING');
+    console.log('🚀  STARTING DATABASE SEEDING (SPARSIFIED)');
     console.log('=============================================\n');
 
-    // ----------------------------------------------------------------
     // 0. CLEAR EXISTING DATA
-    // ----------------------------------------------------------------
     console.log('🧹  Clearing existing data...');
     console.log('---------------------------------------------');
 
@@ -329,16 +327,12 @@ async function seedFirestore() {
     }
     console.log('   ✨ Data clearing complete.\n');
 
-    // ----------------------------------------------------------------
     // 1. SEED USERS
-    // ----------------------------------------------------------------
     console.log('👤  Seeding Users...');
     console.log('---------------------------------------------');
 
     for (const user of usersToSeed) {
         let finalUid = user.uid;
-
-        // 1. Create or Update Auth User
         try {
             await admin.auth().createUser({
                 uid: user.uid,
@@ -350,38 +344,26 @@ async function seedFirestore() {
             });
             console.log(`   ✅ Created Auth user: ${user.email}`);
         } catch (error: any) {
-            if (error.code === 'auth/email-already-exists') {
+            // Handle existing user
+            if (error.code === 'auth/email-already-exists' || error.code === 'auth/uid-already-exists') {
+                // Try to update info just in case
                 try {
-                    const existingUser = await admin.auth().getUserByEmail(user.email);
-                    finalUid = existingUser.uid;
+                    // resolve UID if email exists
+                    if (error.code === 'auth/email-already-exists') {
+                        const u = await admin.auth().getUserByEmail(user.email);
+                        finalUid = u.uid;
+                    }
                     await admin.auth().updateUser(finalUid, {
                         email: user.email,
                         password: user.password,
                         displayName: user.name,
                         disabled: false
                     });
-                    console.log(`   ✅ Updated Auth user: ${user.email} (UID: ${finalUid})`);
-                } catch (updateError) {
-                    console.error(`   ❌ Error updating Auth user ${user.email}:`, updateError);
-                }
-            } else if (error.code === 'auth/uid-already-exists') {
-                try {
-                    await admin.auth().updateUser(user.uid, {
-                        email: user.email,
-                        password: user.password,
-                        displayName: user.name,
-                        disabled: false
-                    });
-                    console.log(`   ✅ Updated Auth user: ${user.email}`);
-                } catch (updateError) {
-                    console.error(`   ❌ Error updating Auth user ${user.email}:`, updateError);
-                }
-            } else {
-                console.error(`   ❌ Error creating Auth user ${user.email}:`, error);
+                    console.log(`   ✅ Updated Auth user: ${user.email} (${finalUid})`);
+                } catch (e) { console.error('Error updating', e); }
             }
         }
 
-        // 2. Sync to Firestore
         try {
             await db.collection('users').doc(finalUid).set({
                 id: finalUid,
@@ -391,54 +373,30 @@ async function seedFirestore() {
                 role: user.role,
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            console.log(`   ✅ Synced Firestore profile: ${user.email} (${user.role})`);
+            console.log(`   ✅ Synced Firestore profile: ${user.email}`);
         } catch (error) {
-            console.error(`   ❌ Error syncing Firestore profile ${user.email}:`, error);
+            console.error(`   ❌ Error syncing Firestore:`, error);
         }
     }
     console.log('   ✨ Users seeding complete.\n');
 
-    // ----------------------------------------------------------------
     // 2. SEED CATEGORIES (CUSTOMERS)
-    // ----------------------------------------------------------------
     console.log('🏢  Seeding Categories (Customers)...');
     console.log('---------------------------------------------');
 
-    // Fetch existing categories to prevent duplicates
-    const existingCatsSnapshot = await db.collection('categories').get();
-    const existingCatsMap = new Map();
-    existingCatsSnapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.name) existingCatsMap.set(data.name, doc.id);
-    });
-
-    const batch = db.batch();
-
+    const catBatch = db.batch();
     for (const cat of CATEGORIES) {
-        let catId = existingCatsMap.get(cat.name);
-        let ref;
-
-        if (catId) {
-            ref = db.collection('categories').doc(catId);
-        } else {
-            ref = db.collection('categories').doc();
-            catId = ref.id;
-        }
-
-        // Assign ID to category object for later use in tasks
+        const ref = db.collection('categories').doc();
+        const catId = ref.id;
         (cat as any).id = catId;
-
-        batch.set(ref, { ...cat, id: catId }, { merge: true });
-        console.log(`   🔹 Prepared category: ${cat.name} (${catId})`);
+        catBatch.set(ref, { ...cat, id: catId });
+        console.log(`   🔹 Prepared category: ${cat.name}`);
     }
-
-    await batch.commit();
+    await catBatch.commit();
     console.log('   ✨ Categories seeding complete.\n');
 
-    // ----------------------------------------------------------------
-    // 3. SEED TASKS (TODOS)
-    // ----------------------------------------------------------------
-    console.log('📋  Seeding Tasks (Routes)...');
+    // 3. SEED TASKS (TODOS) -- REVISED FOR VARIETY
+    console.log('📋  Seeding Tasks (Routes) with Gaps...');
     console.log('---------------------------------------------');
 
     const taskBatch = db.batch();
@@ -450,41 +408,66 @@ async function seedFirestore() {
     for (const empId of EMPLOYEES) {
         // Generate for Past 7 days and Future 14 days
         for (let day = -7; day < 14; day++) {
-            // Skip some days randomly (simulating days off), except for today (0)
+            // Skip some days randomly (simulating days off) - 20%
             if (day !== 0 && Math.random() > 0.8) continue;
+
+            // Sparsify "Today" (Day 0) - 50% chance a driver is OFF today
+            if (day === 0 && Math.random() > 0.5) continue;
 
             const date = addDays(startDate, day);
             const routeId = Math.floor(Math.random() * 10000) + 1000;
 
-            // Select 3 to 8 unique customers for this route
+            // Reduce stops to 1-4 per route to create gaps in customer coverage
             const shuffledCustomers = [...CATEGORIES].sort(() => 0.5 - Math.random());
-            const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
+            const stopCount = Math.floor(Math.random() * 4) + 1;
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
             // Determine Status & Completion based on date
             let status = 'PENDING';
             let destinations = [];
 
+            // Random Priorities
+            const priorities = ['Low', 'Medium', 'High'];
+            const priority = priorities[Math.floor(Math.random() * priorities.length)];
+
             if (day < 0) {
-                // Past tasks: Mostly completed, some missed/pending (overdue)
-                const isMissed = Math.random() > 0.9; // 10% chance of missed task
+                // Past tasks: Mostly completed
+                const isMissed = Math.random() > 0.85; // 15% missed
                 status = isMissed ? 'PENDING' : 'COMPLETED';
 
-                destinations = selectedCustomers.map(customer => ({
-                    id: Math.random().toString(36).substr(2, 9),
-                    customerId: (customer as any).id,
-                    isCompleted: !isMissed // All done if task is complete, none if missed
-                }));
+                destinations = selectedCustomers.map(customer => {
+                    const completionTime = new Date(date);
+                    // Random hour 8am-6pm
+                    completionTime.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
+                    return {
+                        id: Math.random().toString(36).substr(2, 9),
+                        customerId: (customer as any).id,
+                        isCompleted: !isMissed,
+                        completedAt: !isMissed ? admin.firestore.Timestamp.fromDate(completionTime) : null
+                    };
+                });
             } else if (day === 0) {
-                // Today: In progress
+                // Today: In progress, heavily varied
                 const progress = Math.random();
-                status = progress > 0.7 ? 'COMPLETED' : 'PENDING'; // 30% chance done already
+                if (progress > 0.7) status = 'COMPLETED';
+                else if (progress > 0.3) { status = 'PENDING'; /* In progress */ }
+                else status = 'PENDING'; // Not started
 
-                destinations = selectedCustomers.map(customer => ({
-                    id: Math.random().toString(36).substr(2, 9),
-                    customerId: (customer as any).id,
-                    isCompleted: status === 'COMPLETED' ? true : (Math.random() > 0.5) // Random stops done
-                }));
+                destinations = selectedCustomers.map(customer => {
+                    let isDone = false;
+                    if (status === 'COMPLETED') isDone = true;
+                    else if (progress > 0.3) isDone = Math.random() > 0.5; // Random stops done if in progress
+
+                    const completionTime = new Date();
+                    completionTime.setHours(new Date().getHours() - Math.floor(Math.random() * 4));
+
+                    return {
+                        id: Math.random().toString(36).substr(2, 9),
+                        customerId: (customer as any).id,
+                        isCompleted: isDone,
+                        completedAt: isDone ? admin.firestore.Timestamp.fromDate(completionTime) : null
+                    };
+                });
             } else {
                 // Future: All pending
                 status = 'PENDING';
@@ -495,17 +478,13 @@ async function seedFirestore() {
                 }));
             }
 
-            // Priority
-            const priorities = ['Low', 'Medium', 'High'];
-            const priority = priorities[Math.floor(Math.random() * priorities.length)];
-
-            const taskId = `task-${empId}-${day}`;
+            const taskId = `task-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
             const taskRef = db.collection('todos').doc(taskId);
 
             taskBatch.set(taskRef, {
                 id: taskId,
                 title: `Route #${routeId} - ${selectedCustomers.length} Stops`,
-                description: `Daily delivery manifest for ${date.toDateString()}.\n\nAssigned Route:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name} (${c.address})`).join('\n')}`,
+                description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
                 assigneeId: empId,
                 dueDate: admin.firestore.Timestamp.fromDate(date),
                 status: status,
@@ -518,24 +497,17 @@ async function seedFirestore() {
     }
 
     await taskBatch.commit();
-    console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees (14 days).\n`);
+    console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees.\n`);
 
-    // ----------------------------------------------------------------
     // 4. SEED APP ISSUES
-    // ----------------------------------------------------------------
     console.log('🐛  Seeding App Issues...');
     console.log('---------------------------------------------');
-
     const issueBatch = db.batch();
-
     for (const [index, issue] of APP_ISSUES.entries()) {
         const issueId = `issue-seed-${index}`;
         const issueRef = db.collection('app_issues').doc(issueId);
-
-        // Randomize reported time within last 30 days
         const reportedAt = new Date();
         reportedAt.setDate(reportedAt.getDate() - Math.floor(Math.random() * 30));
-
         issueBatch.set(issueRef, {
             id: issueId,
             ticketNumber: generateTicketNumber(),
@@ -547,9 +519,7 @@ async function seedFirestore() {
             status: issue.status,
             developerComment: issue.developerComment || null
         });
-        console.log(`   🔸 Prepared issue: ${issue.description.substring(0, 40)}...`);
     }
-
     await issueBatch.commit();
     console.log(`   ✨ Seeded ${APP_ISSUES.length} app issues.`);
 
