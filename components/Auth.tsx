@@ -350,6 +350,11 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                         <div className="space-y-4">
                             {!confirmationResult ? (
                                 <form onSubmit={handleSendOtp} className="space-y-4">
+                                    <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg flex items-start gap-2 text-amber-700 text-sm mb-4">
+                                        <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                                        <span>Phone authentication is currently in beta and may not be fully operational.</span>
+                                    </div>
+
                                     {isSignUp && (
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
