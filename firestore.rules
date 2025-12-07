@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isApproved() {
+      let role = getUserRole();
+      return role != 'PENDING' && role != null;
+    }
+
+    function isManager() {
+      let role = getUserRole();
+      return role == 'MANAGER' || role == 'ADMINISTRATOR';
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Users Collection
+    match /users/{userId} {
+      // Read: Managers/Employees/Self can see. Pending only see Self.
+      allow read: if isAuthenticated() && (
+        userId == request.auth.uid || 
+        isApproved()
+      );
+      
+      // Create: Self-creation (Signup) or Manager
+      allow create: if isAuthenticated() && (request.auth.uid == userId || isManager());
+      
+      // Update:
+      // Managers can update everything.
+      // Users can update their own profile EXCEPT their role (Privilege Escalation Prevention).
+      allow update: if isAuthenticated() && (
+        isManager() || 
+        (request.auth.uid == userId && request.resource.data.role == resource.data.role)
+      );
+
+      // Delete: Managers only
+      allow delete: if isAuthenticated() && isManager();
+    }
+
+    // 2. Categories (Customers)
+    match /categories/{categoryId} {
+      allow read: if isAuthenticated() && isApproved();
+      allow write: if isAuthenticated() && isManager();
+    }
+
+    // 3. Todos (Tasks)
+    match /todos/{todoId} {
+      allow read: if isAuthenticated() && isApproved();
+      
+      // Create: Managers or Self-Assign
+      allow create: if isAuthenticated() && isApproved() && (
+        isManager() || 
+        request.resource.data.assigneeId == request.auth.uid
+      );
+
+      // Update:
+      // Managers can update everything.
+      // Assignees can update status/details BUT cannot reassign or change due date.
+      allow update: if isAuthenticated() && isApproved() && (
+        isManager() || 
+        (
+          resource.data.assigneeId == request.auth.uid && 
+          request.resource.data.assigneeId == resource.data.assigneeId &&
+          request.resource.data.dueDate == resource.data.dueDate
+        )
+      );
+
+      // Delete: Managers only
+      allow delete: if isAuthenticated() && isManager();
+    }
+
+    // 4. App Status (Audit Logs)
+    match /app_status/{docId} {
+      allow create: if isAuthenticated();
+      allow read, update, delete: if isAuthenticated() && isManager();
+    }
+
+    // 5. App Issues
+    match /app_issues/{issueId} {
+      allow read: if isAuthenticated() && (
+        isManager() || 
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && isManager();
+    }
+  }
+}

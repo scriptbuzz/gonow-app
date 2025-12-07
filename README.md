@@ -13,7 +13,7 @@ GoNow is a comprehensive delivery management and route planning application. It 
 -   **Team Management**: Role-based access (Manager, Administrator, Employee, Viewer).
 -   **Customer Management**: Centralized database with geo-location and bulk route creation.
 -   **Analytics & Reporting**: Track delivery performance, visit history, and export data.
--   **App Status & Security**: Monitor system health, report issues, and track **Login History** with IP address logging.
+-   **App Status & Security**: Enterprise-grade hardened security with strict RBAC rules, system health monitoring, and **Login History** logging.
 -   **Multi-language Support**: Full support for Arabic and English.
 
 ## 📚 Documentation

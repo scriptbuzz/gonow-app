@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-06 04:05 PM (Asia/Amman)
+**Last Updated:** 2025-12-07 11:30 AM (Asia/Amman)
 
 ## Project Overview
 
@@ -433,6 +433,16 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 39. ✅ Successfully deployed version **0.1.177** to Firebase Hosting.
 40. ✅ **[Enhancement]** Added comprehensive Integration Tests for App component and cleaned up E2E test setup.
 41. ✅ Successfully deployed version **0.1.178** to Firebase Hosting.
+42. ✅ **[Security]** **Audit & Remediation**: Removed accidentally tracked `service-account.json` from git history.
+43. ✅ **[Security]** **Dependency Fix**: Patched high-severity vulnerability in `jws` package (`npm audit fix`).
+44. ✅ **[Security]** **Global RBAC**: Implemented comprehensive Role-Based Access Control in `firestore.rules`.
+    *   **Strict Write**: Users can only edit their own profile/tasks. Managers have full access.
+    *   **Privilege Escalation Prevention**: Users cannot change their own roles.
+    *   **Task Integrity**: Users cannot reassign tasks or change due dates.
+    *   **Pending Users**: Unapproved users restricted from viewing sensitive Team/Customer data.
+45. ✅ **[UX]** **Mobile Improvements**: Implemented auto-scroll to top when switching reports on mobile devices.
+46. ✅ **[Stability]** **Frontend Hardening**: Updated `App.tsx` to delay data subscriptions until after authentication, preventing permission errors.
+47. ✅ Successfully deployed version **0.1.187** (Secure & Hardened).
 
 ## Known Issues & TODO
 
@@ -485,34 +495,16 @@ VITE_FIREBASE_APP_ID=your_app_id
 ## Development Notes
 
 ### Firebase Rules Needed
-```javascript
-// Firestore Security Rules (Recommended)
+// Firestore Security Rules (Implemented v0.1.187)
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users collection
-    match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && 
-        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN');
-    }
-    
-    // Tasks collection
-    match /tasks/{taskId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && 
-        request.auth.uid == request.resource.data.createdBy;
-      allow update, delete: if request.auth != null && 
-        (request.auth.uid == resource.data.createdBy || 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMIN']);
-    }
-    
-    // Categories collection
-    match /categories/{categoryId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMIN'];
-    }
+    // Helper Checkers
+    function isAuthenticated() { return request.auth != null; }
+    function isApproved() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role != 'PENDING'; }
+    function isManager() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR']; }
+
+    // See firestore.rules for full implementation details
   }
 }
 ```
@@ -533,10 +525,11 @@ service cloud.firestore {
 ## Security Considerations
 
 1. **Authentication:** Firebase handles securely
-2. **Authorization:** Implement Firestore security rules
-3. **Data Validation:** Add server-side validation
-4. **File Uploads:** Validate file types and sizes
-5. **API Keys:** Use environment variables (currently exposed in .env)
+2. **Authorization:** ✅ Implemented strict Firestore security rules (RBAC).
+3. **Data Validation:** Add server-side validation (partially covered by rules).
+4. **File Uploads:** Validate file types and sizes.
+5. **API Keys:** Use environment variables (currently exposed in .env).
+6. **Git Hygiene:** Secrets (`service-account.json`) removed from tracking. `SECURITY_AUDIT.md` created.
 
 ## Next Steps for Development
 

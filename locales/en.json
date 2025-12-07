@@ -165,7 +165,7 @@
         },
         "appStatus": {
             "title": "System Health & Support",
-            "desc": "Monitor app health. Use the enhanced 'Report Issues' feature to submit bugs with severity levels. Track detailed login history, including device type, IP address, and phone numbers."
+            "desc": "Monitor app health and security. Use the enhanced 'Report Issues' feature to submit bugs. Track detailed login history and security audits including IP addresses and device info."
         }
     },
     "userModal": {
@@ -242,7 +242,7 @@
         "auth": {
             "title": "Authentication & User Management",
             "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication with Invisible reCAPTCHA.",
-            "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers.",
+            "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers. Enterprise-grade security rules.",
             "profile": "User Profiles: Manage contact details and passwords easily."
         },
         "tasks": {

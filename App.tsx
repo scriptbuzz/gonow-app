@@ -60,6 +60,7 @@ const App = () => {
 
   // Subscribe to users collection
   useEffect(() => {
+    if (!firebaseUser) return;
     const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
       const fetchedUsers: User[] = [];
       snapshot.forEach((doc) => {
@@ -69,7 +70,7 @@ const App = () => {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [firebaseUser]);
 
   // Sync current user to Firestore
   useEffect(() => {
@@ -118,6 +119,7 @@ const App = () => {
   }, [firebaseUser]);
   // Subscribe to categories
   useEffect(() => {
+    if (!firebaseUser) return;
     const unsubscribe = onSnapshot(collection(db, 'categories'), (snapshot) => {
       const fetchedCategories: TaskCategory[] = [];
       snapshot.forEach((doc) => {
@@ -126,10 +128,11 @@ const App = () => {
       setCategories(fetchedCategories);
     });
     return () => unsubscribe();
-  }, []);
+  }, [firebaseUser]);
 
   // Subscribe to todos
   useEffect(() => {
+    if (!firebaseUser) return;
     const unsubscribe = onSnapshot(collection(db, 'todos'), (snapshot) => {
       const fetchedTodos: Todo[] = [];
       snapshot.forEach((doc) => {
@@ -147,7 +150,7 @@ const App = () => {
       setTodos(fetchedTodos);
     });
     return () => unsubscribe();
-  }, []);
+  }, [firebaseUser]);
 
   const [todos, setTodos] = useState<Todo[]>([]);
   const [categories, setCategories] = useState<TaskCategory[]>([]);
