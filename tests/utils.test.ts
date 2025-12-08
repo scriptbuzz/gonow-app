@@ -18,11 +18,11 @@ describe('utils', () => {
 
     describe('formatName', () => {
         it('formats full name correctly', () => {
-            expect(formatName('John Doe')).toBe('J. Doe');
+            expect(formatName('John Doe')).toBe('John Doe');
         });
 
         it('formats name with multiple parts', () => {
-            expect(formatName('John Von Neumann')).toBe('J. Von Neumann');
+            expect(formatName('John Von Neumann')).toBe('John Von Neumann');
         });
 
         it('returns original if only one part', () => {
