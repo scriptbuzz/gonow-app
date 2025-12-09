@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity } from 'lucide-react';
+import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface HelpModalProps {
@@ -20,6 +20,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
         'CATEGORIES': 'customers',
         'REPORTS': 'reports',
         'APP_STATUS': 'appStatus',
+        'SETTINGS': 'settings',
     };
 
     const activeKey = currentView ? viewMapping[currentView] : null;
@@ -72,6 +73,14 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
             title: t('help.appStatus.title'),
             description: t('help.appStatus.desc'),
             instructions: t('help.appStatus.instructions', { returnObjects: true }) as string[]
+        },
+        {
+            key: 'settings',
+            icon: <Settings className="text-white" size={24} />,
+            bg: 'bg-slate-600',
+            title: t('settings.title'),
+            description: t('settings.subtitle'),
+            instructions: t('help.settings.instructions', { returnObjects: true }) as string[]
         }
     ];
 
@@ -82,10 +91,10 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
             <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in overflow-hidden">
-                <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0 bg-gray-50/50">
-                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0 bg-gray-50/50">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-3">
                         <div className="p-2 bg-indigo-100 rounded-lg">
-                            <HelpCircle className="text-indigo-600" size={24} />
+                            <HelpCircle className="text-indigo-600" size={20} />
                         </div>
                         {t('help.title')}
                     </h2>
@@ -94,7 +103,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
                     </button>
                 </div>
 
-                <div className="overflow-y-auto p-6 space-y-8">
+                <div className="overflow-y-auto p-4 md:p-6 space-y-8">
 
                     {/* Active Context Help */}
                     {activeFeature && (
@@ -102,15 +111,15 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
                             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
                                 {t('common.currentView', { defaultValue: 'Current Page Guide' })}
                             </h3>
-                            <div className="bg-gradient-to-br from-indigo-50 to-white p-6 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
+                            <div className="bg-gradient-to-br from-indigo-50 to-white p-4 md:p-6 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
                                 <div className="absolute -top-6 -right-6 opacity-10 transform rotate-12 scale-150 pointer-events-none">
                                     <div className={`text-indigo-900 ${activeFeature.bg.replace('bg-', 'text-')}`}>
                                         {React.cloneElement(activeFeature.icon as React.ReactElement<any>, { size: 160, className: 'currentColor' })}
                                     </div>
                                 </div>
 
-                                <div className="relative z-10 flex gap-6">
-                                    <div className={`shrink-0 p-4 rounded-xl shadow-lg h-fit ${activeFeature.bg}`}>
+                                <div className="relative z-10 flex flex-col md:flex-row gap-4 md:gap-6">
+                                    <div className={`shrink-0 p-3 md:p-4 rounded-xl shadow-lg h-fit w-fit ${activeFeature.bg}`}>
                                         {activeFeature.icon}
                                     </div>
                                     <div className="space-y-4 flex-1">

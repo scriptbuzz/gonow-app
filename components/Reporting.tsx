@@ -20,7 +20,7 @@ type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' |
 
 const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { // Destructure users
   const { t, i18n } = useTranslation();
-  const [currentReport, setCurrentReport] = useState<ReportType>('VISIT_STATUS');
+  const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
     start: startOfMonth(new Date()),
     end: endOfMonth(new Date()),
@@ -40,7 +40,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
   };
 
   const handleDownloadPDF = async () => {
-    if (!reportContentRef.current) return;
+    if (!reportContentRef.current || !currentReport) return;
 
     try {
       setIsExporting(true);
@@ -157,14 +157,16 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           {t('reporting.title')}
         </h1>
 
-        <button
-          onClick={handleDownloadPDF}
-          disabled={isExporting}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-        >
-          {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-          {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
-        </button>
+        {currentReport && (
+          <button
+            onClick={handleDownloadPDF}
+            disabled={isExporting}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+            {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
+          </button>
+        )}
       </div>
 
       {/* Report Navigation */}
@@ -247,68 +249,82 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
 
       </div>
 
-      {/* Date Range Picker (Common for all reports) */}
-      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2 text-gray-700 font-medium">
-          <Calendar size={20} className="text-gray-400" />
-          <span>{t('filters.dateRange')}:</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={dateRange.start.toISOString().split('T')[0]}
-            onChange={(e) => setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }))}
-            className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-          />
-          <span className="text-gray-400">→</span>
-          <input
-            type="date"
-            value={dateRange.end.toISOString().split('T')[0]}
-            onChange={(e) => setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }))}
-            className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-          />
-        </div>
-      </div>
+      {currentReport && (
+        <>
+          {/* Date Range Picker (Common for all reports) */}
+          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2 text-gray-700 font-medium">
+              <Calendar size={20} className="text-gray-400" />
+              <span>{t('filters.dateRange')}:</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={dateRange.start.toISOString().split('T')[0]}
+                onChange={(e) => setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }))}
+                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+              />
+              <span className="text-gray-400">→</span>
+              <input
+                type="date"
+                value={dateRange.end.toISOString().split('T')[0]}
+                onChange={(e) => setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }))}
+                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+              />
+            </div>
+          </div>
 
-      {/* Report Content */}
-      <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24">
-        {currentReport === 'VISIT_STATUS' && (
-          <VisitStatusReport
-            categories={categories}
-            todos={todos}
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-          />
-        )}
-        {currentReport === 'CUSTOMER_HISTORY' && (
-          <CustomerHistoryReport
-            categories={categories}
-            todos={todos}
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-          />
-        )}
-        {currentReport === 'EMPLOYEE_PERFORMANCE' && (
-          <EmployeePerformanceReport
-            todos={todos}
-            users={users}
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-          />
-        )}
-        {currentReport === 'CUSTOMER_DELIVERY_VOLUME' && (
-          <CustomerDeliveryVolumeReport
-            categories={categories}
-            todos={todos}
-            startDate={dateRange.start}
-            endDate={dateRange.end}
-          />
-        )}
-      </div>
+          {/* Report Content */}
+          <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24">
+            {currentReport === 'VISIT_STATUS' && (
+              <VisitStatusReport
+                categories={categories}
+                todos={todos}
+                startDate={dateRange.start}
+                endDate={dateRange.end}
+              />
+            )}
+            {currentReport === 'CUSTOMER_HISTORY' && (
+              <CustomerHistoryReport
+                categories={categories}
+                todos={todos}
+                startDate={dateRange.start}
+                endDate={dateRange.end}
+              />
+            )}
+            {currentReport === 'EMPLOYEE_PERFORMANCE' && (
+              <EmployeePerformanceReport
+                todos={todos}
+                users={users}
+                startDate={dateRange.start}
+                endDate={dateRange.end}
+              />
+            )}
+            {currentReport === 'CUSTOMER_DELIVERY_VOLUME' && (
+              <CustomerDeliveryVolumeReport
+                categories={categories}
+                todos={todos}
+                startDate={dateRange.start}
+                endDate={dateRange.end}
+              />
+            )}
+          </div>
 
-      <div className="mt-8 pt-4 border-t border-gray-100 text-center text-sm text-gray-400">
-        {t('reporting.generatedAt')}: {new Date().toLocaleString(i18n.language)}
-      </div>
+          <div className="mt-8 pt-4 border-t border-gray-100 text-center text-sm text-gray-400">
+            {t('reporting.generatedAt')}: {new Date().toLocaleString(i18n.language)}
+          </div>
+        </>
+      )}
+
+      {!currentReport && (
+        <div className="flex flex-col items-center justify-center p-12 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
+          <BarChart2 size={48} className="text-indigo-200 mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Select a Report</h2>
+          <p className="text-gray-500 max-w-md">
+            Click one of the report cards above to view detailed analytics and performance metrics.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

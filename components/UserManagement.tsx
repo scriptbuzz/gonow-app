@@ -272,68 +272,66 @@ const UserManagement: React.FC<UserManagementProps> = ({
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {users.map((user) => (
-          <div key={user.id} className="bg-white rounded-xl border border-gray-200 p-3 md:p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="divide-y divide-gray-100">
+          {users.map((user) => (
+            <div key={user.id} className="p-4 flex flex-col md:flex-row md:items-center gap-4 hover:bg-gray-50 transition-colors group">
+              {/* User Info */}
+              <div className="flex items-center gap-3 min-w-[200px]">
                 <UserAvatar name={user.name} size="md" />
                 <div>
-                  <h3 className="font-semibold text-gray-900 leading-tight">{formatName(user.name)}</h3>
+                  <h3 className="font-semibold text-gray-900">{formatName(user.name)}</h3>
                   <div className="mt-0.5"><RoleBadge role={user.role} /></div>
                 </div>
               </div>
-            </div>
 
-            <div className="space-y-1 text-sm text-gray-600 py-1">
-              <div className="flex items-center gap-2">
-                <Mail size={14} className="text-gray-400 shrink-0" />
-                <span className="truncate">{user.email}</span>
-              </div>
-              {user.phoneNumber && (
-                <div className="flex items-center gap-2">
-                  <Phone size={14} className="text-gray-400 shrink-0" />
-                  <span>{user.phoneNumber}</span>
+              {/* Contact Info */}
+              <div className="flex-1 flex flex-col md:flex-row gap-2 md:gap-8 text-sm text-gray-600">
+                <div className="flex items-center gap-2 min-w-[150px]">
+                  <Mail size={16} className="text-gray-400 shrink-0" />
+                  <span className="truncate">{user.email}</span>
                 </div>
-              )}
-            </div>
+                {user.phoneNumber && (
+                  <div className="flex items-center gap-2 min-w-[150px]">
+                    <Phone size={16} className="text-gray-400 shrink-0" />
+                    <span>{user.phoneNumber}</span>
+                  </div>
+                )}
+              </div>
 
-            {isManager && (
-              <div className="pt-3 border-t border-gray-50 mt-auto space-y-2">
-                <button
-                  onClick={() => setSelectedUser(user)}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition-colors"
-                >
-                  <ListTodo size={14} /> {t('team.viewTasks')}
-                </button>
-                <div className="flex gap-2">
+              {/* Actions */}
+              {isManager && (
+                <div className="flex items-center gap-2 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity self-end md:self-center mt-2 md:mt-0">
+                  <button
+                    onClick={() => setSelectedUser(user)}
+                    className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-transparent hover:border-indigo-100"
+                    title={t('team.viewTasks')}
+                  >
+                    <ListTodo size={18} />
+                  </button>
                   <button
                     onClick={() => onEditUser(user)}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-1 text-xs text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-md transition-colors"
+                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                    title={t('common.edit')}
                   >
-                    <Edit2 size={12} /> {t('common.edit')}
+                    <Edit2 size={18} />
                   </button>
                   <button
                     onClick={() => onDeleteUser(user.id)}
                     disabled={user.id === currentUser.id}
-                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-1 text-xs rounded-md transition-colors ${user.id === currentUser.id
-                      ? 'text-gray-300 cursor-not-allowed bg-gray-50'
-                      : 'text-red-600 bg-red-50 hover:bg-red-100'
+                    className={`p-2 rounded-lg transition-colors ${user.id === currentUser.id
+                      ? 'text-gray-300 cursor-not-allowed'
+                      : 'text-red-600 hover:bg-red-50'
                       }`}
+                    title={user.id === currentUser.id ? t('team.current') : t('common.delete')}
                   >
-                    <Trash2 size={12} /> {user.id === currentUser.id ? t('team.current') : t('common.delete')}
+                    <Trash2 size={18} />
                   </button>
                 </div>
-              </div>
-            )}
-
-            {!isManager && (
-              <div className="pt-3 border-t border-gray-50 mt-auto text-xs text-gray-400 text-center">
-                {t('team.viewOnly')}
-              </div>
-            )}
-          </div>
-        ))}
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
