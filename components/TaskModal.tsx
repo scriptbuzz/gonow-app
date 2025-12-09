@@ -210,18 +210,27 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
-          {/* Title Input */}
+          {/* Title Input - Read Only (Auto-Generated) */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700">{t('tasks.title')}</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              disabled={!canEditDetails}
-              placeholder={t('tasks.titlePlaceholder')}
-              className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
-                }`}
-            />
+            <div className="relative">
+              <input
+                type="text"
+                value={existingTask ? title : ''}
+                readOnly
+                disabled
+                placeholder={existingTask ? '' : '(Auto-generated upon save)'}
+                className="w-full px-4 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed outline-none"
+              />
+              {!existingTask && (
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <span className="text-xs text-indigo-500 font-medium italic">Auto-ID</span>
+                </div>
+              )}
+            </div>
+            <p className="text-[10px] text-gray-400 italic">
+              * Title is automatically generated with Route ID and Date.
+            </p>
           </div>
 
           {/* Description with AI */}

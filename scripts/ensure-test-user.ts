@@ -20,7 +20,7 @@ const auth = admin.auth();
 
 const email = 'manager@yourcompany.com';
 const password = 'password123';
-const name = 'manager';
+const name = 'Manager';
 
 async function ensureUser() {
     try {

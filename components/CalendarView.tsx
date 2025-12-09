@@ -58,9 +58,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
     }
   }, [currentDate, viewMode]);
 
-  // Get todos for a specific day
+  // Get todos for a specific day, sorted by most recent first
   const getTodosForDay = (date: Date) => {
-    return todos.filter(todo => isSameDay(todo.dueDate, date));
+    return todos
+      .filter(todo => isSameDay(todo.dueDate, date))
+      .sort((a, b) => {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      });
   };
 
   // Get primary customer for display (first one in route)

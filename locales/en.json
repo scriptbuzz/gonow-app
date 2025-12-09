@@ -17,7 +17,8 @@
         "team": "Team",
         "reports": "Reports",
         "about": "About App",
-        "appStatus": "App Status"
+        "appStatus": "App Status",
+        "settings": "System Settings"
     },
     "common": {
         "add": "Add",
@@ -392,5 +393,24 @@
         "failure": "Failure",
         "loginSuccess": "Login Successful",
         "loginFailed": "Login Failed"
+    },
+    "settings": {
+        "title": "System Settings",
+        "subtitle": "Manage application-wide configurations",
+        "routeThinking": "Route Identification",
+        "routeCounter": "Route Counter",
+        "autoCounter": "Auto-Counter",
+        "useCaution": "Use Caution:",
+        "cautionMessage": "Changing the implementation counter manually can result in duplicate IDs if you set it to a range that was already used. Only modify this if you need to jump to a new sequence range (e.g. starting a new year at #20250001).",
+        "currentLastId": "Current Last ID:",
+        "setNextId": "Set Next Route ID",
+        "nextIdHint": "The very next task created will use this ID.",
+        "updateCounter": "Update Counter",
+        "saving": "Saving...",
+        "invalidInput": "Invalid Input",
+        "invalidInputMessage": "Please enter a valid positive number",
+        "confirmLower": "Warning: You are setting the counter to a lower value than the current one. This may cause Duplicate ID errors if those IDs already exist. Are you sure?",
+        "updateSuccess": "Route counter updated. The next task created will be Route #{{id}}",
+        "refreshHint": "Refresh Current ID"
     }
 }

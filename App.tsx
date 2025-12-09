@@ -15,6 +15,7 @@ import {
   Filter,
   HelpCircle,
   Info,
+  Settings,
   Activity
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
@@ -32,6 +33,7 @@ import { useAuth } from './contexts/AuthContext';
 const Reporting = React.lazy(() => import('./components/Reporting'));
 const About = React.lazy(() => import('./components/About'));
 const AppStatus = React.lazy(() => import('./components/AppStatus'));
+const SystemSettings = React.lazy(() => import('./components/SystemSettings'));
 import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
@@ -40,6 +42,7 @@ import LanguageSwitcher from './components/LanguageSwitcher';
 const HelpModal = React.lazy(() => import('./components/HelpModal'));
 import { useTranslation } from 'react-i18next';
 import { version } from './package.json';
+import { getNextRouteId } from './services/TaskService';
 
 
 
@@ -47,7 +50,7 @@ import { version } from './package.json';
 
 
 
-type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS' | 'ABOUT' | 'APP_STATUS';
+type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS';
 
 const App = () => {
   const { t, i18n } = useTranslation();
@@ -324,16 +327,58 @@ const App = () => {
       // Auto-generate title if empty
       let finalTitle = taskData.title;
       if (!finalTitle || finalTitle.trim() === '') {
-        // Use new Date() to get the current local browser time
-        const dateToUse = new Date();
-        const dateStr = format(dateToUse, 'EEE MMM dd yyyy hh:mm a');
+        // Use Atomic Counter for Route ID
+        try {
+          // Only generate ID for new tasks or if explicitly empty on edit (rare)
+          // Ideally we only want to burn an ID for NEW tasks.
+          // But here we are in handleSaveTask.
+          // If it's an existing task and title is cleared, do we generate a NEW ID?
+          // Probably better to only do this for NEW tasks to avoid re-numbering old routes accidentally.
+          // But the user logic is "autogenerate content".
 
-        if (sanitizedDestinations.length > 0) {
-          const firstCustomer = categories.find(c => c.id === sanitizedDestinations[0].customerId);
-          const customerName = firstCustomer ? firstCustomer.name : 'Unknown';
-          finalTitle = `Delivery for ${customerName} - ${dateStr}`;
-        } else {
-          finalTitle = `Daily delivery manifest for ${dateStr}`;
+          if (!('id' in taskData)) {
+            // It is a new task
+            const routeId = await getNextRouteId();
+            const stopCount = sanitizedDestinations.length;
+
+            const assigneeUser = users.find(u => u.id === taskData.assigneeId);
+            let assigneeName = 'Unassigned';
+            if (assigneeUser && assigneeUser.name) {
+              const parts = assigneeUser.name.trim().split(/\s+/);
+              if (parts.length >= 2) {
+                assigneeName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+              } else {
+                assigneeName = assigneeUser.name;
+              }
+            }
+
+            const dateStr = format(new Date(), 'MMM.dd.yy');
+            finalTitle = `Route #${routeId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
+          } else {
+            // Existing task with empty title - fallback to date fallback or keep old behavior?
+            // Let's stick to the requested format but maybe we shouldn't burn a new ID?
+            // If we are editing, we probably shouldn't change the Route ID if it was already set.
+            // But if it was empty, we need something.
+            // Let's assume for editing we use a timestamp fallback to avoid burning transaction IDs,
+            // OR we just assume this flows mostly for new tasks.
+            // Let's use the date fallback for EDITS to be safe, or fetch the next ID if they really want it.
+            // User Query: "autogen IDs... for the next delivery task". Implies creation.
+
+            // For safety: If editing and empty, use Date fallback.
+            const dateToUse = new Date();
+            const dateStr = format(dateToUse, 'EEE MMM dd yyyy hh:mm a');
+            if (sanitizedDestinations.length > 0) {
+              const firstCustomer = categories.find(c => c.id === sanitizedDestinations[0].customerId);
+              const customerName = firstCustomer ? firstCustomer.name : 'Unknown';
+              finalTitle = `Delivery for ${customerName} - ${dateStr}`;
+            } else {
+              finalTitle = `Daily delivery manifest for ${dateStr}`;
+            }
+          }
+        } catch (e) {
+          console.error("Failed to generate route ID", e);
+          const dateToUse = new Date();
+          finalTitle = `Route ${format(dateToUse, 'yyyyMMdd-HHmm')} (Fallback)`;
         }
       }
 
@@ -609,6 +654,15 @@ const App = () => {
               {t('nav.appStatus')}
             </button>
           )}
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('SETTINGS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'SETTINGS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Settings size={18} />
+              {t('nav.settings') || 'Settings'}
+            </button>
+          )}
           <button
             onClick={() => { setCurrentView('ABOUT'); setIsMobileMenuOpen(false); }}
             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -713,7 +767,8 @@ const App = () => {
                     : currentView === 'CATEGORIES' ? t('nav.customers')
                       : currentView === 'ABOUT' ? t('nav.about')
                         : currentView === 'APP_STATUS' ? t('nav.appStatus')
-                          : t('nav.reports')}
+                          : currentView === 'SETTINGS' ? (t('nav.settings') || 'System Settings')
+                            : t('nav.reports')}
                 </h1>
               </div>
 
@@ -889,6 +944,9 @@ const App = () => {
             )}
             {currentView === 'APP_STATUS' && isManager && (
               <AppStatus onConfirm={showConfirm} />
+            )}
+            {currentView === 'SETTINGS' && (
+              <SystemSettings onShowAlert={showAlert} />
             )}
           </div>
         </main>

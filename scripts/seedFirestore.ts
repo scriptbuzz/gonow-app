@@ -21,7 +21,7 @@ const db = admin.firestore();
 
 const usersToSeed = [
     {
-        uid: 'admin-user-uid', // Placeholder
+        uid: 'Adm1nUserUy7x829LmKp3Qr5vNs0', // Generated UID
         email: 'admin@yourcompany.com',
         name: 'System Administrator',
         password: 'Antigravity=6',
@@ -31,7 +31,7 @@ const usersToSeed = [
     {
         uid: 'Spbqz0eg4vcJykVXUZPDZr61j2B2',
         email: 'manager@yourcompany.com',
-        name: 'Test Manager',
+        name: 'Manager',
         password: 'password123',
         phoneNumber: '',
         role: 'MANAGER'
@@ -58,14 +58,6 @@ const usersToSeed = [
         name: 'Huda Abed',
         password: 'password123',
         phoneNumber: '',
-        role: 'EMPLOYEE'
-    },
-    {
-        uid: 'seeded-employee-uid',
-        email: 'employee@yourcompany.com',
-        name: 'Employee',
-        password: 'password123',
-        phoneNumber: '+15550001234',
         role: 'EMPLOYEE'
     }
 ];
@@ -220,11 +212,8 @@ const CATEGORIES = [
 const EMPLOYEES = [
     'evIJc99NmUW21aYeJVqUAs30w4p1', // Khalil (Employee)
     'sNp7YCz139d28SDJsfnm2Di8Zvm1', // Huda (Employee)
-    'seeded-employee-uid',          // Employee (New Employee)
-    'a7XMhYsFlFY8p5Ndj1ayiNEyg4r2', // Rabee (Manager)
     'dsyl5VCyGTUUQ3iIG83TxqbNI5u2', // Saleem (Manager)
-    'hCq6Abs7n2WLJcOmuJpEMpHOMyt2', // Lama (Manager)
-    'Spbqz0eg4vcJykVXUZPDZr61j2B2'  // Test Manager
+    'Spbqz0eg4vcJykVXUZPDZr61j2B2'  // Manager
 ];
 
 const APP_ISSUES = [
@@ -405,22 +394,32 @@ async function seedFirestore() {
 
     let taskCount = 0;
 
-    for (const empId of EMPLOYEES) {
-        // Generate for Past 7 days and Future 14 days
-        for (let day = -7; day < 14; day++) {
+    // START: Route ID logic change
+    let currentGlobalRouteId = 0;
+
+    for (let day = -7; day < 14; day++) {
+        const date = addDays(startDate, day);
+
+        for (const empId of EMPLOYEES) {
+
             // Skip some days randomly (simulating days off) - 20%
             if (day !== 0 && Math.random() > 0.8) continue;
 
             // Sparsify "Today" (Day 0) - 50% chance a driver is OFF today
             if (day === 0 && Math.random() > 0.5) continue;
 
-            const date = addDays(startDate, day);
-            const routeId = Math.floor(Math.random() * 10000) + 1000;
+            // Increment ID
+            currentGlobalRouteId++;
+            const routeId = currentGlobalRouteId; // Simple integer
+
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, ''); // Oct.03.25
 
             // Reduce stops to 1-4 per route to create gaps in customer coverage
             const shuffledCustomers = [...CATEGORIES].sort(() => 0.5 - Math.random());
             const stopCount = Math.floor(Math.random() * 4) + 1;
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
+
+            // Start of existing status logic...
 
             // Determine Status & Completion based on date
             let status = 'PENDING';
@@ -478,12 +477,25 @@ async function seedFirestore() {
                 }));
             }
 
+            // dateStr already declared above in new loop structure
+
+            // Get employee name for title
+            const empUser = usersToSeed.find(u => u.uid === empId);
+            const empName = empUser ? empUser.name : 'Unknown';
+            let formattedName = empName;
+            if (empName !== 'Unknown') {
+                const parts = empName.trim().split(/\s+/);
+                if (parts.length >= 2) {
+                    formattedName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+                }
+            }
+
             const taskId = `task-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
             const taskRef = db.collection('todos').doc(taskId);
 
             taskBatch.set(taskRef, {
                 id: taskId,
-                title: `Route #${routeId} - ${selectedCustomers.length} Stops`,
+                title: `Route #${routeId} | ${dateStr} | ${selectedCustomers.length} Stops | ${formattedName}`,
                 description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
                 assigneeId: empId,
                 dueDate: admin.firestore.Timestamp.fromDate(date),
@@ -497,7 +509,15 @@ async function seedFirestore() {
     }
 
     await taskBatch.commit();
-    console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees.\n`);
+    console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees.`);
+    console.log(`   ✨ Last Route ID used: ${currentGlobalRouteId}`);
+
+    // Update the Atomic Counter to match this next ID
+    await db.collection('config').doc('counters').set({
+        lastRouteId: currentGlobalRouteId
+    }, { merge: true });
+    console.log(`   ✅ Atomic counter updated to ${currentGlobalRouteId}`);
+    console.log('\n');
 
     // 4. SEED APP ISSUES
     console.log('🐛  Seeding App Issues...');
