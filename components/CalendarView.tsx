@@ -142,6 +142,23 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                   const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(todo.assigneeId);
 
+                  // Simplify display: "#ID Driver"
+                  let displayTitle = todo.title;
+                  const routeMatch = todo.title.match(/Route #(\d+)/);
+                  if (routeMatch) {
+                    const id = routeMatch[1];
+                    let driverName = '';
+                    if (assignee) {
+                      const parts = assignee.name.split(' ');
+                      if (parts.length > 1) {
+                        driverName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+                      } else {
+                        driverName = assignee.name;
+                      }
+                    }
+                    displayTitle = `#${id} ${driverName}`;
+                  }
+
                   return (
                     <button
                       key={todo.id}
@@ -152,7 +169,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                         <div className={`absolute start-0 top-0 bottom-0 w-1 ${colors.bg500}`} />
                       )}
                       <span className={`shrink-0 ${catColor ? 'ps-1' : ''}`}><StatusIcon status={todo.status} size={10} /></span>
-                      <span className="truncate font-medium flex-1">{todo.title}</span>
+                      <span className="truncate flex-1">{displayTitle}</span>
                       {assignee && (
                         <div className="shrink-0 w-4 h-4 rounded-full bg-indigo-200 text-indigo-800 flex items-center justify-center text-[8px] font-bold border border-white" title={assignee.name}>
                           {getInitials(assignee.name)}
@@ -217,7 +234,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                           </div>
                         )}
                       </div>
-                      <h4 className="text-sm font-semibold text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
+                      <h4 className="text-sm font-normal text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
                       <p className="text-xs text-gray-500 line-clamp-2">{todo.description}</p>
                     </div>
                   );
@@ -265,17 +282,19 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                 <div
                   key={todo.id}
                   onClick={() => onTaskClick(todo)}
-                  className="p-4 md:p-5 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-3 md:gap-4 group relative overflow-hidden"
+                  className="p-3 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-2 group relative overflow-hidden"
                 >
                   {catColor && (
-                    <div className={`absolute start-0 top-0 bottom-0 w-1.5 ${colors.bg500}`} />
+                    <div className={`absolute start-0 top-0 bottom-0 w-1 ${colors.bg500}`} />
                   )}
-                  <div className={`shrink-0 p-2 rounded-full ${getStatusColor(todo.status)}`}>
-                    <StatusIcon status={todo.status} size={20} />
+                  <div className={`shrink-0 p-1.5 rounded-full ${getStatusColor(todo.status)}`}>
+                    <StatusIcon status={todo.status} size={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                      <h3 className="text-base font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors truncate max-w-full">{todo.title}</h3>
+                    <div className="flex items-center gap-2">
+                      {/* Title - Reduced size and removed margin */}
+                      <h3 className="text-sm font-medium text-gray-900 group-hover:text-indigo-600 transition-colors truncate">{todo.title}</h3>
+
                       {primaryCustomer && (
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} whitespace-nowrap`}>
                           {primaryCustomer.name}
@@ -283,7 +302,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500 mt-1 line-clamp-2">{todo.description}</p>
+                    {/* Description - Reduced top margin */}
+                    {todo.description && <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{todo.description}</p>}
                   </div>
 
                   {assignee && (
