@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, Save, AlertTriangle, RefreshCw, MapPin } from 'lucide-react';
+import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert } from 'lucide-react';
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/TaskService';
 import { useTranslation } from 'react-i18next';
+import { db, storage } from '../services/firebase';
+import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
+import { ref, deleteObject, listAll } from 'firebase/storage';
+import { subDays } from 'date-fns';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -15,6 +19,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     const [warehouseLat, setWarehouseLat] = useState('');
     const [warehouseLng, setWarehouseLng] = useState('');
     const [warehouseGeo, setWarehouseGeo] = useState('');
+    const [enableCamera, setEnableCamera] = useState(false);
+
+    // Storage Management State
+    const [blockUploads, setBlockUploads] = useState(false);
+    const [cleanupDays, setCleanupDays] = useState(30);
+    const [isCleaning, setIsCleaning] = useState(false);
+    const [cleanupProgress, setCleanupProgress] = useState('');
+
     const [loading, setLoading] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -44,6 +56,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 setWarehouseLat(config.warehouseLocation.coordinates?.lat.toString() || '');
                 setWarehouseLng(config.warehouseLocation.coordinates?.lng.toString() || '');
                 setWarehouseGeo(config.warehouseLocation.geoLocation || '');
+            }
+            if (config?.enableCamera !== undefined) {
+                setEnableCamera(config.enableCamera);
+            }
+            if (config?.blockUploads !== undefined) {
+                setBlockUploads(config.blockUploads);
             }
         } catch (error) {
             console.error("Error fetching settings", error);
@@ -196,7 +214,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     name: warehouseName,
                     coordinates: { lat, lng },
                     geoLocation: warehouseGeo
-                }
+                },
+                enableCamera,
+                blockUploads
             });
             onShowAlert('Saved', 'Delivery settings updated successfully.', 'success');
         } catch (error) {
@@ -204,6 +224,210 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             onShowAlert('Error', 'Failed to save delivery settings.', 'danger');
         } finally {
             setLoading(false);
+        }
+    };
+
+    // --- Storage Cleanup Logic ---
+    const handleCleanupPhotos = async () => {
+        if (!confirm(`Are you sure you want to delete all photos from tasks OLDER than ${cleanupDays} days? This cannot be undone.`)) {
+            return;
+        }
+
+        setIsCleaning(true);
+        setCleanupProgress('Starting cleanup...');
+
+        try {
+            const cutoffDate = subDays(new Date(), cleanupDays);
+            const cutoffTimestamp = Timestamp.fromDate(cutoffDate);
+
+            // 1. Query Completed tasks older than cutoff
+            const tasksRef = collection(db, 'tasks');
+            const q = query(
+                tasksRef,
+                where('status', '==', 'Completed'),
+                where('dueDate', '<', cutoffTimestamp)
+            );
+
+            const snapshot = await getDocs(q);
+            const totalTasks = snapshot.size;
+
+            if (totalTasks === 0) {
+                setCleanupProgress('No matching old tasks found.');
+                setIsCleaning(false);
+                return;
+            }
+
+            setCleanupProgress(`Found ${totalTasks} old completed tasks. Scanning for photos...`);
+
+            let photosDeleted = 0;
+            let tasksUpdated = 0;
+            const batchSize = 50; // Firestore batch limit is 500, keep it safe
+
+            // Chunk processing to avoid memory/blocking UI issues
+            const chunks = [];
+            for (let i = 0; i < totalTasks; i += batchSize) {
+                chunks.push(snapshot.docs.slice(i, i + batchSize));
+            }
+
+            for (const chunk of chunks) {
+                const batch = writeBatch(db);
+                let hasUpdates = false;
+
+                await Promise.all(chunk.map(async (docSnap) => {
+                    const task = docSnap.data();
+                    let taskModified = false;
+                    const destinations = task.destinations || [];
+
+                    // Check each destination for photos
+                    for (const dest of destinations) {
+                        if (dest.photos && dest.photos.length > 0) {
+                            // Found photos to delete
+                            for (const photoUrl of dest.photos) {
+                                try {
+                                    const photoRef = ref(storage, photoUrl);
+                                    await deleteObject(photoRef);
+                                    photosDeleted++;
+                                } catch (err) {
+                                    console.warn(`Failed to delete photo ${photoUrl}`, err);
+                                }
+                            }
+                            // Clear photos from data
+                            dest.photos = [];
+                            taskModified = true;
+                        }
+                    }
+
+                    if (taskModified) {
+                        batch.update(doc(db, 'tasks', docSnap.id), { destinations: destinations });
+                        tasksUpdated++;
+                        hasUpdates = true;
+                    }
+                }));
+
+                if (hasUpdates) {
+                    await batch.commit();
+                }
+
+                // Update progress
+                setCleanupProgress(`Processed a batch... deleted ${photosDeleted} photos so far.`);
+            }
+
+            setCleanupProgress(`Cleanup Complete! Deleted ${photosDeleted} photos from ${tasksUpdated} tasks.`);
+            onShowAlert('Cleanup Complete', `Freed up space by deleting ${photosDeleted} old photos.`, 'success');
+
+        } catch (error) {
+            console.error("Cleanup failed", error);
+            setCleanupProgress('Error during cleanup check console.');
+            onShowAlert('Error', 'Cleanup failed.', 'danger');
+        } finally {
+            setIsCleaning(false);
+        }
+    };
+
+    // New: Date-Based Storage Cleanup (Efficient Folder Deletion)
+    const handleDateBasedCleanup = async (year: string, month: string) => {
+        const folderPath = `proofs/${year}/${month}`;
+        const confirmMsg = `DANGER: This will delete ALL photos in folder '${folderPath}'. Ensure you have backed up any needed data. Type "DELETE" to confirm.`;
+
+        const input = prompt(confirmMsg);
+        if (input !== 'DELETE') return;
+
+        setIsCleaning(true);
+        setCleanupProgress(`Scanning ${folderPath}...`);
+
+        try {
+            const folderRef = ref(storage, folderPath);
+            // Note: Firebase Storage client SDK does NOT support recursive delete of folders directly.
+            // We must list all items and delete them.
+            // This can be slow for thousands of files, but for a month it might be okay or require Cloud Functions.
+            // For client-side, we will listAll() and delete.
+
+            // Problem: listAll only lists current directory. It doesn't crawl subdirectories (RouteIDs).
+            // Strategy: List RouteID folders in Month -> List Files in RouteID -> Delete Files.
+
+            const monthList = await listAll(folderRef);
+            const routePrefixes = monthList.prefixes; // Sub-folders (RouteIDs)
+
+            let deletedCount = 0;
+            setCleanupProgress(`Found ${routePrefixes.length} route folders in ${month}/${year}. Deleting...`);
+
+            for (const routeFolder of routePrefixes) {
+                const fileList = await listAll(routeFolder);
+                const deletePromises = fileList.items.map(fileRef => deleteObject(fileRef));
+                await Promise.all(deletePromises);
+                deletedCount += fileList.items.length;
+                setCleanupProgress(`Deleted ${deletedCount} photos...`);
+            }
+
+            setCleanupProgress(`Success! Deleted ${deletedCount} photos from ${month}/${year}. Syncing Firestore...`);
+
+            // 2. Sync Firestore: Remove references to these deleted photos from Tasks
+            // This prevents broken image links in the UI.
+            const startOfMonth = new Date(parseInt(year), parseInt(month) - 1, 1);
+            const endOfMonth = new Date(parseInt(year), parseInt(month), 0, 23, 59, 59);
+
+            const tasksRef = collection(db, 'tasks');
+            const q = query(
+                tasksRef,
+                where('dueDate', '>=', Timestamp.fromDate(startOfMonth)),
+                where('dueDate', '<=', Timestamp.fromDate(endOfMonth))
+            );
+
+            const snapshot = await getDocs(q);
+            let tasksUpdated = 0;
+            const batchSize = 50;
+            const chunks = [];
+            for (let i = 0; i < snapshot.size; i += batchSize) {
+                chunks.push(snapshot.docs.slice(i, i + batchSize));
+            }
+
+            for (const chunk of chunks) {
+                const batch = writeBatch(db);
+                let hasUpdates = false;
+
+                chunk.forEach(docSnap => {
+                    const task = docSnap.data();
+                    let taskModified = false;
+                    const destinations = task.destinations || [];
+
+                    // Filter out photos that match the deleted folder path
+                    // Path pattern: /proofs/YYYY/MM/
+                    // In URL this looks like: .../proofs%2FYYYY%2FMM%2F...
+                    const deletedPathSignature = `proofs%2F${year}%2F${month}`;
+
+                    for (const dest of destinations) {
+                        if (dest.photos && dest.photos.length > 0) {
+                            const originalLen = dest.photos.length;
+                            // Keep photos that naturally DO NOT Match the deleted path
+                            // (e.g. keep old /task_photos/ ones if any exist, or different folders)
+                            dest.photos = dest.photos.filter((url: string) => !url.includes(deletedPathSignature));
+
+                            if (dest.photos.length !== originalLen) {
+                                taskModified = true;
+                            }
+                        }
+                    }
+
+                    if (taskModified) {
+                        batch.update(doc(db, 'tasks', docSnap.id), { destinations: destinations });
+                        tasksUpdated++;
+                        hasUpdates = true;
+                    }
+                });
+
+                if (hasUpdates) {
+                    await batch.commit();
+                }
+            }
+
+            onShowAlert('Storage Cleanup', `Deleted ${deletedCount} files and removed links from ${tasksUpdated} tasks.`, 'success');
+
+        } catch (error) {
+            console.error("Date cleanup error", error);
+            setCleanupProgress(`Failed: ${error}`);
+            onShowAlert('Error', 'Failed to delete folder. See console.', 'danger');
+        } finally {
+            setIsCleaning(false);
         }
     };
 
@@ -358,6 +582,124 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                     <p className="text-xs text-indigo-500">
                                         Coordinates are auto-extracted from the valid full URL.
                                     </p>
+                                    <p className="text-xs text-indigo-500">
+                                        Coordinates are auto-extracted from the valid full URL.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="pt-6 border-t border-gray-100">
+                                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                                    <Camera size={16} /> Photo Documentation
+                                </h3>
+                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                    <div>
+                                        <div className="font-medium text-gray-900">Enable Photo Capture</div>
+                                        <div className="text-xs text-gray-500 mt-1">
+                                            Allow delivery drivers to take photos of store shelves during delivery.
+                                            photos are watermarked with GPS and Timestamp.
+                                        </div>
+                                    </div>
+                                    <label className="relative inline-flex items-center cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={enableCamera}
+                                            onChange={(e) => setEnableCamera(e.target.checked)}
+                                        />
+                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                    </label>
+                                </div>
+
+                                {/* Storage Management Section */}
+                                <div className="mt-6 border-t border-gray-100 pt-6">
+                                    <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                                        <HardDrive size={16} /> Storage Optimization
+                                    </h4>
+
+                                    {/* Safety Stop */}
+                                    <div className="flex items-center justify-between p-4 bg-red-50 rounded-xl border border-red-100 mb-4">
+                                        <div className="flex items-start gap-3">
+                                            <ShieldAlert className="text-red-500 mt-1" size={20} />
+                                            <div>
+                                                <div className="font-medium text-red-900">Emergency Stop</div>
+                                                <div className="text-xs text-red-600 mt-1 max-w-md">
+                                                    Prevent <b>ALL</b> new photo uploads immediately. Use this if you are close to the 5GB limit to avoid billing.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={blockUploads}
+                                                onChange={(e) => setBlockUploads(e.target.checked)}
+                                            />
+                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                                        </label>
+                                    </div>
+
+                                    {/* Cleanup Tool */}
+                                    <div className="p-4 bg-white rounded-xl border border-gray-200">
+                                        <div className="font-medium text-gray-900 mb-2">Orphaned Photos (Old Routes)</div>
+                                        <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
+                                            <div className="flex-1">
+                                                <label className="text-xs text-gray-500 block mb-1">Delete photos from completed tasks older than:</label>
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="number"
+                                                        value={cleanupDays}
+                                                        onChange={(e) => setCleanupDays(parseInt(e.target.value))}
+                                                        min="1"
+                                                        className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                                                    />
+                                                    <span className="text-sm text-gray-600">Days</span>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={handleCleanupPhotos}
+                                                disabled={isCleaning || loading}
+                                                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
+                                            >
+                                                {isCleaning ? <RefreshCw className="animate-spin" size={16} /> : <Trash2 size={16} />}
+                                                {isCleaning ? 'Cleaning...' : 'Run Auto Cleanup'}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Month/Year Manual Cleanup */}
+                                    <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4">
+                                        <div className="font-medium text-red-900 mb-2 flex items-center gap-2">
+                                            <AlertTriangle size={16} className="text-red-500" />
+                                            Bulk Delete (Monthly)
+                                        </div>
+                                        <div className="text-xs text-gray-500 mb-3">
+                                            Recursively delete an entire month of photo proofs from the new storage structure (/proofs/YYYY/MM).
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <input type="number" id="cleanYear" defaultValue={new Date().getFullYear()} className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="YYYY" />
+                                            <input type="text" id="cleanMonth" defaultValue={(new Date().getMonth()).toString().padStart(2, '0')} className="w-16 px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="MM" />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const y = (document.getElementById('cleanYear') as HTMLInputElement).value;
+                                                    const m = (document.getElementById('cleanMonth') as HTMLInputElement).value;
+                                                    if (y && m) handleDateBasedCleanup(y, m);
+                                                }}
+                                                disabled={isCleaning}
+                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium"
+                                            >
+                                                Delete Folder
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {cleanupProgress && (
+                                        <div className="mt-3 text-xs font-mono bg-gray-900 text-green-400 p-2 rounded">
+                                            {cleanupProgress}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 

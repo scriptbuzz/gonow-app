@@ -14,6 +14,11 @@
     - **PDF Export**: Implemented professional PDF export for all reports with headers, footers, and multi-page support. Replaced legacy CSV export.
     - **UI**: Added "Generated At" timestamp to report footer.
     - **Improved Seed Data**: Generated sparsified data for more realistic reports.
+- **Photo Documentation**:
+    - **Camera Capture**: Added in-app camera feature for delivery verification.
+    - **Watermarking**: Photos are automatically watermarked with GPS coordinates, Timestamp, and User Name.
+    - **System Control**: Added global Admin toggle to enable/disable camera features.
+    - **Cloud Storage**: Securely stored in Firebase Storage.
 - **Security**: Hardened Firestore rules with strict Role-Based Access Control (RBAC).
 - **Route IDs**:
     - **Atomic Counters**: Implemented `YYMMDD.COUNT` format for Route IDs which resets daily.
@@ -80,7 +85,7 @@ GoNow/
   - Priority levels
   - Due dates with time
   - Category organization
-  - Image attachments
+  - **Photo Documentation**: Capture and view watermarked delivery photos.
   - Task search and filtering
 
 ### 3. Calendar View
@@ -480,6 +485,12 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 63. ✅ **[Feature]** **Route ID Format Update**: Switched Route IDs to `YYMMDD.COUNT` format (e.g., `241209.1`) for better daily tracking and sorting.
 64. ✅ **[Feature]** **Daily Counter Reset**: Updated System Settings and Task Service to support daily resetting of route counters.
 65. ✅ **[Refactor]** **Seeding Script Update**: Updated seeding data to use the new Route ID format and ensure atomic counter consistency.
+66. ✅ **[Feature]** **Photo Capture**: Implemented complete photo documentation flow:
+    *   **Camera Interface**: Built custom `CameraCapture` component with Zoom, Torch, and multi-photo support.
+    *   **Watermarking**: `imageUtils` processes photos to burn in GPS/Time/User metadata using Canvas.
+    *   **Integration**: Seamlessly integrated into `TaskModal`.
+    *   **Storage**: Configured Firebase Storage and strict Security Rules.
+    *   **Admin Control**: Added toggle in System Settings to control feature availability globally.
 
 ## Known Issues & TODO
 

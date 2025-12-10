@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare, Map as MapIcon, Maximize2, Minimize2 } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare, Map as MapIcon, Maximize2, Minimize2, Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { storage } from '../services/firebase';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
+import CameraCapture from './CameraCapture';
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { ModalVariant } from './ConfirmationModal';
-import { getDeliveryConfig } from '../services/TaskService';
+import { getDeliveryConfig, getNextRouteId } from '../services/TaskService';
 import RouteMap from './RouteMap';
 
 interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (task: Omit<Todo, 'id' | 'createdAt'> | Todo) => void;
+  onSave: (task: Omit<Todo, 'id' | 'createdAt'> | Todo) => Promise<void> | void;
   onDelete?: (id: string) => void;
   users: User[];
   categories: TaskCategory[];
@@ -59,6 +62,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const [warehouseLocation, setWarehouseLocation] = useState<{ lat: number, lng: number } | null>(null);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
 
+  // Camera & Photo State
+  const [enableCamera, setEnableCamera] = useState(false);
+  const [blockUploads, setBlockUploads] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [activeDestinationId, setActiveDestinationId] = useState<string | null>(null);
+  const [pendingUploads, setPendingUploads] = useState<Record<string, { blob: Blob, previewUrl: string }[]>>({});
+  const [isUploading, setIsUploading] = useState(false);
+
   // Fetch warehouse config on open
   useEffect(() => {
     if (isOpen) {
@@ -66,10 +77,17 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         if (config?.warehouseLocation?.coordinates) {
           setWarehouseLocation(config.warehouseLocation.coordinates);
         }
+        if (config?.enableCamera !== undefined) {
+          setEnableCamera(config.enableCamera);
+        }
+        if (config?.blockUploads !== undefined) {
+          setBlockUploads(config.blockUploads);
+        }
       });
     }
   }, [isOpen]);
 
+  // Reset or populate form when modal opens
   // Reset or populate form when modal opens
   useEffect(() => {
     if (isOpen) {
@@ -80,13 +98,10 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
         setStatus(existingTask.status);
         setDestinations(existingTask.destinations || []);
-        // If we are editing, we treat the current state as "original" until optimized again
         setOriginalDestinations(existingTask.destinations || []);
       } else {
         setTitle('');
         setDescription('');
-        // If current user is Employee, default to them. Otherwise use initialAssigneeId or find first employee.
-        // Default assignee to current user
         setAssigneeId(initialAssigneeId || currentUser.id);
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
@@ -96,52 +111,79 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       setSelectedCustomerToAdd('');
       setShowMap(false);
       setIsMapExpanded(false);
+      setPendingUploads({});
+      setIsUploading(false);
     }
-  }, [isOpen, existingTask, users, initialAssigneeId, initialDestinations]);
+  }, [isOpen, existingTask, initialAssigneeId, initialDestinations, currentUser.id]);
 
-  // ... (keep existing effects and handlers) ...
+  // Dirty State Check
+  const hasUnsavedChanges = () => {
+    if (!isOpen) return false;
 
-  // (This needs to be updated to match the existing component's internal logic, 
-  // but for a replace_file_content I can just provide the top block if I match carefully.
-  // The issue is I need to replace the Map Overlay part too.
-  // I will skip the unchanged middle parts in my instruction if possible but `replace_file_content` 
-  // requires a contiguous block.
-  // I'll assume the imports and state setup is safe to replace as above.
+    // 1. Check Pending Uploads
+    if (Object.keys(pendingUploads).length > 0) return true;
 
-  // Actually, I can use two replace calls or one big one. 
-  // Let's scroll down to the Map Overlay in the render.)
+    // 2. Compare with existing or initial state
+    if (existingTask) {
+      if (title !== existingTask.title) return true;
+      if (description !== existingTask.description) return true;
+      if (assigneeId !== existingTask.assigneeId) return true;
+      if (dueDate !== format(existingTask.dueDate, 'yyyy-MM-dd')) return true;
+      if (status !== existingTask.status) return true;
 
-  // Wait, I can't use "..." comments in ReplacementContent effectively if I am replacing the WHOLE top block.
-  // I must provide valid code.
-  // I will just replace the top block first to fix imports.
+      // Deep Check for destinations
+      const oldDest = existingTask.destinations || [];
+      if (destinations.length !== oldDest.length) return true;
 
-  // Reset or populate form when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      if (existingTask) {
-        setTitle(existingTask.title);
-        setDescription(existingTask.description);
-        setAssigneeId(existingTask.assigneeId);
-        setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
-        setStatus(existingTask.status);
-        setDestinations(existingTask.destinations || []);
-        // If we are editing, we treat the current state as "original" until optimized again
-        setOriginalDestinations(existingTask.destinations || []);
-      } else {
-        setTitle('');
-        setDescription('');
-        // If current user is Employee, default to them. Otherwise use initialAssigneeId or find first employee.
-        // Default assignee to current user
-        setAssigneeId(initialAssigneeId || currentUser.id);
-        setDueDate(format(new Date(), 'yyyy-MM-dd'));
-        setStatus(Status.PENDING);
-        setDestinations(initialDestinations || []);
-        setOriginalDestinations(initialDestinations || []);
+      for (let i = 0; i < destinations.length; i++) {
+        if (destinations[i].isCompleted !== oldDest[i].isCompleted) return true;
+        if ((destinations[i].photos?.length || 0) !== (oldDest[i].photos?.length || 0)) return true;
+        if (destinations[i].id !== oldDest[i].id) return true;
       }
-      setSelectedCustomerToAdd('');
-      setShowMap(false);
+
+    } else {
+      // New Task Checks
+      if (title !== '') return true;
+      if (description !== '') return true;
+      if (assigneeId !== (initialAssigneeId || currentUser.id)) return true;
+      if (status !== Status.PENDING) return true;
+      if (destinations.length > (initialDestinations?.length || 0)) return true;
     }
-  }, [isOpen, existingTask, users, initialAssigneeId, initialDestinations]);
+
+    return false;
+  };
+
+  // Prevent accidental navigation
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isOpen, title, description, assigneeId, dueDate, status, destinations, pendingUploads]);
+
+  // Safe Close Handler
+  const handleSafeClose = () => {
+    if (hasUnsavedChanges()) {
+      const msg = t('common.unsavedChanges', 'You have unsaved changes. Are you sure you want to discard them?');
+      onConfirm(
+        t('common.confirmDiscard', 'Discard Changes?'),
+        msg,
+        onClose,
+        'warning',
+        t('common.discard', 'Discard')
+      );
+    } else {
+      onClose();
+    }
+  };
+
 
   // Auto-update status based on destinations completion
   useEffect(() => {
@@ -351,21 +393,163 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     ));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Camera Handlers
+  const handleCameraOpen = (destId: string) => {
+    setActiveDestinationId(destId);
+    setShowCamera(true);
+  };
+
+  const handleCameraCapture = (blobs: Blob[]) => {
+    if (!activeDestinationId) return;
+    const newUploads = blobs.map(b => ({
+      blob: b,
+      previewUrl: URL.createObjectURL(b)
+    }));
+    setPendingUploads(prev => ({
+      ...prev,
+      [activeDestinationId]: [...(prev[activeDestinationId] || []), ...newUploads]
+    }));
+  };
+
+  const handleRemovePendingPhoto = (destId: string, index: number) => {
+    setPendingUploads(prev => {
+      const newPhotos = [...(prev[destId] || [])];
+      URL.revokeObjectURL(newPhotos[index].previewUrl);
+      newPhotos.splice(index, 1);
+      return { ...prev, [destId]: newPhotos };
+    });
+  };
+
+  const handleRemoveExistingPhoto = (destId: string, photoUrl: string) => {
+    onConfirm(
+      'Delete Photo',
+      'Are you sure you want to permanently delete this photo?',
+      async () => {
+        try {
+          const fileRef = ref(storage, photoUrl);
+          await deleteObject(fileRef);
+        } catch (error: any) {
+          // If file doesn't exist, we still want to remove the UI reference
+          if (error.code !== 'storage/object-not-found') {
+            console.error("Error deleting photo:", error);
+            alert("Failed to delete photo from server. Check console for details.");
+            return;
+          }
+        }
+
+        // Update UI (and subsequently Firestore on save)
+        setDestinations(prev => prev.map(d => {
+          if (d.id === destId && d.photos) {
+            return { ...d, photos: d.photos.filter(p => p !== photoUrl) };
+          }
+          return d;
+        }));
+      },
+      'danger',
+      'Delete'
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsUploading(true);
 
-    const taskData = {
-      title,
-      description,
-      assigneeId,
-      dueDate: new Date(dueDate),
-      status,
-      destinations,
-      ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
-    };
+    try {
+      let finalTitle = title;
 
-    onSave(taskData as any);
-    onClose();
+      // 1. Auto-Generate Title & ID if New Task
+      if (!existingTask && (!finalTitle || finalTitle.trim() === '')) {
+        try {
+          const nextId = await getNextRouteId();
+
+          const stopCount = destinations.length;
+          const assigneeUser = users.find(u => u.id === assigneeId);
+          let assigneeName = 'Unassigned';
+          if (assigneeUser && assigneeUser.name) {
+            const parts = assigneeUser.name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+              assigneeName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+            } else {
+              assigneeName = assigneeUser.name;
+            }
+          } else if (!assigneeId) {
+            // If no assignee yet, check if current user is Employee? App.tsx logic only checks looked up user.
+            // We stick to 'Unassigned' if not found.
+          }
+
+          const dateStr = format(new Date(), 'MMM.dd.yy');
+          finalTitle = `Route #${nextId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
+        } catch (err) {
+          console.error("Auto-ID failed", err);
+          // Fallback will be handled by routeId logic below or App.tsx
+        }
+      }
+
+      // Upload Pending Photos
+      // We iterate current destinations to preserve order/updates
+      const finalDestinations = await Promise.all(destinations.map(async (d, dIdx) => {
+        const pending = pendingUploads[d.id] || [];
+
+        let newPhotoUrls: string[] = [];
+        if (pending.length > 0) {
+          const uploadPromises = pending.map(async (p) => {
+            // --- PROPOSAL 1: Operational Structure ---
+            // Path: /proofs/{Year}/{Month}/{Day}/{RouteID}/{Filename}
+            // Filename: {Sequence}-{CustomerName}_{Timestamp}.jpg
+
+            const now = new Date();
+            const datePath = format(now, 'yyyy/MM/dd');
+
+            // Route ID (Task Title). Use finalTitle if available
+            const routeId = (finalTitle && finalTitle !== 'New Delivery Task')
+              ? finalTitle.replace(/[^a-zA-Z0-9.-]/g, '_')
+              : existingTask?.id || 'Unassigned_Route';
+
+            const sequence = (dIdx + 1).toString().padStart(2, '0'); // "01", "02"
+
+            const customerName = categories.find(c => c.id === d.customerId)?.name || 'Unknown';
+            const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '-');
+
+            const timestamp = format(now, 'HHmm'); // Time only, date is in folder
+            const randomSuffix = Math.random().toString(36).substr(2, 5);
+
+            const fileName = `${sequence}-${safeCustomerName}_${timestamp}_${randomSuffix}.jpg`;
+            const fileRef = ref(storage, `proofs/${datePath}/${routeId}/${fileName}`);
+
+            await uploadBytes(fileRef, p.blob);
+            return await getDownloadURL(fileRef);
+          });
+          newPhotoUrls = await Promise.all(uploadPromises);
+        }
+
+        // Merge with existing
+        if (newPhotoUrls.length > 0) {
+          return {
+            ...d,
+            photos: [...(d.photos || []), ...newPhotoUrls]
+          };
+        }
+        return d;
+      }));
+
+      const taskData = {
+        title: finalTitle,
+        description,
+        assigneeId,
+        dueDate: new Date(dueDate),
+        status,
+        destinations: finalDestinations,
+        ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
+      };
+
+      await onSave(taskData as any);
+      onClose();
+    } catch (error) {
+      console.error("Failed to save task with photos", error);
+      alert("Failed to upload photos. Please try again.");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   // Fix: Handler for delete button
@@ -476,7 +660,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {existingTask ? t('tasks.editTask') : t('tasks.createNew')}
             {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> {t('tasks.readOnly')}</span>}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+          <button type="button" onClick={handleSafeClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
             <X size={24} />
           </button>
         </div>
@@ -631,6 +815,91 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                           onClick={(e) => e.stopPropagation()}
                         />
                       </div>
+
+                      {/* Photo Section */}
+                      {(enableCamera || (dest.photos && dest.photos.length > 0) || (pendingUploads[dest.id] && pendingUploads[dest.id].length > 0)) && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {/* Existing Photos */}
+                          {dest.photos && dest.photos.map((photoUrl, pIdx) => (
+                            <div key={`existing-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-gray-200 cursor-pointer">
+                              {/* Click image to View */}
+                              <img
+                                src={photoUrl}
+                                alt="Shelf"
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  window.open(photoUrl, '_blank');
+                                }}
+                              />
+
+                              {/* Delete Button (Overlay) */}
+                              {canEditDetails && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); handleRemoveExistingPhoto(dest.id, photoUrl); }}
+                                  className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                                  title="Delete Photo"
+                                >
+                                  <Trash2 size={10} />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+
+                          {/* Pending Photos */}
+                          {pendingUploads[dest.id] && pendingUploads[dest.id].map((p, pIdx) => (
+                            <div key={`pending-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-indigo-200 ring-1 ring-indigo-500">
+                              <img src={p.previewUrl} alt="Pending" className="w-full h-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); handleRemovePendingPhoto(dest.id, pIdx); }}
+                                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white"
+                              >
+                                <X size={12} />
+                              </button>
+                              {/* Uploading Spinner if submitting */}
+                              {isUploading && (
+                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                  <Loader2 size={16} className="animate-spin text-white" />
+                                </div>
+                              )}
+                            </div>
+                          ))}
+
+                          {/* Camera Button */}
+                          {enableCamera && canEditStatus && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (blockUploads) {
+                                  alert("Storage Limit Reached. Uploads are currently disabled by Administrator.");
+                                  return;
+                                }
+
+                                // NEW: Check per-destination limit (Max 3)
+                                const currentCount = (dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0);
+                                if (currentCount >= 3) {
+                                  alert("Limit Reached: Maximum 3 photos per stop.");
+                                  return;
+                                }
+
+                                handleCameraOpen(dest.id);
+                              }}
+                              className={`w-12 h-12 rounded-lg border border-dashed flex flex-col items-center justify-center transition-colors ${blockUploads
+                                ? 'border-red-300 bg-red-50 text-red-400 cursor-not-allowed'
+                                : 'border-gray-300 text-gray-400 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50'
+                                }`}
+                              title={blockUploads ? "Uploads Disabled" : "Take Photo (Max 3)"}
+                            >
+                              {blockUploads ? <Lock size={16} /> : <Camera size={16} />}
+                              <span className="text-[9px] mt-0.5">{blockUploads ? 'Full' : 'Add'}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {canEditDetails && (
@@ -727,7 +996,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             )}
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleSafeClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
             >
               {canSave ? t('common.cancel') : t('common.close')}
@@ -735,13 +1004,39 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {canSave && (
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:shadow-xl hover:scale-[1.02]"
+                disabled={isUploading}
+                className={`flex-1 px-4 py-2 rounded-lg font-medium shadow-lg transition-all flex items-center justify-center gap-2 ${isUploading
+                  ? 'bg-indigo-400 text-indigo-100 cursor-wait'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 hover:shadow-xl hover:scale-[1.02]'
+                  }`}
               >
-                {existingTask ? t('tasks.update') : t('tasks.create')}
+                {isUploading ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    <span>{existingTask ? t('common.saving', 'Updating...') : t('common.creating', 'Creating...')}</span>
+                  </>
+                ) : (
+                  existingTask ? t('tasks.update') : t('tasks.create')
+                )}
               </button>
             )}
           </div>
         </form>
+
+        {/* Camera Modal Overlay */}
+        {showCamera && activeDestinationId && currentUser && (
+          <CameraCapture
+            isOpen={showCamera}
+            onClose={() => setShowCamera(false)}
+            onCapture={handleCameraCapture}
+            currentUser={currentUser}
+            gpsLocation={
+              categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
+            }
+            locationName={categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.name}
+            maxPhotos={3 - ((destinations.find(d => d.id === activeDestinationId)?.photos?.length || 0) + (pendingUploads[activeDestinationId]?.length || 0))}
+          />
+        )}
       </div>
     </div>
   );

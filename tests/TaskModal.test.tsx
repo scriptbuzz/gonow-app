@@ -3,6 +3,28 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import TaskModal from '../components/TaskModal';
 import { Role, Status } from '../types';
 
+// Mock Firebase
+vi.mock('../services/firebase', () => ({
+    storage: {},
+    auth: { languageCode: 'en' },
+    db: {},
+    default: {}
+}));
+
+// Mock Firebase Storage functions
+vi.mock('firebase/storage', () => ({
+    ref: vi.fn(),
+    uploadBytes: vi.fn(),
+    getDownloadURL: vi.fn()
+}));
+
+// Mock TaskService (used for delivery config)
+vi.mock('../services/TaskService', () => ({
+    getDeliveryConfig: vi.fn().mockResolvedValue({
+        warehouseLocation: { coordinates: { lat: 1, lng: 1 } }
+    })
+}));
+
 // Mock react-i18next
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -81,9 +103,9 @@ describe('TaskModal', () => {
             />
         );
 
-        // Fill Title
-        const titleInput = screen.getByPlaceholderText('e.g., Morning Delivery Run'); // Assuming placeholder from translation or code
-        fireEvent.change(titleInput, { target: { value: 'My New Task' } });
+        // Verify Title is Read-Only and has correct placeholder
+        const titleInput = screen.getByPlaceholderText('(Auto-generated upon save)');
+        expect(titleInput).toBeDisabled();
 
         // Fill Description
         const descInput = screen.getByPlaceholderText('General instructions for the delivery run...'); // Placeholder
@@ -95,7 +117,7 @@ describe('TaskModal', () => {
 
         await waitFor(() => {
             expect(onSaveMock).toHaveBeenCalledWith(expect.objectContaining({
-                title: 'My New Task',
+                title: '', // Title is empty as it is auto-generated
                 description: 'Deliver safely',
                 status: Status.PENDING,
                 assigneeId: mockUser.id // Defaults to current user

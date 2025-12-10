@@ -48,6 +48,7 @@ export interface DeliveryDestination {
   isCompleted: boolean;
   comments?: string;
   completedAt?: Date;
+  photos?: string[]; // Array of Storage URLs
 }
 
 export interface Todo {
@@ -101,4 +102,8 @@ export interface DeliveryConfig {
     geoLocation?: string; // Google Maps Link
     name?: string;
   };
+  enableCamera?: boolean; // Global feature toggle
+  // Storage Management
+  blockUploads?: boolean; // Emergency stop for storage limits
+  autoCleanupDays?: number; // 0 = disabled, >0 = delete photos older than X days
 }
