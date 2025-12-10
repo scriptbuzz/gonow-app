@@ -31,6 +31,21 @@ export default defineConfig(({ mode }) => {
       setupFiles: './tests/setup.ts',
       css: true,
       exclude: ['node_modules', 'dist', 'tests/e2e/**'],
+    },
+    build: {
+      chunkSizeWarningLimit: 1000, // Increase warning limit to 1MB
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
+            'vendor-ui': ['lucide-react', 'recharts'],
+            'vendor-maps': ['leaflet', 'react-leaflet'],
+            'vendor-pdf': ['jspdf', 'html2canvas'],
+            'vendor-utils': ['date-fns', 'i18next', 'react-i18next']
+          }
+        }
+      }
     }
   };
 });
