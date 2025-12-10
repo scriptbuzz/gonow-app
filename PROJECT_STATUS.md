@@ -7,6 +7,20 @@
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
 
+
+## Recent Updates (Dec 10, 2025)
+- **Photo Documentation**:
+    - **Optimization**: Implemented smart image compression (max 1024x1024, 60% quality) significantly reducing upload times and storage costs while maintaining proof legibility.
+    - **Lazy Loading**: Added lazy loading to photo grids for improved modal performance.
+    - **Storage Cleanup**: Ensuring photo references in Firestore are removed even if the file was already deleted from Storage.
+- **UX Improvements**:
+    - **Unsaved Changes**: Added a protection mechanism that warns users if they verify to close the Task Modal (or refresh the page) with unsaved edits.
+    - **Loading States**: Added visual feedback (spinners, disabled state) to "Create/Update Task" buttons to prevent double-submissions and confusion.
+    - **Standardized Alerts**: Replaced native browser `confirm()` dialogs with the custom, consistent `ConfirmationModal`.
+- **Data Integrity**:
+    - **Route ID Folder Naming**: Fixed storage paths to use the persistent `Route ID` (e.g., `Route_102...`) instead of `unassigned_route` for better traceability in Firebase Storage.
+    - **Route Counter**: Exposed utility to reset/manage the daily route counter in system settings.
+
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
 - **Login Improvements**: Added "About GoNow" link to the login screen, allowing users to view app features before signing in. Changed default calendar view to 'Week' upon login.

@@ -67,6 +67,10 @@ const About = () => {
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span>{t('aboutPage.tasks.calendar')}</span>
                                 </li>
+                                <li className="flex items-start gap-2">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span>{t('aboutPage.tasks.media')}</span>
+                                </li>
                             </ul>
                         </div>
                     </div>
