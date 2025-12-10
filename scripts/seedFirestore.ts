@@ -72,6 +72,7 @@ const CATEGORIES = [
         phone1: '+96265510001',
         phone2: '+962795551001',
         geoLocation: 'https://maps.google.com/?q=31.9632,35.9304',
+        coordinates: { lat: 31.9632, lng: 35.9304 },
         color: 'blue'
     },
     {
@@ -82,6 +83,7 @@ const CATEGORIES = [
         contactName: 'Mahmoud Abbas',
         phone1: '+96264620002',
         geoLocation: 'https://maps.google.com/?q=31.9500,35.9333',
+        coordinates: { lat: 31.9500, lng: 35.9333 },
         color: 'orange'
     },
     {
@@ -93,6 +95,7 @@ const CATEGORIES = [
         phone1: '+96265850003',
         phone2: '+962775552003',
         geoLocation: 'https://maps.google.com/?q=31.9550,35.8950',
+        coordinates: { lat: 31.9550, lng: 35.8950 },
         color: 'red'
     },
     {
@@ -103,6 +106,7 @@ const CATEGORIES = [
         contactName: 'Khaled Qabalan',
         phone1: '+96265660004',
         geoLocation: 'https://maps.google.com/?q=31.9800,35.8900',
+        coordinates: { lat: 31.9800, lng: 35.8900 },
         color: 'amber'
     },
     {
@@ -113,6 +117,7 @@ const CATEGORIES = [
         contactName: 'Samir Khalil',
         phone1: '+96265150005',
         geoLocation: 'https://maps.google.com/?q=31.9900,35.9100',
+        coordinates: { lat: 31.9900, lng: 35.9100 },
         color: 'green'
     },
     {
@@ -124,6 +129,7 @@ const CATEGORIES = [
         phone1: '+96265690006',
         phone2: '+962785553006',
         geoLocation: 'https://maps.google.com/?q=31.9750,35.8980',
+        coordinates: { lat: 31.9750, lng: 35.8980 },
         color: 'emerald'
     },
     {
@@ -134,6 +140,7 @@ const CATEGORIES = [
         contactName: 'Layla Naber',
         phone1: '+96265920007',
         geoLocation: 'https://maps.google.com/?q=31.9480,35.8880',
+        coordinates: { lat: 31.9480, lng: 35.8880 },
         color: 'purple'
     },
     {
@@ -145,6 +152,7 @@ const CATEGORIES = [
         phone1: '+96265800008',
         phone2: '+962796664008',
         geoLocation: 'https://maps.google.com/?q=31.9560,35.8600',
+        coordinates: { lat: 31.9560, lng: 35.8600 },
         color: 'indigo'
     },
     {
@@ -155,6 +163,7 @@ const CATEGORIES = [
         contactName: 'Mall Manager',
         phone1: '+96265800009',
         geoLocation: 'https://maps.google.com/?q=31.9800,35.8400',
+        coordinates: { lat: 31.9800, lng: 35.8400 },
         color: 'blue'
     },
     {
@@ -165,6 +174,7 @@ const CATEGORIES = [
         contactName: 'Branch Manager',
         phone1: '+96265920010',
         geoLocation: 'https://maps.google.com/?q=31.9400,35.8900',
+        coordinates: { lat: 31.9400, lng: 35.8900 },
         color: 'rose'
     },
     {
@@ -175,6 +185,7 @@ const CATEGORIES = [
         contactName: 'Head Baker',
         phone1: '+96265920011',
         geoLocation: 'https://maps.google.com/?q=31.9450,35.8850',
+        coordinates: { lat: 31.9450, lng: 35.8850 },
         color: 'orange'
     },
     {
@@ -185,6 +196,7 @@ const CATEGORIES = [
         contactName: 'Sales Manager',
         phone1: '+96265500012',
         geoLocation: 'https://maps.google.com/?q=31.9950,35.8500',
+        coordinates: { lat: 31.9950, lng: 35.8500 },
         color: 'amber'
     },
     {
@@ -195,6 +207,7 @@ const CATEGORIES = [
         contactName: 'Abu Ahmad',
         phone1: '+96265800013',
         geoLocation: 'https://maps.google.com/?q=31.9580,35.8620',
+        coordinates: { lat: 31.9580, lng: 35.8620 },
         color: 'yellow'
     },
     {
@@ -205,6 +218,7 @@ const CATEGORIES = [
         contactName: 'Kareem Owner',
         phone1: '+96265700014',
         geoLocation: 'https://maps.google.com/?q=31.9000,35.8800',
+        coordinates: { lat: 31.9000, lng: 35.8800 },
         color: 'teal'
     }
 ];
@@ -384,6 +398,19 @@ async function seedFirestore() {
     await catBatch.commit();
     console.log('   ✨ Categories seeding complete.\n');
 
+    // 2.5 SEED DELIVERY CONFIG (WAREHOUSE)
+    console.log('⚙️  Seeding Delivery Configuration...');
+    console.log('---------------------------------------------');
+    const configRef = db.collection('config').doc('settings');
+    await configRef.set({
+        warehouseLocation: {
+            name: 'Main Distribution Center',
+            coordinates: { lat: 31.9566, lng: 35.9457 }, // Example: Near Marka/Tabarbour
+            geoLocation: 'https://maps.google.com/?q=31.9566,35.9457'
+        }
+    }, { merge: true });
+    console.log('   ✨ Delivery Configuration seeded.\n');
+
     // 3. SEED TASKS (TODOS) -- REVISED FOR VARIETY
     console.log('📋  Seeding Tasks (Routes) with Gaps...');
     console.log('---------------------------------------------');
@@ -395,10 +422,21 @@ async function seedFirestore() {
     let taskCount = 0;
 
     // START: Route ID logic change
-    let currentGlobalRouteId = 0;
+    // Using format YYMMDD.COUNT (resets daily)
+
+    let todayDateStrForCounter = '';
+    let todayFinalCount = 0;
 
     for (let day = -7; day < 14; day++) {
         const date = addDays(startDate, day);
+
+        // Format for ID: YYMMDD using Local Time to match TaskService
+        const year = date.getFullYear().toString().slice(-2);
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const dayStr = date.getDate().toString().padStart(2, '0');
+        const idDatePart = `${year}${month}${dayStr}`;
+
+        let dailyCount = 0; // Reset count for this day
 
         for (const empId of EMPLOYEES) {
 
@@ -408,18 +446,22 @@ async function seedFirestore() {
             // Sparsify "Today" (Day 0) - 50% chance a driver is OFF today
             if (day === 0 && Math.random() > 0.5) continue;
 
-            // Increment ID
-            currentGlobalRouteId++;
-            const routeId = currentGlobalRouteId; // Simple integer
+            // Increment ID for this day
+            dailyCount++;
+            const routeId = `${idDatePart}.${dailyCount}`;
 
-            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, ''); // Oct.03.25
+            // Capture Today's state for the Atomic Counter
+            if (day === 0) {
+                todayDateStrForCounter = idDatePart;
+                todayFinalCount = dailyCount;
+            }
+
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
 
             // Reduce stops to 1-4 per route to create gaps in customer coverage
             const shuffledCustomers = [...CATEGORIES].sort(() => 0.5 - Math.random());
             const stopCount = Math.floor(Math.random() * 4) + 1;
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
-
-            // Start of existing status logic...
 
             // Determine Status & Completion based on date
             let status = 'PENDING';
@@ -477,8 +519,6 @@ async function seedFirestore() {
                 }));
             }
 
-            // dateStr already declared above in new loop structure
-
             // Get employee name for title
             const empUser = usersToSeed.find(u => u.uid === empId);
             const empName = empUser ? empUser.name : 'Unknown';
@@ -510,13 +550,19 @@ async function seedFirestore() {
 
     await taskBatch.commit();
     console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees.`);
-    console.log(`   ✨ Last Route ID used: ${currentGlobalRouteId}`);
+    console.log(`   ✨ Today's Route Count: ${todayFinalCount} (Last ID: ${todayDateStrForCounter}.${todayFinalCount})`);
 
-    // Update the Atomic Counter to match this next ID
-    await db.collection('config').doc('counters').set({
-        lastRouteId: currentGlobalRouteId
-    }, { merge: true });
-    console.log(`   ✅ Atomic counter updated to ${currentGlobalRouteId}`);
+    // Update the Atomic Counter to match TODAY's last count
+    // So the next task created TODAY will be +1
+    if (todayDateStrForCounter) {
+        await db.collection('config').doc('counters').set({
+            lastDateStr: todayDateStrForCounter,
+            dailyCount: todayFinalCount
+        }, { merge: true });
+        console.log(`   ✅ Atomic counter updated to ${todayDateStrForCounter}.${todayFinalCount}`);
+    } else {
+        console.log('   ℹ️ No tasks seeded for "Today", counter not updated (will start fresh).');
+    }
     console.log('\n');
 
     // 4. SEED APP ISSUES

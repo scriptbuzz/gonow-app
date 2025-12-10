@@ -10,3 +10,22 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* RTL Support for Input Fields */
+[dir="rtl"] input,
+[dir="rtl"] textarea {
+  text-align: right;
+  direction: rtl; /* Ensure the caret and text flow start from the right */
+}
+
+/* 
+   Ideally, we want mixed content (English in Arabic layout) to still be aligned right.
+   'text-align: right' handles the visual alignment.
+   'direction: rtl' forces the base direction, but might mess up Strong LTR characters (like phone numbers) slightly if not careful.
+   However, for standard text inputs, user usually expects typing to start from right.
+   
+   If we want the text *content* to flow naturally but align right:
+   [dir="rtl"] input {
+     text-align: right;
+   }
+*/

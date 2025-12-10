@@ -37,7 +37,8 @@ export interface TaskCategory {
   phone1?: string;
   phone2?: string;
   phone3?: string;
-  geoLocation?: string; // Google Maps Link or Coords
+  geoLocation?: string; // Google Maps Link
+  coordinates?: { lat: number; lng: number; };
   color: string; // e.g. 'red', 'blue', 'green' - used for Tailwind classes
 }
 
@@ -92,4 +93,12 @@ export interface LoginLog {
   type: 'LOGIN';
   status: 'SUCCESS' | 'FAILURE';
   failureReason?: string;
+}
+
+export interface DeliveryConfig {
+  warehouseLocation: {
+    coordinates: { lat: number; lng: number };
+    geoLocation?: string; // Google Maps Link
+    name?: string;
+  };
 }

@@ -110,5 +110,11 @@ service cloud.firestore {
        //    So we must allow write for approved users.
        allow write: if isAuthenticated() && isApproved();
     }
+
+    // 7. System Config (Settings)
+    match /config/settings {
+       allow read: if isAuthenticated() && isApproved();
+       allow write: if isAuthenticated() && isManager();
+    }
   }
 }

@@ -390,7 +390,7 @@ const App = () => {
           const name = customer ? customer.name : 'Unknown Customer';
           return `${index + 1}. ${name}`;
         }).join('\n');
-        finalDescription = `Assigned Route:\n${routeList}`;
+        finalDescription = `Original Route:\n${routeList}`;
       }
 
       const sanitizedTaskData = {

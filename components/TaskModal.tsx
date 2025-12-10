@@ -1,11 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
-import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare, Map as MapIcon, Maximize2, Minimize2 } from 'lucide-react';
 import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { ModalVariant } from './ConfirmationModal';
+import { getDeliveryConfig } from '../services/TaskService';
+import RouteMap from './RouteMap';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -52,6 +53,23 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
   const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState('');
 
+  // New State for Map Features
+  const [originalDestinations, setOriginalDestinations] = useState<DeliveryDestination[]>([]);
+  const [showMap, setShowMap] = useState(false);
+  const [warehouseLocation, setWarehouseLocation] = useState<{ lat: number, lng: number } | null>(null);
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
+
+  // Fetch warehouse config on open
+  useEffect(() => {
+    if (isOpen) {
+      getDeliveryConfig().then(config => {
+        if (config?.warehouseLocation?.coordinates) {
+          setWarehouseLocation(config.warehouseLocation.coordinates);
+        }
+      });
+    }
+  }, [isOpen]);
+
   // Reset or populate form when modal opens
   useEffect(() => {
     if (isOpen) {
@@ -62,6 +80,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
         setStatus(existingTask.status);
         setDestinations(existingTask.destinations || []);
+        // If we are editing, we treat the current state as "original" until optimized again
+        setOriginalDestinations(existingTask.destinations || []);
       } else {
         setTitle('');
         setDescription('');
@@ -71,8 +91,55 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         setDueDate(format(new Date(), 'yyyy-MM-dd'));
         setStatus(Status.PENDING);
         setDestinations(initialDestinations || []);
+        setOriginalDestinations(initialDestinations || []);
       }
       setSelectedCustomerToAdd('');
+      setShowMap(false);
+      setIsMapExpanded(false);
+    }
+  }, [isOpen, existingTask, users, initialAssigneeId, initialDestinations]);
+
+  // ... (keep existing effects and handlers) ...
+
+  // (This needs to be updated to match the existing component's internal logic, 
+  // but for a replace_file_content I can just provide the top block if I match carefully.
+  // The issue is I need to replace the Map Overlay part too.
+  // I will skip the unchanged middle parts in my instruction if possible but `replace_file_content` 
+  // requires a contiguous block.
+  // I'll assume the imports and state setup is safe to replace as above.
+
+  // Actually, I can use two replace calls or one big one. 
+  // Let's scroll down to the Map Overlay in the render.)
+
+  // Wait, I can't use "..." comments in ReplacementContent effectively if I am replacing the WHOLE top block.
+  // I must provide valid code.
+  // I will just replace the top block first to fix imports.
+
+  // Reset or populate form when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      if (existingTask) {
+        setTitle(existingTask.title);
+        setDescription(existingTask.description);
+        setAssigneeId(existingTask.assigneeId);
+        setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
+        setStatus(existingTask.status);
+        setDestinations(existingTask.destinations || []);
+        // If we are editing, we treat the current state as "original" until optimized again
+        setOriginalDestinations(existingTask.destinations || []);
+      } else {
+        setTitle('');
+        setDescription('');
+        // If current user is Employee, default to them. Otherwise use initialAssigneeId or find first employee.
+        // Default assignee to current user
+        setAssigneeId(initialAssigneeId || currentUser.id);
+        setDueDate(format(new Date(), 'yyyy-MM-dd'));
+        setStatus(Status.PENDING);
+        setDestinations(initialDestinations || []);
+        setOriginalDestinations(initialDestinations || []);
+      }
+      setSelectedCustomerToAdd('');
+      setShowMap(false);
     }
   }, [isOpen, existingTask, users, initialAssigneeId, initialDestinations]);
 
@@ -127,6 +194,155 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       }
       return d;
     }));
+  };
+
+  // Calculate straight-line distance (Haversine formula)
+  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const R = 6371; // Radius of the earth in km
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lng2 - lng1) * (Math.PI / 180);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in km
+  };
+
+  const calculateTotalDistance = (points: { lat: number, lng: number }[]) => {
+    let total = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      total += calculateDistance(points[i].lat, points[i].lng, points[i + 1].lat, points[i + 1].lng);
+    }
+    return total;
+  };
+
+  // 2-Opt Swap Heuristic to untangle routes
+  const twoOptOptimize = (route: any[], startLocation: { lat: number, lng: number } | null) => {
+    let bestRoute = [...route];
+    let improved = true;
+    let count = 0;
+    const MAX_ITERATIONS = 50; // Prevent infinite loops
+
+    while (improved && count < MAX_ITERATIONS) {
+      improved = false;
+      count++;
+
+      for (let i = 0; i < bestRoute.length - 1; i++) {
+        for (let k = i + 1; k < bestRoute.length; k++) {
+          const newRoute = [...bestRoute];
+          // Reverse segment from i to k
+          const segment = newRoute.slice(i, k + 1).reverse();
+          newRoute.splice(i, segment.length, ...segment);
+
+          // Calculate distances
+          const currentPath = startLocation ? [startLocation, ...bestRoute.map(r => r.coordinates)] : bestRoute.map(r => r.coordinates);
+          const candidatePath = startLocation ? [startLocation, ...newRoute.map(r => r.coordinates)] : newRoute.map(r => r.coordinates);
+
+          const currentDist = calculateTotalDistance(currentPath);
+          const candidateDist = calculateTotalDistance(candidatePath);
+
+          if (candidateDist < currentDist) {
+            bestRoute = newRoute;
+            improved = true;
+          }
+        }
+      }
+    }
+    return bestRoute;
+  };
+
+  const optimizeRoute = async () => {
+    if (destinations.length < 2) return;
+
+    setOriginalDestinations([...destinations]);
+
+    // 1. Prepare Data
+    const validDestinations = destinations.map(d => {
+      const cat = categories.find(c => c.id === d.customerId);
+      return {
+        ...d,
+        coordinates: cat?.coordinates
+      };
+    });
+
+    const withCoords = validDestinations.filter(d => d.coordinates);
+    const withoutCoords = validDestinations.filter(d => !d.coordinates);
+
+    if (withCoords.length === 0) return;
+
+    // 2. Initial Solution (Greedy Nearest Neighbor)
+    let greedySorted: typeof withCoords = [];
+    let remaining = [...withCoords];
+    let currentPos = warehouseLocation;
+
+    if (currentPos) {
+      // Find closest to warehouse
+      let nearestIndex = -1;
+      let minDist = Infinity;
+      for (let i = 0; i < remaining.length; i++) {
+        const dist = calculateDistance(currentPos.lat, currentPos.lng, remaining[i].coordinates!.lat, remaining[i].coordinates!.lng);
+        if (dist < minDist) {
+          minDist = dist;
+          nearestIndex = i;
+        }
+      }
+      if (nearestIndex !== -1) {
+        greedySorted.push(remaining[nearestIndex]);
+        remaining.splice(nearestIndex, 1);
+      }
+    } else {
+      // Fallback: Start with the first item in the list if no warehouse
+      greedySorted.push(remaining[0]);
+      remaining.splice(0, 1);
+    }
+
+    // Connect the rest via Nearest Neighbor
+    while (remaining.length > 0) {
+      const last = greedySorted[greedySorted.length - 1];
+      let nearestIndex = -1;
+      let minDist = Infinity;
+      for (let i = 0; i < remaining.length; i++) {
+        const dist = calculateDistance(last.coordinates!.lat, last.coordinates!.lng, remaining[i].coordinates!.lat, remaining[i].coordinates!.lng);
+        if (dist < minDist) {
+          minDist = dist;
+          nearestIndex = i;
+        }
+      }
+      if (nearestIndex !== -1) {
+        greedySorted.push(remaining[nearestIndex]);
+        remaining.splice(nearestIndex, 1);
+      } else {
+        greedySorted.push(...remaining);
+        break;
+      }
+    }
+
+    // 3. Refine with 2-Opt (Swapping crossed lines)
+    let optimizedRoute: typeof withCoords;
+
+    if (warehouseLocation) {
+      // Optimize the WHOLE list relative to Warehouse
+      optimizedRoute = twoOptOptimize(greedySorted, warehouseLocation);
+    } else {
+      // Optimize greedySorted[1...N] relative to greedySorted[0] (Head is fixed start)
+      const head = greedySorted[0];
+      const tail = greedySorted.slice(1);
+      if (tail.length > 0) {
+        const optimizedTail = twoOptOptimize(tail, head.coordinates!);
+        optimizedRoute = [head, ...optimizedTail];
+      } else {
+        optimizedRoute = greedySorted;
+      }
+    }
+
+    // Recombine
+    const finalOrder = [...optimizedRoute, ...withoutCoords].map(d => {
+      const { coordinates, ...rest } = d;
+      return rest;
+    });
+
+    setDestinations(finalOrder);
   };
 
   const handleDestinationCommentChange = (id: string, comment: string) => {
@@ -196,9 +412,65 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const canSave = canEditDetails;
   const readOnlyMode = !canSave;
 
+  const closeMap = () => {
+    setShowMap(false);
+    setIsMapExpanded(false);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
-      <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4 transition-all duration-300">
+      <div className={`bg-white w-full h-full md:h-auto md:max-h-[90vh] md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in relative transition-all duration-300 ${isMapExpanded ? 'md:max-w-6xl w-full' : 'md:max-w-md'}`}>
+
+        {/* Map Comparison Overlay */}
+        {showMap && (
+          <div className="absolute inset-0 z-50 bg-white flex flex-col animate-fade-in">
+            <div className="flex justify-between items-center p-4 border-b border-gray-100 shrink-0">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <MapIcon size={20} className="text-indigo-600" /> Route Comparison
+              </h3>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsMapExpanded(!isMapExpanded)}
+                  className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 transition-colors"
+                  title={isMapExpanded ? "Collapse View" : "Expand View"}
+                >
+                  {isMapExpanded ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+                </button>
+                <button onClick={closeMap} className="p-1.5 hover:bg-gray-100 rounded-full text-gray-500 transition-colors">
+                  <X size={24} />
+                </button>
+              </div>
+            </div>
+            <div className={`flex-1 overflow-y-auto p-4 bg-gray-50 ${isMapExpanded ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}`}>
+              {/* Optimized View */}
+              <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
+                <div className="flex justify-between items-center mb-2 px-1 shrink-0">
+                  <span className="text-sm font-medium text-green-700 flex items-center gap-1">
+                    <div className="w-2 h-2 rounded-full bg-green-500" /> Optimized Route
+                  </span>
+                  <span className="text-xs text-gray-400">Current</span>
+                </div>
+                <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
+                  <RouteMap destinations={destinations} categories={categories} warehouseLocation={warehouseLocation} variant="optimized" />
+                </div>
+              </div>
+
+              {/* Original View */}
+              <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
+                <div className="flex justify-between items-center mb-2 px-1 shrink-0">
+                  <span className="text-sm font-medium text-red-700 flex items-center gap-1">
+                    <div className="w-2 h-2 rounded-full bg-red-500" /> Original Order
+                  </span>
+                  <span className="text-xs text-gray-400">Before Optimization</span>
+                </div>
+                <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
+                  <RouteMap destinations={originalDestinations} categories={categories} warehouseLocation={warehouseLocation} variant="original" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             {existingTask ? t('tasks.editTask') : t('tasks.createNew')}
@@ -255,7 +527,31 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
                 <Route size={14} className="text-indigo-500" /> {t('tasks.deliveryRoute')}
               </label>
-              <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} {t('tasks.done')}</span>
+              <div className="flex items-center gap-2">
+                {/* View Map Button - Only correct logic for visibility */}
+                {destinations.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMap(true)}
+                    className="text-xs flex items-center gap-1 text-gray-600 hover:text-indigo-600 bg-white border border-gray-200 hover:bg-indigo-50 px-2 py-1 rounded transition-colors"
+                    title="View Route Map"
+                  >
+                    <MapIcon size={12} /> Map
+                  </button>
+                )}
+
+                {destinations.length > 2 && canEditDetails && (
+                  <button
+                    type="button"
+                    onClick={optimizeRoute}
+                    className="text-xs flex items-center gap-1 text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded transition-colors"
+                    title="Optimize route based on location"
+                  >
+                    <Route size={12} /> Optimize
+                  </button>
+                )}
+                <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} {t('tasks.done')}</span>
+              </div>
             </div>
 
             {/* Add Destination (Manager Only) */}

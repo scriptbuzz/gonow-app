@@ -15,6 +15,12 @@
     - **UI**: Added "Generated At" timestamp to report footer.
     - **Improved Seed Data**: Generated sparsified data for more realistic reports.
 - **Security**: Hardened Firestore rules with strict Role-Based Access Control (RBAC).
+- **Route IDs**:
+    - **Atomic Counters**: Implemented `YYMMDD.COUNT` format for Route IDs which resets daily.
+    - **System Settings**: Added interface to manage and reset the daily counter.
+- **UI Enhancements**:
+    - **RTL Support**: Fixed input text alignment for Arabic (RTL) mode.
+    - **Team Management**: Redesigned "Team" page with a premium Grid Card layout, larger avatars, and improved typography.
 
 ## Tech Stack
 
@@ -464,13 +470,16 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 56. ✅ Successfully deployed version **0.1.203** to Firebase Hosting.
 57. ✅ **[UI]** **Compact Team Cards**: Redesigned team member cards to be more compact, reducing whitespace and optimizing layout for better density.
 58. ✅ **[UI]** **User Name Display**: Updated name formatting to display full First and Last names instead of abbreviating the First Name (e.g., "Hazim Bitar" instead of "H. Bitar").
-59. ✅ **[Feature]** **Atomic Route IDs**: Implemented a secure, atomic counter for Route IDs (e.g., #1, #2) to ensure no skipped numbers or duplicates.
+61. ✅ **[Feature]** **Atomic Route IDs**: Implemented a secure, atomic counter for Route IDs (e.g., #1, #2) to ensure no skipped numbers or duplicates.
 60. ✅ **[Feature]** **System Settings**: Added a new configuration page (Settings > System) for managing global app settings, including the route ID counter.
 61. ✅ **[UI]** **Refined Calendar Views**:
     *   **Month View**: Simplified task titles to show `#{ID} {Driver}` (e.g., `#64 M.Smith`).
     *   **Day View**: Compacted layout to reduce whitespace and improve information density.
     *   **Typography**: Removed bold font weights from task titles for a cleaner look.
 62. ✅ **[UX]** **Read-Only Task Titles**: Task titles are now auto-generated and read-only in the Task Modal to ensure consistency with the new Route ID system.
+63. ✅ **[Feature]** **Route ID Format Update**: Switched Route IDs to `YYMMDD.COUNT` format (e.g., `241209.1`) for better daily tracking and sorting.
+64. ✅ **[Feature]** **Daily Counter Reset**: Updated System Settings and Task Service to support daily resetting of route counters.
+65. ✅ **[Refactor]** **Seeding Script Update**: Updated seeding data to use the new Route ID format and ensure atomic counter consistency.
 
 ## Known Issues & TODO
 

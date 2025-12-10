@@ -162,7 +162,7 @@
             "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers, and track progress.",
             "instructions": [
                 "Click the '+' button or any day cell to create a new delivery task.",
-                "**Auto-ID**: Task titles are automatically generated using a unique Route ID and Date (e.g., #105).",
+                "**Auto-ID**: Task titles are automatically generated using a smart Date-based Route ID (e.g., #241209.1) which resets daily.",
                 "Assign tasks to specific team members (Managers/Employees).",
                 "Set a priority (Low/Medium/High) to help drivers organize their day.",
                 "Add multiple customers to a single 'Route' task for efficiency.",
@@ -173,7 +173,7 @@
             "title": "Team Management",
             "desc": "Manage your workforce, permissions, and roles.",
             "instructions": [
-                "View all team members and their current roles.",
+                "View team members in a responsive grid layout with detailed profile cards.",
                 "Click 'Add Member' to invite new users (if using email invites) or approve 'Pending' sign-ups.",
                 "Edit user roles: 'Manager' (Full Access), 'Employee' (Task Access), 'Viewer' (Read Only).",
                 "Remove access by deleting a user from the list.",
@@ -217,7 +217,7 @@
             "desc": "Manage global configuration and Route IDs (Admin Only).",
             "instructions": [
                 "**Route Counter**: View and manage the atomic counter used for Route IDs.",
-                "**Reset/Update**: Manually set the next Route ID if you need to jump to a specific sequence (use caution!).",
+                "**Reset/Update**: Manually set the Daily Count for TODAY if you need to adjust the sequence (use caution!).",
                 "This section is restricted to Managers and Administrators to ensure data integrity."
             ]
         }
@@ -297,7 +297,7 @@
             "title": "Authentication & User Management",
             "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication with Invisible reCAPTCHA.",
             "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers. Enterprise-grade security rules.",
-            "profile": "User Profiles: Manage contact details and passwords easily."
+            "profile": "User Profiles: Manage contact details via a modern visual card interface."
         },
         "tasks": {
             "title": "Task Management & Delivery",
@@ -408,19 +408,19 @@
         "title": "System Settings",
         "subtitle": "Manage application-wide configurations",
         "routeThinking": "Route Identification",
-        "routeCounter": "Route Counter",
+        "routeCounter": "Daily Route Counter",
         "autoCounter": "Auto-Counter",
         "useCaution": "Use Caution:",
-        "cautionMessage": "Changing the implementation counter manually can result in duplicate IDs if you set it to a range that was already used. Only modify this if you need to jump to a new sequence range (e.g. starting a new year at #20250001).",
+        "cautionMessage": "Manually setting the daily counter will reset the sequence for TODAY only. For example, setting it to 5 means the next Route ID generated today will be 'YYMMDD.6'.",
         "currentLastId": "Current Last ID:",
-        "setNextId": "Set Next Route ID",
-        "nextIdHint": "The very next task created will use this ID.",
-        "updateCounter": "Update Counter",
+        "setNextId": "Set Daily Count (Last Used)",
+        "nextIdHint": "The next task created TODAY will use this count + 1.",
+        "updateCounter": "Update Daily Count",
         "saving": "Saving...",
         "invalidInput": "Invalid Input",
         "invalidInputMessage": "Please enter a valid positive number",
-        "confirmLower": "Warning: You are setting the counter to a lower value than the current one. This may cause Duplicate ID errors if those IDs already exist. Are you sure?",
-        "updateSuccess": "Route counter updated. The next task created will be Route #{{id}}",
+        "confirmLower": "Warning: You are setting the count lower than the current value. This may result in duplicate Route IDs for today. Are you sure?",
+        "updateSuccess": "Daily counter updated. The next Route ID will end in .{{id}}",
         "refreshHint": "Refresh Current ID"
     }
 }
