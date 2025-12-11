@@ -531,6 +531,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 90. ✅ Successfully deployed version **0.1.307** to Firebase Hosting.
 91. ✅ **[UX]** **Storage Analyzer Upgrade**: Enhanced the "Bucket Usage" feature with a dedicated "Storage Analyzer" card, improving visual consistency. Optimized logic to handle large nested folders more robustly with error handling and displaying results in GB/MB.
 92. ✅ Successfully deployed version **0.1.308** to Firebase Hosting.
+93. ✅ **[Feature]** **Smart GPS Watermark**: Updated photo watermarking logic to explicitly check for GPS coordinates. If GPS is missing, "GPS OFF" is now stamped on the photo instead of generic text. It also now supports displaying *both* specific location names (e.g., store name) and GPS coordinates simultaneously if available.
+94. ✅ Successfully deployed version **0.1.309** to Firebase Hosting.
 
 ## Known Issues & TODO
 

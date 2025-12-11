@@ -118,17 +118,24 @@ export const watermarkImage = (
         ctx.textBaseline = 'bottom';
 
         // Prepare text lines
-        const dateStr = meta.timestamp.toLocaleString();
-        const userStr = `User: ${meta.userName}`;
+        // Prepare text lines - Order: Bottom -> Top
+        const lines: string[] = [];
 
-        let locStr = 'Loc: N/A';
-        if (meta.locationName) {
-          locStr = meta.locationName; // e.g. "Customer: Burger King"
-        } else if (meta.lat && meta.lng) {
-          locStr = `Loc: ${meta.lat.toFixed(5)}, ${meta.lng.toFixed(5)}`;
+        // 1. GPS Status (Bottom)
+        if (meta.lat && meta.lng) {
+          lines.push(`Loc: ${meta.lat.toFixed(5)}, ${meta.lng.toFixed(5)}`);
+        } else {
+          lines.push('GPS OFF');
         }
 
-        const lines = [locStr, userStr, dateStr];
+        // 2. Location Name (Optional)
+        if (meta.locationName) {
+          lines.push(meta.locationName);
+        }
+
+        // 3. User & Date
+        lines.push(`User: ${meta.userName}`);
+        lines.push(meta.timestamp.toLocaleString());
 
         // Draw semi-transparent background for text
         ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
