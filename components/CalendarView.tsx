@@ -1,5 +1,5 @@
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import {
   format,
   startOfWeek,
@@ -57,6 +57,23 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
       return [startOfDay(currentDate)];
     }
   }, [currentDate, viewMode]);
+
+  // Center on today when view changes or component mounts
+  useEffect(() => {
+    // Small delay to ensure rendering is complete
+    const timer = setTimeout(() => {
+      const todayEl = document.getElementById('calendar-today');
+      if (todayEl) {
+        todayEl.scrollIntoView({
+          behavior: 'smooth',
+          inline: 'center',
+          block: 'nearest'
+        });
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [viewMode, currentDate]);
 
   // Get todos for a specific day, sorted by most recent first
   const getTodosForDay = (date: Date) => {
@@ -125,6 +142,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
           return (
             <div
               key={day.toString()}
+              id={isToday ? 'calendar-today' : undefined}
               className={`min-h-[100px] md:min-h-[120px] bg-white p-1 md:p-2 transition-colors hover:bg-gray-50 flex flex-col gap-1
                 ${!isCurrentMonth ? 'bg-gray-50/50 text-gray-400' : ''}
               `}
@@ -194,7 +212,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
           const isToday = isSameDay(day, new Date());
 
           return (
-            <div key={day.toString()} className="flex flex-col gap-2 h-full">
+            <div key={day.toString()} id={isToday ? 'calendar-today' : undefined} className="flex flex-col gap-2 h-full">
               <div className={`p-3 rounded-xl text-center border ${isToday ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-gray-200'}`}>
                 <div className="text-xs opacity-75 uppercase tracking-wide mb-1">{format(day, 'EEE')}</div>
                 <div className="text-xl font-bold">{format(day, 'd')}</div>
@@ -234,8 +252,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                           </div>
                         )}
                       </div>
-                      <h4 className="text-sm font-normal text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
-                      <p className="text-xs text-gray-500 line-clamp-2">{todo.description}</p>
+                      {/* <h4 className="text-sm font-normal text-gray-800 mb-1 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
+                      <p className="text-xs text-gray-500 line-clamp-2">{todo.description}</p> */}
+                      <h4 className="text-sm font-normal text-gray-800 mb-0 group-hover:text-indigo-600 transition-colors">{todo.title}</h4>
                     </div>
                   );
                 })}
@@ -303,7 +322,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
                       )}
                     </div>
                     {/* Description - Reduced top margin */}
-                    {todo.description && <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{todo.description}</p>}
+                    {/* {todo.description && <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{todo.description}</p>} */}
                   </div>
 
                   {assignee && (
