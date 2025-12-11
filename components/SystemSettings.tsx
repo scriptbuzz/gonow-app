@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert } from 'lucide-react';
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/TaskService';
 import { useTranslation } from 'react-i18next';
 import { db, storage } from '../services/firebase';
 import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
-import { ref, deleteObject, listAll } from 'firebase/storage';
-import { subDays } from 'date-fns';
+import { ref, deleteObject, listAll, StorageReference } from 'firebase/storage';
+import { subDays, subMonths } from 'date-fns';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -23,12 +23,21 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
 
     // Storage Management State
     const [blockUploads, setBlockUploads] = useState(false);
-    const [cleanupDays, setCleanupDays] = useState(30);
+
     const [isCleaning, setIsCleaning] = useState(false);
     const [cleanupProgress, setCleanupProgress] = useState('');
 
     const [loading, setLoading] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+
+    const routeRef = useRef<HTMLDivElement>(null);
+    const warehouseRef = useRef<HTMLDivElement>(null);
+    const cameraRef = useRef<HTMLDivElement>(null);
+    const storageRef = useRef<HTMLDivElement>(null);
+
+    const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
+        ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     const fetchData = async () => {
         setRefreshing(true);
@@ -228,101 +237,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     };
 
     // --- Storage Cleanup Logic ---
-    const handleCleanupPhotos = async () => {
-        if (!confirm(`Are you sure you want to delete all photos from tasks OLDER than ${cleanupDays} days? This cannot be undone.`)) {
-            return;
-        }
 
-        setIsCleaning(true);
-        setCleanupProgress('Starting cleanup...');
-
-        try {
-            const cutoffDate = subDays(new Date(), cleanupDays);
-            const cutoffTimestamp = Timestamp.fromDate(cutoffDate);
-
-            // 1. Query Completed tasks older than cutoff
-            const tasksRef = collection(db, 'tasks');
-            const q = query(
-                tasksRef,
-                where('status', '==', 'Completed'),
-                where('dueDate', '<', cutoffTimestamp)
-            );
-
-            const snapshot = await getDocs(q);
-            const totalTasks = snapshot.size;
-
-            if (totalTasks === 0) {
-                setCleanupProgress('No matching old tasks found.');
-                setIsCleaning(false);
-                return;
-            }
-
-            setCleanupProgress(`Found ${totalTasks} old completed tasks. Scanning for photos...`);
-
-            let photosDeleted = 0;
-            let tasksUpdated = 0;
-            const batchSize = 50; // Firestore batch limit is 500, keep it safe
-
-            // Chunk processing to avoid memory/blocking UI issues
-            const chunks = [];
-            for (let i = 0; i < totalTasks; i += batchSize) {
-                chunks.push(snapshot.docs.slice(i, i + batchSize));
-            }
-
-            for (const chunk of chunks) {
-                const batch = writeBatch(db);
-                let hasUpdates = false;
-
-                await Promise.all(chunk.map(async (docSnap) => {
-                    const task = docSnap.data();
-                    let taskModified = false;
-                    const destinations = task.destinations || [];
-
-                    // Check each destination for photos
-                    for (const dest of destinations) {
-                        if (dest.photos && dest.photos.length > 0) {
-                            // Found photos to delete
-                            for (const photoUrl of dest.photos) {
-                                try {
-                                    const photoRef = ref(storage, photoUrl);
-                                    await deleteObject(photoRef);
-                                    photosDeleted++;
-                                } catch (err) {
-                                    console.warn(`Failed to delete photo ${photoUrl}`, err);
-                                }
-                            }
-                            // Clear photos from data
-                            dest.photos = [];
-                            taskModified = true;
-                        }
-                    }
-
-                    if (taskModified) {
-                        batch.update(doc(db, 'tasks', docSnap.id), { destinations: destinations });
-                        tasksUpdated++;
-                        hasUpdates = true;
-                    }
-                }));
-
-                if (hasUpdates) {
-                    await batch.commit();
-                }
-
-                // Update progress
-                setCleanupProgress(`Processed a batch... deleted ${photosDeleted} photos so far.`);
-            }
-
-            setCleanupProgress(`Cleanup Complete! Deleted ${photosDeleted} photos from ${tasksUpdated} tasks.`);
-            onShowAlert('Cleanup Complete', `Freed up space by deleting ${photosDeleted} old photos.`, 'success');
-
-        } catch (error) {
-            console.error("Cleanup failed", error);
-            setCleanupProgress('Error during cleanup check console.');
-            onShowAlert('Error', 'Cleanup failed.', 'danger');
-        } finally {
-            setIsCleaning(false);
-        }
-    };
 
     // New: Date-Based Storage Cleanup (Efficient Folder Deletion)
     const handleDateBasedCleanup = async (year: string, month: string) => {
@@ -345,19 +260,27 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             // Problem: listAll only lists current directory. It doesn't crawl subdirectories (RouteIDs).
             // Strategy: List RouteID folders in Month -> List Files in RouteID -> Delete Files.
 
-            const monthList = await listAll(folderRef);
-            const routePrefixes = monthList.prefixes; // Sub-folders (RouteIDs)
 
-            let deletedCount = 0;
-            setCleanupProgress(`Found ${routePrefixes.length} route folders in ${month}/${year}. Deleting...`);
+            // Helper function for deep recursive deletion
+            const deleteFolderRecursively = async (folderRef: StorageReference) => {
+                const list = await listAll(folderRef);
 
-            for (const routeFolder of routePrefixes) {
-                const fileList = await listAll(routeFolder);
-                const deletePromises = fileList.items.map(fileRef => deleteObject(fileRef));
-                await Promise.all(deletePromises);
-                deletedCount += fileList.items.length;
-                setCleanupProgress(`Deleted ${deletedCount} photos...`);
-            }
+                // 1. Delete all files in this folder
+                const deleteFilePromises = list.items.map(fileRef => deleteObject(fileRef));
+                await Promise.all(deleteFilePromises);
+                let count = list.items.length;
+
+                // 2. Recursively process all subfolders (prefixes)
+                for (const subFolder of list.prefixes) {
+                    count += await deleteFolderRecursively(subFolder);
+                }
+
+                return count;
+            };
+
+            // Start recursive delete from year/month root
+            // This handles any structure: /YYYY/MM/Route/file.jpg OR /YYYY/MM/DD/Route/file.jpg
+            const deletedCount = await deleteFolderRecursively(folderRef);
 
             setCleanupProgress(`Success! Deleted ${deletedCount} photos from ${month}/${year}. Syncing Firestore...`);
 
@@ -366,7 +289,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             const startOfMonth = new Date(parseInt(year), parseInt(month) - 1, 1);
             const endOfMonth = new Date(parseInt(year), parseInt(month), 0, 23, 59, 59);
 
-            const tasksRef = collection(db, 'tasks');
+            const tasksRef = collection(db, 'todos');
             const q = query(
                 tasksRef,
                 where('dueDate', '>=', Timestamp.fromDate(startOfMonth)),
@@ -409,7 +332,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     }
 
                     if (taskModified) {
-                        batch.update(doc(db, 'tasks', docSnap.id), { destinations: destinations });
+                        batch.update(doc(db, 'todos', docSnap.id), { destinations: destinations });
                         tasksUpdated++;
                         hasUpdates = true;
                     }
@@ -443,9 +366,56 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 </div>
             </div>
 
+            {/* Quick Navigation */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-2">
+                <button
+                    onClick={() => scrollToSection(routeRef)}
+                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                >
+                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
+                        <RefreshCw size={20} />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.routeThinking')}</h3>
+                    <p className="text-xs text-gray-500">Manage daily route counters</p>
+                </button>
+
+                <button
+                    onClick={() => scrollToSection(warehouseRef)}
+                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                >
+                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
+                        <MapPin size={20} />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-1">Warehouse</h3>
+                    <p className="text-xs text-gray-500">Start location configuration</p>
+                </button>
+
+                <button
+                    onClick={() => scrollToSection(cameraRef)}
+                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                >
+                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
+                        <Camera size={20} />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-1">Camera</h3>
+                    <p className="text-xs text-gray-500">Photo capture settings</p>
+                </button>
+
+                <button
+                    onClick={() => scrollToSection(storageRef)}
+                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                >
+                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
+                        <HardDrive size={20} />
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-1">Storage</h3>
+                    <p className="text-xs text-gray-500">Cleanup & Optimization</p>
+                </button>
+            </div>
+
             <div className="grid grid-cols-1 gap-6">
                 {/* Route ID Configuration */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div ref={routeRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden scroll-mt-24">
                     <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                         <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                             {t('settings.routeThinking')}
@@ -513,7 +483,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 </div>
 
                 {/* Delivery Configuration */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div ref={warehouseRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden scroll-mt-24">
                     <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                         <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                             <MapPin size={20} className="text-indigo-600" />
@@ -582,13 +552,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                     <p className="text-xs text-indigo-500">
                                         Coordinates are auto-extracted from the valid full URL.
                                     </p>
-                                    <p className="text-xs text-indigo-500">
-                                        Coordinates are auto-extracted from the valid full URL.
-                                    </p>
+
                                 </div>
                             </div>
 
-                            <div className="pt-6 border-t border-gray-100">
+                            <div ref={cameraRef} className="pt-6 border-t border-gray-100 scroll-mt-24">
                                 <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
                                     <Camera size={16} /> Photo Documentation
                                 </h3>
@@ -612,7 +580,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 </div>
 
                                 {/* Storage Management Section */}
-                                <div className="mt-6 border-t border-gray-100 pt-6">
+                                <div ref={storageRef} className="mt-6 border-t border-gray-100 pt-6 scroll-mt-24">
                                     <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
                                         <HardDrive size={16} /> Storage Optimization
                                     </h4>
@@ -639,34 +607,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         </label>
                                     </div>
 
-                                    {/* Cleanup Tool */}
-                                    <div className="p-4 bg-white rounded-xl border border-gray-200">
-                                        <div className="font-medium text-gray-900 mb-2">Orphaned Photos (Old Routes)</div>
-                                        <div className="flex flex-col sm:flex-row gap-4 items-end sm:items-center">
-                                            <div className="flex-1">
-                                                <label className="text-xs text-gray-500 block mb-1">Delete photos from completed tasks older than:</label>
-                                                <div className="flex items-center gap-2">
-                                                    <input
-                                                        type="number"
-                                                        value={cleanupDays}
-                                                        onChange={(e) => setCleanupDays(parseInt(e.target.value))}
-                                                        min="1"
-                                                        className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm"
-                                                    />
-                                                    <span className="text-sm text-gray-600">Days</span>
-                                                </div>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={handleCleanupPhotos}
-                                                disabled={isCleaning || loading}
-                                                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
-                                            >
-                                                {isCleaning ? <RefreshCw className="animate-spin" size={16} /> : <Trash2 size={16} />}
-                                                {isCleaning ? 'Cleaning...' : 'Run Auto Cleanup'}
-                                            </button>
-                                        </div>
-                                    </div>
+
 
                                     {/* Month/Year Manual Cleanup */}
                                     <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4">
@@ -677,18 +618,31 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         <div className="text-xs text-gray-500 mb-3">
                                             Recursively delete an entire month of photo proofs from the new storage structure (/proofs/YYYY/MM).
                                         </div>
-                                        <div className="flex gap-2">
-                                            <input type="number" id="cleanYear" defaultValue={new Date().getFullYear()} className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="YYYY" />
-                                            <input type="text" id="cleanMonth" defaultValue={(new Date().getMonth()).toString().padStart(2, '0')} className="w-16 px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="MM" />
+                                        <div className="flex flex-wrap gap-2">
+                                            <input type="number" id="cleanYear" defaultValue={subMonths(new Date(), 1).getFullYear()} className="w-24 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50" placeholder="YYYY" />
+                                            <select
+                                                id="cleanMonth"
+                                                defaultValue={(subMonths(new Date(), 1).getMonth() + 1).toString().padStart(2, '0')}
+                                                className="w-24 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none"
+                                            >
+                                                {Array.from({ length: 12 }, (_, i) => {
+                                                    const monthNum = i + 1;
+                                                    const monthStr = monthNum.toString().padStart(2, '0');
+                                                    // Create a date for this month to get locale string
+                                                    const date = new Date(2000, i, 1);
+                                                    const name = date.toLocaleString('default', { month: 'short' });
+                                                    return <option key={monthNum} value={monthStr}>{name}</option>;
+                                                })}
+                                            </select>
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     const y = (document.getElementById('cleanYear') as HTMLInputElement).value;
-                                                    const m = (document.getElementById('cleanMonth') as HTMLInputElement).value;
+                                                    const m = (document.getElementById('cleanMonth') as HTMLSelectElement).value;
                                                     if (y && m) handleDateBasedCleanup(y, m);
                                                 }}
                                                 disabled={isCleaning}
-                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium"
+                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium whitespace-nowrap"
                                             >
                                                 Delete Folder
                                             </button>

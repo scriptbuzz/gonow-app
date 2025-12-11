@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-07 09:25 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 12:30 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -505,6 +505,21 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
     *   **Integration**: Seamlessly integrated into `TaskModal`.
     *   **Storage**: Configured Firebase Storage and strict Security Rules.
     *   **Admin Control**: Added toggle in System Settings to control feature availability globally.
+67. ✅ Successfully deployed version **0.1.290** to Firebase Hosting.
+68. ✅ **[UX]** **System Settings Navigation**: Added "Quick Navigation" grid to the top of System Settings for fast access to Route, Warehouse, Camera, and Storage settings.
+69. ✅ Successfully deployed version **0.1.291** to Firebase Hosting.
+70. ✅ **[UX]** **System Settings Polish**: Fixed responsive layout for Bulk Delete tool and removed duplicate UI text.
+71. ✅ Successfully deployed version **0.1.292** to Firebase Hosting.
+72. ✅ **[Bug Fix]** **Storage Cleanup**: Fixed critical issue where the Cleanup Tool failed to query tasks due to incorrect collection name (`tasks` vs `todos`). This resolves the "Help Auto Cleanup" error.
+73. ✅ Successfully deployed version **0.1.297** to Firebase Hosting.
+74. ✅ **[Removal]** **Orphaned Photos**: Removed the "Auto Cleanup" feature to simplify system complexity and avoid index requirements. The "Bulk Delete (Monthly)" folder tool remains as the primary cleanup method.
+75. ✅ Successfully deployed version **0.1.298** to Firebase Hosting.
+76. ✅ **[UX]** **Bulk Delete Enhancements**: Improved "Bulk Delete" UX with smart defaults (Previous Month) and a user-friendly Month dropdown selector (Jan, Feb, etc.).
+77. ✅ Successfully deployed version **0.1.299** to Firebase Hosting.
+78. ✅ **[Bug Fix]** **Comprehensive Cleanup**: Updated "Bulk Delete" to ensure it scans for and deletes any top-level files in the month folder, in addition to the Route ID index folders. This ensures empty folders are properly removed by Firestore.
+79. ✅ Successfully deployed version **0.1.300** to Firebase Hosting.
+80. ✅ **[Bug Fix]** **Deep Recursive Cleanup**: Upgraded "Bulk Delete" logic to support arbitrary folder depth (e.g., Year/Month/Day/Route/File). This resolves issues where photos organized by 'Day' subfolders were not being detected or deleted.
+81. ✅ Successfully deployed version **0.1.301** to Firebase Hosting.
 
 ## Known Issues & TODO
 
