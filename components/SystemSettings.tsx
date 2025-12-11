@@ -4,7 +4,9 @@ import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConf
 import { useTranslation } from 'react-i18next';
 import { db, storage } from '../services/firebase';
 import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
-import { ref, deleteObject, listAll, StorageReference } from 'firebase/storage';
+import { ref, deleteObject, listAll, StorageReference, getMetadata } from 'firebase/storage';
+import ConfirmationModal from './ConfirmationModal';
+import InputModal from './InputModal';
 import { subDays, subMonths } from 'date-fns';
 
 interface SystemSettingsProps {
@@ -34,6 +36,26 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     const warehouseRef = useRef<HTMLDivElement>(null);
     const cameraRef = useRef<HTMLDivElement>(null);
     const storageRef = useRef<HTMLDivElement>(null);
+
+    // Modal State
+    const [confirmModal, setConfirmModal] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        onConfirm: () => void;
+    }>({ isOpen: false, title: '', message: '', onConfirm: () => { } });
+
+    const [inputModal, setInputModal] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        expectedValue: string;
+        onConfirm: (val: string) => void;
+    }>({ isOpen: false, title: '', message: '', expectedValue: '', onConfirm: () => { } });
+
+    // Storage Size State
+    const [storageSize, setStorageSize] = useState<string | null>(null);
+    const [calculatingSize, setCalculatingSize] = useState(false);
 
     const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
         ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -97,12 +119,20 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             const parts = currentId.split('.');
             const currentCount = parseInt(parts[1]);
             if (!isNaN(currentCount) && countVal < currentCount) {
-                if (!confirm(t('settings.confirmLower'))) {
-                    return;
-                }
+                setConfirmModal({
+                    isOpen: true,
+                    title: t('settings.useCaution'),
+                    message: t('settings.confirmLower'),
+                    onConfirm: () => executeUpdateCounter(countVal)
+                });
+                return;
             }
         }
 
+        await executeUpdateCounter(countVal);
+    };
+
+    const executeUpdateCounter = async (countVal: number) => {
         setLoading(true);
         try {
             // We are setting the COUNTER, so the next generated ID will be date.(count + 1)
@@ -244,9 +274,16 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         const folderPath = `proofs/${year}/${month}`;
         const confirmMsg = `DANGER: This will delete ALL photos in folder '${folderPath}'. Ensure you have backed up any needed data. Type "DELETE" to confirm.`;
 
-        const input = prompt(confirmMsg);
-        if (input !== 'DELETE') return;
+        setInputModal({
+            isOpen: true,
+            title: 'Confirm Bulk Delete',
+            message: confirmMsg,
+            expectedValue: 'DELETE',
+            onConfirm: () => executeDateBasedCleanup(year, month, folderPath)
+        });
+    };
 
+    const executeDateBasedCleanup = async (year: string, month: string, folderPath: string) => {
         setIsCleaning(true);
         setCleanupProgress(`Scanning ${folderPath}...`);
 
@@ -654,6 +691,94 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             {cleanupProgress}
                                         </div>
                                     )}
+
+                                    {/* Storage Size Test */}
+                                    <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4 h-full flex flex-col justify-between">
+                                        <div>
+                                            <div className="font-medium text-gray-900 mb-2 flex items-center gap-2">
+                                                <HardDrive size={16} className="text-indigo-500" />
+                                                Storage Analyzer
+                                            </div>
+                                            <div className="text-xs text-gray-500 mb-4">
+                                                Scan bucket partitions ('proofs' and 'task_photos') to calculate total usage.
+                                            </div>
+
+                                            {storageSize && (
+                                                <div className="mb-4">
+                                                    <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
+                                                    <span className="text-xs text-gray-400 ml-1">used</span>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            disabled={calculatingSize}
+                                            onClick={() => {
+                                                const calc = async () => {
+                                                    setCalculatingSize(true);
+                                                    setStorageSize(null);
+                                                    try {
+                                                        let totalBytes = 0;
+                                                        // Helper to robustly sum folder references
+                                                        const sumFolder = async (folderRef: StorageReference): Promise<void> => {
+                                                            try {
+                                                                const res = await listAll(folderRef);
+                                                                // Batched metadata requests to avoid congestion
+                                                                const chunkSize = 10;
+                                                                for (let i = 0; i < res.items.length; i += chunkSize) {
+                                                                    const chunk = res.items.slice(i, i + chunkSize);
+                                                                    const sizes = await Promise.all(chunk.map(async (item) => {
+                                                                        try {
+                                                                            const metadata = await getMetadata(item);
+                                                                            return metadata.size;
+                                                                        } catch (err) {
+                                                                            console.warn(`Skipping file ${item.name}:`, err);
+                                                                            return 0;
+                                                                        }
+                                                                    }));
+                                                                    totalBytes += sizes.reduce((a, b) => a + b, 0);
+                                                                }
+
+                                                                // Recursively process subfolders
+                                                                for (const sub of res.prefixes) {
+                                                                    await sumFolder(sub);
+                                                                }
+                                                            } catch (err) {
+                                                                console.warn(`Skipping folder ${folderRef.name}:`, err);
+                                                            }
+                                                        };
+
+                                                        await sumFolder(ref(storage, 'proofs'));
+                                                        await sumFolder(ref(storage, 'task_photos'));
+
+                                                        const mb = totalBytes / (1024 * 1024);
+                                                        if (mb > 1024) {
+                                                            setStorageSize(`${(mb / 1024).toFixed(2)} GB`);
+                                                        } else {
+                                                            setStorageSize(`${mb.toFixed(2)} MB`);
+                                                        }
+
+                                                    } catch (e) {
+                                                        console.error(e);
+                                                        onShowAlert('Error', 'Failed to calculate storage size', 'danger');
+                                                    } finally {
+                                                        setCalculatingSize(false);
+                                                    }
+                                                };
+                                                calc();
+                                            }}
+                                            className="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            {calculatingSize ? (
+                                                <>
+                                                    <RefreshCw className="animate-spin" size={14} /> Scanning...
+                                                </>
+                                            ) : (
+                                                'Calculate Usage'
+                                            )}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -674,7 +799,29 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     </div>
                 </div>
             </div>
-        </div>
+
+            {/* Modals */}
+            <ConfirmationModal
+                isOpen={confirmModal.isOpen}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+                onConfirm={confirmModal.onConfirm}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                variant="warning"
+                confirmLabel={t('common.save')}
+            />
+
+            <InputModal
+                isOpen={inputModal.isOpen}
+                onClose={() => setInputModal(prev => ({ ...prev, isOpen: false }))}
+                onConfirm={inputModal.onConfirm}
+                title={inputModal.title}
+                message={inputModal.message}
+                expectedValue={inputModal.expectedValue}
+                placeholder={`Type "${inputModal.expectedValue}" to confirm`}
+                confirmLabel="Delete Everything"
+            />
+        </div >
     );
 };
 

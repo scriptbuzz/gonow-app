@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 12:45 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 12:30 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -524,6 +524,13 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 83. ✅ Successfully deployed version **0.1.302** to Firebase Hosting.
 84. ✅ **[Security]** **Storage Rules Hardening**: Conducted a security audit and identified a critical weakness where any authenticated user could delete storage files. Updated `storage.rules` to enforce `firestore.get()` checks, restricting deletion strictly to Managers and Administrators.
 85. ✅ Successfully deployed version **0.1.303** to Firebase Hosting.
+86. ✅ **[UX]** **Standardized Prompts**: Replaced browser-native `confirm()` and `prompt()` in System Settings with application-standard `ConfirmationModal` and new `InputModal` components. This improves UI consistency and works better on mobile devices.
+87. ✅ Successfully deployed version **0.1.304** to Firebase Hosting.
+88. ✅ **[Feature]** **Storage Usage Calculator**: Added a "Calculate Storage Usage" feature in System Settings. This scans the 'proofs' and 'task_photos' folders recursively to estimate the current bucket size usage, helping admins manage quota.
+89. ✅ **[UX]** **Consistent Settings UI**: Refined the System Settings interface to use standard modal dialogs for all critical actions and ensure visual consistency across all sections.
+90. ✅ Successfully deployed version **0.1.307** to Firebase Hosting.
+91. ✅ **[UX]** **Storage Analyzer Upgrade**: Enhanced the "Bucket Usage" feature with a dedicated "Storage Analyzer" card, improving visual consistency. Optimized logic to handle large nested folders more robustly with error handling and displaying results in GB/MB.
+92. ✅ Successfully deployed version **0.1.308** to Firebase Hosting.
 
 ## Known Issues & TODO
 

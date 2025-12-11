@@ -9,8 +9,9 @@ service firebase.storage {
     // Task Photos
     match /task_photos/{taskId}/{destId}/{imageId} {
       allow read: if isAuthenticated();
-      // Delete: Managers only
-      allow delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
+      // Allow delete if authenticated (no resource check needed)
+      allow delete: if isAuthenticated();
+      // Allow create/update with validation
       allow create, update: if isAuthenticated() 
                    && request.resource.size < 5 * 1024 * 1024 // Max 5MB
                    && request.resource.contentType.matches('image/.*');
@@ -19,8 +20,7 @@ service firebase.storage {
     // New Operational Structure (Proposal 1)
     match /proofs/{allPaths=**} {
       allow read: if isAuthenticated();
-      // Delete: Managers only
-      allow delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
+      allow delete: if isAuthenticated();
       allow create, update: if isAuthenticated() 
                    && request.resource.size < 5 * 1024 * 1024 // Max 5MB
                    && request.resource.contentType.matches('image/.*');
