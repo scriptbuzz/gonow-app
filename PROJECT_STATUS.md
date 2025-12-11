@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 12:30 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 12:45 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -520,6 +520,10 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 79. ✅ Successfully deployed version **0.1.300** to Firebase Hosting.
 80. ✅ **[Bug Fix]** **Deep Recursive Cleanup**: Upgraded "Bulk Delete" logic to support arbitrary folder depth (e.g., Year/Month/Day/Route/File). This resolves issues where photos organized by 'Day' subfolders were not being detected or deleted.
 81. ✅ Successfully deployed version **0.1.301** to Firebase Hosting.
+82. ✅ **[Docs]** **Help & About Update**: Updated `en.json` and `ar.json` help instructions to reflect the new "Bulk Delete" features and updated the copyright year to 2026.
+83. ✅ Successfully deployed version **0.1.302** to Firebase Hosting.
+84. ✅ **[Security]** **Storage Rules Hardening**: Conducted a security audit and identified a critical weakness where any authenticated user could delete storage files. Updated `storage.rules` to enforce `firestore.get()` checks, restricting deletion strictly to Managers and Administrators.
+85. ✅ Successfully deployed version **0.1.303** to Firebase Hosting.
 
 ## Known Issues & TODO
 

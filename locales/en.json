@@ -220,6 +220,7 @@
             "instructions": [
                 "**Route Counter**: View and manage the atomic counter used for Route IDs.",
                 "**Reset/Update**: Manually set the Daily Count for TODAY if you need to adjust the sequence (use caution!).",
+                "**Bulk Delete**: Use the Storage Optimization section (Red Zone) to recursively delete outdated photo proofs by Month. This now supports deep cleaning of all nested route folders.",
                 "This section is restricted to Managers and Administrators to ensure data integrity."
             ]
         }
@@ -293,7 +294,7 @@
     },
     "aboutPage": {
         "title": "GoNow Planner",
-        "copyright": "© 2025 Hazim Bitar",
+        "copyright": "© 2026 Hazim Bitar",
         "subtitle": "A comprehensive solution for delivery management, team coordination, and route planning.",
         "auth": {
             "title": "Authentication & User Management",
@@ -338,7 +339,7 @@
             "issues": "Report Issues: Submit bug reports with specific severity levels (Low, Medium, High, Critical) and track their resolution status.",
             "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, IP address, and phone numbers."
         },
-        "footer": "© 2025 All Rights Reserved"
+        "footer": "© 2026 All Rights Reserved"
     },
     "appStatus": {
         "title": "App Status",
