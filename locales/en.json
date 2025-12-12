@@ -427,6 +427,8 @@
         "invalidInputMessage": "Please enter a valid positive number",
         "confirmLower": "Warning: You are setting the count lower than the current value. This may result in duplicate Route IDs for today. Are you sure?",
         "updateSuccess": "Daily counter updated. The next Route ID will end in .{{id}}",
-        "refreshHint": "Refresh Current ID"
+        "refreshHint": "Refresh Current ID",
+        "storageAnalyzerTitle": "Storage Analyzer",
+        "storageAnalyzerDesc": "Scan storage bucket for file count and total bucket size."
     }
 }

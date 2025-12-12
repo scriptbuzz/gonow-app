@@ -35,6 +35,7 @@
 - **UI Standardization**:
     - **Alerts**: Replaced native browser `alert()` and `confirm()` calls in `TaskModal` with the application's standard modals (`ConfirmationModal`, `InputModal`) for a consistent, premium experience.
     - **Photo Management**: Made delete icons for photos permanently visible (removed hover-only state) on mobile/desktop for better usability. Added explicit confirmation dialogs when discarding *pending* photos to prevent accidental data loss.
+    - **Storage Analyzer**: Enhanced the analyzer to count and display the total number of files in addition to storage size. Updated description text for clarity.
 
 
 ## Recent Updates (Dec 7, 2025)

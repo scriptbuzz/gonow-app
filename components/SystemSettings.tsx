@@ -697,10 +697,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         <div>
                                             <div className="font-medium text-gray-900 mb-2 flex items-center gap-2">
                                                 <HardDrive size={16} className="text-indigo-500" />
-                                                Storage Analyzer
+                                                {t('settings.storageAnalyzerTitle')}
                                             </div>
                                             <div className="text-xs text-gray-500 mb-4">
-                                                Scan bucket partitions ('proofs' and 'task_photos') to calculate total usage.
+                                                {t('settings.storageAnalyzerDesc')}
                                             </div>
 
                                             {storageSize && (
@@ -720,14 +720,19 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     setStorageSize(null);
                                                     try {
                                                         let totalBytes = 0;
+                                                        let totalFiles = 0;
+
                                                         // Helper to robustly sum folder references
                                                         const sumFolder = async (folderRef: StorageReference): Promise<void> => {
                                                             try {
                                                                 const res = await listAll(folderRef);
                                                                 // Batched metadata requests to avoid congestion
                                                                 const chunkSize = 10;
+
                                                                 for (let i = 0; i < res.items.length; i += chunkSize) {
                                                                     const chunk = res.items.slice(i, i + chunkSize);
+                                                                    totalFiles += chunk.length;
+
                                                                     const sizes = await Promise.all(chunk.map(async (item) => {
                                                                         try {
                                                                             const metadata = await getMetadata(item);
@@ -753,11 +758,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                         await sumFolder(ref(storage, 'task_photos'));
 
                                                         const mb = totalBytes / (1024 * 1024);
+                                                        let sizeStr = '';
                                                         if (mb > 1024) {
-                                                            setStorageSize(`${(mb / 1024).toFixed(2)} GB`);
+                                                            sizeStr = `${(mb / 1024).toFixed(2)} GB`;
                                                         } else {
-                                                            setStorageSize(`${mb.toFixed(2)} MB`);
+                                                            sizeStr = `${mb.toFixed(2)} MB`;
                                                         }
+
+                                                        setStorageSize(`${sizeStr} • ${totalFiles} Files`);
 
                                                     } catch (e) {
                                                         console.error(e);
