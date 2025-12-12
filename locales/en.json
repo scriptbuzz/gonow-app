@@ -7,12 +7,20 @@
         "signIn": "Sign In",
         "signOut": "Sign Out",
         "pendingTitle": "Approval Pending",
-        "pendingMessage": "Welcome, {{name}}! Your account has been created but requires administrator approval before you can access the system. Please contact your manager."
+        "pendingMessage": "Welcome, {{name}}! Your account has been created but requires administrator approval before you can access the system. Please contact your manager.",
+        "subtitle": "Secure Task Management for Teams",
+        "emailOrPhone": "Email or Phone Number",
+        "emailPlaceholder": "name@company.com or 555-0123",
+        "passwordPlaceholder": "••••••••",
+        "demoTitle": "Demo Credentials (Password: password123)",
+        "loginAsManager": "Login as Manager",
+        "loginAsEmployee": "Login as Employee",
+        "invalidCredentials": "Invalid credentials. Please check your email/phone and password."
     },
     "nav": {
         "dashboard": "Dashboard",
         "calendar": "Delivery Calendar",
-        "tasks": "Delivery Tasks",
+        "routes": "Delivery Routes",
         "customers": "Manage Delivery",
         "team": "Team",
         "reports": "Reports",
@@ -30,12 +38,12 @@
         "loading": "Loading...",
         "unknown": "Unknown"
     },
-    "tasks": {
-        "newTask": "New Delivery Task",
-        "createNew": "Create New Delivery Task",
-        "editTask": "Edit Delivery Task",
+    "routes": {
+        "newRoute": "New Delivery Route",
+        "createNew": "Create New Delivery Route",
+        "editRoute": "Edit Delivery Route",
         "readOnly": "Read Only",
-        "title": "Delivery Task Title",
+        "title": "Delivery Route Title",
         "titlePlaceholder": "e.g., Morning Delivery Run",
         "description": "Description",
         "descriptionPlaceholder": "General instructions for the delivery run...",
@@ -47,11 +55,11 @@
         "noCustomers": "No customers in route yet",
         "assignee": "Delivery Manager",
         "dueDate": "Due Date",
-        "status": "Delivery Task Status",
+        "status": "Delivery Route Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",
-        "update": "Update Delivery Task",
-        "create": "Create Delivery Task",
-        "deleteConfirm": "Are you sure you want to delete this delivery task?",
+        "update": "Update Delivery Route",
+        "create": "Create Delivery Route",
+        "deleteConfirm": "Are you sure you want to delete this delivery route?",
         "removeStopConfirm": "Remove this stop from the delivery route?",
         "commentPlaceholder": "Add delivery notes...",
         "discardPhoto": "Discard Photo",
@@ -67,8 +75,8 @@
         "title": "Team Members",
         "subtitle": "Manage team permissions and roles",
         "addMember": "Add Member",
-        "viewTasks": "View Delivery Tasks",
-        "tasksFound": "delivery tasks found",
+        "viewRoutes": "View Delivery Routes",
+        "routesFound": "delivery routes found",
         "viewOnly": "View Only Access",
         "current": "Current",
         "manager": "Manager",
@@ -92,7 +100,7 @@
         "dueToday": "Due Today",
         "dueThisWeek": "Due This Week",
         "overdue": "Overdue",
-        "noTasks": "No delivery tasks match the filters."
+        "noRoutes": "No delivery routes match the filters."
     },
     "reporting": {
         "title": "Reports",
@@ -160,18 +168,18 @@
             ]
         },
         "calendar": {
-            "title": "Delivery Tasks",
-            "desc": "The core of your operations. Create detailed delivery tasks, assign them to drivers, and track progress.",
+            "title": "Delivery Routes",
+            "desc": "The core of your operations. Create detailed delivery routes, assign them to drivers, and track progress.",
             "instructions": [
-                "Click the '+' button or any day cell to create a new delivery task.",
-                "**Auto-ID**: Task titles are automatically generated using a smart Date-based Route ID (e.g., #241209.1) which resets daily.",
-                "Assign tasks to specific team members (Managers/Employees).",
+                "Click the '+' button or any day cell to create a new delivery route.",
+                "**Auto-ID**: Route titles are automatically generated using a smart Date-based Route ID (e.g., #241209.1) which resets daily.",
+                "Assign routes to specific team members (Managers/Employees).",
                 "Set a priority (Low/Medium/High) to help drivers organize their day.",
-                "Add multiple customers to a single 'Route' task for efficiency.",
-                "Use the 'AI Assist' button to generate task descriptions automatically.",
+                "Add multiple customers to a single 'Route' for efficiency.",
+                "Use the 'AI Assist' button to generate route descriptions automatically.",
                 "**Camera**: Capture proof of delivery with our enhanced camera. Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
                 "**Photos**: Uploaded photos are automatically optimized. Use the red trash icon on each photo to remove it (confirmation required).",
-                "**Unsaved Changes**: The system will warn you if you attempt to close a task with unsaved modifications."
+                "**Unsaved Changes**: The system will warn you if you attempt to close a route with unsaved modifications."
             ]
         },
         "team": {
@@ -284,7 +292,7 @@
         "editTooltip": "Edit Customer",
         "deleteTooltip": "Delete Customer",
         "selected": "Selected",
-        "createTask": "Create Delivery Task",
+        "createRoute": "Create Delivery Route",
         "searchPlaceholder": "Search customers...",
         "sort": {
             "label": "Sort By",
@@ -304,9 +312,9 @@
             "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers. Enterprise-grade security rules.",
             "profile": "User Profiles: Manage contact details via a modern visual card interface."
         },
-        "tasks": {
-            "title": "Task Management & Delivery",
-            "create": "Create & Assign: Easily create delivery tasks and assign them to team members.",
+        "routes": {
+            "title": "Route Management & Delivery",
+            "create": "Create & Assign: Easily create delivery routes and assign them to team members.",
             "track": "Track Progress: Monitor status (Pending/Completed) in real-time.",
             "routes": "Smart Routes: Group multiple customers into a single delivery run.",
             "calendar": "Calendar View: Visualize schedule with Month, Week, and Day views.",
@@ -355,7 +363,7 @@
         "connected": "Connected",
         "resourceUsage": "Resource Usage",
         "totalUsers": "Total Users",
-        "totalTasks": "Total Delivery Tasks",
+        "totalRoutes": "Total Delivery Routes",
         "totalCustomers": "Total Customers",
         "infrastructure": "Infrastructure & Billing",
         "billingNoteTitle": "Billing Access",
@@ -420,7 +428,7 @@
         "cautionMessage": "Manually setting the daily counter will reset the sequence for TODAY only. For example, setting it to 5 means the next Route ID generated today will be 'YYMMDD.6'.",
         "currentLastId": "Current Last ID:",
         "setNextId": "Set Daily Count (Last Used)",
-        "nextIdHint": "The next task created TODAY will use this count + 1.",
+        "nextIdHint": "The next route created TODAY will use this count + 1.",
         "updateCounter": "Update Daily Count",
         "saving": "Saving...",
         "invalidInput": "Invalid Input",

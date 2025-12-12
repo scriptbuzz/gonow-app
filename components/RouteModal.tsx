@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route, MessageSquare, Map as MapIcon, Maximize2, Minimize2, Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route as RouteIcon, MessageSquare, Map as MapIcon, Maximize2, Minimize2, Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { storage } from '../services/firebase';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import CameraCapture from './CameraCapture';
-import { Todo, User, Status, Role, Customer, DeliveryDestination } from '../types';
+import { Route, User, Status, Role, Customer, DeliveryDestination } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { ModalVariant } from './ConfirmationModal';
-import { getDeliveryConfig, getNextRouteId } from '../services/TaskService';
+import { getDeliveryConfig, getNextRouteId } from '../services/RouteService';
 import RouteMap from './RouteMap';
 
-interface TaskModalProps {
+interface RouteModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (task: Omit<Todo, 'id' | 'createdAt'> | Todo) => Promise<void> | void;
+  onSave: (route: Omit<Route, 'id' | 'createdAt'> | Route) => Promise<void> | void;
   onDelete?: (id: string) => void;
   users: User[];
   customers: Customer[];
   currentUser: User;
-  existingTask?: Todo | null;
+  existingRoute?: Route | null;
   initialAssigneeId?: string | null;
   initialDestinations?: DeliveryDestination[];
   onConfirm: (title: string, message: string, onConfirm: () => void, variant?: ModalVariant, confirmLabel?: string) => void;
@@ -48,7 +48,7 @@ const TAILWIND_COLORS: Record<string, { bg500: string }> = {
   rose: { bg500: 'bg-rose-500' },
 };
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, customers, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
+const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDelete, users, customers, currentUser, existingRoute, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
   // ... (rest of component state)
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
@@ -92,14 +92,14 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
   useEffect(() => {
     if (isOpen) {
-      if (existingTask) {
-        setTitle(existingTask.title);
-        setDescription(existingTask.description);
-        setAssigneeId(existingTask.assignedTo);
-        setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
-        setStatus(existingTask.status);
-        setDestinations(existingTask.destinations || []);
-        setOriginalDestinations(existingTask.destinations || []);
+      if (existingRoute) {
+        setTitle(existingRoute.title);
+        setDescription(existingRoute.description);
+        setAssigneeId(existingRoute.assignedTo);
+        setDueDate(format(existingRoute.dueDate, 'yyyy-MM-dd'));
+        setStatus(existingRoute.status);
+        setDestinations(existingRoute.destinations || []);
+        setOriginalDestinations(existingRoute.destinations || []);
       } else {
         setTitle('');
         setDescription('');
@@ -115,7 +115,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       setPendingUploads({});
       setIsUploading(false);
     }
-  }, [isOpen, existingTask, initialAssigneeId, initialDestinations, currentUser.id]);
+  }, [isOpen, existingRoute, initialAssigneeId, initialDestinations, currentUser.id]);
 
   // ... (hasUnsavedChanges unchanged)
   const hasUnsavedChanges = () => {
@@ -125,15 +125,15 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     if (Object.keys(pendingUploads).length > 0) return true;
 
     // 2. Compare with existing or initial state
-    if (existingTask) {
-      if (title !== existingTask.title) return true;
-      if (description !== existingTask.description) return true;
-      if (assignedTo !== existingTask.assignedTo) return true;
-      if (dueDate !== format(existingTask.dueDate, 'yyyy-MM-dd')) return true;
-      if (status !== existingTask.status) return true;
+    if (existingRoute) {
+      if (title !== existingRoute.title) return true;
+      if (description !== existingRoute.description) return true;
+      if (assignedTo !== existingRoute.assignedTo) return true;
+      if (dueDate !== format(existingRoute.dueDate, 'yyyy-MM-dd')) return true;
+      if (status !== existingRoute.status) return true;
 
       // Deep Check for destinations
-      const oldDest = existingTask.destinations || [];
+      const oldDest = existingRoute.destinations || [];
       if (destinations.length !== oldDest.length) return true;
 
       for (let i = 0; i < destinations.length; i++) {
@@ -143,7 +143,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       }
 
     } else {
-      // New Task Checks
+      // New Route Checks
       if (title !== '') return true;
       if (description !== '') return true;
       if (assignedTo !== (initialAssigneeId || currentUser.id)) return true;
@@ -478,7 +478,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     try {
       let finalTitle = title;
       // ... (auto-id logic unchanged)
-      if (!existingTask && (!finalTitle || finalTitle.trim() === '')) {
+      if (!existingRoute && (!finalTitle || finalTitle.trim() === '')) {
         // ... (rest of logic same)
         try {
           const nextId = await getNextRouteId();
@@ -511,9 +511,9 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             const now = new Date();
             const datePath = format(now, 'yyyy/MM/dd');
 
-            const routeId = (finalTitle && finalTitle !== 'New Delivery Task')
+            const routeId = (finalTitle && finalTitle !== 'New Delivery Route')
               ? finalTitle.replace(/[^a-zA-Z0-9.-]/g, '_')
-              : existingTask?.id || 'Unassigned_Route';
+              : existingRoute?.id || 'Unassigned_Route';
 
             const sequence = (dIdx + 1).toString().padStart(2, '0');
 
@@ -548,26 +548,26 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       }));
 
       // Check if due date has effectively changed (by day)
-      // If it hasn't, and we are editing an existing task, preserve the original timestamp to avoid security rule violations
+      // If it hasn't, and we are editing an existing route, preserve the original timestamp to avoid security rule violations
       let finalDueDate = new Date(dueDate);
-      if (existingTask) {
-        const originalDateStr = format(existingTask.dueDate, 'yyyy-MM-dd');
+      if (existingRoute) {
+        const originalDateStr = format(existingRoute.dueDate, 'yyyy-MM-dd');
         if (originalDateStr === dueDate) {
-          finalDueDate = existingTask.dueDate;
+          finalDueDate = existingRoute.dueDate;
         }
       }
 
-      const taskData = {
+      const routeData = {
         title: finalTitle,
         description,
         assignedTo,
         dueDate: finalDueDate,
         status,
         destinations: finalDestinations,
-        ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
+        ...(existingRoute && { id: existingRoute.id, createdAt: existingRoute.createdAt })
       };
 
-      await onSave(taskData as any);
+      await onSave(routeData as any);
       onClose();
     } catch (error) {
       console.error("Failed to save task with photos", error);
@@ -582,15 +582,15 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     e.preventDefault();
     e.stopPropagation();
 
-    if (existingTask && onDelete) {
+    if (existingRoute && onDelete) {
       // onDelete in App.tsx already calls showConfirm, so we can just call it directly.
       // Wait, onDelete in App.tsx calls showConfirm.
       // If I call onDelete(id), it will trigger the confirmation modal from App.tsx.
       // So I don't need to wrap it in another confirm here IF onDelete handles it.
       // Let's check App.tsx again.
-      // App.tsx: handleDeleteTask calls showConfirm.
+      // App.tsx: handleDeleteRoute calls showConfirm.
       // So here I should just call onDelete.
-      onDelete(existingTask.id);
+      onDelete(existingRoute.id);
     }
   };
 
@@ -604,19 +604,19 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   // Permissions Logic
   const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
   const isViewer = currentUser.role === Role.VIEWER;
-  const isAssignee = existingTask?.assignedTo === currentUser.id;
-  const isNewTask = !existingTask;
+  const isAssignee = existingRoute?.assignedTo === currentUser.id;
+  const isNewRoute = !existingRoute;
 
   // Allow editing if:
   // 1. User is Manager
-  // 2. It is a new task (and user is not Viewer)
+  // 2. It is a new route (and user is not Viewer)
   // 3. User is the Assignee (and user is not Viewer)
-  const canEditDetails = !isViewer && (isManager || isNewTask || isAssignee);
+  const canEditDetails = !isViewer && (isManager || isNewRoute || isAssignee);
 
   // Manager can always edit status.
   // Assigned Employee can toggle checkboxes which edits status indirectly.
-  // Creator of new task can set initial status.
-  const canEditStatus = !isViewer && (isManager || isAssignee || isNewTask);
+  // Creator of new route can set initial status.
+  const canEditStatus = !isViewer && (isManager || isAssignee || isNewRoute);
 
   const canSave = canEditDetails;
   const readOnlyMode = !canSave;
@@ -682,8 +682,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            {existingTask ? t('tasks.editTask') : t('tasks.createNew')}
-            {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> {t('tasks.readOnly')}</span>}
+            {existingRoute ? t('routes.editRoute') : t('routes.createNew')}
+            {readOnlyMode && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full flex items-center gap-1"><Lock size={10} /> {t('routes.readOnly')}</span>}
           </h2>
           <button type="button" onClick={handleSafeClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
             <X size={24} />
@@ -693,17 +693,17 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
           {/* Title Input - Read Only (Auto-Generated) */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">{t('tasks.title')}</label>
+            <label className="block text-sm font-medium text-gray-700">{t('routes.title')}</label>
             <div className="relative">
               <input
                 type="text"
-                value={existingTask ? title : ''}
+                value={existingRoute ? title : ''}
                 readOnly
                 disabled
-                placeholder={existingTask ? '' : '(Auto-generated upon save)'}
+                placeholder={existingRoute ? '' : '(Auto-generated upon save)'}
                 className="w-full px-4 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed outline-none"
               />
-              {!existingTask && (
+              {!existingRoute && (
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                   <span className="text-xs text-indigo-500 font-medium italic">Auto-ID</span>
                 </div>
@@ -717,7 +717,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           {/* Description with AI */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <label className="block text-sm font-medium text-gray-700">{t('tasks.description')}</label>
+              <label className="block text-sm font-medium text-gray-700">{t('routes.description')}</label>
             </div>
             <textarea
               value={description}
@@ -726,7 +726,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               rows={3}
               className={`w-full px-4 py-2 rounded-lg border border-gray-200 outline-none transition-all resize-none ${canEditDetails ? 'focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
                 }`}
-              placeholder={t('tasks.descriptionPlaceholder')}
+              placeholder={t('routes.descriptionPlaceholder')}
             />
           </div>
 
@@ -734,7 +734,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           <div className="space-y-3 bg-gray-50 p-3 md:p-4 rounded-xl border border-gray-100">
             <div className="flex items-center justify-between">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <Route size={14} className="text-indigo-500" /> {t('tasks.deliveryRoute')}
+                <RouteIcon size={14} className="text-indigo-500" /> {t('routes.deliveryRoute')}
               </label>
               <div className="flex items-center gap-2">
                 {/* View Map Button - Only correct logic for visibility */}
@@ -756,10 +756,10 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                     className="text-xs flex items-center gap-1 text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded transition-colors"
                     title="Optimize route based on location"
                   >
-                    <Route size={12} /> Optimize
+                    <RouteIcon size={12} /> Optimize
                   </button>
                 )}
-                <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} {t('tasks.done')}</span>
+                <span className="text-xs text-gray-500">{destinations.filter(d => d.isCompleted).length}/{destinations.length} {t('routes.done')}</span>
               </div>
             </div>
 
@@ -771,7 +771,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   onChange={(e) => setSelectedCustomerToAdd(e.target.value)}
                   className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white min-w-0"
                 >
-                  <option value="">{t('tasks.selectCustomer')}</option>
+                  <option value="">{t('routes.selectCustomer')}</option>
                   {customers.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -791,7 +791,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             {/* Destinations List */}
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {destinations.length === 0 && (
-                <div className="text-xs text-center text-gray-400 py-2 italic">{t('tasks.noCustomers')}</div>
+                <div className="text-xs text-center text-gray-400 py-2 italic">{t('routes.noCustomers')}</div>
               )}
               {destinations.map((dest, index) => {
                 const customer = getCustomerInfo(dest.customerId);
@@ -1002,19 +1002,19 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
               ))}
             </div>
             <p className="text-[10px] text-gray-400 italic">
-              {t('tasks.statusNote')}
+              {t('routes.statusNote')}
             </p>
           </div>
 
           {/* Footer Actions */}
           <div className="pt-4 flex gap-3 shrink-0 pb-safe">
             {/* Fix: Added delete button if task exists and onDelete provided */}
-            {canSave && existingTask && onDelete && (
+            {canSave && existingRoute && onDelete && (
               <button
                 type="button"
                 onClick={handleDeleteClick}
                 className="px-3 py-2 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors flex items-center justify-center"
-                title="Delete Task"
+                title={t('common.delete')}
               >
                 <Trash2 size={18} />
               </button>
@@ -1038,10 +1038,10 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 {isUploading ? (
                   <>
                     <Loader2 size={18} className="animate-spin" />
-                    <span>{existingTask ? t('common.saving', 'Updating...') : t('common.creating', 'Creating...')}</span>
+                    <span>{existingRoute ? t('common.saving', 'Updating...') : t('common.creating', 'Creating...')}</span>
                   </>
                 ) : (
-                  existingTask ? t('tasks.update') : t('tasks.create')
+                  existingRoute ? t('routes.update') : t('routes.create')
                 )}
               </button>
             )}
@@ -1069,4 +1069,4 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   );
 };
 
-export default TaskModal;
+export default RouteModal;

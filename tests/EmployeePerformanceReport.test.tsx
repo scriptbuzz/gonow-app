@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import EmployeePerformanceReport from '../components/reports/EmployeePerformanceReport';
-import { Todo, User, Role } from '../types';
+import { Route, User, Role } from '../types';
 
 // Mock Recharts
 global.ResizeObserver = class ResizeObserver {
@@ -22,13 +22,13 @@ const mockUsers: User[] = [
     { id: 'u2', name: 'User 2', email: 'u2@test.com', role: Role.EMPLOYEE },
 ];
 
-const mockTodos: Todo[] = [
+const mockRoutes: Route[] = [
     {
         id: 't1',
         title: 'Task 1',
         dueDate: new Date().toISOString(),
         status: 'COMPLETED',
-        assigneeId: 'u1',
+        assignedTo: 'u1',
         description: '',
         destinations: [],
         category: 'cat1'
@@ -38,7 +38,7 @@ const mockTodos: Todo[] = [
         title: 'Task 2',
         dueDate: new Date().toISOString(),
         status: 'PENDING',
-        assigneeId: 'u1',
+        assignedTo: 'u1',
         description: '',
         destinations: [],
         category: 'cat1'
@@ -50,7 +50,7 @@ describe('EmployeePerformanceReport', () => {
         render(
             <EmployeePerformanceReport
                 users={mockUsers}
-                todos={mockTodos}
+                routes={mockRoutes}
                 startDate={new Date(new Date().setDate(new Date().getDate() - 1))}
                 endDate={new Date(new Date().setDate(new Date().getDate() + 1))}
             />

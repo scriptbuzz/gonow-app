@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { isAfter, format } from 'date-fns';
-import { Todo, Customer } from '../../types';
+import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
     customers: Customer[];
-    todos: Todo[];
+    routes: Route[];
     startDate?: Date;
     endDate?: Date;
 };
 
-const CustomerHistoryReport: React.FC<Props> = ({ customers, todos }) => {
+const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
     const { t } = useTranslation();
     const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -19,9 +19,9 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, todos }) => {
     const customerHistory = useMemo(() => {
         const history = new Map<string, Date>();
 
-        todos.forEach(todo => {
-            if (!todo.destinations) return;
-            todo.destinations.forEach(dest => {
+        routes.forEach(route => {
+            if (!route.destinations) return;
+            route.destinations.forEach(dest => {
                 if (dest.isCompleted && dest.completedAt) {
                     // Ensure we have a Date object
                     const completedDate = dest.completedAt instanceof Date ? dest.completedAt : (dest.completedAt as any).toDate ? (dest.completedAt as any).toDate() : new Date(dest.completedAt);
@@ -38,7 +38,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, todos }) => {
             ...cat,
             lastVisit: history.get(cat.id) || null
         }));
-    }, [customers, todos]);
+    }, [customers, routes]);
 
     const processedHistory = useMemo((): Record<string, (Customer & { lastVisit: Date | null })[]> => {
         let data = [...customerHistory];

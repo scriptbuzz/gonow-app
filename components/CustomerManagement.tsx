@@ -11,7 +11,7 @@ interface CustomerManagementProps {
   onAdd: (customer: Omit<Customer, 'id'>) => void;
   onUpdate: (customer: Customer) => void;
   onDelete: (id: string) => void;
-  onCreateTask: (customerIds: string[]) => void;
+  onCreateRoute: (customerIds: string[]) => void;
 }
 
 const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
@@ -43,7 +43,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   onAdd,
   onUpdate,
   onDelete,
-  onCreateTask
+  onCreateRoute
 }) => {
   const { t, i18n } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -131,8 +131,8 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
     setSelectedCustomers(newSelection);
   };
 
-  const handleCreateTaskFromSelection = () => {
-    onCreateTask(Array.from(selectedCustomers));
+  const handleCreateRouteFromSelection = () => {
+    onCreateRoute(Array.from(selectedCustomers));
     setSelectedCustomers(new Set());
   };
 
@@ -290,11 +290,11 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
             {selectedCustomers.size} {t('customerManagement.selected')}
           </div>
           <button
-            onClick={handleCreateTaskFromSelection}
+            onClick={handleCreateRouteFromSelection}
             className="bg-indigo-600 text-white px-4 py-2 rounded-full font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-lg shadow-indigo-200"
           >
             <Plus size={18} />
-            {t('customerManagement.createTask')}
+            {t('customerManagement.createRoute')}
           </button>
         </div>
       )}

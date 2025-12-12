@@ -55,7 +55,7 @@ service cloud.firestore {
     }
 
     // 3. Todos (Tasks)
-    match /todos/{todoId} {
+    match /routes/{routeId} {
       allow read: if isAuthenticated() && isApproved();
       
       // Create: Managers or Self-Assign

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import TaskModal from '../components/TaskModal';
+import RouteModal from '../components/RouteModal';
 import { Role, Status } from '../types';
 
 // Mock Firebase
@@ -18,8 +18,8 @@ vi.mock('firebase/storage', () => ({
     getDownloadURL: vi.fn()
 }));
 
-// Mock TaskService (used for delivery config)
-vi.mock('../services/TaskService', () => ({
+// Mock RouteService (used for delivery config)
+vi.mock('../services/RouteService', () => ({
     getDeliveryConfig: vi.fn().mockResolvedValue({
         warehouseLocation: { coordinates: { lat: 1, lng: 1 } }
     })
@@ -31,14 +31,14 @@ vi.mock('react-i18next', () => ({
         t: (str: string) => {
             // Simple translation map for critical keys, or return key
             const map: Record<string, string> = {
-                'tasks.createNew': 'Create New Delivery Task',
-                'tasks.title': 'Delivery Task Title',
+                'tasks.createNew': 'Create New Delivery Route',
+                'tasks.title': 'Delivery Route Title',
                 'tasks.titlePlaceholder': 'e.g., Morning Delivery Run',
                 'tasks.description': 'Description',
                 'tasks.descriptionPlaceholder': 'General instructions for the delivery run...',
                 'tasks.assignee': 'Delivery Manager',
                 'tasks.save': 'Save',
-                'tasks.create': 'Create Delivery Task',
+                'tasks.create': 'Create Delivery Route',
                 'common.cancel': 'Cancel'
             };
             return map[str] || str;
@@ -55,15 +55,15 @@ const mockUser = {
 
 const mockUsers = [mockUser];
 
-const mockCategory = {
-    id: 'cat1',
+const mockCustomer = {
+    id: 'cust1',
     name: 'Test Customer',
     color: 'red'
 };
 
-const mockCategories = [mockCategory];
+const mockCustomers = [mockCustomer];
 
-describe('TaskModal', () => {
+describe('RouteModal', () => {
     const onSaveMock = vi.fn();
     const onCloseMock = vi.fn();
     const onConfirmMock = vi.fn();
@@ -72,33 +72,33 @@ describe('TaskModal', () => {
         vi.clearAllMocks();
     });
 
-    it('renders create new task form correctly', () => {
+    it('renders create new route form correctly', () => {
         render(
-            <TaskModal
+            <RouteModal
                 isOpen={true}
                 onClose={onCloseMock}
                 onSave={onSaveMock}
                 onConfirm={onConfirmMock}
                 users={mockUsers}
-                categories={mockCategories}
+                customers={mockCustomers}
                 currentUser={mockUser}
             />
         );
 
-        expect(screen.getByText('Create New Delivery Task')).toBeInTheDocument();
-        expect(screen.getByText('Delivery Task Title')).toBeInTheDocument();
+        expect(screen.getByText('Create New Delivery Route')).toBeInTheDocument();
+        expect(screen.getByText('Delivery Route Title')).toBeInTheDocument();
         expect(screen.getByText('Delivery Manager')).toBeInTheDocument();
     });
 
     it('validates and submits form data', async () => {
         render(
-            <TaskModal
+            <RouteModal
                 isOpen={true}
                 onClose={onCloseMock}
                 onSave={onSaveMock}
                 onConfirm={onConfirmMock}
                 users={mockUsers}
-                categories={mockCategories}
+                customers={mockCustomers}
                 currentUser={mockUser}
             />
         );
@@ -112,7 +112,7 @@ describe('TaskModal', () => {
         fireEvent.change(descInput, { target: { value: 'Deliver safely' } });
 
         // Click Create
-        const createButton = screen.getByText('Create Delivery Task');
+        const createButton = screen.getByText('Create Delivery Route');
         fireEvent.click(createButton);
 
         await waitFor(() => {
@@ -120,23 +120,23 @@ describe('TaskModal', () => {
                 title: '', // Title is empty as it is auto-generated
                 description: 'Deliver safely',
                 status: Status.PENDING,
-                assigneeId: mockUser.id // Defaults to current user
+                assignedTo: mockUser.id // Defaults to current user
             }));
         });
     });
 
     it('does not render when isOpen is false', () => {
         render(
-            <TaskModal
+            <RouteModal
                 isOpen={false}
                 onClose={onCloseMock}
                 onSave={onSaveMock}
                 onConfirm={onConfirmMock}
                 users={mockUsers}
-                categories={mockCategories}
+                customers={mockCustomers}
                 currentUser={mockUser}
             />
         );
-        expect(screen.queryByText('Create New Delivery Task')).not.toBeInTheDocument();
+        expect(screen.queryByText('Create New Delivery Route')).not.toBeInTheDocument();
     });
 });

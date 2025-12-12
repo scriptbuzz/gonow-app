@@ -29,6 +29,16 @@
     - **Reports**: All reports now reflect "Customer" terminology (e.g., "Customer Delivery Volume").
     - **Seeding**: Updated database seeding scripts to populate the `customers` collection.
 
+## Recent Updates (Dec 12, 2025 - Part 3)
+- **Refactoring "Tasks" to "Routes"**:
+    - **Codebase Update**: Comprehensive refactoring of terminology across the entire application. "Tasks" are now officially "Routes" to better align with the delivery workflow.
+    - **Data Structure**: Updated Firestore collection from `todos` to `routes`.
+    - **Type Definitions**: Renamed `Todo` to `Route` and updated all related interfaces.
+    - **Component Updates**: Renamed `TaskModal` to `RouteModal`. Refactored `Reporting` and `CalendarView` to use Route terminology.
+    - **Storage**: Updated storage rules to use `route_photos` (renamed from `task_photos`) to match the new schema.
+    - **Localization**: Updated English and Arabic translations to use "Route" specific terminology (e.g., "مسار" instead of "مهمة").
+    - **Tests**: Updated all unit and E2E tests to reflect the new component names and data structures.
+
 ## Recent Updates (Dec 12, 2025 - Part 2)
 - **Permissions & Security**:
     - **Fix**: Resolved "Permission Denied" error for Employees when saving tasks. Logic now strictly preserves the original timestamp of the `dueDate` if the date hasn't changed, ensuring compliant security rule validation.

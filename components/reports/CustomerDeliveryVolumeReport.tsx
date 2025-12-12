@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Customer, Todo } from '../../types';
+import { Customer, Route } from '../../types';
 import { ArrowUpDown, ArrowUp, ArrowDown, Package } from 'lucide-react';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 
 interface CustomerDeliveryVolumeReportProps {
     customers: Customer[];
-    todos: Todo[];
+    routes: Route[];
     startDate: Date;
     endDate: Date;
 }
@@ -16,7 +16,7 @@ type SortDirection = 'asc' | 'desc';
 
 const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> = ({
     customers,
-    todos,
+    routes,
     startDate,
     endDate,
 }) => {
@@ -33,8 +33,8 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
             stats[cat.id] = 0;
         });
 
-        todos.forEach(todo => {
-            todo.destinations.forEach(dest => {
+        routes.forEach(route => {
+            route.destinations.forEach(dest => {
                 // Check if completed and within range
                 if (dest.isCompleted && dest.completedAt) {
                     const completedDate = new Date(dest.completedAt);
@@ -63,7 +63,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
         // Let's include 0s but maybe sort them to bottom by default.
         // Actually, purely active list is usually more useful for "Volume" reports.
         // But filters typically expect to see everyone. Let's keep all but sort by count desc.
-    }, [customers, todos, startDate, endDate, t]);
+    }, [customers, routes, startDate, endDate, t]);
 
     const sortedStats = useMemo(() => {
         return [...customerStats].sort((a, b) => {

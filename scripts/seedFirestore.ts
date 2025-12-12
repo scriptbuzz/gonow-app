@@ -298,7 +298,7 @@ async function seedFirestore() {
     console.log('🧹  Clearing existing data...');
     console.log('---------------------------------------------');
 
-    const collectionsToClear = ['users', 'customers', 'categories', 'todos', 'app_issues'];
+    const collectionsToClear = ['users', 'customers', 'categories', 'routes', 'app_issues'];
 
     for (const collectionName of collectionsToClear) {
         const snapshot = await db.collection(collectionName).get();
@@ -412,10 +412,10 @@ async function seedFirestore() {
     console.log('   ✨ Delivery Configuration seeded.\n');
 
     // 3. SEED TASKS (TODOS) -- REVISED FOR VARIETY
-    console.log('📋  Seeding Tasks (Routes) with Gaps...');
+    console.log('📋  Seeding Routes with Gaps...');
     console.log('---------------------------------------------');
 
-    const taskBatch = db.batch();
+    const routeBatch = db.batch();
     const startDate = new Date();
     startDate.setHours(0, 0, 0, 0);
 
@@ -531,10 +531,10 @@ async function seedFirestore() {
                 }
             }
 
-            const taskId = `task-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
-            const taskRef = db.collection('todos').doc(taskId);
+            const taskId = `route-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
+            const taskRef = db.collection('routes').doc(taskId);
 
-            taskBatch.set(taskRef, {
+            routeBatch.set(taskRef, {
                 id: taskId,
                 title: `Route #${routeId} | ${dateStr} | ${selectedCustomers.length} Stops | ${formattedName}`,
                 description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
@@ -549,8 +549,8 @@ async function seedFirestore() {
         }
     }
 
-    await taskBatch.commit();
-    console.log(`   ✨ Seeded ${taskCount} tasks for ${EMPLOYEES.length} employees.`);
+    await routeBatch.commit();
+    console.log(`   ✨ Seeded ${taskCount} routes for ${EMPLOYEES.length} employees.`);
     console.log(`   ✨ Today's Route Count: ${todayFinalCount} (Last ID: ${todayDateStrForCounter}.${todayFinalCount})`);
 
     // Update the Atomic Counter to match TODAY's last count

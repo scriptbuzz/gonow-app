@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import CustomerDeliveryVolumeReport from '../components/reports/CustomerDeliveryVolumeReport';
-import { TaskCategory, Todo } from '../types';
+import { Customer, Route } from '../types';
 
 // Mock Translation
 vi.mock('react-i18next', () => ({
@@ -24,13 +24,13 @@ vi.mock('react-i18next', () => ({
 }));
 
 // Mock Data
-const mockCategories: TaskCategory[] = [
+const mockCustomers: Customer[] = [
     { id: 'c1', name: 'Customer A', address: 'Addr 1', color: 'red', city: 'City A', region: 'Region 1' },
     { id: 'c2', name: 'Customer B', address: 'Addr 2', color: 'blue', city: 'City B', region: 'Region 1' },
     { id: 'c3', name: 'Customer C', address: 'Addr 3', color: 'green', city: 'City A', region: 'Region 2' },
 ];
 
-const mockTodos: Todo[] = [
+const mockRoutes: Route[] = [
     {
         id: 't1',
         title: 'Task 1',
@@ -107,8 +107,8 @@ describe('CustomerDeliveryVolumeReport', () => {
     it('calculates statistics correctly within date range', () => {
         render(
             <CustomerDeliveryVolumeReport
-                categories={mockCategories}
-                todos={mockTodos}
+                customers={mockCustomers}
+                routes={mockRoutes}
                 startDate={startDate}
                 endDate={endDate}
             />
@@ -148,11 +148,11 @@ describe('CustomerDeliveryVolumeReport', () => {
     });
 
     it('displays 0s for all customers when no deliveries match', () => {
-        const emptyTodos: Todo[] = [];
+        const emptyRoutes: Route[] = [];
         render(
             <CustomerDeliveryVolumeReport
-                categories={mockCategories}
-                todos={emptyTodos}
+                customers={mockCustomers}
+                routes={emptyRoutes}
                 startDate={startDate}
                 endDate={endDate}
             />

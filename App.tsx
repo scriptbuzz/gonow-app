@@ -20,10 +20,10 @@ import {
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
-import { User, Role, Todo, Status, ViewMode, Customer, DeliveryDestination } from './types';
+import { User, Role, Route, Status, ViewMode, Customer, DeliveryDestination } from './types';
 import { ModalVariant } from './components/ConfirmationModal';
 const CalendarView = React.lazy(() => import('./components/CalendarView'));
-const TaskModal = React.lazy(() => import('./components/TaskModal'));
+const RouteModal = React.lazy(() => import('./components/RouteModal'));
 const UserManagement = React.lazy(() => import('./components/UserManagement'));
 const CustomerManagement = React.lazy(() => import('./components/CustomerManagement'));
 const UserModal = React.lazy(() => import('./components/UserModal'));
@@ -42,7 +42,7 @@ import LanguageSwitcher from './components/LanguageSwitcher';
 const HelpModal = React.lazy(() => import('./components/HelpModal'));
 import { useTranslation } from 'react-i18next';
 import { version } from './package.json';
-import { getNextRouteId } from './services/TaskService';
+import { getNextRouteId } from './services/RouteService';
 import LoadingScreen from './components/LoadingScreen';
 
 
@@ -62,7 +62,7 @@ const App = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const { currentUser: firebaseUser, loading } = useAuth();
 
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [routes, setRoutes] = useState<Route[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
 
   // Navigation state
@@ -76,8 +76,8 @@ const App = () => {
   const [filterStartDate, setFilterStartDate] = useState<Date | null>(null);
   const [filterEndDate, setFilterEndDate] = useState<Date | null>(null);
 
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
+  const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
+  const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
   const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
   const [initialDestinations, setInitialDestinations] = useState<DeliveryDestination[]>([]);
 
@@ -159,14 +159,14 @@ const App = () => {
     return () => unsubscribe();
   }, [firebaseUser]);
 
-  // Subscribe to todos
+  // Subscribe to routes
   useEffect(() => {
     if (!firebaseUser) return;
-    const unsubscribe = onSnapshot(collection(db, 'todos'), (snapshot) => {
-      const fetchedTodos: Todo[] = [];
+    const unsubscribe = onSnapshot(collection(db, 'routes'), (snapshot) => {
+      const fetchedRoutes: Route[] = [];
       snapshot.forEach((doc) => {
         const data = doc.data();
-        fetchedTodos.push({
+        fetchedRoutes.push({
           ...data,
           dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
           createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
@@ -174,9 +174,9 @@ const App = () => {
             ...d,
             completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
           })) || []
-        } as Todo);
+        } as Route);
       });
-      setTodos(fetchedTodos);
+      setRoutes(fetchedRoutes);
     });
     return () => unsubscribe();
   }, [firebaseUser]);
@@ -236,7 +236,8 @@ const App = () => {
   // ... (handleSaveTask, handleDeleteTask, handleTaskClick)
 
   // Pre-fill task modal from selected customers
-  const handleCreateTaskFromCustomers = (customerIds: string[]) => {
+  // Pre-fill route modal from selected customers
+  const handleCreateRouteFromCustomers = (customerIds: string[]) => {
     // Logic to open modal with selected customers
     // We can pass this as initial destinations
     const initialDests: DeliveryDestination[] = customerIds.map(id => ({
@@ -247,23 +248,23 @@ const App = () => {
 
     setInitialDestinations(initialDests);
     setInitialAssigneeId(undefined); // Or current user?
-    setSelectedTask(null);
-    setIsTaskModalOpen(true);
+    setSelectedRoute(null);
+    setIsRouteModalOpen(true);
   };
 
-  const handleCreateTaskClick = (assigneeId?: string) => {
+  const handleCreateRouteClick = (assigneeId?: string) => {
     setInitialDestinations([]);
     setInitialAssigneeId(assigneeId);
-    setSelectedTask(null);
-    setIsTaskModalOpen(true);
+    setSelectedRoute(null);
+    setIsRouteModalOpen(true);
   };
 
-  // Filter todos based on user role, status and optional date range
-  const visibleTodos = useMemo(() => {
+  // Filter routes based on user role, status and optional date range
+  const visibleRoutes = useMemo(() => {
     if (!currentUser) return [];
 
     // Start from role-based visibility
-    let list = todos;
+    let list = routes;
     if (currentUser.role === Role.EMPLOYEE) {
       list = list.filter(t => t.assignedTo === currentUser.id);
     }
@@ -284,7 +285,7 @@ const App = () => {
     }
 
     return list;
-  }, [todos, currentUser, statusFilter, filterStartDate, filterEndDate]);
+  }, [routes, currentUser, statusFilter, filterStartDate, filterEndDate]);
 
   // --- Authentication ---
   const handleLogin = (user: User) => {
@@ -321,34 +322,34 @@ const App = () => {
     else setCurrentDate(addDays(currentDate, 1));
   };
 
-  // --- Task CRUD ---
-  const handleSaveTask = async (taskData: Omit<Todo, 'id' | 'createdAt'> | Todo) => {
+  // --- Route CRUD ---
+  const handleSaveRoute = async (routeData: Omit<Route, 'id' | 'createdAt'> | Route) => {
     try {
       // Sanitize destinations to remove undefined values
-      const sanitizedDestinations = taskData.destinations.map(d => ({
+      const sanitizedDestinations = routeData.destinations.map(d => ({
         ...d,
         comments: d.comments || null,
         completedAt: d.completedAt || null
       }));
 
       // Auto-generate title if empty
-      let finalTitle = taskData.title;
+      let finalTitle = routeData.title;
       if (!finalTitle || finalTitle.trim() === '') {
         // Use Atomic Counter for Route ID
         try {
-          // Only generate ID for new tasks or if explicitly empty on edit (rare)
-          // Ideally we only want to burn an ID for NEW tasks.
-          // But here we are in handleSaveTask.
-          // If it's an existing task and title is cleared, do we generate a NEW ID?
-          // Probably better to only do this for NEW tasks to avoid re-numbering old routes accidentally.
+          // Only generate ID for new routes or if explicitly empty on edit (rare)
+          // Ideally we only want to burn an ID for NEW routes.
+          // But here we are in handleSaveRoute.
+          // If it's an existing route and title is cleared, do we generate a NEW ID?
+          // Probably better to only do this for NEW routes to avoid re-numbering old routes accidentally.
           // But the user logic is "autogenerate content".
 
-          if (!('id' in taskData)) {
-            // It is a new task
+          if (!('id' in routeData)) {
+            // It is a new route
             const routeId = await getNextRouteId();
             const stopCount = sanitizedDestinations.length;
 
-            const assigneeUser = users.find(u => u.id === taskData.assignedTo);
+            const assigneeUser = users.find(u => u.id === routeData.assignedTo);
             let assigneeName = 'Unassigned';
             if (assigneeUser && assigneeUser.name) {
               const parts = assigneeUser.name.trim().split(/\s+/);
@@ -362,14 +363,14 @@ const App = () => {
             const dateStr = format(new Date(), 'MMM.dd.yy');
             finalTitle = `Route #${routeId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
           } else {
-            // Existing task with empty title - fallback to date fallback or keep old behavior?
+            // Existing route with empty title - fallback to date fallback or keep old behavior?
             // Let's stick to the requested format but maybe we shouldn't burn a new ID?
             // If we are editing, we probably shouldn't change the Route ID if it was already set.
             // But if it was empty, we need something.
             // Let's assume for editing we use a timestamp fallback to avoid burning transaction IDs,
-            // OR we just assume this flows mostly for new tasks.
+            // OR we just assume this flows mostly for new routes.
             // Let's use the date fallback for EDITS to be safe, or fetch the next ID if they really want it.
-            // User Query: "autogen IDs... for the next delivery task". Implies creation.
+            // User Query: "autogen IDs... for the next delivery route". Implies creation.
 
             // For safety: If editing and empty, use Date fallback.
             const dateToUse = new Date();
@@ -379,7 +380,7 @@ const App = () => {
               const customerName = firstCustomer ? firstCustomer.name : 'Unknown';
               finalTitle = `Delivery for ${customerName} - ${dateStr}`;
             } else {
-              finalTitle = `Daily delivery manifest for ${dateStr}`;
+              finalTitle = `Daily route manifest for ${dateStr}`;
             }
           }
         } catch (e) {
@@ -390,7 +391,7 @@ const App = () => {
       }
 
       // Auto-generate description if empty
-      let finalDescription = taskData.description;
+      let finalDescription = routeData.description;
       if ((!finalDescription || finalDescription.trim() === '') && sanitizedDestinations.length > 0) {
         const routeList = sanitizedDestinations.map((d, index) => {
           const customer = customers.find(c => c.id === d.customerId);
@@ -400,58 +401,58 @@ const App = () => {
         finalDescription = `Original Route:\n${routeList}`;
       }
 
-      const sanitizedTaskData = {
-        ...taskData,
+      const sanitizedRouteData = {
+        ...routeData,
         title: finalTitle,
         description: finalDescription,
         destinations: sanitizedDestinations
       };
 
-      if ('id' in taskData) {
-        // Update existing task
-        const taskRef = doc(db, 'todos', taskData.id);
-        await setDoc(taskRef, {
-          ...sanitizedTaskData,
-          dueDate: taskData.dueDate, // Firestore handles Date objects
+      if ('id' in routeData) {
+        // Update existing route
+        const routeRef = doc(db, 'routes', routeData.id);
+        await setDoc(routeRef, {
+          ...sanitizedRouteData,
+          dueDate: routeData.dueDate, // Firestore handles Date objects
         }, { merge: true });
       } else {
-        // Create new task with auto-generated ID
-        const newTaskId = doc(collection(db, 'todos')).id;
-        const newTask: Todo = {
-          ...sanitizedTaskData,
-          id: newTaskId,
+        // Create new route with auto-generated ID
+        const newRouteId = doc(collection(db, 'routes')).id;
+        const newRoute: Route = {
+          ...sanitizedRouteData,
+          id: newRouteId,
           createdAt: new Date()
-        } as Todo;
+        } as Route;
 
-        await setDoc(doc(db, 'todos', newTaskId), newTask);
+        await setDoc(doc(db, 'routes', newRouteId), newRoute);
       }
 
-      // Switch to calendar view and set date to task's due date
+      // Switch to calendar view and set date to route's due date
       setCurrentView('CALENDAR');
-      setCurrentDate(taskData.dueDate);
+      setCurrentDate(routeData.dueDate);
       setViewMode(ViewMode.DAY); // Switch to Day view for better visibility
 
-      setSelectedTask(null);
-      setIsTaskModalOpen(false);
-      showAlert('Success', 'Delivery task saved successfully', 'success');
+      setSelectedRoute(null);
+      setIsRouteModalOpen(false);
+      showAlert('Success', 'Delivery route saved successfully', 'success');
     } catch (error) {
-      console.error("Error saving task:", error);
+      console.error("Error saving route:", error);
       showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
 
-  const handleDeleteTask = (taskId: string) => {
+  const handleDeleteRoute = (routeId: string) => {
     showConfirm(
-      'Delete Task',
-      'Are you sure you want to delete this task?',
+      'Delete Route',
+      'Are you sure you want to delete this route?',
       async () => {
         try {
-          await deleteDoc(doc(db, 'todos', taskId));
-          setIsTaskModalOpen(false);
-          setSelectedTask(null);
-          showAlert('Success', 'Task deleted successfully', 'success');
+          await deleteDoc(doc(db, 'routes', routeId));
+          setIsRouteModalOpen(false);
+          setSelectedRoute(null);
+          showAlert('Success', 'Route deleted successfully', 'success');
         } catch (error) {
-          console.error("Error deleting task:", error);
+          console.error("Error deleting route:", error);
           showAlert('Error', getFriendlyErrorMessage(error), 'danger');
         }
       },
@@ -460,9 +461,9 @@ const App = () => {
     );
   };
 
-  const handleTaskClick = (task: Todo) => {
-    setSelectedTask(task);
-    setIsTaskModalOpen(true);
+  const handleRouteClick = (route: Route) => {
+    setSelectedRoute(route);
+    setIsRouteModalOpen(true);
   };
 
 
@@ -778,7 +779,7 @@ const App = () => {
               {/* Mobile New Task Button (Icon Only) */}
               {currentView === 'CALENDAR' && (
                 <button
-                  onClick={() => handleCreateTaskClick()}
+                  onClick={() => handleCreateRouteClick()}
                   className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
                 >
                   <Plus size={20} />
@@ -890,11 +891,11 @@ const App = () => {
 
               {currentView === 'CALENDAR' && (
                 <button
-                  onClick={() => handleCreateTaskClick()}
+                  onClick={() => handleCreateRouteClick()}
                   className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
                 >
                   <Plus size={18} />
-                  <span>{t('tasks.newTask')}</span>
+                  <span>{t('routes.newRoute')}</span>
                 </button>
               )}
             </div>
@@ -905,24 +906,24 @@ const App = () => {
             {currentView === 'CALENDAR' && (
               <CalendarView
                 currentDate={currentDate}
-                todos={visibleTodos}
+                routes={visibleRoutes}
                 customers={customers}
                 users={users}
                 viewMode={viewMode}
-                onTaskClick={handleTaskClick}
+                onRouteClick={handleRouteClick}
               />
             )}
             {currentView === 'TEAM' && (
               <UserManagement
                 users={users}
                 currentUser={currentUser}
-                todos={visibleTodos}
+                routes={visibleRoutes}
                 customers={customers}
                 onAddUser={handleAddUserClick}
                 onEditUser={handleEditUser}
                 onDeleteUser={handleDeleteUser}
-                onTaskClick={handleTaskClick}
-                onAddTask={handleCreateTaskClick}
+                onRouteClick={handleRouteClick}
+                onAddRoute={handleCreateRouteClick}
               />
             )}
             {currentView === 'CUSTOMERS' && (
@@ -932,13 +933,13 @@ const App = () => {
                 onAdd={handleAddCustomer}
                 onUpdate={handleUpdateCustomer}
                 onDelete={handleDeleteCustomer}
-                onCreateTask={handleCreateTaskFromCustomers}
+                onCreateRoute={handleCreateRouteFromCustomers}
               />
             )}
             {currentView === 'REPORTS' && (
               <Reporting
                 customers={customers}
-                todos={todos}
+                routes={routes}
                 users={users}
               />
             )}
@@ -955,15 +956,15 @@ const App = () => {
         </main>
 
         {/* Modals */}
-        <TaskModal
-          isOpen={isTaskModalOpen}
-          onClose={() => setIsTaskModalOpen(false)}
-          onSave={handleSaveTask}
-          onDelete={handleDeleteTask}
+        <RouteModal
+          isOpen={isRouteModalOpen}
+          onClose={() => setIsRouteModalOpen(false)}
+          onSave={handleSaveRoute}
+          onDelete={handleDeleteRoute}
           users={users}
           customers={customers}
           currentUser={currentUser}
-          existingTask={selectedTask}
+          existingRoute={selectedRoute}
           initialAssigneeId={initialAssigneeId}
           initialDestinations={initialDestinations}
           onConfirm={showConfirm}

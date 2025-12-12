@@ -51,7 +51,7 @@ export interface DeliveryDestination {
   photos?: string[]; // Array of Storage URLs
 }
 
-export interface Todo {
+export interface Route {
   id: string;
   title: string;
   description: string;

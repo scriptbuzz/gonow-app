@@ -1,18 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Todo, User } from '../../types';
+import { Route, User } from '../../types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { User as UserIcon, CheckCircle, Clock, TrendingUp, Filter } from 'lucide-react';
 
 interface EmployeePerformanceReportProps {
-    todos: Todo[];
+    routes: Route[];
     users: User[];
     startDate: Date;
     endDate: Date;
 }
 
 const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
-    todos,
+    routes,
     users,
     startDate,
     endDate,
@@ -21,10 +21,10 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
     const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
 
     const stats = useMemo(() => {
-        // Filter tasks within date range
-        const filteredTodos = todos.filter(todo => {
-            const todoDate = new Date(todo.dueDate);
-            return todoDate >= startDate && todoDate <= endDate;
+        // Filter routes within date range
+        const filteredRoutes = routes.filter(route => {
+            const routeDate = new Date(route.dueDate);
+            return routeDate >= startDate && routeDate <= endDate;
         });
 
         // Initialize stats for all employees
@@ -45,13 +45,13 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
         });
 
         // Aggregate stats
-        filteredTodos.forEach(todo => {
-            if (todo.assignedTo && employeeStats[todo.assignedTo]) {
-                employeeStats[todo.assignedTo].total += 1;
-                if (todo.status === 'COMPLETED') {
-                    employeeStats[todo.assignedTo].completed += 1;
+        filteredRoutes.forEach(route => {
+            if (route.assignedTo && employeeStats[route.assignedTo]) {
+                employeeStats[route.assignedTo].total += 1;
+                if (route.status === 'COMPLETED') {
+                    employeeStats[route.assignedTo].completed += 1;
                 } else {
-                    employeeStats[todo.assignedTo].pending += 1;
+                    employeeStats[route.assignedTo].pending += 1;
                 }
             }
         });
@@ -59,7 +59,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
         // Convert to array and sort by total deliveries descending
         let result = Object.entries(employeeStats)
             .map(([id, stat]) => ({ ...stat, id }))
-            .filter(stat => stat.total > 0) // Only show employees with tasks
+            .filter(stat => stat.total > 0) // Only show employees with routes
             .sort((a, b) => b.total - a.total);
 
         // Filter by selected employee if not 'all'
@@ -68,7 +68,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
         }
 
         return result;
-    }, [todos, users, startDate, endDate, selectedEmployeeId]);
+    }, [routes, users, startDate, endDate, selectedEmployeeId]);
 
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
@@ -256,7 +256,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                             {stats.length === 0 && (
                                 <tr>
                                     <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                                        {t('filters.noTasks')}
+                                        {t('filters.noRoutes')}
                                     </td>
                                 </tr>
                             )}

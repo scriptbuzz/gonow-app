@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert } from 'lucide-react';
-import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/TaskService';
+import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/RouteService';
 import { useTranslation } from 'react-i18next';
 import { db, storage } from '../services/firebase';
 import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
@@ -326,7 +326,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             const startOfMonth = new Date(parseInt(year), parseInt(month) - 1, 1);
             const endOfMonth = new Date(parseInt(year), parseInt(month), 0, 23, 59, 59);
 
-            const tasksRef = collection(db, 'todos');
+            const tasksRef = collection(db, 'routes');
             const q = query(
                 tasksRef,
                 where('dueDate', '>=', Timestamp.fromDate(startOfMonth)),
@@ -369,7 +369,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     }
 
                     if (taskModified) {
-                        batch.update(doc(db, 'todos', docSnap.id), { destinations: destinations });
+                        batch.update(doc(db, 'routes', docSnap.id), { destinations: destinations });
                         tasksUpdated++;
                         hasUpdates = true;
                     }
@@ -755,7 +755,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                         };
 
                                                         await sumFolder(ref(storage, 'proofs'));
-                                                        await sumFolder(ref(storage, 'task_photos'));
+                                                        await sumFolder(ref(storage, 'route_photos'));
 
                                                         const mb = totalBytes / (1024 * 1024);
                                                         let sizeStr = '';

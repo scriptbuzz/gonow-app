@@ -12,7 +12,7 @@ const AppHealth = () => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
     const [stats, setStats] = useState({
         users: 0,
-        tasks: 0,
+        routes: 0,
         customers: 0
     });
     const [loading, setLoading] = useState(true);
@@ -36,13 +36,13 @@ const AppHealth = () => {
         try {
             const [usersSnap, tasksSnap, customersSnap] = await Promise.all([
                 getCountFromServer(collection(db, 'users')),
-                getCountFromServer(collection(db, 'todos')),
+                getCountFromServer(collection(db, 'routes')),
                 getCountFromServer(collection(db, 'customers'))
             ]);
 
             setStats({
                 users: usersSnap.data().count,
-                tasks: tasksSnap.data().count,
+                routes: tasksSnap.data().count,
                 customers: customersSnap.data().count
             });
         } catch (error) {
@@ -108,8 +108,8 @@ const AppHealth = () => {
                                 <span className="text-sm font-bold text-gray-900">{stats.users}</span>
                             </div>
                             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                <span className="text-sm font-medium text-gray-600">{t('appStatus.totalTasks')}</span>
-                                <span className="text-sm font-bold text-gray-900">{stats.tasks}</span>
+                                <span className="text-sm font-medium text-gray-600">{t('appStatus.totalRoutes')}</span>
+                                <span className="text-sm font-bold text-gray-900">{stats.routes}</span>
                             </div>
                             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                 <span className="text-sm font-medium text-gray-600">{t('appStatus.totalCustomers')}</span>

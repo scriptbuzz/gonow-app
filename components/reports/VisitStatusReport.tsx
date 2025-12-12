@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { isBefore, isAfter } from 'date-fns';
-import { Customer, Todo } from '../../types';
+import { Customer, Route } from '../../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
@@ -9,12 +9,12 @@ const COLORS = ['#22c55e', '#ef4444', '#eab308']; // Green, Red, Yellow-500
 
 type Props = {
   customers: Customer[];
-  todos: Todo[];
+  routes: Route[];
   startDate: Date;
   endDate: Date;
 };
 
-const VisitStatusReport: React.FC<Props> = ({ customers, todos, startDate, endDate }) => {
+const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endDate }) => {
   const { t } = useTranslation();
 
   const { visited, notVisited, noAssignments } = useMemo(() => {
@@ -22,15 +22,15 @@ const VisitStatusReport: React.FC<Props> = ({ customers, todos, startDate, endDa
     const map = new Map<string, { assigned: number; completed: number }>();
     customers.forEach(c => map.set(c.id, { assigned: 0, completed: 0 }));
 
-    // filter todos by date range
-    const todosInRange = todos.filter(t => {
-      if (startDate && isBefore(t.dueDate, startDate)) return false;
-      if (endDate && isAfter(t.dueDate, endDate)) return false;
+    // filter routes by date range
+    const routesInRange = routes.filter(r => {
+      if (startDate && isBefore(r.dueDate, startDate)) return false;
+      if (endDate && isAfter(r.dueDate, endDate)) return false;
       return true;
     });
 
-    todosInRange.forEach(t => {
-      (t.destinations || []).forEach(d => {
+    routesInRange.forEach(r => {
+      (r.destinations || []).forEach(d => {
         const entry = map.get(d.customerId);
         if (!entry) return; // unknown customer
         entry.assigned += 1;
@@ -50,7 +50,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, todos, startDate, endDa
     });
 
     return { visited, notVisited, noAssignments };
-  }, [customers, todos, startDate, endDate]);
+  }, [customers, routes, startDate, endDate]);
 
   return (
     <div className="space-y-8">

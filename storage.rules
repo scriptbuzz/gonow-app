@@ -6,8 +6,8 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Task Photos
-    match /task_photos/{taskId}/{destId}/{imageId} {
+    // Route Photos
+    match /route_photos/{routeId}/{destId}/{imageId} {
       allow read: if isAuthenticated();
       // Allow delete if Manager
       allow delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
