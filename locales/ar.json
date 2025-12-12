@@ -53,7 +53,9 @@
         "create": "إنشاء مهمة التوصيل",
         "deleteConfirm": "هل أنت متأكد من حذف مهمة التوصيل هذه؟",
         "removeStopConfirm": "إزالة هذه المحطة من مسار التوصيل؟",
-        "commentPlaceholder": "أضف ملاحظات التوصيل..."
+        "commentPlaceholder": "أضف ملاحظات التوصيل...",
+        "discardPhoto": "تجاهل الصورة",
+        "discardPhotoConfirm": "هل أنت متأكد أنك تريد تجاهل هذه الصورة غير المحفوظة؟"
     },
     "view": {
         "today": "اليوم",

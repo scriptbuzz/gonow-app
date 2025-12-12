@@ -23,9 +23,11 @@ interface TaskModalProps {
   initialAssigneeId?: string | null;
   initialDestinations?: DeliveryDestination[];
   onConfirm: (title: string, message: string, onConfirm: () => void, variant?: ModalVariant, confirmLabel?: string) => void;
+  onAlert: (title: string, message: string, variant?: ModalVariant) => void;
 }
 
 const TAILWIND_COLORS: Record<string, { bg500: string }> = {
+  // ... (unchanged)
   slate: { bg500: 'bg-slate-500' },
   red: { bg500: 'bg-red-500' },
   orange: { bg500: 'bg-orange-500' },
@@ -46,7 +48,8 @@ const TAILWIND_COLORS: Record<string, { bg500: string }> = {
   rose: { bg500: 'bg-rose-500' },
 };
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, customers, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, customers, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
+  // ... (rest of component state)
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -56,7 +59,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
   const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState('');
 
-  // New State for Map Features
+  // ... (rest of state)
   const [originalDestinations, setOriginalDestinations] = useState<DeliveryDestination[]>([]);
   const [showMap, setShowMap] = useState(false);
   const [warehouseLocation, setWarehouseLocation] = useState<{ lat: number, lng: number } | null>(null);
@@ -70,7 +73,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   const [pendingUploads, setPendingUploads] = useState<Record<string, { blob: Blob, previewUrl: string }[]>>({});
   const [isUploading, setIsUploading] = useState(false);
 
-  // Fetch warehouse config on open
+  // ... (useEffect hooks unchanged)
   useEffect(() => {
     if (isOpen) {
       getDeliveryConfig().then(config => {
@@ -87,8 +90,6 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }
   }, [isOpen]);
 
-  // Reset or populate form when modal opens
-  // Reset or populate form when modal opens
   useEffect(() => {
     if (isOpen) {
       if (existingTask) {
@@ -116,7 +117,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }
   }, [isOpen, existingTask, initialAssigneeId, initialDestinations, currentUser.id]);
 
-  // Dirty State Check
+  // ... (hasUnsavedChanges unchanged)
   const hasUnsavedChanges = () => {
     if (!isOpen) return false;
 
@@ -153,7 +154,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     return false;
   };
 
-  // Prevent accidental navigation
+  // ... (useEffect prevent navigation unchanged)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -168,7 +169,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isOpen, title, description, assignedTo, dueDate, status, destinations, pendingUploads]);
 
-  // Safe Close Handler
+  // ... (handleSafeClose unchanged)
   const handleSafeClose = () => {
     if (hasUnsavedChanges()) {
       const msg = t('common.unsavedChanges', 'You have unsaved changes. Are you sure you want to discard them?');
@@ -184,8 +185,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }
   };
 
-
-  // Auto-update status based on destinations completion
+  // ... (status update effect unchanged)
   useEffect(() => {
     if (destinations.length > 0) {
       const allCompleted = destinations.every(d => d.isCompleted);
@@ -238,7 +238,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }));
   };
 
-  // Calculate straight-line distance (Haversine formula)
+  // ... (distance calc functions unchanged)
   const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
     const R = 6371; // Radius of the earth in km
     const dLat = (lat2 - lat1) * (Math.PI / 180);
@@ -259,7 +259,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     return total;
   };
 
-  // 2-Opt Swap Heuristic to untangle routes
+  // ... (2opt unchanged)
   const twoOptOptimize = (route: any[], startLocation: { lat: number, lng: number } | null) => {
     let bestRoute = [...route];
     let improved = true;
@@ -294,6 +294,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     return bestRoute;
   };
 
+  // ... (optimizeRoute unchanged)
   const optimizeRoute = async () => {
     if (destinations.length < 2) return;
 
@@ -396,9 +397,22 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   // Camera Handlers
   const handleCameraOpen = (destId: string) => {
     setActiveDestinationId(destId);
+    if (blockUploads) {
+      onAlert?.('Uploads Disabled', 'Storage Limit Reached. Uploads are currently disabled by Administrator.', 'warning');
+      return;
+    }
+
+    // NEW: Check per-destination limit (Max 3)
+    const dest = destinations.find(d => d.id === destId);
+    const currentCount = (dest?.photos?.length || 0) + (pendingUploads[destId]?.length || 0);
+    if (currentCount >= 3) {
+      onAlert?.('Limit Reached', 'Maximum 3 photos per stop.', 'warning');
+      return;
+    }
     setShowCamera(true);
   };
 
+  // ... (handleCameraCapture unchanged)
   const handleCameraCapture = (blobs: Blob[]) => {
     if (!activeDestinationId) return;
     const newUploads = blobs.map(b => ({
@@ -411,13 +425,22 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     }));
   };
 
+  // ... (handleRemovePendingPhoto unchanged)
   const handleRemovePendingPhoto = (destId: string, index: number) => {
-    setPendingUploads(prev => {
-      const newPhotos = [...(prev[destId] || [])];
-      URL.revokeObjectURL(newPhotos[index].previewUrl);
-      newPhotos.splice(index, 1);
-      return { ...prev, [destId]: newPhotos };
-    });
+    onConfirm(
+      t('tasks.discardPhoto', 'Discard Photo'),
+      t('tasks.discardPhotoConfirm', 'Are you sure you want to discard this unsaved photo?'),
+      () => {
+        setPendingUploads(prev => {
+          const newPhotos = [...(prev[destId] || [])];
+          URL.revokeObjectURL(newPhotos[index].previewUrl);
+          newPhotos.splice(index, 1);
+          return { ...prev, [destId]: newPhotos };
+        });
+      },
+      'warning',
+      t('common.discard', 'Discard')
+    );
   };
 
   const handleRemoveExistingPhoto = (destId: string, photoUrl: string) => {
@@ -429,15 +452,13 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           const fileRef = ref(storage, photoUrl);
           await deleteObject(fileRef);
         } catch (error: any) {
-          // If file doesn't exist, we still want to remove the UI reference
           if (error.code !== 'storage/object-not-found') {
             console.error("Error deleting photo:", error);
-            alert("Failed to delete photo from server. Check console for details.");
+            onAlert?.('Error', "Failed to delete photo from server.", 'danger');
             return;
           }
         }
 
-        // Update UI (and subsequently Firestore on save)
         setDestinations(prev => prev.map(d => {
           if (d.id === destId && d.photos) {
             return { ...d, photos: d.photos.filter(p => p !== photoUrl) };
@@ -456,12 +477,12 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
     try {
       let finalTitle = title;
-
-      // 1. Auto-Generate Title & ID if New Task
+      // ... (auto-id logic unchanged)
       if (!existingTask && (!finalTitle || finalTitle.trim() === '')) {
+        // ... (rest of logic same)
         try {
           const nextId = await getNextRouteId();
-
+          // ... (same as before)
           const stopCount = destinations.length;
           const assigneeUser = users.find(u => u.id === assignedTo);
           let assigneeName = 'Unassigned';
@@ -472,45 +493,34 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             } else {
               assigneeName = assigneeUser.name;
             }
-          } else if (!assignedTo) {
-            // If no assignee yet, check if current user is Employee? App.tsx logic only checks looked up user.
-            // We stick to 'Unassigned' if not found.
           }
-
           const dateStr = format(new Date(), 'MMM.dd.yy');
           finalTitle = `Route #${nextId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
         } catch (err) {
           console.error("Auto-ID failed", err);
-          // Fallback will be handled by routeId logic below or App.tsx
         }
       }
 
-      // Upload Pending Photos
-      // We iterate current destinations to preserve order/updates
+      // ... (rest of logic)
       const finalDestinations = await Promise.all(destinations.map(async (d, dIdx) => {
         const pending = pendingUploads[d.id] || [];
 
         let newPhotoUrls: string[] = [];
         if (pending.length > 0) {
           const uploadPromises = pending.map(async (p) => {
-            // --- PROPOSAL 1: Operational Structure ---
-            // Path: /proofs/{Year}/{Month}/{Day}/{RouteID}/{Filename}
-            // Filename: {Sequence}-{CustomerName}_{Timestamp}.jpg
-
             const now = new Date();
             const datePath = format(now, 'yyyy/MM/dd');
 
-            // Route ID (Task Title). Use finalTitle if available
             const routeId = (finalTitle && finalTitle !== 'New Delivery Task')
               ? finalTitle.replace(/[^a-zA-Z0-9.-]/g, '_')
               : existingTask?.id || 'Unassigned_Route';
 
-            const sequence = (dIdx + 1).toString().padStart(2, '0'); // "01", "02"
+            const sequence = (dIdx + 1).toString().padStart(2, '0');
 
             const customerName = customers.find(c => c.id === d.customerId)?.name || 'Unknown';
             const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '-');
 
-            const timestamp = format(now, 'HHmm'); // Time only, date is in folder
+            const timestamp = format(now, 'HHmm');
             const randomSuffix = Math.random().toString(36).substr(2, 5);
 
             const fileName = `${sequence}-${safeCustomerName}_${timestamp}_${randomSuffix}.jpg`;
@@ -528,7 +538,6 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           newPhotoUrls = await Promise.all(uploadPromises);
         }
 
-        // Merge with existing
         if (newPhotoUrls.length > 0) {
           return {
             ...d,
@@ -538,11 +547,21 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
         return d;
       }));
 
+      // Check if due date has effectively changed (by day)
+      // If it hasn't, and we are editing an existing task, preserve the original timestamp to avoid security rule violations
+      let finalDueDate = new Date(dueDate);
+      if (existingTask) {
+        const originalDateStr = format(existingTask.dueDate, 'yyyy-MM-dd');
+        if (originalDateStr === dueDate) {
+          finalDueDate = existingTask.dueDate;
+        }
+      }
+
       const taskData = {
         title: finalTitle,
         description,
         assignedTo,
-        dueDate: new Date(dueDate),
+        dueDate: finalDueDate,
         status,
         destinations: finalDestinations,
         ...(existingTask && { id: existingTask.id, createdAt: existingTask.createdAt })
@@ -552,7 +571,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       onClose();
     } catch (error) {
       console.error("Failed to save task with photos", error);
-      alert("Failed to upload photos. Please try again.");
+      onAlert?.('Error', "Failed to upload photos. Please try again.", 'danger');
     } finally {
       setIsUploading(false);
     }
@@ -845,7 +864,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); handleRemoveExistingPhoto(dest.id, photoUrl); }}
-                                  className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                                  className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity"
                                   title="Delete Photo"
                                 >
                                   <Trash2 size={10} />
@@ -861,7 +880,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); handleRemovePendingPhoto(dest.id, pIdx); }}
-                                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white"
+                                className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity mb-4"
                               >
                                 <X size={12} />
                               </button>

@@ -967,6 +967,7 @@ const App = () => {
           initialAssigneeId={initialAssigneeId}
           initialDestinations={initialDestinations}
           onConfirm={showConfirm}
+          onAlert={showAlert}
         />
 
         <UserModal
