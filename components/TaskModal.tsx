@@ -1032,6 +1032,8 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             currentUser={currentUser}
             gpsLocation={
               categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
+                ? categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
+                : undefined
             }
             locationName={categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.name}
             maxPhotos={3 - ((destinations.find(d => d.id === activeDestinationId)?.photos?.length || 0) + (pendingUploads[activeDestinationId]?.length || 0))}

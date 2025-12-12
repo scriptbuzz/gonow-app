@@ -121,12 +121,12 @@ export const watermarkImage = (
         // Prepare text lines - Order: Bottom -> Top
         const lines: string[] = [];
 
-        // 1. GPS Status (Bottom)
-        if (meta.lat && meta.lng) {
-          lines.push(`Loc: ${meta.lat.toFixed(5)}, ${meta.lng.toFixed(5)}`);
-        } else {
-          lines.push('GPS OFF');
-        }
+        // 1. GPS Status (Bottom) - DISABLED as per user request (Step 947)
+        // if (meta.lat && meta.lng) {
+        //   lines.push(`Loc: ${meta.lat.toFixed(5)}, ${meta.lng.toFixed(5)}`);
+        // } else {
+        //   lines.push('GPS OFF');
+        // }
 
         // 2. Location Name (Optional)
         if (meta.locationName) {

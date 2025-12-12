@@ -13,6 +13,14 @@ interface CameraCaptureProps {
     maxPhotos?: number; // Optional limit (default 3)
 }
 
+// Helper to check if zoom is supported
+const supportsHardwareZoom = (stream: MediaStream | null): boolean => {
+    if (!stream) return false;
+    const track = stream.getVideoTracks()[0];
+    const capabilities = track.getCapabilities();
+    return 'zoom' in capabilities;
+};
+
 const CameraCapture: React.FC<CameraCaptureProps> = ({
     isOpen,
     onClose,
@@ -30,8 +38,13 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
     const [hasPermission, setHasPermission] = useState<boolean | null>(null);
     const [torchEnabled, setTorchEnabled] = useState(false);
     const [zoom, setZoom] = useState(1);
-    const [maxZoom, setMaxZoom] = useState(1);
+    const [maxZoom, setMaxZoom] = useState(3); // Default to 3x for software zoom
+    const [isHardwareZoom, setIsHardwareZoom] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    // Zoom Gesture State
+    const [pinchStartDist, setPinchStartDist] = useState<number | null>(null);
+    const [pinchStartZoom, setPinchStartZoom] = useState<number>(1);
 
     // Initialize Camera
     useEffect(() => {
@@ -70,11 +83,16 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
             const capabilities = track.getCapabilities();
 
             if ('zoom' in capabilities) {
-                // @ts-ignore - zoom is not in standard TS lib yet
+                // @ts-ignore
                 const cap = capabilities.zoom as { max: number, min: number };
                 if (cap) {
-                    setMaxZoom(cap.max || 1);
+                    setMaxZoom(cap.max || 3);
+                    setIsHardwareZoom(true);
                 }
+            } else {
+                // Fallback to software zoom limits
+                setMaxZoom(3);
+                setIsHardwareZoom(false);
             }
 
         } catch (err: any) {
@@ -149,18 +167,50 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
         }
     };
 
-    const handleZoomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newZoom = parseFloat(e.target.value);
-        setZoom(newZoom);
+    const applyZoom = (newZoom: number) => {
+        // Clamp
+        const clamped = Math.min(Math.max(newZoom, 1), maxZoom);
+        setZoom(clamped);
 
-        if (stream) {
+        if (stream && isHardwareZoom) {
             const track = stream.getVideoTracks()[0];
             // @ts-ignore
             if (track.applyConstraints) {
                 // @ts-ignore
-                track.applyConstraints({ advanced: [{ zoom: newZoom }] }).catch(err => console.log(err));
+                track.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(err => console.log(err));
             }
         }
+    };
+
+    const handleZoomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = parseFloat(e.target.value);
+        applyZoom(val);
+    };
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        if (e.touches.length === 2) {
+            const dist = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+            );
+            setPinchStartDist(dist);
+            setPinchStartZoom(zoom);
+        }
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (e.touches.length === 2 && pinchStartDist !== null) {
+            const dist = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+            );
+            const scale = dist / pinchStartDist;
+            applyZoom(pinchStartZoom * scale);
+        }
+    };
+
+    const handleTouchEnd = () => {
+        setPinchStartDist(null);
     };
 
     const toggleTorch = () => {
@@ -228,8 +278,14 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                 </div>
             </div>
 
+
             {/* Main Viewfinder */}
-            <div className="flex-1 relative flex items-center justify-center bg-black overflow-hidden">
+            <div
+                className="flex-1 relative flex items-center justify-center bg-black overflow-hidden touch-none"
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+            >
                 {!stream && !error && (
                     <div className="text-white flex flex-col items-center animate-pulse">
                         <Camera size={48} className="mb-2" />
@@ -263,8 +319,8 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         autoPlay
                         playsInline
                         muted
-                        className="absolute inset-0 w-full h-full object-cover"
-                        style={{ transform: 'none' }}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-100"
+                        style={{ transform: !isHardwareZoom ? `scale(${zoom})` : 'none' }}
                     />
                 )}
 
@@ -284,30 +340,12 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
             </div>
 
             {/* Footer Controls */}
-            <div className="h-40 bg-black/80 backdrop-blur-sm flex flex-col justify-end pb-8 px-8 transition-all">
+            <div className="bg-black/80 backdrop-blur-sm flex flex-col justify-end pb-6 pt-4 px-8 transition-all relative">
 
-                {/* User Friendly Prompt / Status */}
-                <div className="absolute top-[-50px] left-0 right-0 flex flex-col items-center gap-2 pointer-events-none">
-                    {/* Badge */}
-                    <span className={`px-4 py-1.5 rounded-full text-sm font-medium backdrop-blur-md border shadow-lg transition-all duration-300
-                        ${capturedImages.length >= maxPhotos
-                            ? 'bg-green-500 text-white border-green-400 scale-110'
-                            : 'bg-black/60 text-white border-white/20'}`}>
-                        {capturedImages.length === 0 && "Ready to Capture"}
-                        {capturedImages.length > 0 && capturedImages.length < maxPhotos && `Captured ${capturedImages.length} of ${maxPhotos}`}
-                        {capturedImages.length >= maxPhotos && "All Photos Captured!"}
-                    </span>
 
-                    {/* Action Hint */}
-                    <span className="text-white/80 text-xs font-medium text-shadow-sm">
-                        {capturedImages.length >= maxPhotos
-                            ? "Tap the Checkmark to save"
-                            : "Tap the white circle below"}
-                    </span>
-                </div>
 
-                {/* Zoom Slider */}
-                {stream && maxZoom > 1 && (
+                {/* Zoom Slider - Always Show */}
+                {stream && (
                     <div className="flex items-center gap-4 mb-4 px-4 text-white">
                         <ZoomOut size={16} />
                         <input
@@ -370,8 +408,21 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         <span className="text-[10px]">Save & Exit</span>
                     </button>
                 </div>
+
+                {/* Status Badge - Moved to Bottom (Below Capture Button) */}
+                <div className="h-8 flex justify-center items-center mt-4">
+                    {capturedImages.length > 0 && (
+                        <span className={`px-4 py-1.5 rounded-full text-sm font-medium backdrop-blur-md border shadow-lg transition-all duration-300
+                            ${capturedImages.length >= maxPhotos
+                                ? 'bg-green-500 text-white border-green-400 scale-110'
+                                : 'bg-white/10 text-white border-white/5'}`}>
+                            {capturedImages.length < maxPhotos && `Captured ${capturedImages.length} of ${maxPhotos}`}
+                            {capturedImages.length >= maxPhotos && "All Photos Captured!"}
+                        </span>
+                    )}
+                </div>
             </div>
-        </div>
+        </div >
     );
 };
 

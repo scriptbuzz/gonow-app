@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 12:30 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 2:48 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -535,6 +535,28 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 94. ✅ Successfully deployed version **0.1.309** to Firebase Hosting.
 95. ✅ **[UX]** **Calendar Improvements**: Updated Calendar Week and Day views to center the current day on screen automatically. Removed task descriptions from calendar cards to reduce clutter and improve readability on smaller screens.
 96. ✅ Successfully deployed version **0.1.310** to Firebase Hosting.
+97. ✅ **[Bug Fix]** **GPS Watermark Logic**: Fixed an issue where the camera watermark would display GPS coordinates even if they were invalid or missing (due to React passing partial objects). Now explicitly checks for valid coordinate existence before passing them to the watermark service, ensuring "GPS OFF" displays correctly when location data is unavailable.
+98. ✅ Successfully deployed version **0.1.311** to Firebase Hosting.
+99. ✅ **[Enhancement]** **Live GPS**: Updated `CameraCapture` to fetch live GPS coordinates from the device instead of relying on the static destination coordinates. This ensures that the watermark accurately reflects the user's actual location (or lack thereof), correctly displaying "GPS OFF" if the device's location services are disabled.
+100. ✅ Successfully deployed version **0.1.312** to Firebase Hosting.
+101. ✅ **[UX]** **GPS Status Indicator**: Added a visual GPS status indicator to the camera overlay. This informs the user whether the GPS is "Acquiring..." or "Locked" (with coordinates visible), ensuring they know the status before taking a photo. This resolves ambiguity about when geolocation data is actually available for the watermark.
+102. ✅ Successfully deployed version **0.1.314** to Firebase Hosting.
+103. ✅ **[Bug Fix]** **GPS Reliability**: Relaxed GPS strictness to prevent timeouts. Increased timeout to 15s (from 5s) and allowed caching of recent positions (up to 10s old) to ensure faster locks. Added detailed error messaging (e.g., "Signal Lost") to the camera UI to help diagnose specific hardware/permission issues.
+104. ✅ Successfully deployed version **0.1.315** to Firebase Hosting.
+105. ✅ **[Revert]** **GPS Feature Removal**: Reverted the live GPS tracking and watermark feature within `CameraCapture` as requested. The application returned to using the original logic of passing location data via props (which may be static or pre-determined), effectively disabling the live device GPS requirement and UI overlay.
+106. ✅ Successfully deployed version **0.1.316** to Firebase Hosting.
+107. ✅ **[Change]** **Watermark Update**: Completely removed GPS coordinates (and the "GPS OFF" fallback) from the photo watermark. Photos now only display the Store/Location Name (if available), User Name, and Timestamp, de-cluttering the proof images.
+108. ✅ Successfully deployed version **0.1.317** to Firebase Hosting.
+109. ✅ **[Enhancement]** **Camera Zoom**: Added Pinch-to-Zoom gesture support to the camera interface. While a zoom slider is already present (conditionally, if hardware supports it), users can now naturally pinch the viewfinder to control the zoom level, providing a better native app experience.
+110. ✅ Successfully deployed version **0.1.320** to Firebase Hosting.
+111. ✅ **[UX]** **Universal Zoom & Layout**: Implemented a software zoom fallback (up to 3x) so that ALL users can now see and use the zoom slider/gestures, even if their device hardware doesn't report native zoom capabilities. Also adjusted the layout of the "Tap circle to capture" text, moving it down into the black footer area for better visibility and cleaner separation from the camera viewfinder.
+112. ✅ Successfully deployed version **0.1.321** to Firebase Hosting.
+113. ✅ **[UX]** **Camera Footer Cleanup**: Removed the "Tap the white circle below" helper text from the camera UI to prevent overlapping with the zoom slider on smaller mobile screens (e.g., Samsung Galaxy A54). Increased the footer height slightly to ensure the "Ready to Capture" status badge has ample breathing room relative to the zoom controls.
+114. ✅ Successfully deployed version **0.1.322** to Firebase Hosting.
+115. ✅ **[UX]** **Minimal Camera Status**: Removed the "Ready to Capture" text from the initial camera state. The status badge now only appears *after* the first photo is taken (showing "Captured 1 of 3", etc.), creating a cleaner, obstruction-free viewfinder for the initial shot.
+116. ✅ Successfully deployed version **0.1.323** to Firebase Hosting.
+117. ✅ **[UX]** **Camera Layout Refinement**: Relocated the "Captured X of Y" status badge to the very bottom of the footer, underneath the capture button. This ensures it creates zero obstruction to the zoom slider or viewfinder, utilizing the previously empty space at the bottom of the screen.
+118. ✅ Successfully deployed version **0.1.324** to Firebase Hosting.
 
 ## Known Issues & TODO
 
