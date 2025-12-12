@@ -48,6 +48,8 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
     const [pinchStartDist, setPinchStartDist] = useState<number | null>(null);
     const [pinchStartZoom, setPinchStartZoom] = useState<number>(1);
 
+    const streamRef = useRef<MediaStream | null>(null);
+
     // Initialize Camera
     useEffect(() => {
         if (isOpen) {
@@ -74,6 +76,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
 
             const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
             setStream(mediaStream);
+            streamRef.current = mediaStream;
             setHasPermission(true);
 
             if (videoRef.current) {
@@ -105,11 +108,13 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
     };
 
     const stopCamera = () => {
-        if (stream) {
-            stream.getTracks().forEach(track => {
+        const activeStream = streamRef.current;
+        if (activeStream) {
+            activeStream.getTracks().forEach(track => {
                 track.stop();
             });
             setStream(null);
+            streamRef.current = null;
         }
         // Revoke preview URLs to free memory
         previewUrls.forEach(url => URL.revokeObjectURL(url));
@@ -385,6 +390,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         <button
                             onClick={handleCapture}
                             disabled={!!error || capturedImages.length >= maxPhotos}
+                            aria-label="Capture Photo"
                             className={`w-20 h-20 rounded-full border-4 transition-all duration-300 flex items-center justify-center shadow-lg
                                 ${capturedImages.length >= maxPhotos
                                     ? 'border-gray-600 bg-gray-600/20 opacity-50 scale-90'
@@ -399,6 +405,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                     <button
                         onClick={handleDone}
                         disabled={capturedImages.length === 0}
+                        aria-label="Save and Exit"
                         className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300
                             ${capturedImages.length > 0
                                 ? 'text-green-400 hover:text-green-300 hover:bg-white/10'

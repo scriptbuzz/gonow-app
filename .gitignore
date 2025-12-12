@@ -28,3 +28,4 @@ service-account.json.firebase
 .env
 serviceAccountKey.json
 service-account.json
+coverage
