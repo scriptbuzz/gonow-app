@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 2:48 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 2:56 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -557,6 +557,8 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 116. ✅ Successfully deployed version **0.1.323** to Firebase Hosting.
 117. ✅ **[UX]** **Camera Layout Refinement**: Relocated the "Captured X of Y" status badge to the very bottom of the footer, underneath the capture button. This ensures it creates zero obstruction to the zoom slider or viewfinder, utilizing the previously empty space at the bottom of the screen.
 118. ✅ Successfully deployed version **0.1.324** to Firebase Hosting.
+119. ✅ **[Docs]** **Help & About Update**: Updated the application help modal (`locales/en.json`, `locales/ar.json`) to include specific instructions about the new camera features (zoom pinch/swipe) and the removal of GPS coordinates in favor of Store Name/Time watermarks. Also updated the "About" page to reflect these media handling changes.
+120. ✅ Successfully deployed version **0.1.325** to Firebase Hosting.
 
 ## Known Issues & TODO
 

@@ -167,6 +167,7 @@
                 "Set a priority (Low/Medium/High) to help drivers organize their day.",
                 "Add multiple customers to a single 'Route' task for efficiency.",
                 "Use the 'AI Assist' button to generate task descriptions automatically.",
+                "**Camera**: Capture proof of delivery with our enhanced camera. Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
                 "**Photos**: Uploaded photos are automatically optimized for faster performance.",
                 "**Unsaved Changes**: The system will warn you if you attempt to close a task with unsaved modifications."
             ]
@@ -307,7 +308,7 @@
             "track": "Track Progress: Monitor status (Pending/Completed) in real-time.",
             "routes": "Smart Routes: Group multiple customers into a single delivery run.",
             "calendar": "Calendar View: Visualize schedule with Month, Week, and Day views.",
-            "media": "Smart Photo Compression & Storage: Optimized uploads for fast performance."
+            "media": "Smart Photo & Watermark: Optimized uploads watermarked with Location Name & Time."
         },
         "customers": {
             "title": "Customer Management",
