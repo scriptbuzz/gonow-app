@@ -780,7 +780,7 @@ const App = () => {
               {currentView === 'CALENDAR' && (
                 <button
                   onClick={() => handleCreateRouteClick()}
-                  className="md:hidden bg-indigo-600 text-white p-2 rounded-lg shadow-md"
+                  className="md:hidden bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white p-2 rounded-lg shadow-md hover:shadow-lg transition-all"
                 >
                   <Plus size={20} />
                 </button>

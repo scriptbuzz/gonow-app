@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import CategoryManagement from '../components/CategoryManagement';
+import CustomerManagement from '../components/CustomerManagement';
 import { Role } from '../types';
 
 // Mock react-i18next
@@ -13,7 +13,13 @@ vi.mock('react-i18next', () => ({
                 'customerManagement.addBtn': 'Add Customer',
                 'customerManagement.searchPlaceholder': 'Search customers...',
                 'customerManagement.noCustomers': 'No customers defined yet.',
-                'customerManagement.form.name': 'Customer Name *'
+                'customerManagement.onlyManagers': 'Only Managers can manage customers.',
+                'customerManagement.form.name': 'Customer Name *',
+                'customerManagement.viewMap': 'View Location on Map',
+                'customerManagement.editTooltip': 'Edit',
+                'customerManagement.deleteTooltip': 'Delete',
+                'customerManagement.sort.nameAsc': 'Name (A-Z)',
+                'customerManagement.sort.nameDesc': 'Name (Z-A)'
             };
             return map[str] || str;
         },
@@ -28,30 +34,30 @@ const mockUser = {
     email: 'manager@test.com'
 };
 
-const mockCategories = [
+const mockCustomers = [
     { id: '1', name: 'Alpha Corp', color: 'blue', address: '123 Main St' },
     { id: '2', name: 'Beta Ltd', color: 'red', address: '456 Oak Ave' },
 ];
 
-describe('CategoryManagement', () => {
+describe('CustomerManagement', () => {
     const onAddMock = vi.fn();
     const onUpdateMock = vi.fn();
     const onDeleteMock = vi.fn();
-    const onCreateTaskMock = vi.fn();
+    const onCreateRouteMock = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
-    it('renders category list', () => {
+    it('renders customer list', () => {
         render(
-            <CategoryManagement
-                categories={mockCategories}
+            <CustomerManagement
+                customers={mockCustomers}
                 currentUser={mockUser}
                 onAdd={onAddMock}
                 onUpdate={onUpdateMock}
                 onDelete={onDeleteMock}
-                onCreateTask={onCreateTaskMock}
+                onCreateRoute={onCreateRouteMock}
             />
         );
 
@@ -59,15 +65,15 @@ describe('CategoryManagement', () => {
         expect(screen.getByText('Beta Ltd')).toBeInTheDocument();
     });
 
-    it('filters categories by search term', () => {
+    it('filters customers by search term', () => {
         render(
-            <CategoryManagement
-                categories={mockCategories}
+            <CustomerManagement
+                customers={mockCustomers}
                 currentUser={mockUser}
                 onAdd={onAddMock}
                 onUpdate={onUpdateMock}
                 onDelete={onDeleteMock}
-                onCreateTask={onCreateTaskMock}
+                onCreateRoute={onCreateRouteMock}
             />
         );
 
@@ -80,13 +86,13 @@ describe('CategoryManagement', () => {
 
     it('opens add modal when button is clicked', () => {
         render(
-            <CategoryManagement
-                categories={mockCategories}
+            <CustomerManagement
+                customers={mockCustomers}
                 currentUser={mockUser}
                 onAdd={onAddMock}
                 onUpdate={onUpdateMock}
                 onDelete={onDeleteMock}
-                onCreateTask={onCreateTaskMock}
+                onCreateRoute={onCreateRouteMock}
             />
         );
 

@@ -35,7 +35,7 @@ const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
   rose: { bg: '#ffe4e6', text: '#e11d48', base: '#f43f5e' },
 };
 
-type SortOption = 'nameAsc' | 'nameDesc' | 'newest' | 'oldest';
+type SortOption = 'nameAsc' | 'nameDesc';
 
 const CustomerManagement: React.FC<CustomerManagementProps> = ({
   customers,
@@ -79,12 +79,6 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           return a.name.localeCompare(b.name);
         case 'nameDesc':
           return b.name.localeCompare(a.name);
-        case 'newest':
-          // Assuming higher ID or later position in array implies newer if no createdAt
-          // Ideally we'd have a createdAt field. For now, we can reverse original order if IDs are time-based or just rely on array order
-          return -1; // Placeholder if no date field, or implement if createdAt exists
-        case 'oldest':
-          return 1;
         default:
           return 0;
       }
@@ -146,7 +140,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
         {isManager && (
           <button
             onClick={handleAddClick}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-md shadow-indigo-100"
+            className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-lg font-medium transition-all flex items-center gap-2 shadow-md hover:shadow-lg"
           >
             <Plus size={18} /> {t('customerManagement.addNew')}
           </button>
@@ -157,6 +151,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
       {/* Search and Sort Controls */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
+
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
           <input
@@ -176,8 +171,6 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
             >
               <option value="nameAsc">{t('customerManagement.sort.nameAsc')}</option>
               <option value="nameDesc">{t('customerManagement.sort.nameDesc')}</option>
-              <option value="newest">{t('customerManagement.sort.newest')}</option>
-              <option value="oldest">{t('customerManagement.sort.oldest')}</option>
             </select>
             <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
           </div>
@@ -291,7 +284,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           </div>
           <button
             onClick={handleCreateRouteFromSelection}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-full font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-lg shadow-indigo-200"
+            className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-4 py-2 rounded-full font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
           >
             <Plus size={18} />
             {t('customerManagement.createRoute')}

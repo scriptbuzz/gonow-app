@@ -215,7 +215,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
 
     onConfirm(
       'Remove Stop',
-      t('tasks.removeStopConfirm'),
+      t('routes.removeStopConfirm'),
       () => {
         setDestinations(prev => prev.filter(d => d.id !== id));
       },
@@ -428,8 +428,8 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
   // ... (handleRemovePendingPhoto unchanged)
   const handleRemovePendingPhoto = (destId: string, index: number) => {
     onConfirm(
-      t('tasks.discardPhoto', 'Discard Photo'),
-      t('tasks.discardPhotoConfirm', 'Are you sure you want to discard this unsaved photo?'),
+      t('routes.discardPhoto', 'Discard Photo'),
+      t('routes.discardPhotoConfirm', 'Are you sure you want to discard this unsaved photo?'),
       () => {
         setPendingUploads(prev => {
           const newPhotos = [...(prev[destId] || [])];
@@ -837,7 +837,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
                           type="text"
                           value={dest.comments || ''}
                           onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
-                          placeholder={t('tasks.commentPlaceholder')}
+                          placeholder={t('routes.commentPlaceholder')}
                           disabled={!canEditStatus}
                           className="w-full pl-7 pr-3 py-1.5 text-xs rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors placeholder-gray-400"
                           onClick={(e) => e.stopPropagation()}
@@ -950,7 +950,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
             {/* Assignee */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <UserIcon size={14} /> {t('tasks.assignee')}
+                <UserIcon size={14} /> {t('routes.assignee')}
               </label>
               <select
                 value={assignedTo}
@@ -968,7 +968,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
             {/* Due Date */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                <CalendarIcon size={14} /> {t('tasks.dueDate')}
+                <CalendarIcon size={14} /> {t('routes.dueDate')}
               </label>
               <input
                 type="date"
@@ -983,7 +983,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
 
           {/* Status - Read Only or Manual Override */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700">{t('tasks.status')}</label>
+            <label className="block text-sm font-medium text-gray-700">{t('routes.status')}</label>
             <div className="flex gap-2">
               {(Object.values(Status) as Status[]).map((s) => (
                 <button
@@ -1035,7 +1035,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
                 disabled={isUploading}
                 className={`flex-1 px-4 py-2 rounded-lg font-medium shadow-lg transition-all flex items-center justify-center gap-2 ${isUploading
                   ? 'bg-indigo-400 text-indigo-100 cursor-wait'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 hover:shadow-xl hover:scale-[1.02]'
+                  : 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-md hover:shadow-xl hover:scale-[1.02]'
                   }`}
               >
                 {isUploading ? (

@@ -22,7 +22,8 @@ vi.mock('firebase/storage', () => ({
 vi.mock('../services/RouteService', () => ({
     getDeliveryConfig: vi.fn().mockResolvedValue({
         warehouseLocation: { coordinates: { lat: 1, lng: 1 } }
-    })
+    }),
+    getNextRouteId: vi.fn().mockResolvedValue(100)
 }));
 
 // Mock react-i18next
@@ -31,14 +32,14 @@ vi.mock('react-i18next', () => ({
         t: (str: string) => {
             // Simple translation map for critical keys, or return key
             const map: Record<string, string> = {
-                'tasks.createNew': 'Create New Delivery Route',
-                'tasks.title': 'Delivery Route Title',
-                'tasks.titlePlaceholder': 'e.g., Morning Delivery Run',
-                'tasks.description': 'Description',
-                'tasks.descriptionPlaceholder': 'General instructions for the delivery run...',
-                'tasks.assignee': 'Delivery Manager',
-                'tasks.save': 'Save',
-                'tasks.create': 'Create Delivery Route',
+                'routes.createNew': 'Create New Delivery Route',
+                'routes.title': 'Delivery Route Title',
+                'routes.titlePlaceholder': 'e.g., Morning Delivery Run',
+                'routes.description': 'Description',
+                'routes.descriptionPlaceholder': 'General instructions for the delivery run...',
+                'routes.assignee': 'Delivery Manager',
+                'routes.save': 'Save',
+                'routes.create': 'Create Delivery Route',
                 'common.cancel': 'Cancel'
             };
             return map[str] || str;
@@ -117,7 +118,7 @@ describe('RouteModal', () => {
 
         await waitFor(() => {
             expect(onSaveMock).toHaveBeenCalledWith(expect.objectContaining({
-                title: '', // Title is empty as it is auto-generated
+                title: expect.stringMatching(/./), // Title is auto-generated
                 description: 'Deliver safely',
                 status: Status.PENDING,
                 assignedTo: mockUser.id // Defaults to current user

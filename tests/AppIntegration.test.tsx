@@ -66,6 +66,9 @@ describe('App Integration', () => {
         const titleElement = await screen.findByText(/GoNow Planner/i, {}, { timeout: 3000 });
         expect(titleElement).toBeInTheDocument();
 
-        expect(screen.getAllByText(/Sign In|Create Account/i)[0]).toBeInTheDocument();
+        // Wait for Loading Screen to disappear and Auth screen to appear
+        // We look for 'Sign In' or 'Create Account' using regex
+        const authButtons = await screen.findAllByText(/Sign In|Create Account/i, {}, { timeout: 3000 });
+        expect(authButtons.length).toBeGreaterThan(0);
     });
 });
