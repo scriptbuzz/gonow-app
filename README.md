@@ -12,6 +12,7 @@ GoNow is a comprehensive delivery management and route planning application. It 
 -   **Interactive Calendar**: Month, Week, and Day views with drag-and-drop support.
 -   **Team Management**: Role-based access (Manager, Administrator, Employee, Viewer).
 -   **Customer Management**: Centralized database with geo-location and bulk route creation.
+-   **Verified Photo Proofs**: Enforced limits (3 photos/stop) with watermarking and Hive-style storage organization.
 -   **Analytics & Reporting**: Track delivery performance, visit history, and export data.
 -   **App Status & Security**: Enterprise-grade hardened security with strict RBAC rules, system health monitoring, and **Login History** logging.
 -   **Multi-language Support**: Full support for Arabic and English.
