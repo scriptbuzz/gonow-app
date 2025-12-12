@@ -39,6 +39,17 @@
     - **Localization**: Updated English and Arabic translations to use "Route" specific terminology (e.g., "مسار" instead of "مهمة").
     - **Tests**: Updated all unit and E2E tests to reflect the new component names and data structures.
 
+## Recent Updates (Dec 12, 2025 - Part 4)
+- **UI & UX Unification**:
+    - **Buttons**: Standardized all primary action buttons across the app (Login, Route Modal, Customer Management, etc.) to use a cohesive "Premium Gradient" style (`bg-gradient-to-r from-indigo-600 to-indigo-700`).
+    - **Mobile Polish**: Improved the "About" page layout on mobile to fix spacing and text wrapping issues.
+- **Photo Management**:
+    - **Upload Limits**: Enforced a strict limit of **3 photos per stop** to prevent storage bloat. The camera/upload button now automatically hides when this limit is reached.
+    - **Storage Architecture**: Migrated storage pathing to Hive-style partitioning (`proofs/year=YYYY/month=MM/day=DD/filename`) to improve BigQuery compatibility and file organization.
+    - **Documentation**: Updated Help and About sections to reflect these limits and changes.
+- **Customer Management**:
+    - **Simplified Sort**: Removed "Newest" and "Oldest" sorting options to streamline the UI, focusing on Alphabetical sorting which is more relevant for route planning.
+
 ## Recent Updates (Dec 12, 2025 - Part 2)
 - **Permissions & Security**:
     - **Fix**: Resolved "Permission Denied" error for Employees when saving tasks. Logic now strictly preserves the original timestamp of the `dueDate` if the date hasn't changed, ensuring compliant security rule validation.

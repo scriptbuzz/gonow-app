@@ -192,7 +192,7 @@
                 "Set a priority (Low/Medium/High) to help drivers organize their day.",
                 "Add multiple customers to a single 'Route' for efficiency.",
                 "Use the 'AI Assist' button to generate route descriptions automatically.",
-                "**Camera**: Capture proof of delivery with our enhanced camera. Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
+                "**Camera**: Capture proof of delivery with our enhanced camera (Max 3 photos per stop). Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
                 "**Photos**: Uploaded photos are automatically optimized. Use the red trash icon on each photo to remove it (confirmation required).",
                 "**Unsaved Changes**: The system will warn you if you attempt to close a route with unsaved modifications."
             ]
@@ -312,9 +312,7 @@
         "sort": {
             "label": "Sort By",
             "nameAsc": "Name (A-Z)",
-            "nameDesc": "Name (Z-A)",
-            "newest": "Newest First",
-            "oldest": "Oldest First"
+            "nameDesc": "Name (Z-A)"
         }
     },
     "aboutPage": {
@@ -333,7 +331,7 @@
             "track": "Track Progress: Monitor status (Pending/Completed) in real-time.",
             "routes": "Smart Routes: Group multiple customers into a single delivery run.",
             "calendar": "Calendar View: Visualize schedule with Month, Week, and Day views.",
-            "media": "Smart Photo & Watermark: Optimized uploads watermarked with Location Name & Time."
+            "media": "Smart Photo & Watermark: Optimized uploads (Max 3 per stop) watermarked with Location Name & Time."
         },
         "customers": {
             "title": "Customer Management",
@@ -479,7 +477,7 @@
         "emergencyStop": "Emergency Stop",
         "emergencyStopDesc": "Prevent ALL new photo uploads immediately. Use this if you are close to the 5GB limit to avoid billing.",
         "bulkDelete": "Bulk Delete (Monthly)",
-        "bulkDeleteDesc": "Recursively delete an entire month of photo proofs from the new storage structure (/proofs/YYYY/MM).",
+        "bulkDeleteDesc": "Recursively delete an entire month of photo proofs (and all daily subfolders) from storage (/proofs/year=YYYY/month=MM).",
         "confirmBulkDelete": "Confirm Bulk Delete",
         "confirmBulkDeleteMsg": "DANGER: This will delete ALL photos in folder '{{path}}'. Ensure you have backed up any needed data. Type \"DELETE\" to confirm.",
         "deleteFolder": "Delete Folder",
