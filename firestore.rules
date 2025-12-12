@@ -47,9 +47,10 @@ service cloud.firestore {
       allow delete: if isAuthenticated() && isManager();
     }
 
-    // 2. Categories (Customers)
-    match /categories/{categoryId} {
+    // Customers Collection (formerly Categories)
+    match /customers/{customerId} {
       allow read: if isAuthenticated() && isApproved();
+      // Only Managers can manage customers
       allow write: if isAuthenticated() && isManager();
     }
 
@@ -60,7 +61,7 @@ service cloud.firestore {
       // Create: Managers or Self-Assign
       allow create: if isAuthenticated() && isApproved() && (
         isManager() || 
-        request.resource.data.assigneeId == request.auth.uid
+        request.resource.data.assignedTo == request.auth.uid
       );
 
       // Update:
@@ -69,8 +70,8 @@ service cloud.firestore {
       allow update: if isAuthenticated() && isApproved() && (
         isManager() || 
         (
-          resource.data.assigneeId == request.auth.uid && 
-          request.resource.data.assigneeId == resource.data.assigneeId &&
+          resource.data.assignedTo == request.auth.uid && 
+          request.resource.data.assignedTo == resource.data.assignedTo &&
           request.resource.data.dueDate == resource.data.dueDate
         )
       );

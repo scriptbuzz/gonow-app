@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TaskCategory, Todo } from '../../types';
+import { Customer, Todo } from '../../types';
 import { ArrowUpDown, ArrowUp, ArrowDown, Package } from 'lucide-react';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 
 interface CustomerDeliveryVolumeReportProps {
-    categories: TaskCategory[];
+    customers: Customer[];
     todos: Todo[];
     startDate: Date;
     endDate: Date;
@@ -15,7 +15,7 @@ type SortField = 'name' | 'count';
 type SortDirection = 'asc' | 'desc';
 
 const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> = ({
-    categories,
+    customers,
     todos,
     startDate,
     endDate,
@@ -29,7 +29,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
         const stats: Record<string, number> = {};
 
         // Initialize all customers with 0
-        categories.forEach(cat => {
+        customers.forEach(cat => {
             stats[cat.id] = 0;
         });
 
@@ -49,7 +49,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
             });
         });
 
-        return categories.map(cat => ({
+        return customers.map(cat => ({
             id: cat.id,
             name: cat.name,
             region: cat.region || t('reporting.none'),
@@ -63,7 +63,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
         // Let's include 0s but maybe sort them to bottom by default.
         // Actually, purely active list is usually more useful for "Volume" reports.
         // But filters typically expect to see everyone. Let's keep all but sort by count desc.
-    }, [categories, todos, startDate, endDate, t]);
+    }, [customers, todos, startDate, endDate, t]);
 
     const sortedStats = useMemo(() => {
         return [...customerStats].sort((a, b) => {

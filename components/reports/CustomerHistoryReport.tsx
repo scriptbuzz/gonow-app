@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { isAfter, format } from 'date-fns';
-import { TaskCategory, Todo } from '../../types';
+import { Todo, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
 
 type Props = {
-    categories: TaskCategory[];
+    customers: Customer[];
     todos: Todo[];
     startDate?: Date;
     endDate?: Date;
 };
 
-const CustomerHistoryReport: React.FC<Props> = ({ categories, todos }) => {
+const CustomerHistoryReport: React.FC<Props> = ({ customers, todos }) => {
     const { t } = useTranslation();
     const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -34,13 +34,13 @@ const CustomerHistoryReport: React.FC<Props> = ({ categories, todos }) => {
             });
         });
 
-        return categories.map(cat => ({
+        return customers.map(cat => ({
             ...cat,
             lastVisit: history.get(cat.id) || null
         }));
-    }, [categories, todos]);
+    }, [customers, todos]);
 
-    const processedHistory = useMemo((): Record<string, (TaskCategory & { lastVisit: Date | null })[]> => {
+    const processedHistory = useMemo((): Record<string, (Customer & { lastVisit: Date | null })[]> => {
         let data = [...customerHistory];
 
         // Sort
@@ -126,7 +126,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ categories, todos }) => {
             </div>
 
             <div className="space-y-6">
-                {Object.entries(processedHistory).map(([group, items]: [string, (TaskCategory & { lastVisit: Date | null })[]]) => (
+                {Object.entries(processedHistory).map(([group, items]: [string, (Customer & { lastVisit: Date | null })[]]) => (
                     <div key={group} className="space-y-3">
                         {groupBy !== 'none' && (
                             <h4 className="font-semibold text-gray-700 bg-gray-50 px-4 py-2 rounded-lg border border-gray-100">

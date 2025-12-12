@@ -20,12 +20,12 @@ import {
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
-import { User, Role, Todo, Status, ViewMode, TaskCategory, DeliveryDestination } from './types';
+import { User, Role, Todo, Status, ViewMode, Customer, DeliveryDestination } from './types';
 import { ModalVariant } from './components/ConfirmationModal';
 const CalendarView = React.lazy(() => import('./components/CalendarView'));
 const TaskModal = React.lazy(() => import('./components/TaskModal'));
 const UserManagement = React.lazy(() => import('./components/UserManagement'));
-const CategoryManagement = React.lazy(() => import('./components/CategoryManagement'));
+const CustomerManagement = React.lazy(() => import('./components/CustomerManagement'));
 const UserModal = React.lazy(() => import('./components/UserModal'));
 const ConfirmationModal = React.lazy(() => import('./components/ConfirmationModal'));
 const Auth = React.lazy(() => import('./components/Auth'));
@@ -51,7 +51,7 @@ import LoadingScreen from './components/LoadingScreen';
 
 
 
-type AppView = 'CALENDAR' | 'TEAM' | 'CATEGORIES' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS';
+type AppView = 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS';
 
 const App = () => {
   const { t, i18n } = useTranslation();
@@ -61,6 +61,31 @@ const App = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const { currentUser: firebaseUser, loading } = useAuth();
+
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  // Navigation state
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
+  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
+  const [currentDate, setCurrentDate] = useState(new Date());
+
+  // --- Filters ---
+  const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
+  const [filterStartDate, setFilterStartDate] = useState<Date | null>(null);
+  const [filterEndDate, setFilterEndDate] = useState<Date | null>(null);
+
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
+  const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
+  const [initialDestinations, setInitialDestinations] = useState<DeliveryDestination[]>([]);
+
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // Subscribe to users collection
   useEffect(() => {
@@ -121,15 +146,15 @@ const App = () => {
       if (unsubscribe) unsubscribe();
     };
   }, [firebaseUser]);
-  // Subscribe to categories
+  // Subscribe to customers
   useEffect(() => {
     if (!firebaseUser) return;
-    const unsubscribe = onSnapshot(collection(db, 'categories'), (snapshot) => {
-      const fetchedCategories: TaskCategory[] = [];
+    const unsubscribe = onSnapshot(collection(db, 'customers'), (snapshot) => {
+      const fetchedCustomers: Customer[] = [];
       snapshot.forEach((doc) => {
-        fetchedCategories.push(doc.data() as TaskCategory);
+        fetchedCustomers.push(doc.data() as Customer);
       });
-      setCategories(fetchedCategories);
+      setCustomers(fetchedCustomers);
     });
     return () => unsubscribe();
   }, [firebaseUser]);
@@ -156,29 +181,7 @@ const App = () => {
     return () => unsubscribe();
   }, [firebaseUser]);
 
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [categories, setCategories] = useState<TaskCategory[]>([]);
 
-  const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
-  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
-  const [currentDate, setCurrentDate] = useState(new Date());
-
-  // --- Filters ---
-  const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
-  const [filterStartDate, setFilterStartDate] = useState<Date | null>(null);
-  const [filterEndDate, setFilterEndDate] = useState<Date | null>(null);
-
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Todo | null>(null);
-  const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
-  const [initialDestinations, setInitialDestinations] = useState<DeliveryDestination[]>([]);
-
-  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // --- Generic Modal State ---
   const [modalConfig, setModalConfig] = useState<{
@@ -232,22 +235,25 @@ const App = () => {
   // --- Task CRUD ---
   // ... (handleSaveTask, handleDeleteTask, handleTaskClick)
 
-  const handleCreateTaskClick = (assigneeId?: string) => {
-    setSelectedTask(null);
-    setInitialAssigneeId(assigneeId || null);
-    setInitialDestinations([]);
-    setIsTaskModalOpen(true);
-    setIsMobileMenuOpen(false);
-  };
-
+  // Pre-fill task modal from selected customers
   const handleCreateTaskFromCustomers = (customerIds: string[]) => {
-    const destinations: DeliveryDestination[] = customerIds.map(id => ({
-      id: Math.random().toString(36).substr(2, 9),
+    // Logic to open modal with selected customers
+    // We can pass this as initial destinations
+    const initialDests: DeliveryDestination[] = customerIds.map(id => ({
+      id: crypto.randomUUID(),
       customerId: id,
       isCompleted: false
     }));
-    setInitialDestinations(destinations);
-    setInitialAssigneeId(null);
+
+    setInitialDestinations(initialDests);
+    setInitialAssigneeId(undefined); // Or current user?
+    setSelectedTask(null);
+    setIsTaskModalOpen(true);
+  };
+
+  const handleCreateTaskClick = (assigneeId?: string) => {
+    setInitialDestinations([]);
+    setInitialAssigneeId(assigneeId);
     setSelectedTask(null);
     setIsTaskModalOpen(true);
   };
@@ -259,7 +265,7 @@ const App = () => {
     // Start from role-based visibility
     let list = todos;
     if (currentUser.role === Role.EMPLOYEE) {
-      list = list.filter(t => t.assigneeId === currentUser.id);
+      list = list.filter(t => t.assignedTo === currentUser.id);
     }
 
     // Apply status filter
@@ -342,7 +348,7 @@ const App = () => {
             const routeId = await getNextRouteId();
             const stopCount = sanitizedDestinations.length;
 
-            const assigneeUser = users.find(u => u.id === taskData.assigneeId);
+            const assigneeUser = users.find(u => u.id === taskData.assignedTo);
             let assigneeName = 'Unassigned';
             if (assigneeUser && assigneeUser.name) {
               const parts = assigneeUser.name.trim().split(/\s+/);
@@ -369,7 +375,7 @@ const App = () => {
             const dateToUse = new Date();
             const dateStr = format(dateToUse, 'EEE MMM dd yyyy hh:mm a');
             if (sanitizedDestinations.length > 0) {
-              const firstCustomer = categories.find(c => c.id === sanitizedDestinations[0].customerId);
+              const firstCustomer = customers.find(c => c.id === sanitizedDestinations[0].customerId);
               const customerName = firstCustomer ? firstCustomer.name : 'Unknown';
               finalTitle = `Delivery for ${customerName} - ${dateStr}`;
             } else {
@@ -387,7 +393,7 @@ const App = () => {
       let finalDescription = taskData.description;
       if ((!finalDescription || finalDescription.trim() === '') && sanitizedDestinations.length > 0) {
         const routeList = sanitizedDestinations.map((d, index) => {
-          const customer = categories.find(c => c.id === d.customerId);
+          const customer = customers.find(c => c.id === d.customerId);
           const name = customer ? customer.name : 'Unknown Customer';
           return `${index + 1}. ${name}`;
         }).join('\n');
@@ -539,40 +545,40 @@ const App = () => {
     setIsUserModalOpen(true);
   };
 
-  // --- Category CRUD ---
-  const handleAddCategory = async (category: Omit<TaskCategory, 'id'>) => {
+  // --- Customer CRUD ---
+  const handleAddCustomer = async (customer: Omit<Customer, 'id'>) => {
     try {
-      const newCatId = doc(collection(db, 'categories')).id;
-      const newCategory: TaskCategory = {
-        ...category,
-        id: newCatId
+      const newCustId = doc(collection(db, 'customers')).id;
+      const newCustomer: Customer = {
+        ...customer,
+        id: newCustId
       };
-      await setDoc(doc(db, 'categories', newCatId), newCategory);
+      await setDoc(doc(db, 'customers', newCustId), newCustomer);
     } catch (error: any) {
-      console.error("Error adding category:", error);
+      console.error("Error adding customer:", error);
       showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
 
-  const handleUpdateCategory = async (category: TaskCategory) => {
+  const handleUpdateCustomer = async (customer: Customer) => {
     try {
-      const catRef = doc(db, 'categories', category.id);
-      await setDoc(catRef, category, { merge: true });
+      const custRef = doc(db, 'customers', customer.id);
+      await setDoc(custRef, customer, { merge: true });
     } catch (error) {
-      console.error("Error updating category:", error);
+      console.error("Error updating customer:", error);
     }
   };
 
-  const handleDeleteCategory = (id: string) => {
+  const handleDeleteCustomer = (id: string) => {
     showConfirm(
       'Delete Customer',
       'Delete this customer? Tasks associated with them will lose the customer label.',
       async () => {
         try {
-          await deleteDoc(doc(db, 'categories', id));
+          await deleteDoc(doc(db, 'customers', id));
           showAlert('Success', 'Customer deleted successfully', 'success');
         } catch (error) {
-          console.error("Error deleting category:", error);
+          console.error("Error deleting customer:", error);
           showAlert('Error', getFriendlyErrorMessage(error), 'danger');
         }
       },
@@ -630,8 +636,8 @@ const App = () => {
           )}
           {(isManager || currentUser?.role === Role.EMPLOYEE) && (
             <button
-              onClick={() => { setCurrentView('CATEGORIES'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CATEGORIES' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+              onClick={() => { setCurrentView('CUSTOMERS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CUSTOMERS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Building2 size={18} />
               {t('nav.customers')}
@@ -761,7 +767,7 @@ const App = () => {
                       ? format(currentDate, 'MMM d', { locale: dateLocale })
                       : format(currentDate, 'MMMM yyyy', { locale: dateLocale })
                   ) : currentView === 'TEAM' ? t('nav.team')
-                    : currentView === 'CATEGORIES' ? t('nav.customers')
+                    : currentView === 'CUSTOMERS' ? t('nav.customers')
                       : currentView === 'ABOUT' ? t('nav.about')
                         : currentView === 'APP_STATUS' ? t('nav.appStatus')
                           : currentView === 'SETTINGS' ? (t('nav.settings') || 'System Settings')
@@ -900,7 +906,7 @@ const App = () => {
               <CalendarView
                 currentDate={currentDate}
                 todos={visibleTodos}
-                categories={categories}
+                customers={customers}
                 users={users}
                 viewMode={viewMode}
                 onTaskClick={handleTaskClick}
@@ -911,7 +917,7 @@ const App = () => {
                 users={users}
                 currentUser={currentUser}
                 todos={visibleTodos}
-                categories={categories}
+                customers={customers}
                 onAddUser={handleAddUserClick}
                 onEditUser={handleEditUser}
                 onDeleteUser={handleDeleteUser}
@@ -919,19 +925,19 @@ const App = () => {
                 onAddTask={handleCreateTaskClick}
               />
             )}
-            {currentView === 'CATEGORIES' && (
-              <CategoryManagement
-                categories={categories}
+            {currentView === 'CUSTOMERS' && (
+              <CustomerManagement
+                customers={customers}
                 currentUser={currentUser}
-                onAdd={handleAddCategory}
-                onUpdate={handleUpdateCategory}
-                onDelete={handleDeleteCategory}
+                onAdd={handleAddCustomer}
+                onUpdate={handleUpdateCustomer}
+                onDelete={handleDeleteCustomer}
                 onCreateTask={handleCreateTaskFromCustomers}
               />
             )}
             {currentView === 'REPORTS' && (
               <Reporting
-                categories={categories}
+                customers={customers}
                 todos={todos}
                 users={users}
               />
@@ -955,7 +961,7 @@ const App = () => {
           onSave={handleSaveTask}
           onDelete={handleDeleteTask}
           users={users}
-          categories={categories}
+          customers={customers}
           currentUser={currentUser}
           existingTask={selectedTask}
           initialAssigneeId={initialAssigneeId}

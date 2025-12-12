@@ -27,7 +27,7 @@ export interface User {
   password?: string; // For mock authentication
 }
 
-export interface TaskCategory {
+export interface Customer {
   id: string;
   name: string;
   address?: string; // Street Address
@@ -44,7 +44,7 @@ export interface TaskCategory {
 
 export interface DeliveryDestination {
   id: string;
-  customerId: string; // Reference to TaskCategory
+  customerId: string; // Reference to Customer
   isCompleted: boolean;
   comments?: string;
   completedAt?: Date;
@@ -55,7 +55,9 @@ export interface Todo {
   id: string;
   title: string;
   description: string;
-  assigneeId: string;
+  assignedTo: string; // User UID
+  category?: string; // Keep for backward compatibility if needed, or remove? Let's keep as optional.
+  // We should prefer looking up customer details via destinations[0].customerId now for "main" customer.
   dueDate: Date;
   status: Status;
   createdAt: Date;

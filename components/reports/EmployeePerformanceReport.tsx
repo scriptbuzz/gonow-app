@@ -46,12 +46,12 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
 
         // Aggregate stats
         filteredTodos.forEach(todo => {
-            if (todo.assigneeId && employeeStats[todo.assigneeId]) {
-                employeeStats[todo.assigneeId].total += 1;
+            if (todo.assignedTo && employeeStats[todo.assignedTo]) {
+                employeeStats[todo.assignedTo].total += 1;
                 if (todo.status === 'COMPLETED') {
-                    employeeStats[todo.assigneeId].completed += 1;
+                    employeeStats[todo.assignedTo].completed += 1;
                 } else {
-                    employeeStats[todo.assigneeId].pending += 1;
+                    employeeStats[todo.assignedTo].pending += 1;
                 }
             }
         });

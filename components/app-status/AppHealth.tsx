@@ -37,7 +37,7 @@ const AppHealth = () => {
             const [usersSnap, tasksSnap, customersSnap] = await Promise.all([
                 getCountFromServer(collection(db, 'users')),
                 getCountFromServer(collection(db, 'todos')),
-                getCountFromServer(collection(db, 'categories'))
+                getCountFromServer(collection(db, 'customers'))
             ]);
 
             setStats({

@@ -62,7 +62,7 @@ const usersToSeed = [
     }
 ];
 
-const CATEGORIES = [
+const CUSTOMERS = [
     {
         name: 'Miles Supermarket',
         address: 'Mecca Street',
@@ -298,7 +298,7 @@ async function seedFirestore() {
     console.log('🧹  Clearing existing data...');
     console.log('---------------------------------------------');
 
-    const collectionsToClear = ['users', 'categories', 'todos', 'app_issues'];
+    const collectionsToClear = ['users', 'customers', 'categories', 'todos', 'app_issues'];
 
     for (const collectionName of collectionsToClear) {
         const snapshot = await db.collection(collectionName).get();
@@ -383,20 +383,20 @@ async function seedFirestore() {
     }
     console.log('   ✨ Users seeding complete.\n');
 
-    // 2. SEED CATEGORIES (CUSTOMERS)
-    console.log('🏢  Seeding Categories (Customers)...');
+    // 2. SEED CUSTOMERS
+    console.log('🏢  Seeding Customers...');
     console.log('---------------------------------------------');
 
-    const catBatch = db.batch();
-    for (const cat of CATEGORIES) {
-        const ref = db.collection('categories').doc();
-        const catId = ref.id;
-        (cat as any).id = catId;
-        catBatch.set(ref, { ...cat, id: catId });
-        console.log(`   🔹 Prepared category: ${cat.name}`);
+    const custBatch = db.batch();
+    for (const cust of CUSTOMERS) {
+        const ref = db.collection('customers').doc();
+        const custId = ref.id;
+        (cust as any).id = custId;
+        custBatch.set(ref, { ...cust, id: custId });
+        console.log(`   🔹 Prepared customer: ${cust.name}`);
     }
-    await catBatch.commit();
-    console.log('   ✨ Categories seeding complete.\n');
+    await custBatch.commit();
+    console.log('   ✨ Customers seeding complete.\n');
 
     // 2.5 SEED DELIVERY CONFIG (WAREHOUSE)
     console.log('⚙️  Seeding Delivery Configuration...');
@@ -459,7 +459,8 @@ async function seedFirestore() {
             const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
 
             // Reduce stops to 1-4 per route to create gaps in customer coverage
-            const shuffledCustomers = [...CATEGORIES].sort(() => 0.5 - Math.random());
+            // Reduce stops to 1-4 per route to create gaps in customer coverage
+            const shuffledCustomers = [...CUSTOMERS].sort(() => 0.5 - Math.random());
             const stopCount = Math.floor(Math.random() * 4) + 1;
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
@@ -537,7 +538,7 @@ async function seedFirestore() {
                 id: taskId,
                 title: `Route #${routeId} | ${dateStr} | ${selectedCustomers.length} Stops | ${formattedName}`,
                 description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
-                assigneeId: empId,
+                assignedTo: empId,
                 dueDate: admin.firestore.Timestamp.fromDate(date),
                 status: status,
                 priority: priority,

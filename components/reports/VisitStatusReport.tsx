@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { startOfDay, endOfDay, isBefore, isAfter, format, addDays } from 'date-fns';
-import { TaskCategory, Todo } from '../../types';
+import React, { useMemo } from 'react';
+import { isBefore, isAfter } from 'date-fns';
+import { Customer, Todo } from '../../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
@@ -8,19 +8,19 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recha
 const COLORS = ['#22c55e', '#ef4444', '#eab308']; // Green, Red, Yellow-500
 
 type Props = {
-  categories: TaskCategory[];
+  customers: Customer[];
   todos: Todo[];
   startDate: Date;
   endDate: Date;
 };
 
-const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endDate }) => {
+const VisitStatusReport: React.FC<Props> = ({ customers, todos, startDate, endDate }) => {
   const { t } = useTranslation();
 
   const { visited, notVisited, noAssignments } = useMemo(() => {
     // initialize counters
     const map = new Map<string, { assigned: number; completed: number }>();
-    categories.forEach(c => map.set(c.id, { assigned: 0, completed: 0 }));
+    customers.forEach(c => map.set(c.id, { assigned: 0, completed: 0 }));
 
     // filter todos by date range
     const todosInRange = todos.filter(t => {
@@ -38,11 +38,11 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
       });
     });
 
-    const visited: TaskCategory[] = [];
-    const notVisited: TaskCategory[] = [];
-    const noAssignments: TaskCategory[] = [];
+    const visited: Customer[] = [];
+    const notVisited: Customer[] = [];
+    const noAssignments: Customer[] = [];
 
-    categories.forEach(c => {
+    customers.forEach(c => {
       const e = map.get(c.id) || { assigned: 0, completed: 0 };
       if (e.assigned === 0) noAssignments.push(c);
       else if (e.completed > 0) visited.push(c);
@@ -50,14 +50,10 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
     });
 
     return { visited, notVisited, noAssignments };
-  }, [categories, todos, startDate, endDate]);
-
-
+  }, [customers, todos, startDate, endDate]);
 
   return (
     <div className="space-y-8">
-
-
       <div className="grid md:grid-cols-3 gap-4">
         <div className="p-4 bg-green-50 rounded-xl border border-green-100 shadow-sm">
           <div className="text-sm font-medium text-green-800">{t('reporting.visited')}</div>
@@ -125,7 +121,6 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold">
                 {visited.length}
               </span>
-
             </div>
           </div>
 
@@ -171,7 +166,6 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-bold">
                 {notVisited.length}
               </span>
-
             </div>
           </div>
 
@@ -217,7 +211,6 @@ const VisitStatusReport: React.FC<Props> = ({ categories, todos, startDate, endD
               <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
                 {noAssignments.length}
               </span>
-
             </div>
           </div>
 

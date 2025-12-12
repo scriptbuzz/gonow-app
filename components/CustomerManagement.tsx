@@ -1,15 +1,15 @@
 
 import React, { useState, useMemo } from 'react';
-import { TaskCategory, Role, User } from '../types';
+import { Customer, Role, User } from '../types';
 import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon, Search, ArrowUpDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CustomerModal from './CustomerModal';
 
-interface CategoryManagementProps {
-  categories: TaskCategory[];
+interface CustomerManagementProps {
+  customers: Customer[];
   currentUser: User;
-  onAdd: (category: Omit<TaskCategory, 'id'>) => void;
-  onUpdate: (category: TaskCategory) => void;
+  onAdd: (customer: Omit<Customer, 'id'>) => void;
+  onUpdate: (customer: Customer) => void;
   onDelete: (id: string) => void;
   onCreateTask: (customerIds: string[]) => void;
 }
@@ -37,8 +37,8 @@ const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
 
 type SortOption = 'nameAsc' | 'nameDesc' | 'newest' | 'oldest';
 
-const CategoryManagement: React.FC<CategoryManagementProps> = ({
-  categories,
+const CustomerManagement: React.FC<CustomerManagementProps> = ({
+  customers,
   currentUser,
   onAdd,
   onUpdate,
@@ -47,8 +47,8 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<TaskCategory | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [selectedCustomers, setSelectedCustomers] = useState<Set<string>>(new Set());
 
   // Search and Sort State
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,8 +57,8 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
   const canView = isManager || currentUser.role === Role.EMPLOYEE;
 
-  const filteredAndSortedCategories = useMemo(() => {
-    let result = [...categories];
+  const filteredAndSortedCustomers = useMemo(() => {
+    let result = [...customers];
 
     // Filter
     if (searchTerm.trim()) {
@@ -91,7 +91,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
     });
 
     return result;
-  }, [categories, searchTerm, sortOption]);
+  }, [customers, searchTerm, sortOption]);
 
   if (!canView) {
     return (
@@ -103,18 +103,18 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   }
 
   const handleAddClick = () => {
-    setEditingCategory(null);
+    setEditingCustomer(null);
     setIsModalOpen(true);
   };
 
-  const handleEditClick = (category: TaskCategory) => {
-    setEditingCategory(category);
+  const handleEditClick = (customer: Customer) => {
+    setEditingCustomer(customer);
     setIsModalOpen(true);
   };
 
-  const handleSave = (data: Omit<TaskCategory, 'id'> | TaskCategory) => {
+  const handleSave = (data: Omit<Customer, 'id'> | Customer) => {
     if ('id' in data) {
-      onUpdate(data as TaskCategory);
+      onUpdate(data as Customer);
     } else {
       onAdd(data);
     }
@@ -122,18 +122,18 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   };
 
   const toggleSelection = (id: string) => {
-    const newSelection = new Set(selectedCategories);
+    const newSelection = new Set(selectedCustomers);
     if (newSelection.has(id)) {
       newSelection.delete(id);
     } else {
       newSelection.add(id);
     }
-    setSelectedCategories(newSelection);
+    setSelectedCustomers(newSelection);
   };
 
   const handleCreateTaskFromSelection = () => {
-    onCreateTask(Array.from(selectedCategories));
-    setSelectedCategories(new Set());
+    onCreateTask(Array.from(selectedCustomers));
+    setSelectedCustomers(new Set());
   };
 
   return (
@@ -184,24 +184,24 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         </div>
       </div>
 
-      {/* List Categories */}
+      {/* List Customers */}
       <div className="space-y-4">
-        {filteredAndSortedCategories.map((category) => (
+        {filteredAndSortedCustomers.map((customer) => (
           <div
-            key={category.id}
+            key={customer.id}
             className="bg-white rounded-lg border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
           >
             <div className="p-2 md:p-3 flex items-center gap-3">
               <div className="shrink-0 flex items-center">
                 <input
                   type="checkbox"
-                  checked={selectedCategories.has(category.id)}
-                  onChange={() => toggleSelection(category.id)}
+                  checked={selectedCustomers.has(customer.id)}
+                  onChange={() => toggleSelection(customer.id)}
                   className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                 />
               </div>
 
-              <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[category.color]?.bg || '#f3f4f6', color: COLOR_MAP[category.color]?.text || '#4b5563' }}>
+              <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[customer.color]?.bg || '#f3f4f6', color: COLOR_MAP[customer.color]?.text || '#4b5563' }}>
                 <Building2 size={16} />
               </div>
 
@@ -212,42 +212,42 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
                       className={`font-semibold text-gray-900 text-sm truncate ${i18n.language === 'ar' ? 'text-left md:text-start' : ''}`}
                       dir="auto"
                     >
-                      {category.name}
+                      {customer.name}
                     </h4>
-                    {category.geoLocation && (
-                      <a href={category.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
+                    {customer.geoLocation && (
+                      <a href={customer.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
                         <Globe size={12} />
                       </a>
                     )}
                   </div>
-                  {(category.contactName || category.phone1) && (
+                  {(customer.contactName || customer.phone1) && (
                     <div className="text-xs text-gray-500 truncate md:hidden">
-                      {[category.contactName, category.phone1].filter(Boolean).join(' • ')}
+                      {[customer.contactName, customer.phone1].filter(Boolean).join(' • ')}
                     </div>
                   )}
                 </div>
 
                 <div className="hidden md:flex items-center gap-6 text-sm text-gray-500">
-                  {category.contactName && (
-                    <div className="flex items-center gap-1.5 w-32 truncate" title={category.contactName}>
+                  {customer.contactName && (
+                    <div className="flex items-center gap-1.5 w-32 truncate" title={customer.contactName}>
                       <UserIcon size={14} className="shrink-0 text-gray-400" />
-                      <span className="truncate">{category.contactName}</span>
+                      <span className="truncate">{customer.contactName}</span>
                     </div>
                   )}
 
-                  {(category.city || category.region) && (
+                  {(customer.city || customer.region) && (
                     <div className="flex items-center gap-1.5 w-32 truncate">
                       <MapPin size={14} className="shrink-0 text-gray-400" />
                       <span className="truncate">
-                        {[category.city, category.region].filter(Boolean).join(', ')}
+                        {[customer.city, customer.region].filter(Boolean).join(', ')}
                       </span>
                     </div>
                   )}
 
-                  {category.phone1 && (
+                  {customer.phone1 && (
                     <div className="flex items-center gap-1.5 w-28 truncate">
                       <Phone size={14} className="shrink-0 text-gray-400" />
-                      <span className="truncate">{category.phone1}</span>
+                      <span className="truncate">{customer.phone1}</span>
                     </div>
                   )}
                 </div>
@@ -256,14 +256,14 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
               {isManager && (
                 <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                   <button
-                    onClick={() => handleEditClick(category)}
+                    onClick={() => handleEditClick(customer)}
                     className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                     title={t('customerManagement.editTooltip')}
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
-                    onClick={() => onDelete(category.id)}
+                    onClick={() => onDelete(customer.id)}
                     className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                     title={t('customerManagement.deleteTooltip')}
                   >
@@ -275,7 +275,7 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
           </div>
         ))}
 
-        {categories.length === 0 && (
+        {customers.length === 0 && (
           <div className="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300 text-gray-400">
             <p>{t('customerManagement.noCustomers')}</p>
             <p className="text-sm">{t('customerManagement.addFirst')}</p>
@@ -284,10 +284,10 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
       </div>
 
       {/* Floating Action Bar for Selection */}
-      {selectedCategories.size > 0 && (
+      {selectedCustomers.size > 0 && (
         <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white rounded-full shadow-xl border border-gray-200 p-2 flex items-center gap-4 animate-slide-up z-50">
           <div className="pl-4 text-sm font-medium text-gray-700">
-            {selectedCategories.size} {t('customerManagement.selected')}
+            {selectedCustomers.size} {t('customerManagement.selected')}
           </div>
           <button
             onClick={handleCreateTaskFromSelection}
@@ -303,10 +303,10 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSave}
-        initialData={editingCategory}
+        initialData={editingCustomer}
       />
     </div>
   );
 };
 
-export default CategoryManagement;
+export default CustomerManagement;

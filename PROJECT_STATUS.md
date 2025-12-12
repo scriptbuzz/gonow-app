@@ -21,6 +21,15 @@
     - **Route ID Folder Naming**: Fixed storage paths to use the persistent `Route ID` (e.g., `Route_102...`) instead of `unassigned_route` for better traceability in Firebase Storage.
     - **Route Counter**: Exposed utility to reset/manage the daily route counter in system settings.
 
+## Recent Updates (Dec 12, 2025)
+- **Refactoring "Categories" to "Customers"**:
+    - **Codebase Update**: Comprehensive refactoring of terminology across the entire application. "Categories" are now officially "Customers" to better align with the business domain.
+    - **Data Structure**: Updated Firestore collection from `categories` to `customers`.
+    - **Type Definitions**: Renamed `TaskCategory` to `Customer` and updated field `assigneeId` to `assignedTo` for better clarity.
+    - **Reports**: All reports now reflect "Customer" terminology (e.g., "Customer Delivery Volume").
+    - **Seeding**: Updated database seeding scripts to populate the `customers` collection.
+
+
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
 - **Login Improvements**: Added "About GoNow" link to the login screen, allowing users to view app features before signing in. Changed default calendar view to 'Week' upon login.

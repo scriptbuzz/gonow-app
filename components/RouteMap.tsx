@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Tooltip, useMap } from 'react-leaflet';
 import { LatLngExpression } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { DeliveryDestination, TaskCategory } from '../types';
+import { DeliveryDestination, Customer } from '../types';
 
 // Fix Leaflet's default marker icon issue in React
 import L from 'leaflet';
@@ -51,12 +51,12 @@ const MapResizer = () => {
 
 interface RouteMapProps {
     destinations: DeliveryDestination[];
-    categories: TaskCategory[];
+    customers: Customer[];
     warehouseLocation: { lat: number; lng: number } | null;
     variant: 'optimized' | 'original';
 }
 
-const RouteMap: React.FC<RouteMapProps> = ({ destinations, categories, warehouseLocation, variant }) => {
+const RouteMap: React.FC<RouteMapProps> = ({ destinations, customers, warehouseLocation, variant }) => {
     // Collect all points: Start (Warehouse) -> Dest 1 -> Dest 2 ...
     const points: { lat: number; lng: number; name: string; type: 'warehouse' | 'stop'; order: number }[] = [];
 
@@ -71,7 +71,7 @@ const RouteMap: React.FC<RouteMapProps> = ({ destinations, categories, warehouse
     }
 
     destinations.forEach((d, index) => {
-        const cat = categories.find(c => c.id === d.customerId);
+        const cat = customers.find(c => c.id === d.customerId);
         if (cat?.coordinates) {
             points.push({
                 lat: cat.coordinates.lat,

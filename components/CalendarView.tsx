@@ -11,14 +11,14 @@ import {
   isSameDay,
   startOfDay
 } from 'date-fns';
-import { Todo, Status, ViewMode, TaskCategory, User } from '../types';
+import { Todo, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed } from 'lucide-react';
 import { getInitials } from '../utils';
 
 interface CalendarViewProps {
   currentDate: Date;
   todos: Todo[];
-  categories: TaskCategory[];
+  customers: Customer[];
   users: User[];
   viewMode: ViewMode;
   onTaskClick: (task: Todo) => void;
@@ -38,7 +38,7 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
   }
 };
 
-const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categories, users, viewMode, onTaskClick }) => {
+const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, customers, users, viewMode, onTaskClick }) => {
 
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
@@ -90,7 +90,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, todos, categor
   const getPrimaryCustomer = (todo: Todo) => {
     if (!todo.destinations || todo.destinations.length === 0) return null;
     const firstDest = todo.destinations[0];
-    return categories.find(c => c.id === firstDest.customerId);
+    return customers.find(c => c.id === firstDest.customerId);
   };
 
   const getAssignee = (assigneeId: string) => {

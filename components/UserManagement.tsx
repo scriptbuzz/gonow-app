@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { User, Role, Todo, Status, TaskCategory } from '../types';
+import { User, Role, Todo, Status, Customer } from '../types';
 import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
@@ -10,7 +10,7 @@ interface UserManagementProps {
     users: User[];
     currentUser: User;
     todos: Todo[];
-    categories: TaskCategory[];
+    customers: Customer[];
     onAddUser: () => void;
     onEditUser: (user: User) => void;
     onDeleteUser: (userId: string) => void;
@@ -94,7 +94,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     users,
     currentUser,
     todos,
-    categories,
+    customers,
     onAddUser,
     onEditUser,
     onDeleteUser,
@@ -116,7 +116,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
         const todayStart = startOfDay(now);
 
         return todos.filter(todo => {
-            if (todo.assigneeId !== selectedUser.id) return false;
+            if (todo.assignedTo !== selectedUser.id) return false;
 
             // Status Filter
             if (statusFilter !== 'ALL' && todo.status !== statusFilter) return false;
@@ -212,7 +212,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                             {filteredTodos.map(todo => {
                                 // Find primary customer from destinations
                                 const primaryCustomerId = todo.destinations?.[0]?.customerId;
-                                const category = categories.find(c => c.id === primaryCustomerId);
+                                const category = customers.find(c => c.id === primaryCustomerId);
                                 const isOverdue = isPast(todo.dueDate) && !isSameDay(new Date(), todo.dueDate) && todo.status !== Status.COMPLETED;
                                 const stopCount = todo.destinations?.length || 0;
 

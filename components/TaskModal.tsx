@@ -3,7 +3,7 @@ import { X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Tras
 import { storage } from '../services/firebase';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import CameraCapture from './CameraCapture';
-import { Todo, User, Status, Role, TaskCategory, DeliveryDestination } from '../types';
+import { Todo, User, Status, Role, Customer, DeliveryDestination } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ interface TaskModalProps {
   onSave: (task: Omit<Todo, 'id' | 'createdAt'> | Todo) => Promise<void> | void;
   onDelete?: (id: string) => void;
   users: User[];
-  categories: TaskCategory[];
+  customers: Customer[];
   currentUser: User;
   existingTask?: Todo | null;
   initialAssigneeId?: string | null;
@@ -46,11 +46,11 @@ const TAILWIND_COLORS: Record<string, { bg500: string }> = {
   rose: { bg500: 'bg-rose-500' },
 };
 
-const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, categories, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm }) => {
+const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete, users, customers, currentUser, existingTask, initialAssigneeId, initialDestinations, onConfirm }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assigneeId, setAssigneeId] = useState('');
+  const [assignedTo, setAssigneeId] = useState('');
   const [dueDate, setDueDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [status, setStatus] = useState<Status>(Status.PENDING);
   const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
@@ -94,7 +94,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       if (existingTask) {
         setTitle(existingTask.title);
         setDescription(existingTask.description);
-        setAssigneeId(existingTask.assigneeId);
+        setAssigneeId(existingTask.assignedTo);
         setDueDate(format(existingTask.dueDate, 'yyyy-MM-dd'));
         setStatus(existingTask.status);
         setDestinations(existingTask.destinations || []);
@@ -127,7 +127,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
     if (existingTask) {
       if (title !== existingTask.title) return true;
       if (description !== existingTask.description) return true;
-      if (assigneeId !== existingTask.assigneeId) return true;
+      if (assignedTo !== existingTask.assignedTo) return true;
       if (dueDate !== format(existingTask.dueDate, 'yyyy-MM-dd')) return true;
       if (status !== existingTask.status) return true;
 
@@ -145,7 +145,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       // New Task Checks
       if (title !== '') return true;
       if (description !== '') return true;
-      if (assigneeId !== (initialAssigneeId || currentUser.id)) return true;
+      if (assignedTo !== (initialAssigneeId || currentUser.id)) return true;
       if (status !== Status.PENDING) return true;
       if (destinations.length > (initialDestinations?.length || 0)) return true;
     }
@@ -166,7 +166,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isOpen, title, description, assigneeId, dueDate, status, destinations, pendingUploads]);
+  }, [isOpen, title, description, assignedTo, dueDate, status, destinations, pendingUploads]);
 
   // Safe Close Handler
   const handleSafeClose = () => {
@@ -301,7 +301,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
     // 1. Prepare Data
     const validDestinations = destinations.map(d => {
-      const cat = categories.find(c => c.id === d.customerId);
+      const cat = customers.find(c => c.id === d.customerId);
       return {
         ...d,
         coordinates: cat?.coordinates
@@ -463,7 +463,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
           const nextId = await getNextRouteId();
 
           const stopCount = destinations.length;
-          const assigneeUser = users.find(u => u.id === assigneeId);
+          const assigneeUser = users.find(u => u.id === assignedTo);
           let assigneeName = 'Unassigned';
           if (assigneeUser && assigneeUser.name) {
             const parts = assigneeUser.name.trim().split(/\s+/);
@@ -472,7 +472,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             } else {
               assigneeName = assigneeUser.name;
             }
-          } else if (!assigneeId) {
+          } else if (!assignedTo) {
             // If no assignee yet, check if current user is Employee? App.tsx logic only checks looked up user.
             // We stick to 'Unassigned' if not found.
           }
@@ -507,7 +507,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
             const sequence = (dIdx + 1).toString().padStart(2, '0'); // "01", "02"
 
-            const customerName = categories.find(c => c.id === d.customerId)?.name || 'Unknown';
+            const customerName = customers.find(c => c.id === d.customerId)?.name || 'Unknown';
             const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '-');
 
             const timestamp = format(now, 'HHmm'); // Time only, date is in folder
@@ -516,7 +516,13 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             const fileName = `${sequence}-${safeCustomerName}_${timestamp}_${randomSuffix}.jpg`;
             const fileRef = ref(storage, `proofs/${datePath}/${routeId}/${fileName}`);
 
-            await uploadBytes(fileRef, p.blob);
+            const metadata = {
+              customMetadata: {
+                uploaderId: currentUser.id
+              }
+            };
+
+            await uploadBytes(fileRef, p.blob, metadata);
             return await getDownloadURL(fileRef);
           });
           newPhotoUrls = await Promise.all(uploadPromises);
@@ -535,7 +541,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
       const taskData = {
         title: finalTitle,
         description,
-        assigneeId,
+        assignedTo,
         dueDate: new Date(dueDate),
         status,
         destinations: finalDestinations,
@@ -571,7 +577,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
 
   // Helper to get customer info
   const getCustomerInfo = (customerId: string) => {
-    return categories.find(c => c.id === customerId);
+    return customers.find(c => c.id === customerId);
   };
 
   if (!isOpen) return null;
@@ -579,7 +585,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
   // Permissions Logic
   const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
   const isViewer = currentUser.role === Role.VIEWER;
-  const isAssignee = existingTask?.assigneeId === currentUser.id;
+  const isAssignee = existingTask?.assignedTo === currentUser.id;
   const isNewTask = !existingTask;
 
   // Allow editing if:
@@ -635,7 +641,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   <span className="text-xs text-gray-400">Current</span>
                 </div>
                 <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
-                  <RouteMap destinations={destinations} categories={categories} warehouseLocation={warehouseLocation} variant="optimized" />
+                  <RouteMap destinations={destinations} customers={customers} warehouseLocation={warehouseLocation} variant="optimized" />
                 </div>
               </div>
 
@@ -648,7 +654,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   <span className="text-xs text-gray-400">Before Optimization</span>
                 </div>
                 <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
-                  <RouteMap destinations={originalDestinations} categories={categories} warehouseLocation={warehouseLocation} variant="original" />
+                  <RouteMap destinations={originalDestinations} customers={customers} warehouseLocation={warehouseLocation} variant="original" />
                 </div>
               </div>
             </div>
@@ -747,7 +753,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                   className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white min-w-0"
                 >
                   <option value="">{t('tasks.selectCustomer')}</option>
-                  {categories.map(cat => (
+                  {customers.map(cat => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
                 </select>
@@ -925,7 +931,7 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
                 <UserIcon size={14} /> {t('tasks.assignee')}
               </label>
               <select
-                value={assigneeId}
+                value={assignedTo}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 disabled={!canEditDetails}
                 className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
@@ -1031,11 +1037,11 @@ const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, onDelete
             onCapture={handleCameraCapture}
             currentUser={currentUser}
             gpsLocation={
-              categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
-                ? categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
+              customers.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
+                ? customers.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.coordinates
                 : undefined
             }
-            locationName={categories.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.name}
+            locationName={customers.find(c => c.id === destinations.find(d => d.id === activeDestinationId)?.customerId)?.name}
             maxPhotos={3 - ((destinations.find(d => d.id === activeDestinationId)?.photos?.length || 0) + (pendingUploads[activeDestinationId]?.length || 0))}
           />
         )}

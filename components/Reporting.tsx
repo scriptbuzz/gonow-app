@@ -3,7 +3,7 @@ import jsPDF from 'jspdf';
 import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2 } from 'lucide-react'; // Import Package, Download, Loader2 icons
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TaskCategory, Todo, User } from '../types';
+import { Customer, Todo, User } from '../types';
 import VisitStatusReport from './reports/VisitStatusReport';
 import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
@@ -11,14 +11,14 @@ import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport
 import { startOfMonth, endOfMonth } from 'date-fns';
 
 interface ReportingProps {
-  categories: TaskCategory[];
+  customers: Customer[];
   todos: Todo[];
   users: User[];
 }
 
 type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
 
-const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { // Destructure users
+const Reporting: React.FC<ReportingProps> = ({ customers, todos, users }) => { // Destructure users
   const { t, i18n } = useTranslation();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
@@ -275,10 +275,11 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
           </div>
 
           {/* Report Content */}
+          {/* Report Content */}
           <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24">
             {currentReport === 'VISIT_STATUS' && (
               <VisitStatusReport
-                categories={categories}
+                customers={customers}
                 todos={todos}
                 startDate={dateRange.start}
                 endDate={dateRange.end}
@@ -286,7 +287,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
             )}
             {currentReport === 'CUSTOMER_HISTORY' && (
               <CustomerHistoryReport
-                categories={categories}
+                customers={customers}
                 todos={todos}
                 startDate={dateRange.start}
                 endDate={dateRange.end}
@@ -302,7 +303,7 @@ const Reporting: React.FC<ReportingProps> = ({ categories, todos, users }) => { 
             )}
             {currentReport === 'CUSTOMER_DELIVERY_VOLUME' && (
               <CustomerDeliveryVolumeReport
-                categories={categories}
+                customers={customers}
                 todos={todos}
                 startDate={dateRange.start}
                 endDate={dateRange.end}
