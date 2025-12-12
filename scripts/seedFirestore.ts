@@ -13,11 +13,53 @@ const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
 
 if (!admin.apps.length) {
     admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
+        credential: admin.credential.cert(serviceAccount),
+        storageBucket: 'gonow-web.firebasestorage.app'
     });
 }
 
 const db = admin.firestore();
+const storage = admin.storage();
+
+// Helper to upload file to Firebase Storage
+async function uploadMockProof(routeId: string, destId: string, customerName: string, dateStr: string, dateObj: Date): Promise<string> {
+    const bucket = storage.bucket();
+
+    // Structure: proofs/year=YYYY/month=MM/day=DD/{routeId}_{destId}_{timestamp}.png
+    const year = dateObj.getFullYear();
+    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+    const day = dateObj.getDate().toString().padStart(2, '0');
+
+    // Hive-style partitioning optimized for Big Data Analysis
+    const fileName = `route_${routeId}_dest_${destId}_${Date.now()}.png`;
+    const filePath = `proofs/year=${year}/month=${month}/day=${day}/${fileName}`;
+
+    const file = bucket.file(filePath);
+
+    // FETCH REAL IMAGE FROM PLACEHOLDER SERVICE
+    // This ensures a valid, renderable PNG file is stored.
+    const safeName = encodeURIComponent(customerName.substring(0, 20)); // Truncate for URL safety
+    const imageUrl = `https://placehold.co/600x400/png?text=${safeName}+Verified`;
+
+    const response = await fetch(imageUrl);
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const token = Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2); // Simple random token
+
+    await file.save(buffer, {
+        metadata: {
+            contentType: 'image/png',
+            metadata: {
+                firebaseStorageDownloadTokens: token // Important: This enables the public token-based access modeled by Client SDKs
+            }
+        },
+        public: true // Make public on GCS level as fallback? Not strictly needed if token works, but harmless.
+    });
+
+    // Construct public URL with token
+    return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(filePath)}?alt=media&token=${token}`;
+}
 
 const usersToSeed = [
     {
@@ -291,12 +333,21 @@ function generateTicketNumber() {
 
 async function seedFirestore() {
     console.log('\n=============================================');
-    console.log('🚀  STARTING DATABASE SEEDING (SPARSIFIED)');
+    console.log('🚀  STARTING DATABASE SEEDING (SPARSIFIED + IMAGES)');
     console.log('=============================================\n');
 
     // 0. CLEAR EXISTING DATA
     console.log('🧹  Clearing existing data...');
     console.log('---------------------------------------------');
+
+    // Clear Storage Bucket (proofs/)
+    try {
+        const bucket = storage.bucket();
+        await bucket.deleteFiles({ prefix: 'proofs/' });
+        console.log('   🗑️  Cleared proofs/ from Storage.');
+    } catch (err) {
+        console.warn('   ⚠️  Warning: Could not clear storage bucket (check permissions or existence):', err);
+    }
 
     const collectionsToClear = ['users', 'customers', 'categories', 'routes', 'app_issues'];
 
@@ -411,8 +462,8 @@ async function seedFirestore() {
     }, { merge: true });
     console.log('   ✨ Delivery Configuration seeded.\n');
 
-    // 3. SEED TASKS (TODOS) -- REVISED FOR VARIETY
-    console.log('📋  Seeding Routes with Gaps...');
+    // 3. SEED ROUTES (TODOS) -- REVISED FOR VARIETY
+    console.log('📋  Seeding Routes with Gaps & Mock Images...');
     console.log('---------------------------------------------');
 
     const routeBatch = db.batch();
@@ -420,17 +471,13 @@ async function seedFirestore() {
     startDate.setHours(0, 0, 0, 0);
 
     let taskCount = 0;
-
-    // START: Route ID logic change
-    // Using format YYMMDD.COUNT (resets daily)
+    let imageCount = 0;
 
     let todayDateStrForCounter = '';
     let todayFinalCount = 0;
 
     for (let day = -7; day < 14; day++) {
         const date = addDays(startDate, day);
-
-        // Format for ID: YYMMDD using Local Time to match TaskService
         const year = date.getFullYear().toString().slice(-2);
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
         const dayStr = date.getDate().toString().padStart(2, '0');
@@ -440,17 +487,12 @@ async function seedFirestore() {
 
         for (const empId of EMPLOYEES) {
 
-            // Skip some days randomly (simulating days off) - 20%
             if (day !== 0 && Math.random() > 0.8) continue;
-
-            // Sparsify "Today" (Day 0) - 50% chance a driver is OFF today
             if (day === 0 && Math.random() > 0.5) continue;
 
-            // Increment ID for this day
             dailyCount++;
             const routeId = `${idDatePart}.${dailyCount}`;
 
-            // Capture Today's state for the Atomic Counter
             if (day === 0) {
                 todayDateStrForCounter = idDatePart;
                 todayFinalCount = dailyCount;
@@ -458,69 +500,74 @@ async function seedFirestore() {
 
             const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
 
-            // Reduce stops to 1-4 per route to create gaps in customer coverage
-            // Reduce stops to 1-4 per route to create gaps in customer coverage
             const shuffledCustomers = [...CUSTOMERS].sort(() => 0.5 - Math.random());
             const stopCount = Math.floor(Math.random() * 4) + 1;
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
-            // Determine Status & Completion based on date
             let status = 'PENDING';
             let destinations = [];
 
-            // Random Priorities
             const priorities = ['Low', 'Medium', 'High'];
             const priority = priorities[Math.floor(Math.random() * priorities.length)];
 
-            if (day < 0) {
-                // Past tasks: Mostly completed
-                const isMissed = Math.random() > 0.85; // 15% missed
-                status = isMissed ? 'PENDING' : 'COMPLETED';
-
-                destinations = selectedCustomers.map(customer => {
-                    const completionTime = new Date(date);
-                    // Random hour 8am-6pm
-                    completionTime.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
-                    return {
-                        id: Math.random().toString(36).substr(2, 9),
-                        customerId: (customer as any).id,
-                        isCompleted: !isMissed,
-                        completedAt: !isMissed ? admin.firestore.Timestamp.fromDate(completionTime) : null
-                    };
-                });
-            } else if (day === 0) {
-                // Today: In progress, heavily varied
-                const progress = Math.random();
-                if (progress > 0.7) status = 'COMPLETED';
-                else if (progress > 0.3) { status = 'PENDING'; /* In progress */ }
-                else status = 'PENDING'; // Not started
-
-                destinations = selectedCustomers.map(customer => {
+            const taskId = `route-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
+            const buildDestinations = async () => {
+                const dests = [];
+                for (const customer of selectedCustomers) {
+                    const destId = Math.random().toString(36).substr(2, 9);
                     let isDone = false;
-                    if (status === 'COMPLETED') isDone = true;
-                    else if (progress > 0.3) isDone = Math.random() > 0.5; // Random stops done if in progress
+                    let completionTime = null;
 
-                    const completionTime = new Date();
-                    completionTime.setHours(new Date().getHours() - Math.floor(Math.random() * 4));
+                    if (day < 0) {
+                        isDone = Math.random() > 0.15;
+                        if (isDone) {
+                            const d = new Date(date);
+                            d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
+                            completionTime = admin.firestore.Timestamp.fromDate(d);
+                        }
+                    } else if (day === 0) {
+                        const progress = Math.random();
+                        if (progress > 0.3) isDone = Math.random() > 0.5;
+                        if (isDone) {
+                            const d = new Date();
+                            d.setHours(d.getHours() - Math.floor(Math.random() * 4));
+                            completionTime = admin.firestore.Timestamp.fromDate(d);
+                        }
+                    }
 
-                    return {
-                        id: Math.random().toString(36).substr(2, 9),
+                    let photos: string[] = [];
+                    // Upload Image if done
+                    if (isDone) {
+                        try {
+                            const d = completionTime ? completionTime.toDate() : new Date();
+                            const url = await uploadMockProof(taskId, destId, customer.name, dateStr, d);
+                            photos.push(url);
+                            imageCount++;
+                            console.log(`      📸 Generated proof for ${customer.name} on route ${routeId}`);
+                        } catch (err) {
+                            console.error('Error generating image:', err);
+                        }
+                    }
+
+                    dests.push({
+                        id: destId,
                         customerId: (customer as any).id,
                         isCompleted: isDone,
-                        completedAt: isDone ? admin.firestore.Timestamp.fromDate(completionTime) : null
-                    };
-                });
-            } else {
-                // Future: All pending
-                status = 'PENDING';
-                destinations = selectedCustomers.map(customer => ({
-                    id: Math.random().toString(36).substr(2, 9),
-                    customerId: (customer as any).id,
-                    isCompleted: false
-                }));
-            }
+                        completedAt: completionTime,
+                        photos: photos
+                    });
+                }
+                return dests;
+            };
 
-            // Get employee name for title
+            destinations = await buildDestinations();
+
+            const allDone = destinations.every((d: any) => d.isCompleted);
+            if (day < 0 && allDone) status = 'COMPLETED';
+            else if (day === 0 && allDone) status = 'COMPLETED';
+            else status = 'PENDING';
+
+
             const empUser = usersToSeed.find(u => u.uid === empId);
             const empName = empUser ? empUser.name : 'Unknown';
             let formattedName = empName;
@@ -531,7 +578,6 @@ async function seedFirestore() {
                 }
             }
 
-            const taskId = `route-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
             const taskRef = db.collection('routes').doc(taskId);
 
             routeBatch.set(taskRef, {
@@ -551,10 +597,9 @@ async function seedFirestore() {
 
     await routeBatch.commit();
     console.log(`   ✨ Seeded ${taskCount} routes for ${EMPLOYEES.length} employees.`);
+    console.log(`   ✨ Generated & Uploaded ${imageCount} mock proof images.`);
     console.log(`   ✨ Today's Route Count: ${todayFinalCount} (Last ID: ${todayDateStrForCounter}.${todayFinalCount})`);
 
-    // Update the Atomic Counter to match TODAY's last count
-    // So the next task created TODAY will be +1
     if (todayDateStrForCounter) {
         await db.collection('config').doc('counters').set({
             lastDateStr: todayDateStrForCounter,

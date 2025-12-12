@@ -6,28 +6,15 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Route Photos
-    match /route_photos/{routeId}/{destId}/{imageId} {
+    // Optimized Big Data Structure (Hive Partitioning)
+    // Structure: proofs/year=YYYY/month=MM/day=DD/filename.png
+    // We match segments as variables. e.g. yearSegment will be 'year=2025'
+    match /proofs/{yearSegment}/{monthSegment}/{daySegment}/{fileName} {
       allow read: if isAuthenticated();
-      // Allow delete if Manager
-      allow delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
-      // Allow create/update with validation
-      allow create, update: if isAuthenticated() 
+      allow create: if isAuthenticated() 
                    && request.resource.size < 5 * 1024 * 1024 // Max 5MB
                    && request.resource.contentType.matches('image/.*');
-    }
-
-    // New Operational Structure (Proposal 1)
-    match /proofs/{allPaths=**} {
-      allow read: if isAuthenticated();
-      // Allow delete if Manager OR if the user is the uploader
-      allow delete: if isAuthenticated() && (
-        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'] ||
-        (resource.metadata.uploaderId == request.auth.uid)
-      );
-      allow create, update: if isAuthenticated() 
-                   && request.resource.size < 5 * 1024 * 1024 // Max 5MB
-                   && request.resource.contentType.matches('image/.*');
+      allow update, delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
     }
     
     // Default deny

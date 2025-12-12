@@ -1,21 +1,22 @@
 
 import React, { useState, useMemo } from 'react';
-import { User, Role, Todo, Status, Customer } from '../types';
+import { User, Role, Route, Status, Customer } from '../types';
 import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
+import { enUS, ar } from 'date-fns/locale';
 
 interface UserManagementProps {
     users: User[];
     currentUser: User;
-    todos: Todo[];
+    routes: Route[];
     customers: Customer[];
     onAddUser: () => void;
     onEditUser: (user: User) => void;
     onDeleteUser: (userId: string) => void;
-    onTaskClick: (task: Todo) => void;
-    onAddTask: (userId: string) => void;
+    onRouteClick: (route: Route) => void;
+    onAddRoute: (userId: string) => void;
 }
 
 const RoleBadge = ({ role }: { role: Role }) => {
@@ -93,15 +94,16 @@ const TAILWIND_COLORS: Record<string, { bg100: string, text700: string }> = {
 const UserManagement: React.FC<UserManagementProps> = ({
     users,
     currentUser,
-    todos,
+    routes,
     customers,
     onAddUser,
     onEditUser,
     onDeleteUser,
-    onTaskClick,
-    onAddTask
+    onRouteClick,
+    onAddRoute
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
     const [daysFilter, setDaysFilter] = useState<'ALL' | 'TODAY' | 'WEEK' | 'OVERDUE'>('ALL');
@@ -115,7 +117,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
         const now = new Date();
         const todayStart = startOfDay(now);
 
-        return todos.filter(todo => {
+        return routes.filter(todo => {
             if (todo.assignedTo !== selectedUser.id) return false;
 
             // Status Filter
@@ -134,7 +136,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
             return true;
         }).sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-    }, [selectedUser, todos, statusFilter, daysFilter]);
+    }, [selectedUser, routes, statusFilter, daysFilter]);
 
     // --- Render Task List View for Selected User ---
     if (selectedUser) {
@@ -154,18 +156,18 @@ const UserManagement: React.FC<UserManagementProps> = ({
                             <div className="flex items-center gap-2 text-sm text-gray-500">
                                 <RoleBadge role={selectedUser.role} />
                                 <span>•</span>
-                                <span>{filteredTodos.length} {t('team.tasksFound')}</span>
+                                <span>{filteredTodos.length} {t('team.routesFound')}</span>
                             </div>
                         </div>
                     </div>
 
                     {isManager && (
                         <button
-                            onClick={() => onAddTask(selectedUser.id)}
+                            onClick={() => onAddRoute(selectedUser.id)}
                             className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
                         >
                             <Plus size={18} />
-                            <span className="hidden md:inline">{t('tasks.newTask')}</span>
+                            <span className="hidden md:inline">{t('routes.createNew')}</span>
                         </button>
                     )}
                 </div>
@@ -205,7 +207,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     {filteredTodos.length === 0 ? (
                         <div className="p-8 md:p-12 text-center text-gray-400 flex flex-col items-center">
                             <ListTodo size={48} className="mb-4 opacity-20" />
-                            <p className="font-medium">{t('filters.noTasks')}</p>
+                            <p className="font-medium">{t('filters.noRoutes')}</p>
                         </div>
                     ) : (
                         <div className="divide-y divide-gray-100">
@@ -219,7 +221,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                 return (
                                     <div
                                         key={todo.id}
-                                        onClick={() => onTaskClick(todo)}
+                                        onClick={() => onRouteClick(todo)}
                                         className="p-4 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-4 group"
                                     >
                                         <div className="shrink-0">
@@ -242,7 +244,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
                                         <div className="shrink-0 text-right">
                                             <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
-                                                {format(todo.dueDate, 'MMM d')}
+                                                {format(todo.dueDate, 'MMM d', { locale: dateLocale })}
                                             </div>
                                             {isOverdue && <div className="text-[10px] font-bold text-red-500 uppercase">{t('filters.overdue')}</div>}
                                         </div>
@@ -320,7 +322,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                     className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
                                 >
                                     <ListTodo size={16} />
-                                    {t('team.viewTasks')}
+                                    {t('team.viewRoutes')}
                                 </button>
                                 <button
                                     onClick={() => onEditUser(user)}

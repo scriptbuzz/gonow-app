@@ -509,7 +509,9 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
         if (pending.length > 0) {
           const uploadPromises = pending.map(async (p) => {
             const now = new Date();
-            const datePath = format(now, 'yyyy/MM/dd');
+            const year = now.getFullYear();
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const day = now.getDate().toString().padStart(2, '0');
 
             const routeId = (finalTitle && finalTitle !== 'New Delivery Route')
               ? finalTitle.replace(/[^a-zA-Z0-9.-]/g, '_')
@@ -524,7 +526,8 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
             const randomSuffix = Math.random().toString(36).substr(2, 5);
 
             const fileName = `${sequence}-${safeCustomerName}_${timestamp}_${randomSuffix}.jpg`;
-            const fileRef = ref(storage, `proofs/${datePath}/${routeId}/${fileName}`);
+            // Hive-style partitioning: proofs/year=YYYY/month=MM/day=DD/filename.jpg
+            const fileRef = ref(storage, `proofs/year=${year}/month=${month}/day=${day}/${fileName}`);
 
             const metadata = {
               customMetadata: {

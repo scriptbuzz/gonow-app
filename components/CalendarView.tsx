@@ -12,7 +12,7 @@ import {
   startOfDay
 } from 'date-fns';
 import { Route, Status, ViewMode, Customer, User } from '../types';
-import { CheckCircle2, Clock, CircleDashed } from 'lucide-react';
+import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
 
 interface CalendarViewProps {
@@ -188,6 +188,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                       )}
                       <span className={`shrink-0 ${catColor ? 'ps-1' : ''}`}><StatusIcon status={route.status} size={10} /></span>
                       <span className="truncate flex-1">{displayTitle}</span>
+                      {/* Photo Indicator */}
+                      {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
+                        <Image size={10} className="text-gray-400 shrink-0" strokeWidth={2.5} />
+                      )}
                       {assignee && (
                         <div className="shrink-0 w-4 h-4 rounded-full bg-indigo-200 text-indigo-800 flex items-center justify-center text-[8px] font-bold border border-white" title={assignee.name}>
                           {getInitials(assignee.name)}
@@ -252,7 +256,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                           </div>
                         )}
                       </div>
-                      <h4 className="text-sm font-normal text-gray-800 mb-0 group-hover:text-indigo-600 transition-colors">{route.title}</h4>
+                      <h4 className="text-sm font-normal text-gray-800 mb-0 group-hover:text-indigo-600 transition-colors flex items-center gap-1">
+                        <span className="truncate">{route.title}</span>
+                        {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
+                          <Image size={12} className="text-gray-400 shrink-0" />
+                        )}
+                      </h4>
                     </div>
                   );
                 })}
@@ -310,7 +319,12 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       {/* Title - Reduced size and removed margin */}
-                      <h3 className="text-sm font-medium text-gray-900 group-hover:text-indigo-600 transition-colors truncate">{route.title}</h3>
+                      <h3 className="text-sm font-medium text-gray-900 group-hover:text-indigo-600 transition-colors truncate flex items-center gap-1">
+                        <span className="truncate">{route.title}</span>
+                        {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
+                          <Image size={14} className="text-gray-400 shrink-0" />
+                        )}
+                      </h3>
 
                       {primaryCustomer && (
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} whitespace-nowrap`}>
