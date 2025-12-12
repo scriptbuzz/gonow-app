@@ -1,0 +1,169 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e7]:
+        - img "GoNow Logo" [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]: GoNow Planner
+          - generic [ref=e11]: v0.1.328
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - generic [ref=e14]: MA
+          - generic [ref=e15]:
+            - generic [ref=e16]: Manager
+            - generic [ref=e17]: MANAGER
+        - generic [ref=e18]:
+          - paragraph [ref=e19]: Menu
+          - button "Delivery Calendar" [ref=e20] [cursor=pointer]:
+            - img [ref=e21]
+            - text: Delivery Calendar
+          - button "Team" [ref=e23] [cursor=pointer]:
+            - img [ref=e24]
+            - text: Team
+          - button "Manage Delivery" [ref=e29] [cursor=pointer]:
+            - img [ref=e30]
+            - text: Manage Delivery
+          - button "Reports" [ref=e34] [cursor=pointer]:
+            - img [ref=e35]
+            - text: Reports
+          - button "App Status" [ref=e36] [cursor=pointer]:
+            - img [ref=e37]
+            - text: App Status
+          - button "System Settings" [ref=e39] [cursor=pointer]:
+            - img [ref=e40]
+            - text: System Settings
+          - button "About App" [ref=e43] [cursor=pointer]:
+            - img [ref=e44]
+            - text: About App
+      - button "Sign Out" [ref=e47] [cursor=pointer]:
+        - img [ref=e48]
+        - generic [ref=e51]: Sign Out
+  - main [ref=e52]:
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - heading "Dec 12" [level=1] [ref=e56]
+        - button [ref=e57] [cursor=pointer]:
+          - img [ref=e58]
+      - generic [ref=e59]:
+        - button "Help & Features" [ref=e60] [cursor=pointer]:
+          - img [ref=e61]
+        - button "العربية" [ref=e64] [cursor=pointer]:
+          - img [ref=e65]
+          - generic [ref=e68]: العربية
+        - generic [ref=e69]:
+          - button [ref=e70] [cursor=pointer]:
+            - img [ref=e71]
+          - button "Today" [ref=e73] [cursor=pointer]
+          - button [ref=e74] [cursor=pointer]:
+            - img [ref=e75]
+        - generic [ref=e77]:
+          - button "Month" [ref=e78] [cursor=pointer]
+          - button "Week" [ref=e79] [cursor=pointer]
+          - button "Day" [active] [ref=e80] [cursor=pointer]
+        - button "Filter" [ref=e82] [cursor=pointer]:
+          - img [ref=e83]
+          - generic [ref=e85]: Filter
+        - button "New Delivery Task" [ref=e86] [cursor=pointer]:
+          - img [ref=e87]
+          - generic [ref=e88]: New Delivery Task
+    - generic [ref=e91]:
+      - generic [ref=e92]:
+        - generic [ref=e93]:
+          - heading "Friday" [level=2] [ref=e94]
+          - paragraph [ref=e95]: December 12, 2025
+        - generic [ref=e96]:
+          - generic [ref=e97]: "8"
+          - generic [ref=e98]: Tasks
+      - generic [ref=e99]:
+        - generic [ref=e100] [cursor=pointer]:
+          - img [ref=e103]
+          - generic [ref=e113]:
+            - 'heading "Route #251212.8 | Dec.12.25 | 3 Stops | Manager" [level=3] [ref=e114]'
+            - generic [ref=e115]: Family Basket +2
+          - generic [ref=e116]:
+            - generic [ref=e117]: MA
+            - generic [ref=e118]:
+              - generic [ref=e119]: Manager
+              - generic [ref=e120]: MANAGER
+          - generic [ref=e121]: Dec 12
+        - generic [ref=e122] [cursor=pointer]:
+          - img [ref=e125]
+          - generic [ref=e135]:
+            - 'heading "Route #251212.7 | Dec.12.25 | 3 Stops | Manager" [level=3] [ref=e136]'
+            - generic [ref=e137]: Family Basket +2
+          - generic [ref=e138]:
+            - generic [ref=e139]: MA
+            - generic [ref=e140]:
+              - generic [ref=e141]: Manager
+              - generic [ref=e142]: MANAGER
+          - generic [ref=e143]: Dec 12
+        - generic [ref=e144] [cursor=pointer]:
+          - img [ref=e147]
+          - generic [ref=e157]:
+            - 'heading "Route #251212.6 | Dec.12.25 | 3 Stops | Manager" [level=3] [ref=e158]'
+            - generic [ref=e159]: Family Basket +2
+          - generic [ref=e160]:
+            - generic [ref=e161]: MA
+            - generic [ref=e162]:
+              - generic [ref=e163]: Manager
+              - generic [ref=e164]: MANAGER
+          - generic [ref=e165]: Dec 12
+        - generic [ref=e166] [cursor=pointer]:
+          - img [ref=e169]
+          - generic [ref=e179]:
+            - 'heading "Route #251212.5 | Dec.12.25 | 3 Stops | Manager" [level=3] [ref=e180]'
+            - generic [ref=e181]: Family Basket +2
+          - generic [ref=e182]:
+            - generic [ref=e183]: MA
+            - generic [ref=e184]:
+              - generic [ref=e185]: Manager
+              - generic [ref=e186]: MANAGER
+          - generic [ref=e187]: Dec 12
+        - generic [ref=e188] [cursor=pointer]:
+          - img [ref=e191]
+          - generic [ref=e201]:
+            - 'heading "Route #251212.4 | Dec.12.25 | 3 Stops | Manager" [level=3] [ref=e202]'
+            - generic [ref=e203]: Family Basket +2
+          - generic [ref=e204]:
+            - generic [ref=e205]: MA
+            - generic [ref=e206]:
+              - generic [ref=e207]: Manager
+              - generic [ref=e208]: MANAGER
+          - generic [ref=e209]: Dec 12
+        - generic [ref=e210] [cursor=pointer]:
+          - img [ref=e213]
+          - generic [ref=e223]:
+            - 'heading "Route #251212.3 | Dec.12.25 | 4 Stops | S.Nimer" [level=3] [ref=e224]'
+            - generic [ref=e225]: Al-Sufara Bakery +3
+          - generic [ref=e226]:
+            - generic [ref=e227]: SN
+            - generic [ref=e228]:
+              - generic [ref=e229]: Saleem Nimer
+              - generic [ref=e230]: MANAGER
+          - generic [ref=e231]: Dec 12
+        - generic [ref=e232] [cursor=pointer]:
+          - img [ref=e235]
+          - generic [ref=e245]:
+            - 'heading "Route #251212.2 | Dec.12.25 | 1 Stops | H.Abed" [level=3] [ref=e246]'
+            - generic [ref=e247]: Yassir Supermarket
+          - generic [ref=e248]:
+            - generic [ref=e249]: HA
+            - generic [ref=e250]:
+              - generic [ref=e251]: Huda Abed
+              - generic [ref=e252]: EMPLOYEE
+          - generic [ref=e253]: Dec 12
+        - generic [ref=e254] [cursor=pointer]:
+          - img [ref=e257]
+          - generic [ref=e267]:
+            - 'heading "Route #251212.1 | Dec.12.25 | 2 Stops | K.Adel" [level=3] [ref=e268]'
+            - generic [ref=e269]: Mukhtar Supermarket +1
+          - generic [ref=e270]:
+            - generic [ref=e271]: KA
+            - generic [ref=e272]:
+              - generic [ref=e273]: Khalil Adel
+              - generic [ref=e274]: EMPLOYEE
+          - generic [ref=e275]: Dec 12
+```

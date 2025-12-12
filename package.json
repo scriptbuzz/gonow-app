@@ -1,7 +1,7 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.327",
+  "version": "0.1.329",
   "type": "module",
   "repository": {
     "type": "git",
@@ -35,6 +35,7 @@
     "recharts": "^3.5.0"
   },
   "devDependencies": {
+    "@executeautomation/playwright-mcp-server": "^1.0.12",
     "@playwright/test": "^1.57.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
