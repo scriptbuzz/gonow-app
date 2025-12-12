@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 2:59 PM (Asia/Amman)
+**Last Updated:** 2025-12-12 4:40 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -28,6 +28,13 @@
     - **Type Definitions**: Renamed `TaskCategory` to `Customer` and updated field `assigneeId` to `assignedTo` for better clarity.
     - **Reports**: All reports now reflect "Customer" terminology (e.g., "Customer Delivery Volume").
     - **Seeding**: Updated database seeding scripts to populate the `customers` collection.
+
+## Recent Updates (Dec 12, 2025 - Part 2)
+- **Permissions & Security**:
+    - **Fix**: Resolved "Permission Denied" error for Employees when saving tasks. Logic now strictly preserves the original timestamp of the `dueDate` if the date hasn't changed, ensuring compliant security rule validation.
+- **UI Standardization**:
+    - **Alerts**: Replaced native browser `alert()` and `confirm()` calls in `TaskModal` with the application's standard modals (`ConfirmationModal`, `InputModal`) for a consistent, premium experience.
+    - **Photo Management**: Made delete icons for photos permanently visible (removed hover-only state) on mobile/desktop for better usability. Added explicit confirmation dialogs when discarding *pending* photos to prevent accidental data loss.
 
 
 ## Recent Updates (Dec 7, 2025)

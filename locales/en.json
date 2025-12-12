@@ -170,7 +170,7 @@
                 "Add multiple customers to a single 'Route' task for efficiency.",
                 "Use the 'AI Assist' button to generate task descriptions automatically.",
                 "**Camera**: Capture proof of delivery with our enhanced camera. Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
-                "**Photos**: Uploaded photos are automatically optimized for faster performance.",
+                "**Photos**: Uploaded photos are automatically optimized. Use the red trash icon on each photo to remove it (confirmation required).",
                 "**Unsaved Changes**: The system will warn you if you attempt to close a task with unsaved modifications."
             ]
         },
