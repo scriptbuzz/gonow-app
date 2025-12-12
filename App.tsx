@@ -43,6 +43,7 @@ const HelpModal = React.lazy(() => import('./components/HelpModal'));
 import { useTranslation } from 'react-i18next';
 import { version } from './package.json';
 import { getNextRouteId } from './services/TaskService';
+import LoadingScreen from './components/LoadingScreen';
 
 
 
@@ -687,7 +688,7 @@ const App = () => {
 
   // --- Login Guard ---
   if (loading) {
-    return <div className="flex items-center justify-center h-screen bg-gray-50"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div></div>;
+    return <LoadingScreen />;
   }
 
   if (!currentUser) {
@@ -727,11 +728,7 @@ const App = () => {
 
   // --- Main App Render ---
   return (
-    <React.Suspense fallback={
-      <div className="flex items-center justify-center h-screen bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    }>
+    <React.Suspense fallback={<LoadingScreen />}>
       <div className="flex h-screen bg-gray-50 text-gray-900 font-sans overflow-hidden">
 
         {/* Desktop Sidebar */}

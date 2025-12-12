@@ -3,6 +3,7 @@ import { User as FirebaseUser, onAuthStateChanged, signOut } from 'firebase/auth
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase';
 import { User, Role } from '../types';
+import LoadingScreen from '../components/LoadingScreen';
 
 interface AuthContextType {
     currentUser: FirebaseUser | null;
@@ -60,9 +61,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading
     };
 
+    if (loading) {
+        return <LoadingScreen />;
+    }
+
     return (
         <AuthContext.Provider value={value}>
-            {!loading && children}
+            {children}
         </AuthContext.Provider>
     );
 };

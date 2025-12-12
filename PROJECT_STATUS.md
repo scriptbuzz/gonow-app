@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-11 2:56 PM (Asia/Amman)
+**Last Updated:** 2025-12-11 2:59 PM (Asia/Amman)
 
 ## Project Overview
 
@@ -561,6 +561,11 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 120. ✅ Successfully deployed version **0.1.325** to Firebase Hosting.
 
 ## Known Issues & TODO
+
+120. ✅ Successfully deployed version **0.1.325** to Firebase Hosting.
+121. ✅ **[Performance]** **Optimized App Loading**: Implemented an immediate "skeleton" loading screen in `index.html` to reduce perceived wait time on mobile. This loader appears instantly while the JavaScript bundle is downloading.
+122. ✅ **[UX]** **Seamless Transition**: Unified the loading experience so the initial HTML loader transitions seamlessly into the React app loader (while checking authentication), eliminating the "white screen" flash that previously occurred during startup.
+123. ✅ Successfully deployed version **0.1.326** to Firebase Hosting.
 
 ### High Priority
 - [ ] Test Firebase authentication flow completely
