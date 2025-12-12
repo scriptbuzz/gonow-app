@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { X, Camera, Zap, ZapOff, ZoomIn, ZoomOut, Check, Image as ImageIcon } from 'lucide-react';
 import { watermarkImage } from '../services/imageUtils';
 import { User } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface CameraCaptureProps {
     isOpen: boolean;
@@ -30,6 +31,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
     locationName,
     maxPhotos = 3
 }) => {
+    const { t } = useTranslation();
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [stream, setStream] = useState<MediaStream | null>(null);
@@ -98,7 +100,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
         } catch (err: any) {
             console.error("Camera Error:", err);
             setHasPermission(false);
-            setError("Could not access camera. Please check permissions.");
+            setError(t('camera.accessFailedMsg'));
         }
     };
 
@@ -160,7 +162,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
 
                     } catch (err) {
                         console.error("Watermarking failed", err);
-                        setError("Failed to process image.");
+                        setError(t('camera.watermarkError'));
                     }
                 }
             }, 'image/jpeg');
@@ -289,7 +291,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                 {!stream && !error && (
                     <div className="text-white flex flex-col items-center animate-pulse">
                         <Camera size={48} className="mb-2" />
-                        <span>Starting Camera...</span>
+                        <span>{t('camera.starting')}</span>
                     </div>
                 )}
 
@@ -298,11 +300,11 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         <div className="bg-red-500/20 p-4 rounded-full mb-4 text-red-400">
                             <Camera size={32} />
                         </div>
-                        <h3 className="text-lg font-bold mb-2">Camera Access Failed</h3>
+                        <h3 className="text-lg font-bold mb-2">{t('camera.accessFailed')}</h3>
                         <p className="text-gray-400 mb-6">{error}</p>
 
                         <label className="bg-white text-black px-6 py-3 rounded-full font-medium cursor-pointer flex items-center gap-2 hover:bg-gray-100 transition-colors">
-                            <ImageIcon size={20} /> Upload from Gallery
+                            <ImageIcon size={20} /> {t('camera.uploadGallery')}
                             <input
                                 type="file"
                                 accept="image/*"
@@ -367,7 +369,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         <div className="p-2 rounded-full bg-white/10">
                             <ImageIcon size={20} />
                         </div>
-                        <span className="text-[10px]">Gallery</span>
+                        <span className="text-[10px]">{t('login.gallery')}</span>
                         <input
                             type="file"
                             accept="image/*"
@@ -405,7 +407,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                         <div className={`p-3 rounded-full transition-all duration-500 ${capturedImages.length >= maxPhotos ? 'bg-green-500 text-white animate-pulse shadow-green-500/50 shadow-lg' : 'bg-white/10'}`}>
                             <Check size={24} />
                         </div>
-                        <span className="text-[10px]">Save & Exit</span>
+                        <span className="text-[10px]">{t('camera.saveExit')}</span>
                     </button>
                 </div>
 
@@ -416,8 +418,8 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({
                             ${capturedImages.length >= maxPhotos
                                 ? 'bg-green-500 text-white border-green-400 scale-110'
                                 : 'bg-white/10 text-white border-white/5'}`}>
-                            {capturedImages.length < maxPhotos && `Captured ${capturedImages.length} of ${maxPhotos}`}
-                            {capturedImages.length >= maxPhotos && "All Photos Captured!"}
+                            {capturedImages.length < maxPhotos && t('camera.capturedStatus', { current: capturedImages.length, max: maxPhotos })}
+                            {capturedImages.length >= maxPhotos && t('camera.allCaptured')}
                         </span>
                     )}
                 </div>

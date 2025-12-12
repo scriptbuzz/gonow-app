@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { isAfter, format } from 'date-fns';
+import { enUS, ar } from 'date-fns/locale';
 import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +12,8 @@ type Props = {
 };
 
 const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
     const [groupBy, setGroupBy] = useState<'none' | 'region' | 'city'>('none');
@@ -140,7 +142,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                                         <div className="font-medium text-gray-900 truncate pr-2" title={item.name}>{item.name}</div>
                                         {item.lastVisit ? (
                                             <span className="text-[10px] font-medium px-2 py-0.5 bg-green-50 text-green-700 rounded-full shrink-0">
-                                                {format(item.lastVisit, 'MMM d, yyyy')}
+                                                {format(item.lastVisit, 'MMM d, yyyy', { locale: dateLocale })}
                                             </span>
                                         ) : (
                                             <span className="text-[10px] font-medium px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full shrink-0">
@@ -155,7 +157,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                                         </div>
                                         {item.lastVisit && (
                                             <div className="text-gray-400 text-[10px]">
-                                                {format(item.lastVisit, 'HH:mm')}
+                                                {format(item.lastVisit, 'HH:mm', { locale: dateLocale })}
                                             </div>
                                         )}
                                     </div>

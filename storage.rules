@@ -8,14 +8,21 @@ service firebase.storage {
 
     // Optimized Big Data Structure (Hive Partitioning)
     // Structure: proofs/year=YYYY/month=MM/day=DD/filename.png
-    // We match segments as variables. e.g. yearSegment will be 'year=2025'
-    match /proofs/{yearSegment}/{monthSegment}/{daySegment}/{fileName} {
+    
+    // Allow listing/reading all proofs (recursive) for storage analyzer
+    match /proofs/{allPaths=**} {
       allow read: if isAuthenticated();
+    }
+    
+    // Strict Write Rules
+    match /proofs/{yearSegment}/{monthSegment}/{daySegment}/{fileName} {
       allow create: if isAuthenticated() 
                    && request.resource.size < 5 * 1024 * 1024 // Max 5MB
                    && request.resource.contentType.matches('image/.*');
       allow update, delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
     }
+
+
     
     // Default deny
     match /{allPaths=**} {

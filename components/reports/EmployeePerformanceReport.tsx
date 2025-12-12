@@ -129,7 +129,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
                             <UserIcon size={20} />
                         </div>
-                        <h3 className="font-medium text-gray-700">{t('reporting.employee')}s</h3>
+                        <h3 className="font-medium text-gray-700">{t('reporting.employees')}</h3>
                     </div>
                     <p className="text-2xl font-bold text-gray-900">{stats.length}</p>
                 </div>

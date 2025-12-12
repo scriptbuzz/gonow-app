@@ -160,9 +160,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                   const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(route.assignedTo);
 
-                  // Simplify display: "#ID Driver"
+                  // Simplify display: "Rt#ID Driver"
                   let displayTitle = route.title;
-                  const routeMatch = route.title.match(/Route #(\d+)/);
+                  const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
                   if (routeMatch) {
                     const id = routeMatch[1];
                     let driverName = '';
@@ -174,7 +174,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                         driverName = assignee.name;
                       }
                     }
-                    displayTitle = `#${id} ${driverName}`;
+                    displayTitle = `Rt#${id} ${driverName}`;
                   }
 
                   return (
@@ -234,6 +234,18 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                   const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(route.assignedTo);
 
+                  // Simplify display: "Rt#ID Driver"
+                  let displayTitle = route.title;
+                  const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
+                  if (routeMatch) {
+                    const id = routeMatch[1];
+                    let driverName = '';
+                    if (assignee) {
+                      driverName = getInitials(assignee.name);
+                    }
+                    displayTitle = `Rt#${id} ${driverName}`;
+                  }
+
                   return (
                     <div
                       key={route.id}
@@ -252,12 +264,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                             <div className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[8px] font-bold">
                               {getInitials(assignee.name)}
                             </div>
-                            <span className="text-[10px] text-gray-600 truncate max-w-[60px]">{assignee.name.split(' ')[0]}</span>
                           </div>
                         )}
                       </div>
                       <h4 className="text-sm font-normal text-gray-800 mb-0 group-hover:text-indigo-600 transition-colors flex items-center gap-1">
-                        <span className="truncate">{route.title}</span>
+                        <span className="truncate">{displayTitle}</span>
                         {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
                           <Image size={12} className="text-gray-400 shrink-0" />
                         )}

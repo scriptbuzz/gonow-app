@@ -63,7 +63,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
     { r: Role.MANAGER, label: t('team.manager'), desc: t('userModal.managerDesc') },
     { r: Role.EMPLOYEE, label: t('team.employee'), desc: t('userModal.employeeDesc') },
     { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
-    { r: Role.PENDING, label: t('team.pending') || 'Pending Approval', desc: t('userModal.pendingDesc') || 'New account waiting for approval' },
+    { r: Role.PENDING, label: t('team.pending'), desc: t('userModal.pendingDesc') },
   ].filter(option => {
     // Only Administrators can create/assign Administrator role
     if (option.r === Role.ADMINISTRATOR && userRole !== Role.ADMINISTRATOR) {

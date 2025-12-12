@@ -6,13 +6,15 @@ import { db } from '../../services/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppIssue, Role } from '../../types';
 import { format } from 'date-fns';
+import { enUS, ar } from 'date-fns/locale';
 
 interface ReportIssuesProps {
     onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
 }
 
 const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const { currentUser, userRole } = useAuth();
 
     const handleDeleteIssue = async (issueId: string) => {
@@ -220,7 +222,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                 <div className="text-center py-4 text-gray-500">{t('common.loading')}</div>
             ) : issues.length === 0 ? (
                 <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-                    No issues reported yet.
+                    {t('appStatus.noIssuesReported')}
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -231,10 +233,10 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                 <div className="space-y-3">
                                     <div className="flex justify-between items-center mb-2">
                                         <span className="font-mono text-sm font-bold text-gray-500">{issue.ticketNumber}</span>
-                                        <span className="text-xs text-gray-400">Editing...</span>
+                                        <span className="text-xs text-gray-400">{t('common.editing')}</span>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
+                                        <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.description')}</label>
                                         <textarea
                                             value={editForm.description}
                                             onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
@@ -244,7 +246,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">Severity</label>
+                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.severity')}</label>
                                             <select
                                                 value={editForm.severity}
                                                 onChange={(e) => setEditForm({ ...editForm, severity: e.target.value as any })}
@@ -257,7 +259,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
+                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.status')}</label>
                                             <select
                                                 value={editForm.status}
                                                 onChange={(e) => setEditForm({ ...editForm, status: e.target.value as any })}
@@ -301,7 +303,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                                 </span>
                                                 <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto md:ml-0">
                                                     <Clock size={12} />
-                                                    {format(issue.reportedAt, 'MMM d, yyyy HH:mm')}
+                                                    {format(issue.reportedAt, 'MMM d, yyyy HH:mm', { locale: dateLocale })}
                                                 </span>
                                             </div>
                                             <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>

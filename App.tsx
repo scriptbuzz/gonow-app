@@ -361,7 +361,7 @@ const App = () => {
             }
 
             const dateStr = format(new Date(), 'MMM.dd.yy');
-            finalTitle = `Route #${routeId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
+            finalTitle = `Rt#${routeId} | ${dateStr} | ${stopCount} Stops | ${assigneeName}`;
           } else {
             // Existing route with empty title - fallback to date fallback or keep old behavior?
             // Let's stick to the requested format but maybe we shouldn't burn a new ID?

@@ -99,7 +99,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
 
       pdf.setFontSize(10);
       pdf.setTextColor(100, 100, 100);
-      pdf.text(`${t('reporting.start')}: ${dateRange.start.toLocaleDateString()} - ${t('reporting.end')}: ${dateRange.end.toLocaleDateString()}`, margin, 28);
+      pdf.text(`${t('reporting.start')}: ${dateRange.start.toLocaleDateString(i18n.language)} - ${t('reporting.end')}: ${dateRange.end.toLocaleDateString(i18n.language)}`, margin, 28);
 
       const p1Img = p1Canvas.toDataURL('image/png');
       pdf.addImage(p1Img, 'PNG', margin, headerHeight, contentWidth, (h1 / pxPerMm));
@@ -107,7 +107,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       // Footer P1
       pdf.setFontSize(8);
       pdf.setTextColor(150, 150, 150);
-      pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString()}`, margin, pdfHeight - 10);
+      pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString(i18n.language)}`, margin, pdfHeight - 10);
       pdf.text(`Page 1`, pdfWidth - margin - 20, pdfHeight - 10);
 
       sourceY += h1;
@@ -132,7 +132,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
         const subImg = subCanvas.toDataURL('image/png');
         pdf.addImage(subImg, 'PNG', margin, margin, contentWidth, (nextH / pxPerMm));
 
-        pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString()}`, margin, pdfHeight - 10);
+        pdf.text(`GoNow Planner - ${t('reporting.generatedAt')}: ${new Date().toLocaleString(i18n.language)}`, margin, pdfHeight - 10);
         pdf.text(`Page ${pageNum}`, pdfWidth - margin - 20, pdfHeight - 10);
 
         sourceY += nextH;
@@ -320,9 +320,9 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       {!currentReport && (
         <div className="flex flex-col items-center justify-center p-12 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
           <BarChart2 size={48} className="text-indigo-200 mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Select a Report</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('reporting.selectReport')}</h2>
           <p className="text-gray-500 max-w-md">
-            Click one of the report cards above to view detailed analytics and performance metrics.
+            {t('reporting.selectReportDesc')}
           </p>
         </div>
       )}

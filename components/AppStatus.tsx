@@ -22,7 +22,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
         {
             id: 'health',
             title: t('appStatus.systemHealth', 'System Health'),
-            description: t('appStatus.subtitle', 'System health, connectivity, and infrastructure monitoring'),
+            description: t('appStatus.systemHealthDesc', 'System health, connectivity, and infrastructure monitoring'),
             icon: Activity,
             color: 'bg-green-50 text-green-600',
             allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]

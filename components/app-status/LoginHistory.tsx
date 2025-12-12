@@ -4,6 +4,7 @@ import { db } from '../../services/firebase';
 import { LoginLog, Role } from '../../types';
 import { Clock, Monitor, User, X, Smartphone, Globe, Calendar, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import { enUS, ar } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -12,7 +13,8 @@ interface LoginHistoryProps {
 }
 
 const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const { userRole } = useAuth();
     const [logs, setLogs] = useState<LoginLog[]>([]);
     const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                 // Success is handled by UI update via snapshot listener
             } catch (error) {
                 console.error("Error resetting history:", error);
-                alert("Failed to reset history.");
+                alert(t('common.error') || "Failed to reset history.");
             }
         };
 
@@ -160,7 +162,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                                     <td className="px-6 py-4 text-gray-600">
                                         <div className="flex items-center gap-2">
                                             <Clock size={14} className="text-gray-400" />
-                                            <div className="text-xs">{log.browserTime}</div>
+                                            <div className="text-xs">{format(log.timestamp, 'Pp', { locale: dateLocale })}</div>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
@@ -245,7 +247,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                                         <Clock size={12} /> {t('appStatus.browserTime')}
                                     </label>
                                     <p className="text-sm font-medium text-gray-900 bg-gray-50 p-2 rounded border border-gray-100">
-                                        {selectedLog.browserTime}
+                                        {format(selectedLog.timestamp, 'Pp', { locale: dateLocale })}
                                     </p>
                                 </div>
                             </div>

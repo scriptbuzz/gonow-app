@@ -227,7 +227,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         const lng = parseFloat(warehouseLng);
 
         if (!warehouseGeo) {
-            onShowAlert('Missing Link', 'Google Maps Link is required.', 'warning');
+            onShowAlert('Missing Link', t('settings.mapsLink') + ' is required.', 'warning');
             return;
         }
 
@@ -235,14 +235,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         if (warehouseGeo.includes('goo.gl') || warehouseGeo.includes('maps.app.goo.gl')) {
             onShowAlert(
                 'Short Link Detected',
-                'Short links (goo.gl, maps.app.goo.gl) do not contain coordinates. Please open the link in your browser first, wait for it to load, and then copy the FULL URL from the address bar.',
+                t('settings.shortLinkNote') + ' ' + t('settings.shortLinkInstruction'),
                 'warning'
             );
             return;
         }
 
         if (isNaN(lat) || isNaN(lng)) {
-            onShowAlert('Invalid Coordinates', 'Could not extract valid coordinates. Please ensure you are pasting the full Google Maps URL (containing @lat,lng).', 'warning');
+            onShowAlert('Invalid Coordinates', t('settings.coordinatesHint'), 'warning');
             return;
         }
 
@@ -257,7 +257,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 enableCamera,
                 blockUploads
             });
-            onShowAlert('Saved', 'Delivery settings updated successfully.', 'success');
+            onShowAlert(t('common.save'), t('settings.deliverySettingsUpdated'), 'success');
         } catch (error) {
             console.error('Error saving delivery config', error);
             onShowAlert('Error', 'Failed to save delivery settings.', 'danger');
@@ -272,12 +272,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     // New: Date-Based Storage Cleanup (Efficient Folder Deletion)
     const handleDateBasedCleanup = async (year: string, month: string) => {
         const folderPath = `proofs/${year}/${month}`;
-        const confirmMsg = `DANGER: This will delete ALL photos in folder '${folderPath}'. Ensure you have backed up any needed data. Type "DELETE" to confirm.`;
+        // const confirmMsg = `DANGER: This will delete ALL photos in folder '${folderPath}'. Ensure you have backed up any needed data. Type "DELETE" to confirm.`;
 
         setInputModal({
             isOpen: true,
-            title: 'Confirm Bulk Delete',
-            message: confirmMsg,
+            title: t('settings.confirmBulkDelete'),
+            message: t('settings.confirmBulkDeleteMsg', { path: folderPath }),
             expectedValue: 'DELETE',
             onConfirm: () => executeDateBasedCleanup(year, month, folderPath)
         });
@@ -285,7 +285,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
 
     const executeDateBasedCleanup = async (year: string, month: string, folderPath: string) => {
         setIsCleaning(true);
-        setCleanupProgress(`Scanning ${folderPath}...`);
+        setCleanupProgress(t('settings.cleaning', { path: folderPath }));
 
         try {
             const folderRef = ref(storage, folderPath);
@@ -319,7 +319,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             // This handles any structure: /YYYY/MM/Route/file.jpg OR /YYYY/MM/DD/Route/file.jpg
             const deletedCount = await deleteFolderRecursively(folderRef);
 
-            setCleanupProgress(`Success! Deleted ${deletedCount} photos from ${month}/${year}. Syncing Firestore...`);
+            setCleanupProgress(t('settings.cleanupSuccess', { count: deletedCount, tasks: '...' })); // Updated later or part of success msg? 
+            // Wait, I need tasksUpdated count *after* this step.
+            // I'll update progress message at end.
 
             // 2. Sync Firestore: Remove references to these deleted photos from Tasks
             // This prevents broken image links in the UI.
@@ -380,12 +382,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 }
             }
 
-            onShowAlert('Storage Cleanup', `Deleted ${deletedCount} files and removed links from ${tasksUpdated} tasks.`, 'success');
+            setCleanupProgress(t('settings.cleanupSuccess', { count: deletedCount, tasks: tasksUpdated }));
+            onShowAlert('Storage Cleanup', t('settings.cleanupSuccess', { count: deletedCount, tasks: tasksUpdated }), 'success');
 
         } catch (error) {
             console.error("Date cleanup error", error);
-            setCleanupProgress(`Failed: ${error}`);
-            onShowAlert('Error', 'Failed to delete folder. See console.', 'danger');
+            setCleanupProgress(`${t('settings.cleanupFailPrefix')} ${error}`);
+            onShowAlert(t('common.unknown'), t('settings.cleanupError'), 'danger');
         } finally {
             setIsCleaning(false);
         }
@@ -423,8 +426,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
                         <MapPin size={20} />
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Warehouse</h3>
-                    <p className="text-xs text-gray-500">Start location configuration</p>
+                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.warehouse')}</h3>
+                    <p className="text-xs text-gray-500">{t('settings.startLocationConfig')}</p>
                 </button>
 
                 <button
@@ -434,8 +437,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
                         <Camera size={20} />
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Camera</h3>
-                    <p className="text-xs text-gray-500">Photo capture settings</p>
+                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.camera')}</h3>
+                    <p className="text-xs text-gray-500">{t('settings.photoSettings')}</p>
                 </button>
 
                 <button
@@ -445,8 +448,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
                         <HardDrive size={20} />
                     </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">Storage</h3>
-                    <p className="text-xs text-gray-500">Cleanup & Optimization</p>
+                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.storage')}</h3>
+                    <p className="text-xs text-gray-500">{t('settings.cleanupOptimize')}</p>
                 </button>
             </div>
 
@@ -524,7 +527,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                         <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                             <MapPin size={20} className="text-indigo-600" />
-                            Delivery Configuration
+                            {t('settings.deliveryConfig')}
                         </h2>
                     </div>
 
@@ -533,40 +536,40 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Warehouse / Start Location Name</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.warehouseName')}</label>
                                         <input
                                             type="text"
                                             value={warehouseName}
                                             onChange={(e) => setWarehouseName(e.target.value)}
                                             className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500"
-                                            placeholder="e.g. Main Warehouse"
+                                            placeholder={t('settings.warehousePlaceholder')}
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Google Maps Link (Required)</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.mapsLink')}</label>
                                         <input
                                             type="text"
                                             value={warehouseGeo}
                                             onChange={handleGeoLinkChange}
                                             className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 font-mono text-sm"
-                                            placeholder="https://www.google.com/maps/..."
+                                            placeholder={t('settings.mapsLinkPlaceholder')}
                                             required
                                         />
                                         <div className="mt-2 text-xs text-gray-500 space-y-1">
                                             <p className="flex items-start gap-1">
                                                 <AlertTriangle size={12} className="mt-0.5 text-amber-500 shrink-0" />
-                                                <span><strong>Note:</strong> Short links (goo.gl, maps.app.goo.gl) are NOT supported.</span>
+                                                <span><strong>Note:</strong> {t('settings.shortLinkNote')}</span>
                                             </p>
-                                            <p>Please open the link, let it load, then copy the full URL (containing @lat,lng) from the address bar.</p>
+                                            <p>{t('settings.shortLinkInstruction')}</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="space-y-4">
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Coordinates (Calculated)</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.coordinatesCalculated')}</label>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <span className="text-xs text-gray-500 block mb-1">Latitude</span>
+                                            <span className="text-xs text-gray-500 block mb-1">{t('settings.latitude')}</span>
                                             <input
                                                 type="text"
                                                 value={warehouseLat}
@@ -576,7 +579,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             />
                                         </div>
                                         <div>
-                                            <span className="text-xs text-gray-500 block mb-1">Longitude</span>
+                                            <span className="text-xs text-gray-500 block mb-1">{t('settings.longitude')}</span>
                                             <input
                                                 type="text"
                                                 value={warehouseLng}
@@ -587,7 +590,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         </div>
                                     </div>
                                     <p className="text-xs text-indigo-500">
-                                        Coordinates are auto-extracted from the valid full URL.
+                                        {t('settings.coordinatesHint')}
                                     </p>
 
                                 </div>
@@ -595,14 +598,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
 
                             <div ref={cameraRef} className="pt-6 border-t border-gray-100 scroll-mt-24">
                                 <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                    <Camera size={16} /> Photo Documentation
+                                    <Camera size={16} /> {t('settings.photoDocumentation')}
                                 </h3>
                                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <div>
-                                        <div className="font-medium text-gray-900">Enable Photo Capture</div>
+                                        <div className="font-medium text-gray-900">{t('settings.enablePhotoCapture')}</div>
                                         <div className="text-xs text-gray-500 mt-1">
-                                            Allow delivery drivers to take photos of store shelves during delivery.
-                                            photos are watermarked with GPS and Timestamp.
+                                            {t('settings.enablePhotoCaptureDesc')}
                                         </div>
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
@@ -619,7 +621,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 {/* Storage Management Section */}
                                 <div ref={storageRef} className="mt-6 border-t border-gray-100 pt-6 scroll-mt-24">
                                     <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                        <HardDrive size={16} /> Storage Optimization
+                                        <HardDrive size={16} /> {t('settings.storageOptimization')}
                                     </h4>
 
                                     {/* Safety Stop */}
@@ -627,9 +629,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         <div className="flex items-start gap-3">
                                             <ShieldAlert className="text-red-500 mt-1" size={20} />
                                             <div>
-                                                <div className="font-medium text-red-900">Emergency Stop</div>
+                                                <div className="font-medium text-red-900">{t('settings.emergencyStop')}</div>
                                                 <div className="text-xs text-red-600 mt-1 max-w-md">
-                                                    Prevent <b>ALL</b> new photo uploads immediately. Use this if you are close to the 5GB limit to avoid billing.
+                                                    {t('settings.emergencyStopDesc')}
                                                 </div>
                                             </div>
                                         </div>
@@ -650,10 +652,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                     <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4">
                                         <div className="font-medium text-red-900 mb-2 flex items-center gap-2">
                                             <AlertTriangle size={16} className="text-red-500" />
-                                            Bulk Delete (Monthly)
+                                            {t('settings.bulkDelete')}
                                         </div>
                                         <div className="text-xs text-gray-500 mb-3">
-                                            Recursively delete an entire month of photo proofs from the new storage structure (/proofs/YYYY/MM).
+                                            {t('settings.bulkDeleteDesc')}
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                             <input type="number" id="cleanYear" defaultValue={subMonths(new Date(), 1).getFullYear()} className="w-24 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50" placeholder="YYYY" />
@@ -681,7 +683,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                 disabled={isCleaning}
                                                 className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium whitespace-nowrap"
                                             >
-                                                Delete Folder
+                                                {t('settings.deleteFolder')}
                                             </button>
                                         </div>
                                     </div>
@@ -706,7 +708,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             {storageSize && (
                                                 <div className="mb-4">
                                                     <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
-                                                    <span className="text-xs text-gray-400 ml-1">used</span>
+                                                    <span className="text-xs text-gray-400 ml-1">{t('settings.used')}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -755,7 +757,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                         };
 
                                                         await sumFolder(ref(storage, 'proofs'));
-                                                        await sumFolder(ref(storage, 'route_photos'));
+
 
                                                         const mb = totalBytes / (1024 * 1024);
                                                         let sizeStr = '';
@@ -765,7 +767,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                             sizeStr = `${mb.toFixed(2)} MB`;
                                                         }
 
-                                                        setStorageSize(`${sizeStr} • ${totalFiles} Files`);
+                                                        setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
 
                                                     } catch (e) {
                                                         console.error(e);
@@ -783,7 +785,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     <RefreshCw className="animate-spin" size={14} /> Scanning...
                                                 </>
                                             ) : (
-                                                'Calculate Usage'
+                                                t('common.calculateUsage')
                                             )}
                                         </button>
                                     </div>
@@ -796,7 +798,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                     disabled={loading || refreshing}
                                     className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    {loading ? 'Saving...' : (
+                                    {loading ? t('common.loading') : (
                                         <>
                                             <Save size={18} /> Save Settings
                                         </>
