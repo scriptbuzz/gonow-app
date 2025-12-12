@@ -897,7 +897,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
                           ))}
 
                           {/* Camera Button */}
-                          {enableCamera && canEditStatus && (
+                          {enableCamera && canEditStatus && ((dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0) < 3) && (
                             <button
                               type="button"
                               onClick={(e) => {
