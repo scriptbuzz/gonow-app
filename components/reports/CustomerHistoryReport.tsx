@@ -76,10 +76,10 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <h3 className="text-lg font-bold text-gray-900">{t('reporting.visitHistoryTitle')}</h3>
 
-                <div className="flex flex-wrap gap-3 no-print">
+                <div className="flex flex-wrap gap-2 md:gap-3 no-print">
                     {/* Sort Controls */}
-                    <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
-                        <span className="text-xs text-gray-500 px-2">{t('reporting.sortBy')}</span>
+                    <div className="flex items-center gap-1 md:gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200 flex-wrap">
+                        <span className="text-[10px] md:text-xs text-gray-500 px-1 md:px-2">{t('reporting.sortBy')}</span>
                         <button
                             onClick={() => setSortBy('name')}
                             className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${sortBy === 'name' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
@@ -103,8 +103,8 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                     </div>
 
                     {/* Group Controls */}
-                    <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
-                        <span className="text-xs text-gray-500 px-2">{t('reporting.groupBy')}</span>
+                    <div className="flex items-center gap-1 md:gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200 flex-wrap">
+                        <span className="text-[10px] md:text-xs text-gray-500 px-1 md:px-2">{t('reporting.groupBy')}</span>
                         <button
                             onClick={() => setGroupBy('none')}
                             className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${groupBy === 'none' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}

@@ -142,18 +142,20 @@ const UserManagement: React.FC<UserManagementProps> = ({
     if (selectedUser) {
         return (
             <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
-                <div className="flex items-center justify-between mb-6 md:mb-8">
-                    <div className="flex items-center gap-4">
-                        <button
-                            onClick={() => setSelectedUser(null)}
-                            className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
-                        >
-                            <ChevronLeft size={24} />
-                        </button>
+                <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 gap-4">
+                    <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
+                        <div className="flex items-center gap-4 self-start md:self-auto">
+                            <button
+                                onClick={() => setSelectedUser(null)}
+                                className="p-2 hover:bg-white hover:shadow rounded-lg transition-all text-gray-600"
+                            >
+                                <ChevronLeft size={24} />
+                            </button>
+                        </div>
                         <UserAvatar name={selectedUser.name} size="lg" />
                         <div>
                             <h2 className="text-xl md:text-2xl font-bold text-gray-900">{formatName(selectedUser.name)}</h2>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <div className="flex items-center justify-center md:justify-start gap-2 text-sm text-gray-500">
                                 <RoleBadge role={selectedUser.role} />
                                 <span>•</span>
                                 <span>{filteredTodos.length} {t('team.routesFound')}</span>
@@ -234,7 +236,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                                     {todo.title}
                                                 </span>
                                                 {category && (
-                                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${TAILWIND_COLORS[category.color]?.bg100 || 'bg-gray-100'} ${TAILWIND_COLORS[category.color]?.text700 || 'text-gray-700'} whitespace-nowrap`}>
+                                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${TAILWIND_COLORS[category.color]?.bg100 || 'bg-gray-100'} ${TAILWIND_COLORS[category.color]?.text700 || 'text-gray-700'} break-words text-left h-auto`}>
                                                         {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
                                                     </span>
                                                 )}

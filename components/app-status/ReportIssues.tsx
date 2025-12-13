@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Clock, User, Send, Activity } from 'lucide-react';
+import { MessageSquare, Clock, User, Send, Activity, Trash2, Edit2 } from 'lucide-react';
 import { collection, addDoc, query, where, getDocs, orderBy, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -270,7 +270,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                             </select>
                                         </div>
                                     </div>
-                                    <div className="flex justify-end gap-2 mt-2">
+                                    <div className="flex flex-wrap justify-end gap-2 mt-2">
                                         <button
                                             onClick={cancelEdit}
                                             className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
@@ -306,32 +306,37 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                                     {format(issue.reportedAt, 'MMM d, yyyy HH:mm', { locale: dateLocale })}
                                                 </span>
                                             </div>
-                                            <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>
-                                            {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
-                                                <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                                                    <User size={12} />
-                                                    {t('appStatus.reportedBy')}: {issue.userName}
-                                                </div>
-                                            )}
                                         </div>
 
                                         {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
-                                            <div className="flex gap-2 ml-2">
+                                            <div className="flex gap-2 ml-2 shrink-0">
                                                 <button
                                                     onClick={() => startEditing(issue)}
-                                                    className="text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg transition-colors"
+                                                    className="text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
+                                                    title={t('appStatus.editIssue')}
                                                 >
-                                                    {t('appStatus.editIssue')}
+                                                    <Edit2 size={14} className="md:hidden" />
+                                                    <span className="hidden md:inline">{t('appStatus.editIssue')}</span>
                                                 </button>
                                                 <button
                                                     onClick={() => handleDeleteIssue(issue.id)}
-                                                    className="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-3 py-1.5 rounded-lg transition-colors"
+                                                    className="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
+                                                    title={t('appStatus.deleteIssue')}
                                                 >
-                                                    {t('appStatus.deleteIssue')}
+                                                    <Trash2 size={14} className="md:hidden" />
+                                                    <span className="hidden md:inline">{t('appStatus.deleteIssue')}</span>
                                                 </button>
                                             </div>
                                         )}
                                     </div>
+
+                                    <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>
+                                    {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
+                                        <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                                            <User size={12} />
+                                            {t('appStatus.reportedBy')}: {issue.userName}
+                                        </div>
+                                    )}
 
                                     {/* Developer Comment Section */}
                                     {issue.developerComment && (
@@ -343,7 +348,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
 
                                     {/* Add Comment (Manager Only) */}
                                     {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && !issue.developerComment && (
-                                        <div className="mt-3 flex gap-2">
+                                        <div className="mt-3 flex flex-col md:flex-row gap-2">
                                             <input
                                                 type="text"
                                                 value={commentText[issue.id] || ''}
@@ -354,7 +359,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                             <button
                                                 onClick={() => handleUpdateIssue(issue.id, { developerComment: commentText[issue.id] })}
                                                 disabled={!commentText[issue.id]}
-                                                className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                                                className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors self-end md:self-auto"
                                             >
                                                 {t('common.save')}
                                             </button>

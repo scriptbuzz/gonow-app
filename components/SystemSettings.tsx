@@ -681,7 +681,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     if (y && m) handleDateBasedCleanup(y, m);
                                                 }}
                                                 disabled={isCleaning}
-                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium whitespace-nowrap"
+                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium"
                                             >
                                                 {t('settings.deleteFolder')}
                                             </button>
@@ -792,7 +792,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 </div>
                             </div>
 
-                            <div className="pt-2 border-t border-gray-100 flex justify-end">
+                            <div className="pt-2 border-t border-gray-100 flex flex-wrap justify-end">
                                 <button
                                     type="submit"
                                     disabled={loading || refreshing}

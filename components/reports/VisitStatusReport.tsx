@@ -127,16 +127,16 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {visited.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
-                  <div>
-                    <div className="font-medium text-gray-900">{c.name}</div>
-                    <div className="text-sm text-gray-500 flex items-center gap-2">
-                      <span>{c.address}</span>
-                      <span className="text-gray-300">•</span>
-                      <span>{c.city}</span>
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="truncate max-w-[200px]">{c.address}</span>
+                      <span className="text-gray-300 hidden sm:inline">•</span>
+                      <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
                     {c.region}
                   </div>
                 </div>
@@ -172,16 +172,16 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {notVisited.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
-                  <div>
-                    <div className="font-medium text-gray-900">{c.name}</div>
-                    <div className="text-sm text-gray-500 flex items-center gap-2">
-                      <span>{c.address}</span>
-                      <span className="text-gray-300">•</span>
-                      <span>{c.city}</span>
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="truncate max-w-[200px]">{c.address}</span>
+                      <span className="text-gray-300 hidden sm:inline">•</span>
+                      <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
                     {c.region}
                   </div>
                 </div>
@@ -217,16 +217,16 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {noAssignments.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors">
-                  <div>
-                    <div className="font-medium text-gray-900">{c.name}</div>
-                    <div className="text-sm text-gray-500 flex items-center gap-2">
-                      <span>{c.address}</span>
-                      <span className="text-gray-300">•</span>
-                      <span>{c.city}</span>
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="truncate max-w-[200px]">{c.address}</span>
+                      <span className="text-gray-300 hidden sm:inline">•</span>
+                      <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
                     {c.region}
                   </div>
                 </div>

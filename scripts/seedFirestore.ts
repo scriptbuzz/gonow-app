@@ -276,46 +276,34 @@ const APP_ISSUES = [
     {
         description: "App crashes when trying to upload a photo of the delivery.",
         severity: "HIGH",
-        status: "PENDING",
-        userId: "evIJc99NmUW21aYeJVqUAs30w4p1",
-        userName: "Khalil Adel"
+        status: "PENDING"
     },
     {
         description: "Map pin is slightly off for Rex Bakery location.",
         severity: "LOW",
         status: "CLOSED",
-        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1",
-        userName: "Huda Abed",
         developerComment: "Fixed coordinates in the database."
     },
     {
         description: "Cannot change language to Arabic on the login screen.",
         severity: "MEDIUM",
-        status: "PENDING",
-        userId: "a7XMhYsFlFY8p5Ndj1ayiNEyg4r2",
-        userName: "Rabee Zureikat"
+        status: "PENDING"
     },
     {
         description: "Battery drain is very high when using GPS tracking.",
         severity: "MEDIUM",
-        status: "PENDING",
-        userId: "evIJc99NmUW21aYeJVqUAs30w4p1",
-        userName: "Khalil Adel"
+        status: "PENDING"
     },
     {
         description: "Sync failed when internet connection was weak.",
         severity: "HIGH",
         status: "CLOSED",
-        userId: "sNp7YCz139d28SDJsfnm2Di8Zvm1",
-        userName: "Huda Abed",
         developerComment: "Implemented offline persistence."
     },
     {
         description: "Font size is too small on my tablet.",
         severity: "LOW",
-        status: "PENDING",
-        userId: "dsyl5VCyGTUUQ3iIG83TxqbNI5u2",
-        userName: "Saleem Nimer"
+        status: "PENDING"
     }
 ];
 
@@ -618,13 +606,18 @@ async function seedFirestore() {
     for (const [index, issue] of APP_ISSUES.entries()) {
         const issueId = `issue-seed-${index}`;
         const issueRef = db.collection('app_issues').doc(issueId);
+
+        // Pick a random user from existing seeded users
+        const reporter = usersToSeed[Math.floor(Math.random() * usersToSeed.length)];
+
         const reportedAt = new Date();
         reportedAt.setDate(reportedAt.getDate() - Math.floor(Math.random() * 30));
+
         issueBatch.set(issueRef, {
             id: issueId,
             ticketNumber: generateTicketNumber(),
-            userId: issue.userId,
-            userName: issue.userName,
+            userId: reporter.uid,
+            userName: reporter.name,
             reportedAt: admin.firestore.Timestamp.fromDate(reportedAt),
             issueDescription: issue.description,
             severity: issue.severity,

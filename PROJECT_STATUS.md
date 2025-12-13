@@ -60,6 +60,24 @@
 - **Test Coverage**:
     - **Camera & Photos**: Achieved **~74% coverage** for `CameraCapture.tsx` component (verification of limits, zoom, permissions) and **~90% coverage** for `imageUtils.ts` (canvas operations, watermarking).
 
+## Recent Updates (Dec 13, 2025)
+- **Mobile Responsiveness**:
+    - **Fix**: Resolved "ugly" UI wrapping issues on mobile devices where buttons and labels would overflow or not wrap properly.
+    - **User Management**: Removed `whitespace-nowrap` from customer category badges to allow multi-line wrapping for long names.
+    - **Calendar View**: Improved wrapping for customer indicators in the Day View.
+    - **System Settings**: Allowed the "Delete Folder" button to adjust its height naturally on small screens.
+    - **Reports**: Added `flex-wrap` to toolbar controls (Sort/Group) in Customer History and **Date Range Selector** across all reports to prevent horizontal overflow.
+    - **Route Modal**: Optimized destination toolbar to wrap controls (Map/Optimize) on smaller viewports.
+    - **User Details**: Fixed header layout on mobile to stack elements vertically, preventing the back button and user avatar from being misaligned.
+    - **Report Issue**: Replaced "Edit Issue" and "Delete Issue" text buttons with compact icons (`Edit2`, `Trash2`) on mobile devices to prevent layout overflow. Text labels remain on desktop.
+    - **Report Issue (Comments)**: Switched the developer comment input section to a vertical layout on mobile devices (`flex-col`) to prevent the input field and save button from overcrowding the row.
+    - **Global Action Footers**: Applied `flex-wrap` proactively to the footer actions of `ConfirmationModal`, `InputModal`, `RouteModal`, `SystemSettings`, and `ReportIssues` to ensure buttons stack gracefully on extremely small screens instead of overflowing.
+    - **Customer History Report**: Compacted the layout of "Sort" and "Group" controls on mobile (smaller text, tighter spacing) to prevent excessive whitespace and allow more controls to fit on a single row.
+    - **Delivery Status Report**: Fixed misalignment issues in the status list items (Visited, Not Visited) on mobile by implementing better text truncation (`min-w-0`), checking overflow, and preventing content overlap.
+    - **Report Issue Layout**: Refactored the layout to place the Issue Description (Title) on its own row below the header and action buttons. This allows the text to utilize the full screen width and eliminates the "ignored space" (gap) on the right side caused by the action buttons column.
+    - **Data Seeding**: Updated the database seeding script to dynamically assign "App Issues" to random existing team members (from the seed list) instead of using hardcoded user IDs. This ensures all reported issues are linked to valid, active users in the system.
+    - **Uniform Navigation**: Refactored `Reporting.tsx` to use the same "Dashboard Card -> Detail View" navigation pattern as `AppStatus.tsx`. This provides a consistent user experience where users select a feature (Report) from a main grid, and can navigate back via a breadcrumb header. This minimizes clutter and improves focus on mobile devices.
+
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
@@ -599,15 +617,15 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 118. ✅ Successfully deployed version **0.1.324** to Firebase Hosting.
 119. ✅ **[Docs]** **Help & About Update**: Updated the application help modal (`locales/en.json`, `locales/ar.json`) to include specific instructions about the new camera features (zoom pinch/swipe) and the removal of GPS coordinates in favor of Store Name/Time watermarks. Also updated the "About" page to reflect these media handling changes.
 120. ✅ Successfully deployed version **0.1.325** to Firebase Hosting.
-
-## Known Issues & TODO
-
-120. ✅ Successfully deployed version **0.1.325** to Firebase Hosting.
 121. ✅ **[Performance]** **Optimized App Loading**: Implemented an immediate "skeleton" loading screen in `index.html` to reduce perceived wait time on mobile. This loader appears instantly while the JavaScript bundle is downloading.
 122. ✅ **[UX]** **Seamless Transition**: Unified the loading experience so the initial HTML loader transitions seamlessly into the React app loader (while checking authentication), eliminating the "white screen" flash that previously occurred during startup.
 123. ✅ Successfully deployed version **0.1.326** to Firebase Hosting.
+124. ✅ **[UX]** **Mobile Responsiveness**: Fixed multiple UI wrapping issues (Badges, Toolbars, Buttons) across the app to prevent overflow and ensure a clean, professional look on small screens.
+125. ✅ Successfully deployed version **0.1.327** to Firebase Hosting.
 
-### High Priority
+## Known Issues & TODO
+ 
+ ### High Priority
 - [ ] Test Firebase authentication flow completely
 - [ ] Verify task CRUD operations work correctly
 - [ ] Test image upload functionality

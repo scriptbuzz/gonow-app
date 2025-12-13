@@ -739,7 +739,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
               <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
                 <RouteIcon size={14} className="text-indigo-500" /> {t('routes.deliveryRoute')}
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap justify-end">
                 {/* View Map Button - Only correct logic for visibility */}
                 {destinations.length > 0 && (
                   <button
@@ -1010,7 +1010,7 @@ const RouteModal: React.FC<RouteModalProps> = ({ isOpen, onClose, onSave, onDele
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 flex gap-3 shrink-0 pb-safe">
+          <div className="pt-4 flex flex-wrap gap-3 shrink-0 pb-safe">
             {/* Fix: Added delete button if task exists and onDelete provided */}
             {canSave && existingRoute && onDelete && (
               <button

@@ -338,7 +338,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                       </h3>
 
                       {primaryCustomer && (
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} whitespace-nowrap`}>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} break-words text-left`}>
                           {primaryCustomer.name}
                           {route.destinations.length > 1 && ` +${route.destinations.length - 1}`}
                         </span>

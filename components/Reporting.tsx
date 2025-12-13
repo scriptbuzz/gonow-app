@@ -1,6 +1,6 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2 } from 'lucide-react'; // Import Package, Download, Loader2 icons
+import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight } from 'lucide-react'; // Import Package, Download, Loader2 icons
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route, User } from '../types';
@@ -28,6 +28,37 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
   const [isExporting, setIsExporting] = useState(false);
 
   const reportContentRef = useRef<HTMLDivElement>(null);
+
+  const reports = [
+    {
+      id: 'VISIT_STATUS',
+      title: t('reporting.visitStatusTitle'),
+      description: t('reporting.visitStatusDesc'),
+      icon: BarChart2,
+      color: 'bg-indigo-50 text-indigo-600'
+    },
+    {
+      id: 'CUSTOMER_HISTORY',
+      title: t('reporting.customerHistoryTitle'),
+      description: t('reporting.customerHistoryDesc'),
+      icon: FileText,
+      color: 'bg-indigo-50 text-indigo-600'
+    },
+    {
+      id: 'EMPLOYEE_PERFORMANCE',
+      title: t('reporting.employeePerformanceTitle'),
+      description: t('reporting.employeePerformanceDesc'),
+      icon: Users,
+      color: 'bg-indigo-50 text-indigo-600'
+    },
+    {
+      id: 'CUSTOMER_DELIVERY_VOLUME',
+      title: t('reporting.customerDeliveryVolumeTitle'),
+      description: t('reporting.customerDeliveryVolumeDesc'),
+      icon: Package,
+      color: 'bg-indigo-50 text-indigo-600'
+    }
+  ];
 
   const handleReportChange = (report: ReportType) => {
     setCurrentReport(report);
@@ -92,10 +123,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       // Add Header
       pdf.setFontSize(18);
       pdf.setTextColor(40, 40, 40);
-      pdf.text(t(`reporting.${currentReport === 'VISIT_STATUS' ? 'visitStatusTitle' :
-        currentReport === 'CUSTOMER_HISTORY' ? 'customerHistoryTitle' :
-          currentReport === 'EMPLOYEE_PERFORMANCE' ? 'employeePerformanceTitle' :
-            'customerDeliveryVolumeTitle'}`), margin, 20);
+      const selectedReportTitle = reports.find(r => r.id === currentReport)?.title;
+      pdf.text(selectedReportTitle || t('reporting.title'), margin, 20);
 
       pdf.setFontSize(10);
       pdf.setTextColor(100, 100, 100);
@@ -153,8 +182,25 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <BarChart2 className="text-indigo-600" />
-          {t('reporting.title')}
+          {currentReport ? (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCurrentReport(null)}
+                className="text-gray-500 hover:text-gray-900 transition-colors"
+              >
+                {t('reporting.title')}
+              </button>
+              <ChevronRight size={24} className="text-gray-400" />
+              <span>
+                {reports.find(r => r.id === currentReport)?.title}
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <BarChart2 className="text-indigo-600" />
+              {t('reporting.title')}
+            </div>
+          )}
         </h1>
 
         {currentReport && (
@@ -169,95 +215,44 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
         )}
       </div>
 
-      {/* Report Navigation */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <button
-          onClick={() => handleReportChange('VISIT_STATUS')}
-          className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'VISIT_STATUS'
-            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
-            }`}
-        >
-          <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'VISIT_STATUS' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
-            }`}>
-            <BarChart2 size={24} />
+      {/* Dashboard View (List of Reports) */}
+      {!currentReport && (
+        <div>
+          {!currentReport && (
+            <p className="text-gray-500 mb-6">{t('reporting.selectReportDesc')}</p>
+          )}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {reports.map((report) => (
+              <button
+                key={report.id}
+                onClick={() => handleReportChange(report.id as ReportType)}
+                className="flex flex-col text-left bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group"
+              >
+                <div className={`p-3 rounded-lg w-fit mb-4 ${report.color} group-hover:scale-110 transition-transform`}>
+                  <report.icon size={24} />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
+                  {report.title}
+                </h3>
+                <p className="text-sm text-gray-500">
+                  {report.description}
+                </p>
+              </button>
+            ))}
           </div>
-          <h3 className={`font-bold mb-1 ${currentReport === 'VISIT_STATUS' ? 'text-indigo-900' : 'text-gray-900'}`}>
-            {t('reporting.visitStatusTitle')}
-          </h3>
-          <p className="text-sm text-gray-500 line-clamp-2">
-            {t('reporting.visitStatusDesc')}
-          </p>
-        </button>
+        </div>
+      )}
 
-        <button
-          onClick={() => handleReportChange('CUSTOMER_HISTORY')}
-          className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_HISTORY'
-            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
-            }`}
-        >
-          <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'CUSTOMER_HISTORY' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
-            }`}>
-            <FileText size={24} />
-          </div>
-          <h3 className={`font-bold mb-1 ${currentReport === 'CUSTOMER_HISTORY' ? 'text-indigo-900' : 'text-gray-900'}`}>
-            {t('reporting.customerHistoryTitle')}
-          </h3>
-          <p className="text-sm text-gray-500 line-clamp-2">
-            {t('reporting.customerHistoryDesc')}
-          </p>
-        </button>
-
-        <button
-          onClick={() => handleReportChange('EMPLOYEE_PERFORMANCE')}
-          className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'EMPLOYEE_PERFORMANCE'
-            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
-            }`}
-        >
-          <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'EMPLOYEE_PERFORMANCE' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
-            }`}>
-            <Users size={24} />
-          </div>
-          <h3 className={`font-bold mb-1 ${currentReport === 'EMPLOYEE_PERFORMANCE' ? 'text-indigo-900' : 'text-gray-900'}`}>
-            {t('reporting.employeePerformanceTitle')}
-          </h3>
-          <p className="text-sm text-gray-500 line-clamp-2">
-            {t('reporting.employeePerformanceDesc')}
-          </p>
-        </button>
-
-        <button
-          onClick={() => handleReportChange('CUSTOMER_DELIVERY_VOLUME')}
-          className={`p-4 rounded-xl border text-left transition-all ${currentReport === 'CUSTOMER_DELIVERY_VOLUME'
-            ? 'bg-indigo-50 border-indigo-200 ring-2 ring-indigo-100'
-            : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'
-            }`}
-        >
-          <div className={`p-2 rounded-lg w-fit mb-3 ${currentReport === 'CUSTOMER_DELIVERY_VOLUME' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'
-            }`}>
-            <Package size={24} />
-          </div>
-          <h3 className={`font-bold mb-1 ${currentReport === 'CUSTOMER_DELIVERY_VOLUME' ? 'text-indigo-900' : 'text-gray-900'}`}>
-            {t('reporting.customerDeliveryVolumeTitle')}
-          </h3>
-          <p className="text-sm text-gray-500 line-clamp-2">
-            {t('reporting.customerDeliveryVolumeDesc')}
-          </p>
-        </button>
-
-      </div>
-
+      {/* Detailed Report View */}
       {currentReport && (
         <>
           {/* Date Range Picker (Common for all reports) */}
-          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4">
+          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4 animate-fade-in">
             <div className="flex items-center gap-2 text-gray-700 font-medium">
               <Calendar size={20} className="text-gray-400" />
               <span>{t('filters.dateRange')}:</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="date"
                 value={dateRange.start.toISOString().split('T')[0]}
@@ -275,8 +270,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
           </div>
 
           {/* Report Content */}
-          {/* Report Content */}
-          <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24">
+          <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24 animate-fade-in">
             {currentReport === 'VISIT_STATUS' && (
               <VisitStatusReport
                 customers={customers}
@@ -315,16 +309,6 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
             {t('reporting.generatedAt')}: {new Date().toLocaleString(i18n.language)}
           </div>
         </>
-      )}
-
-      {!currentReport && (
-        <div className="flex flex-col items-center justify-center p-12 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
-          <BarChart2 size={48} className="text-indigo-200 mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('reporting.selectReport')}</h2>
-          <p className="text-gray-500 max-w-md">
-            {t('reporting.selectReportDesc')}
-          </p>
-        </div>
       )}
     </div>
   );
