@@ -223,11 +223,11 @@
             "title": "Analytics & Reports",
             "desc": "Get insights into performance and delivery stats.",
             "instructions": [
-                "Select a report type from the dropdown menu (e.g., Delivery Status, Visit History).",
+                "Navigate with ease: Select a report card from the dashboard to view details.",
                 "Choose a predefined date range (This Month, Last Month) or set custom dates.",
                 "View interactive charts (Pie Charts) for visual status breakdown.",
                 "**Download PDF**: Click the 'Download PDF' button to generate a clean, printable version of your report with charts and summaries.",
-                "Track individual employee performance and customer visit frequencies."
+                "Use the 'Reporting' breadcrumb link to return to the main selection screen."
             ]
         },
         "appStatus": {
@@ -348,8 +348,8 @@
         },
         "mobile": {
             "title": "Mobile-First Experience",
-            "responsive": "Fully Responsive: Optimized for smartphones, tablets, and desktops.",
-            "touch": "Touch Optimized: Designed for easy navigation on touch screens.",
+            "responsive": "Fully Responsive: Optimized for smartphones with adaptive grid layouts and card-based navigation.",
+            "touch": "Touch Optimized: Designed for easy navigation on touch screens with large touch targets.",
             "sync": "Real-Time Sync: Changes update instantly across all your devices."
         },
         "performance": {

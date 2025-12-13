@@ -230,21 +230,25 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                             <StatusIcon status={todo.status} />
                                         </div>
 
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                                                <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
-                                                    {todo.title}
-                                                </span>
-                                                {category && (
-                                                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${TAILWIND_COLORS[category.color]?.bg100 || 'bg-gray-100'} ${TAILWIND_COLORS[category.color]?.text700 || 'text-gray-700'} break-words text-left h-auto`}>
-                                                        {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
+                                        <div className="flex-1 min-w-0 lg:flex lg:items-center lg:gap-4">
+                                            <div className="lg:w-1/3">
+                                                <div className="flex flex-wrap items-center gap-2 mb-1 lg:mb-0">
+                                                    <span className={`font-medium text-gray-900 truncate ${todo.status === Status.COMPLETED ? 'line-through text-gray-400' : ''}`}>
+                                                        {todo.title}
                                                     </span>
-                                                )}
+                                                    {category && (
+                                                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${TAILWIND_COLORS[category.color]?.bg100 || 'bg-gray-100'} ${TAILWIND_COLORS[category.color]?.text700 || 'text-gray-700'} break-words text-left h-auto`}>
+                                                            {category.name} {stopCount > 1 ? `+${stopCount - 1}` : ''}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <p className="text-sm text-gray-500 truncate">{todo.description}</p>
+                                            <div className="lg:flex-1">
+                                                <p className="text-sm text-gray-500 truncate lg:whitespace-normal lg:line-clamp-2">{todo.description}</p>
+                                            </div>
                                         </div>
 
-                                        <div className="shrink-0 text-right">
+                                        <div className="shrink-0 text-center md:w-24">
                                             <div className={`text-sm font-medium ${isOverdue ? 'text-red-600' : 'text-gray-600'}`}>
                                                 {format(todo.dueDate, 'MMM d', { locale: dateLocale })}
                                             </div>

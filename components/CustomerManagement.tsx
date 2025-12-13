@@ -222,14 +222,14 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
                 <div className="hidden md:flex items-center gap-6 text-sm text-gray-500">
                   {customer.contactName && (
-                    <div className="flex items-center gap-1.5 w-32 truncate" title={customer.contactName}>
+                    <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate" title={customer.contactName}>
                       <UserIcon size={14} className="shrink-0 text-gray-400" />
                       <span className="truncate">{customer.contactName}</span>
                     </div>
                   )}
 
                   {(customer.city || customer.region) && (
-                    <div className="flex items-center gap-1.5 w-32 truncate">
+                    <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate">
                       <MapPin size={14} className="shrink-0 text-gray-400" />
                       <span className="truncate">
                         {[customer.city, customer.region].filter(Boolean).join(', ')}
@@ -238,7 +238,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
                   )}
 
                   {customer.phone1 && (
-                    <div className="flex items-center gap-1.5 w-28 truncate">
+                    <div className="flex items-center gap-1.5 w-28 lg:w-40 truncate">
                       <Phone size={14} className="shrink-0 text-gray-400" />
                       <span className="truncate">{customer.phone1}</span>
                     </div>

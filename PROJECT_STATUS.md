@@ -1,6 +1,24 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-12 4:40 PM (Asia/Amman)
+**Last Updated:** 2025-12-13 2:10 PM (Asia/Amman)
+
+## UI/UX Standards & Guidelines
+
+### 1. Mobile Responsiveness
+*   **Grid Layouts**: All main dashboard views (Team, Customers, Reporting) MUST use responsive grid layouts that default to a single column on mobile (`grid-cols-1`) and expand to 2 or 3 columns on larger screens (`md:grid-cols-2`, `lg:grid-cols-3`).
+*   **Touch Targets**: All interactive elements (buttons, inputs) must have a minimum touch target size of 44x44px to ensure usability on touch devices.
+*   **Text Wrapping**: Use `min-w-0` and `truncate` on text containers within flex rows to prevent horizontal overflow. Avoid `whitespace-nowrap` on long labels unless absolutely necessary and contained within a scroll view.
+*   **Action Footers**: Modal footers containing multiple actions (Save, Cancel, Delete) must use `flex-wrap` to allow buttons to stack vertically on very small screens (e.g., iPhone SE).
+
+### 2. Navigation Patterns
+*   **Card-Based Dashboard**: For modules with multiple sub-features (Reporting, App Status), use a "Dashboard" landing page with large, clickable cards.
+*   **Breadcrumb Headers**: When navigating deep into a feature (e.g., Reporting > Visit Status), display a breadcrumb header (`Parent > Child`) that allows one-click navigation back to the main dashboard.
+*   **Context Preservation**: On mobile, deep navigation should hide the parent dashboard to focus strictly on the content, maximizing screen real estate.
+
+### 3. Visual Language
+*   **Primary Actions**: Use the "Premium Gradient" for primary calls-to-action (Login, Create, Save): `bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800`.
+*   **Typography**: Section titles should use `bold` weight (`font-bold`), while card titles or list items within dense views (like Calendar) should use `medium` or `normal` weight to reduce visual clutter.
+*   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
 ## Project Overview
 
@@ -77,6 +95,15 @@
     - **Report Issue Layout**: Refactored the layout to place the Issue Description (Title) on its own row below the header and action buttons. This allows the text to utilize the full screen width and eliminates the "ignored space" (gap) on the right side caused by the action buttons column.
     - **Data Seeding**: Updated the database seeding script to dynamically assign "App Issues" to random existing team members (from the seed list) instead of using hardcoded user IDs. This ensures all reported issues are linked to valid, active users in the system.
     - **Uniform Navigation**: Refactored `Reporting.tsx` to use the same "Dashboard Card -> Detail View" navigation pattern as `AppStatus.tsx`. This provides a consistent user experience where users select a feature (Report) from a main grid, and can navigate back via a breadcrumb header. This minimizes clutter and improves focus on mobile devices.
+    - **Calendar Day View**: Updated the visual style of customer names in the Day View. Replaced the colored background with a subtle "Gray Box" style (`bg-gray-50`, `border-gray-100`) that mimics the Route Owner chip. The text retains the customer's specific color for identification, but the container is now neutral and cleaner.
+    - **Status Indicators**: Changed the circular status indicator in Day View to a neutral gray (`bg-gray-100`, `text-gray-500`) instead of using status-specific colors (Green/Amber). This focuses attention on the customer color strip and reduces "rainbow" effects in the list.
+    - **Month View Grid**: Enforced fixed heights (`h-[140px]`) and strict layout rules (`min-h-0`, `overflow-hidden`) for calendar cells in Month View. This prevents rows from expanding unevenly when some days have more tasks than others, ensuring a perfectly aligned, rigid grid structure.
+    - **Day View Alignment**: Implemented strict column widths for "Customer" (`max-w-[200px]`) and "Assignee" (`w-60`) in the Desktop Day View. Removed the redundant "Date" column since the entire list is already grouped under a single day header. This transforms the list into a structured table-like layout where columns align perfectly vertically.
+    - **Desktop Optimization**: Enhanced information density on large screens:
+        - **Day View**: Expanded container to `max-w-7xl`. Redesigned row to show **Description** (under title) and moved **Customer** to a dedicated, wider column (`w-48`) on large screens. This provides a "dense but clean" table layout that reveals more context without clicking.
+        - **Calendar**: Expanded Assignee (`lg:w-72`) and Customer (`lg:max-w-[300px]`) columns.
+        - **Customers**: Increased column widths for Contact and City info (`lg:w-48`) to reduce truncation.
+        - **User Tasks**: Refactored the task list in User Management to use a split view on desktop (`Title 33% | Description Flex`), allowing full descriptions to be visible without expanding the row height excessively.
 
 
 ## Recent Updates (Dec 7, 2025)

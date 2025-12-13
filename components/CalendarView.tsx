@@ -143,7 +143,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
             <div
               key={day.toString()}
               id={isToday ? 'calendar-today' : undefined}
-              className={`min-h-[100px] md:min-h-[120px] bg-white p-1 md:p-2 transition-colors hover:bg-gray-50 flex flex-col gap-1
+              className={`h-[120px] md:h-[140px] bg-white p-1 md:p-2 transition-colors hover:bg-gray-50 flex flex-col gap-1 overflow-hidden
                 ${!isCurrentMonth ? 'bg-gray-50/50 text-gray-400' : ''}
               `}
             >
@@ -153,7 +153,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                 {format(day, 'd')}
               </div>
 
-              <div className="flex-1 flex flex-col gap-1 overflow-y-auto max-h-[60px] md:max-h-[80px] no-scrollbar">
+              <div className="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar min-h-0">
                 {dayRoutes.map(route => {
                   const primaryCustomer = getPrimaryCustomer(route);
                   const catColor = primaryCustomer?.color;
@@ -290,7 +290,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
     const dayRoutes = getRoutesForDay(day);
 
     return (
-      <div className="max-w-3xl mx-auto bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="max-w-7xl mx-auto bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="bg-indigo-50 p-4 md:p-6 border-b border-indigo-100 flex justify-between items-center">
           <div>
             <h2 className="text-xl md:text-2xl font-bold text-indigo-900">{format(day, 'EEEE')}</h2>
@@ -319,17 +319,17 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                 <div
                   key={route.id}
                   onClick={() => onRouteClick(route)}
-                  className="p-3 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-2 group relative overflow-hidden"
+                  className="p-3 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-4 group relative overflow-hidden"
                 >
                   {catColor && (
                     <div className={`absolute start-0 top-0 bottom-0 w-1 ${colors.bg500}`} />
                   )}
-                  <div className={`shrink-0 p-1.5 rounded-full ${getStatusColor(route.status)}`}>
+                  <div className={`shrink-0 p-1.5 rounded-full bg-gray-100 text-gray-500`}>
                     <StatusIcon status={route.status} size={16} />
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
                     <div className="flex items-center gap-2">
-                      {/* Title - Reduced size and removed margin */}
+                      {/* Title */}
                       <h3 className="text-sm font-medium text-gray-900 group-hover:text-indigo-600 transition-colors truncate flex items-center gap-1">
                         <span className="truncate">{route.title}</span>
                         {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
@@ -337,32 +337,47 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                         )}
                       </h3>
 
+                      {/* Mobile/Tablet Inline Customer */}
                       {primaryCustomer && (
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase ${colors.bg100} ${colors.text700} break-words text-left`}>
+                        <span className={`lg:hidden text-[10px] font-medium px-2 py-1 rounded-lg bg-gray-50 border border-gray-100 ${colors.text700} text-left whitespace-nowrap overflow-hidden text-ellipsis max-w-[150px]`}>
                           {primaryCustomer.name}
                           {route.destinations.length > 1 && ` +${route.destinations.length - 1}`}
                         </span>
                       )}
                     </div>
-                    {/* Description - Reduced top margin */}
-                    {/* {route.description && <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{route.description}</p>} */}
+
+                    {/* Desktop Description */}
+                    {route.description && (
+                      <p className="hidden lg:block text-xs text-gray-500 mt-0.5 truncate pr-4">
+                        {route.description}
+                      </p>
+                    )}
                   </div>
 
-                  {assignee && (
-                    <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0">
-                      <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold">
-                        {getInitials(assignee.name)}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-medium text-gray-700">{assignee.name}</span>
-                        <span className="text-[10px] text-gray-400 leading-none">{assignee.role}</span>
-                      </div>
+                  {/* Desktop Dedicated Customer Column */}
+                  {primaryCustomer && (
+                    <div className="hidden lg:flex w-48 shrink-0 items-center">
+                      <span className={`text-[10px] font-medium px-2 py-1 rounded-lg bg-gray-50 border border-gray-100 ${colors.text700} text-left whitespace-nowrap overflow-hidden text-ellipsis w-full`}>
+                        {primaryCustomer.name}
+                        {route.destinations.length > 1 && ` +${route.destinations.length - 1}`}
+                      </span>
                     </div>
                   )}
+                  {!primaryCustomer && <div className="hidden lg:block w-48 shrink-0" />}
 
-                  <div className="hidden md:block text-xs font-medium text-gray-400 bg-gray-100 px-2 py-1 rounded shrink-0">
-                    {format(route.dueDate, 'MMM d')}
-                  </div>
+                  {assignee ? (
+                    <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0 md:w-60 lg:w-72 overflow-hidden">
+                      <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">
+                        {getInitials(assignee.name)}
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-medium text-gray-700 truncate">{assignee.name}</span>
+                        <span className="text-[10px] text-gray-400 leading-none truncate">{assignee.role}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="hidden md:block md:w-60 lg:w-72" />
+                  )}
                 </div>
               );
             })
