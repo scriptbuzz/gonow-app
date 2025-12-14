@@ -143,7 +143,7 @@
         "visitStatusTitle": "Delivery Status Report",
         "visitStatusDesc": "View delivery status cards, charts, and detailed lists of delivered/not delivered customers.",
         "customerHistoryTitle": "Customer Last Delivery History",
-        "customerHistoryDesc": "Track the last delivery date for each customer with sorting and grouping options.",
+        "customerHistoryDesc": "Track the last delivery date for each customer with sorting options.",
         "employeePerformanceTitle": "Employee Delivery Performance",
         "employeePerformanceDesc": "View delivery completion statistics for each employee over a specific time period.",
         "customerDeliveryVolumeTitle": "Customer Delivery Volume",

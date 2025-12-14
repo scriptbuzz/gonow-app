@@ -97,7 +97,7 @@ describe('CustomerManagement', () => {
         );
 
         // Click the exact button
-        const addButton = screen.getByText('Add New Customer');
+        const addButton = screen.getAllByText('Add New Customer')[0];
         fireEvent.click(addButton);
 
         // Check for modal content

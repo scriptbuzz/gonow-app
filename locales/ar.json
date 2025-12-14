@@ -143,7 +143,7 @@
         "visitStatusTitle": "تقرير حالة التوصيل",
         "visitStatusDesc": "عرض بطاقات حالة التوصيل والرسوم البيانية وقوائم مفصلة للعملاء الذين تم/لم يتم التوصيل لهم.",
         "customerHistoryTitle": "سجل آخر توصيل للعملاء",
-        "customerHistoryDesc": "تتبع تاريخ آخر توصيل لكل عميل مع خيارات الترتيب والتجميع.",
+        "customerHistoryDesc": "تتبع تاريخ آخر توصيل لكل عميل مع خيارات الترتيب.",
         "employeePerformanceTitle": "أداء توصيل الموظفين",
         "employeePerformanceDesc": "عرض إحصائيات إكمال التوصيل لكل موظف خلال فترة زمنية محددة.",
         "customerDeliveryVolumeTitle": "حجم تسليمات العملاء",
