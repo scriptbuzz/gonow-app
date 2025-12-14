@@ -59,9 +59,9 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
       {/* Chart Section */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <h3 className="text-lg font-bold text-gray-900 mb-4">{t('reporting.chartTitle')}</h3>
-        <div className="h-[300px] w-full">
+        <div className="h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart margin={{ bottom: 10 }}>
               <Pie
                 data={[
                   { name: t('reporting.visited'), value: visited.length },
@@ -83,7 +83,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
                 }
               </Pie>
               <Tooltip />
-              <Legend verticalAlign="bottom" height={36} />
+              <Legend verticalAlign="bottom" height={80} />
             </PieChart>
           </ResponsiveContainer>
         </div>

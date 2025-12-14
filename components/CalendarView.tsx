@@ -264,6 +264,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                             <div className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[8px] font-bold">
                               {getInitials(assignee.name)}
                             </div>
+                            <span className="hidden 2xl:inline text-[9px] text-gray-600 max-w-[60px] truncate">{assignee.name.split(' ')[0]}</span>
                           </div>
                         )}
                       </div>
@@ -273,6 +274,24 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                           <Image size={12} className="text-gray-400 shrink-0" />
                         )}
                       </h4>
+
+                      {/* Extended details for large screens (Weekly View) */}
+                      <div className="hidden xl:block mt-2 space-y-1 border-t border-gray-50 pt-1.5">
+                        {primaryCustomer && (
+                          <div className="text-xs text-gray-600 truncate flex items-start gap-1.5">
+                            <div className={`w-1.5 h-1.5 rounded-full ${colors.bg500} mt-1 shrink-0`}></div>
+                            <span className="truncate" title={primaryCustomer.name}>{primaryCustomer.name}</span>
+                          </div>
+                        )}
+                        {route.destinations.length > 1 && (
+                          <div className="text-[10px] text-gray-400 ps-3">
+                            +{route.destinations.length - 1} more stops
+                          </div>
+                        )}
+                        {route.description && (
+                          <p className="text-[10px] text-gray-400 line-clamp-2 ps-3 mt-0.5 leading-tight">{route.description}</p>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

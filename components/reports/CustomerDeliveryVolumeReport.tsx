@@ -1,8 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route } from '../../types';
-import { ArrowUpDown, ArrowUp, ArrowDown, Package } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Package, BarChart2 } from 'lucide-react';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import {
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    ResponsiveContainer,
+    Cell
+} from 'recharts';
 
 interface CustomerDeliveryVolumeReportProps {
     customers: Customer[];
@@ -97,6 +107,49 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="p-1"></div>
+
+            {/* Top 10 Customers Chart */}
+            <div className="p-6 border-b border-gray-100">
+                <div className="flex items-center gap-2 mb-6">
+                    <BarChart2 className="text-indigo-600" size={20} />
+                    <h3 className="text-lg font-semibold text-gray-900">{t('reporting.chartTitle')}</h3>
+                </div>
+                <div className="h-[300px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                            data={customerStats.filter(s => s.count > 0).slice(0, 10)}
+                            layout="vertical"
+                            margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
+                        >
+                            <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
+                            <XAxis type="number" hide />
+                            <YAxis
+                                type="category"
+                                dataKey="name"
+                                width={120}
+                                tick={{ fontSize: 12 }}
+                                tickLine={false}
+                                axisLine={false}
+                            />
+                            <Tooltip
+                                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                cursor={{ fill: '#f3f4f6' }}
+                            />
+                            <Bar
+                                dataKey="count"
+                                fill="#4f46e5"
+                                radius={[0, 4, 4, 0]}
+                                barSize={20}
+                                name={t('reporting.totalDeliveries')}
+                            >
+                                {customerStats.filter(s => s.count > 0).slice(0, 10).map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={index < 3 ? '#4f46e5' : '#818cf8'} />
+                                ))}
+                            </Bar>
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
 
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
