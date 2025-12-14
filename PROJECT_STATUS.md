@@ -118,6 +118,7 @@
     - **UI Update**: Report Date Range Preset filter now persists visual selection state (e.g., "Last 7 Days") until manually overridden by custom date inputs.
     - **App Logic**: Excluded **Administrators** from "Business User" lists. They no longer appear in valid Route Assignee dropdowns or Employee Performance Reports, ensuring they are strictly treated as technical admins.
     - **UI Polish**: Standardized System Settings UI with clean description styles. Explicitly named scanned buckets ('proofs') in Storage Analyzer and renamed "Bulk Delete" to "Bulk Storage Delete" for clarity. Improved typography across all settings sections.
+    - **New Feature**: Added **Data Backup & Restore** system. Administrators can now create full JSON snapshots of the database (Users, Customers, Routes, Issues), list previous backups, and restore them securely. Feature is gated for Admins only.
     - **Data Seeding**: Refined seeding script to:
         - Exclude Fridays (weekend) from schedule.
         - Extend date range (-30 to +14 days) for better reporting data.
