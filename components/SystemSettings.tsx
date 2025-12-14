@@ -30,6 +30,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     // Storage Management State
     const [blockUploads, setBlockUploads] = useState(false);
 
+    // Initial Config State for Comparison
+    const [initialConfig, setInitialConfig] = useState<{
+        warehouseName: string;
+        warehouseGeo: string;
+        enableCamera: boolean;
+        blockUploads: boolean;
+    } | null>(null);
+
     const [isCleaning, setIsCleaning] = useState(false);
     const [cleanupProgress, setCleanupProgress] = useState('');
 
@@ -101,6 +109,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
             if (config?.blockUploads !== undefined) {
                 setBlockUploads(config.blockUploads);
             }
+
+            // Set Initial Config for Unsaved Changes Logic
+            setInitialConfig({
+                warehouseName: config?.warehouseLocation?.name || '',
+                warehouseGeo: config?.warehouseLocation?.geoLocation || '',
+                enableCamera: config?.enableCamera !== undefined ? config.enableCamera : false,
+                blockUploads: config?.blockUploads !== undefined ? config.blockUploads : false
+            });
         } catch (error) {
             console.error("Error fetching settings", error);
             onShowAlert('Error', 'Failed to fetch system settings', 'danger');
@@ -112,6 +128,17 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     useEffect(() => {
         fetchData();
     }, []);
+
+    // Permission Guard
+    if (userProfile?.role !== Role.MANAGER && userProfile?.role !== Role.ADMINISTRATOR) {
+        return (
+            <div className="flex flex-col items-center justify-center p-12 text-center">
+                <ShieldAlert className="w-16 h-16 text-gray-300 mb-4" />
+                <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('common.unknown')}</h2>
+                <p className="text-gray-500">Access Denied</p>
+            </div>
+        );
+    }
 
     const handleUpdateCounter = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -225,6 +252,43 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         } else {
             setWarehouseLat('');
             setWarehouseLng('');
+        }
+    };
+
+    const hasUnsavedDeliveryChanges = () => {
+        if (!initialConfig) return false;
+        if (warehouseName !== initialConfig.warehouseName) return true;
+        if (warehouseGeo !== initialConfig.warehouseGeo) return true;
+        if (enableCamera !== initialConfig.enableCamera) return true;
+        if (blockUploads !== initialConfig.blockUploads) return true;
+        return false;
+    };
+
+    const handleResetDeliveryConfig = () => {
+        if (!initialConfig) return;
+
+        if (hasUnsavedDeliveryChanges()) {
+            setConfirmModal({
+                isOpen: true,
+                title: t('common.unsavedChanges'),
+                message: t('common.confirmDiscard'),
+                onConfirm: () => {
+                    setWarehouseName(initialConfig.warehouseName);
+                    setWarehouseGeo(initialConfig.warehouseGeo);
+                    setEnableCamera(initialConfig.enableCamera);
+                    setBlockUploads(initialConfig.blockUploads);
+                    // Re-calculate coords for the restored geo link
+                    const coords = extractCoordinatesFromUrl(initialConfig.warehouseGeo);
+                    if (coords) {
+                        setWarehouseLat(coords.lat);
+                        setWarehouseLng(coords.lng);
+                    } else {
+                        setWarehouseLat('');
+                        setWarehouseLng('');
+                    }
+                    setConfirmModal(prev => ({ ...prev, isOpen: false })); // Close modal
+                }
+            });
         }
     };
 
@@ -401,6 +465,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         }
     };
 
+    const [activeTab, setActiveTab] = useState<'config' | 'maintenance'>('config');
+
     return (
         <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-6">
             <PageHeader
@@ -415,259 +481,356 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 subtitle={t('settings.subtitle')}
             />
 
-            {/* Quick Navigation */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-2">
+            {/* Tab Navigation */}
+            <div className="flex p-1 bg-gray-100/80 rounded-xl mb-6">
                 <button
-                    onClick={() => scrollToSection(routeRef)}
-                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                    onClick={() => setActiveTab('config')}
+                    className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${activeTab === 'config'
+                        ? 'bg-white text-gray-900 shadow-sm ring-1 ring-black/5'
+                        : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                        }`}
                 >
-                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
-                        <RefreshCw size={20} />
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.routeThinking')}</h3>
-                    <p className="text-xs text-gray-500">Manage daily route counters</p>
+                    <Settings size={18} />
+                    {t('settings.deliveryConfig')} & Values
                 </button>
-
                 <button
-                    onClick={() => scrollToSection(warehouseRef)}
-                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                    onClick={() => setActiveTab('maintenance')}
+                    className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${activeTab === 'maintenance'
+                        ? 'bg-white text-gray-900 shadow-sm ring-1 ring-black/5'
+                        : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                        }`}
                 >
-                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
-                        <MapPin size={20} />
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.warehouse')}</h3>
-                    <p className="text-xs text-gray-500">{t('settings.startLocationConfig')}</p>
+                    <HardDrive size={18} />
+                    {t('settings.cleanupOptimize')} & Tools
                 </button>
-
-                <button
-                    onClick={() => scrollToSection(cameraRef)}
-                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
-                >
-                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
-                        <Camera size={20} />
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.camera')}</h3>
-                    <p className="text-xs text-gray-500">{t('settings.photoSettings')}</p>
-                </button>
-
-                <button
-                    onClick={() => scrollToSection(storageRef)}
-                    className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
-                >
-                    <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
-                        <HardDrive size={20} />
-                    </div>
-                    <h3 className="font-semibold text-gray-900 mb-1">{t('settings.storage')}</h3>
-                    <p className="text-xs text-gray-500">{t('settings.cleanupOptimize')}</p>
-                </button>
-
-                {userProfile?.role === Role.ADMINISTRATOR && (
-                    <button
-                        onClick={() => scrollToSection(backupRef)}
-                        className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
-                    >
-                        <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
-                            <Database size={20} />
-                        </div>
-                        <h3 className="font-semibold text-gray-900 mb-1">{t('settings.backup.title')}</h3>
-                        <p className="text-xs text-gray-500">{t('settings.backup.subtitle')}</p>
-                    </button>
-                )}
             </div>
 
             <div className="grid grid-cols-1 gap-6">
-                {/* Route ID Configuration */}
-                <div ref={routeRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden scroll-mt-24">
-                    <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                        <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                            {t('settings.routeThinking')}
-                            <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">{t('settings.autoCounter')}</span>
-                        </h2>
-                        <button
-                            onClick={fetchData}
-                            disabled={refreshing}
-                            className={`p-2 text-gray-400 hover:text-indigo-600 transition-colors ${refreshing ? 'animate-spin' : ''}`}
-                            title={t('settings.refreshHint')}
-                        >
-                            <RefreshCw size={18} />
-                        </button>
-                    </div>
-
-                    <div className="p-6">
-                        <div className="flex flex-col md:flex-row gap-8">
-                            <div className="flex-1 space-y-4">
-                                <div className="text-sm text-blue-800 bg-blue-50 p-4 rounded-xl leading-relaxed">
-                                    {t('settings.cautionMessage')}
-                                </div>
-
-                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                    <span className="text-gray-600 font-medium">{t('settings.currentLastId')}</span>
-                                    <span className="text-2xl font-mono font-bold text-gray-900">
-                                        {currentId !== null ? currentId : '...'}
-                                    </span>
-                                </div>
+                {/* --- CONFIGURATION TAB --- */}
+                {activeTab === 'config' && (
+                    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        {/* Route ID Configuration */}
+                        <div ref={routeRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                    <RefreshCw size={20} className="text-indigo-600" />
+                                    {t('settings.routeThinking')}
+                                    <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">{t('settings.autoCounter')}</span>
+                                </h2>
+                                <button
+                                    onClick={fetchData}
+                                    disabled={refreshing}
+                                    className={`p-2 text-gray-400 hover:text-indigo-600 transition-colors ${refreshing ? 'animate-spin' : ''}`}
+                                    title={t('settings.refreshHint')}
+                                >
+                                    <RefreshCw size={18} />
+                                </button>
                             </div>
 
-                            <div className="flex-1 border-l border-gray-100 md:pl-8 pt-4 md:pt-0 border-t md:border-t-0 space-y-4">
-                                <form onSubmit={handleUpdateCounter} className="space-y-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.setNextId')}</label>
-                                        <p className="text-xs text-gray-400 mb-2">{t('settings.nextIdHint')}</p>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="number"
-                                                value={dailyCount}
-                                                onChange={(e) => setDailyCount(e.target.value)}
-                                                className="flex-1 px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 font-mono"
-                                                placeholder="e.g. 1"
-                                            />
+                            <div className="p-6">
+                                <div className="flex flex-col md:flex-row gap-8">
+                                    <div className="flex-1 space-y-4">
+                                        <div className="text-sm text-blue-800 bg-blue-50 p-4 rounded-xl leading-relaxed">
+                                            {t('settings.cautionMessage')}
+                                        </div>
+
+                                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                            <span className="text-gray-600 font-medium">{t('settings.currentLastId')}</span>
+                                            <span className="text-2xl font-mono font-bold text-gray-900">
+                                                {currentId !== null ? currentId : '...'}
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <button
-                                        type="submit"
-                                        disabled={loading || refreshing}
-                                        className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {loading ? t('settings.saving') : (
-                                            <>
-                                                <Save size={18} /> {t('settings.updateCounter')}
-                                            </>
-                                        )}
-                                    </button>
-                                </form>
-                            </div>
-
-
-
-                        </div>
-                    </div>
-                </div>
-
-                {/* Delivery Configuration */}
-                <div ref={warehouseRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden scroll-mt-24">
-                    <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                        <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                            <MapPin size={20} className="text-indigo-600" />
-                            {t('settings.deliveryConfig')}
-                        </h2>
-                    </div>
-
-                    <div className="p-6">
-                        <form onSubmit={handleUpdateDeliveryConfig} className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.warehouseName')}</label>
-                                        <input
-                                            type="text"
-                                            value={warehouseName}
-                                            onChange={(e) => setWarehouseName(e.target.value)}
-                                            className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500"
-                                            placeholder={t('settings.warehousePlaceholder')}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.mapsLink')}</label>
-                                        <input
-                                            type="text"
-                                            value={warehouseGeo}
-                                            onChange={handleGeoLinkChange}
-                                            className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 font-mono text-sm"
-                                            placeholder={t('settings.mapsLinkPlaceholder')}
-                                            required
-                                        />
-                                        <div className="mt-3 text-sm text-amber-800 bg-amber-50 p-3 rounded-lg border border-amber-100 leading-relaxed">
-                                            {t('settings.shortLinkNote')} {t('settings.shortLinkInstruction')}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.coordinatesCalculated')}</label>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <span className="text-xs text-gray-500 block mb-1">{t('settings.latitude')}</span>
-                                            <input
-                                                type="text"
-                                                value={warehouseLat}
-                                                readOnly
-                                                className="w-full px-4 py-2 border border-gray-200 bg-gray-50 text-gray-500 rounded-lg outline-none cursor-not-allowed font-mono text-sm"
-                                                placeholder="--"
-                                            />
-                                        </div>
-                                        <div>
-                                            <span className="text-xs text-gray-500 block mb-1">{t('settings.longitude')}</span>
-                                            <input
-                                                type="text"
-                                                value={warehouseLng}
-                                                readOnly
-                                                className="w-full px-4 py-2 border border-gray-200 bg-gray-50 text-gray-500 rounded-lg outline-none cursor-not-allowed font-mono text-sm"
-                                                placeholder="--"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="text-sm text-gray-500 mt-2 leading-relaxed">
-                                        {t('settings.coordinatesHint')}
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <div ref={cameraRef} className="pt-6 border-t border-gray-100 scroll-mt-24">
-                                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                    <Camera size={16} /> {t('settings.photoDocumentation')}
-                                </h3>
-                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
-                                    <div>
-                                        <div className="font-medium text-gray-900">{t('settings.enablePhotoCapture')}</div>
-                                        <div className="text-sm text-gray-500 mt-1.5 leading-relaxed max-w-xl">
-                                            {t('settings.enablePhotoCaptureDesc')}
-                                        </div>
-                                    </div>
-                                    <label className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="sr-only peer"
-                                            checked={enableCamera}
-                                            onChange={(e) => setEnableCamera(e.target.checked)}
-                                        />
-                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                                    </label>
-                                </div>
-
-                                {/* Storage Management Section */}
-                                <div ref={storageRef} className="mt-6 border-t border-gray-100 pt-6 scroll-mt-24">
-                                    <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                        <HardDrive size={16} /> {t('settings.storageOptimization')}
-                                    </h4>
-
-                                    {/* Safety Stop */}
-                                    <div className="flex items-center justify-between p-4 bg-red-50 rounded-xl border border-red-100 mb-4">
-                                        <div className="flex items-start gap-3">
-                                            <ShieldAlert className="text-red-500 mt-1" size={20} />
+                                    <div className="flex-1 border-l border-gray-100 md:pl-8 pt-4 md:pt-0 border-t md:border-t-0 space-y-4">
+                                        <form onSubmit={handleUpdateCounter} className="space-y-4">
                                             <div>
-                                                <div className="font-medium text-red-900">{t('settings.emergencyStop')}</div>
-                                                <div className="text-sm text-red-700 mt-1.5 leading-relaxed max-w-lg">
-                                                    {t('settings.emergencyStopDesc')}
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.setNextId')}</label>
+                                                <p className="text-xs text-gray-400 mb-2">{t('settings.nextIdHint')}</p>
+                                                <div className="flex gap-2">
+                                                    <input
+                                                        type="number"
+                                                        value={dailyCount}
+                                                        onChange={(e) => setDailyCount(e.target.value)}
+                                                        className="flex-1 px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 font-mono"
+                                                        placeholder="e.g. 1"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={loading || refreshing}
+                                                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {loading ? t('settings.saving') : (
+                                                    <>
+                                                        <Save size={18} /> {t('settings.updateCounter')}
+                                                    </>
+                                                )}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Delivery Configuration */}
+                        <div ref={warehouseRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                    <MapPin size={20} className="text-indigo-600" />
+                                    {t('settings.deliveryConfig')}
+                                </h2>
+                            </div>
+
+                            <div className="p-6">
+                                <form onSubmit={handleUpdateDeliveryConfig} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.warehouseName')}</label>
+                                                <input
+                                                    type="text"
+                                                    value={warehouseName}
+                                                    onChange={(e) => setWarehouseName(e.target.value)}
+                                                    className="w-full px-4 py-2 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500"
+                                                    placeholder={t('settings.warehousePlaceholder')}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.mapsLink')}</label>
+                                                <input
+                                                    type="text"
+                                                    value={warehouseGeo}
+                                                    onChange={handleGeoLinkChange}
+                                                    className="w-full px-4 py-2 border border-blue-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 font-mono text-sm"
+                                                    placeholder={t('settings.mapsLinkPlaceholder')}
+                                                    required
+                                                />
+                                                <div className="mt-3 text-sm text-amber-800 bg-amber-50 p-3 rounded-lg border border-amber-100 leading-relaxed">
+                                                    {t('settings.shortLinkNote')} {t('settings.shortLinkInstruction')}
                                                 </div>
                                             </div>
                                         </div>
-                                        <label className="relative inline-flex items-center cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                className="sr-only peer"
-                                                checked={blockUploads}
-                                                onChange={(e) => setBlockUploads(e.target.checked)}
-                                            />
-                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-                                        </label>
+
+                                        <div className="space-y-4">
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.coordinatesCalculated')}</label>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <span className="text-xs text-gray-500 block mb-1">{t('settings.latitude')}</span>
+                                                    <input
+                                                        type="text"
+                                                        value={warehouseLat}
+                                                        readOnly
+                                                        className="w-full px-4 py-2 border border-gray-200 bg-gray-50 text-gray-500 rounded-lg outline-none cursor-not-allowed font-mono text-sm"
+                                                        placeholder="--"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <span className="text-xs text-gray-500 block mb-1">{t('settings.longitude')}</span>
+                                                    <input
+                                                        type="text"
+                                                        value={warehouseLng}
+                                                        readOnly
+                                                        className="w-full px-4 py-2 border border-gray-200 bg-gray-50 text-gray-500 rounded-lg outline-none cursor-not-allowed font-mono text-sm"
+                                                        placeholder="--"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="text-sm text-gray-500 mt-2 leading-relaxed">
+                                                {t('settings.coordinatesHint')}
+                                            </div>
+
+                                        </div>
                                     </div>
 
+                                    <div ref={cameraRef} className="pt-6 border-t border-gray-100">
+                                        <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                                            <Camera size={16} /> {t('settings.photoDocumentation')}
+                                        </h3>
+                                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                            <div>
+                                                <div className="font-medium text-gray-900">{t('settings.enablePhotoCapture')}</div>
+                                                <div className="text-sm text-gray-500 mt-1.5 leading-relaxed max-w-xl">
+                                                    {t('settings.enablePhotoCaptureDesc')}
+                                                </div>
+                                            </div>
+                                            <label className="relative inline-flex items-center cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    className="sr-only peer"
+                                                    checked={enableCamera}
+                                                    onChange={(e) => setEnableCamera(e.target.checked)}
+                                                />
+                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                            </label>
+                                        </div>
 
+                                        {/* Safety Stop moved to Config as it is a toggle value */}
+                                        <div className="flex items-center justify-between p-4 bg-red-50 rounded-xl border border-red-100 mt-4">
+                                            <div className="flex items-start gap-3">
+                                                <ShieldAlert className="text-red-500 mt-1" size={20} />
+                                                <div>
+                                                    <div className="font-medium text-red-900">{t('settings.emergencyStop')}</div>
+                                                    <div className="text-sm text-red-700 mt-1.5 leading-relaxed max-w-lg">
+                                                        {t('settings.emergencyStopDesc')}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <label className="relative inline-flex items-center cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    className="sr-only peer"
+                                                    checked={blockUploads}
+                                                    onChange={(e) => setBlockUploads(e.target.checked)}
+                                                />
+                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2 border-t border-gray-100 flex flex-wrap justify-end gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={handleResetDeliveryConfig}
+                                            disabled={loading || refreshing || !hasUnsavedDeliveryChanges()}
+                                            className="flex items-center justify-center gap-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {t('common.cancel')}
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            disabled={loading || refreshing}
+                                            className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {loading ? t('common.loading') : (
+                                                <>
+                                                    <Save size={18} /> {t('common.save')}
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* --- MAINTENANCE TAB --- */}
+                {activeTab === 'maintenance' && (
+                    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        {/* Storage Maintenance */}
+                        <div ref={storageRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                    <HardDrive size={20} className="text-indigo-600" />
+                                    {t('settings.storageOptimization')}
+                                </h2>
+                            </div>
+                            <div className="p-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Storage Size Test */}
+                                    <div className="p-4 bg-white rounded-xl border border-gray-200 h-full flex flex-col justify-between">
+                                        <div>
+                                            <div className="font-medium text-gray-900 mb-2 flex items-center gap-2">
+                                                <HardDrive size={16} className="text-indigo-500" />
+                                                {t('settings.storageAnalyzerTitle')}
+                                            </div>
+                                            <div className="text-sm text-gray-600 mb-4 leading-relaxed">
+                                                {t('settings.storageAnalyzerDesc')} <span className="font-mono text-xs bg-gray-100 px-1 rounded">[{['proofs', 'backups'].join(', ')}]</span>
+                                            </div>
+
+                                            {storageSize && (
+                                                <div className="mb-4">
+                                                    <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
+                                                    <span className="text-xs text-gray-400 ml-1">{t('settings.used')}</span>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            disabled={calculatingSize}
+                                            onClick={() => {
+                                                const calc = async () => {
+                                                    setCalculatingSize(true);
+                                                    setStorageSize(null);
+                                                    try {
+                                                        const SCAN_FOLDERS = ['proofs', 'backups'];
+                                                        let totalBytes = 0;
+                                                        let totalFiles = 0;
+
+                                                        // Helper to robustly sum folder references
+                                                        const sumFolder = async (folderRef: StorageReference): Promise<void> => {
+                                                            try {
+                                                                const res = await listAll(folderRef);
+                                                                // Batched metadata requests to avoid congestion
+                                                                const chunkSize = 10;
+
+                                                                for (let i = 0; i < res.items.length; i += chunkSize) {
+                                                                    const chunk = res.items.slice(i, i + chunkSize);
+                                                                    totalFiles += chunk.length;
+
+                                                                    const sizes = await Promise.all(chunk.map(async (item) => {
+                                                                        try {
+                                                                            const metadata = await getMetadata(item);
+                                                                            return metadata.size;
+                                                                        } catch (err) {
+                                                                            console.warn(`Skipping file ${item.name}:`, err);
+                                                                            return 0;
+                                                                        }
+                                                                    }));
+                                                                    totalBytes += sizes.reduce((a, b) => a + b, 0);
+                                                                }
+
+                                                                // Recursively process subfolders
+                                                                for (const sub of res.prefixes) {
+                                                                    await sumFolder(sub);
+                                                                }
+                                                            } catch (err) {
+                                                                console.warn(`Skipping folder ${folderRef.name}:`, err);
+                                                            }
+                                                        };
+
+                                                        for (const folder of SCAN_FOLDERS) {
+                                                            await sumFolder(ref(storage, folder));
+                                                        }
+
+
+                                                        const mb = totalBytes / (1024 * 1024);
+                                                        let sizeStr = '';
+                                                        if (mb > 1024) {
+                                                            sizeStr = `${(mb / 1024).toFixed(2)} GB`;
+                                                        } else {
+                                                            sizeStr = `${mb.toFixed(2)} MB`;
+                                                        }
+
+                                                        setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
+
+                                                    } catch (e) {
+                                                        console.error(e);
+                                                        onShowAlert('Error', 'Failed to calculate storage size', 'danger');
+                                                    } finally {
+                                                        setCalculatingSize(false);
+                                                    }
+                                                };
+                                                calc();
+                                            }}
+                                            className="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                                        >
+                                            {calculatingSize ? (
+                                                <>
+                                                    <RefreshCw className="animate-spin" size={14} /> Scanning...
+                                                </>
+                                            ) : (
+                                                t('common.calculateUsage')
+                                            )}
+                                        </button>
+                                    </div>
 
                                     {/* Month/Year Manual Cleanup */}
-                                    <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4">
+                                    <div className="p-4 bg-white rounded-xl border border-gray-200">
                                         <div className="font-medium text-red-900 mb-2 flex items-center gap-2">
                                             <AlertTriangle size={16} className="text-red-500" />
                                             {t('settings.bulkDelete')}
@@ -704,132 +867,23 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                 {t('settings.deleteFolder')}
                                             </button>
                                         </div>
-                                    </div>
 
-                                    {cleanupProgress && (
-                                        <div className="mt-3 text-xs font-mono bg-gray-900 text-green-400 p-2 rounded">
-                                            {cleanupProgress}
-                                        </div>
-                                    )}
-
-                                    {/* Storage Size Test */}
-                                    <div className="p-4 bg-white rounded-xl border border-gray-200 mt-4 h-full flex flex-col justify-between">
-                                        <div>
-                                            <div className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                                                <HardDrive size={16} className="text-indigo-500" />
-                                                {t('settings.storageAnalyzerTitle')}
+                                        {cleanupProgress && (
+                                            <div className="mt-3 text-xs font-mono bg-gray-900 text-green-400 p-2 rounded">
+                                                {cleanupProgress}
                                             </div>
-                                            <div className="text-sm text-gray-600 mb-4 leading-relaxed">
-                                                {t('settings.storageAnalyzerDesc')}
-                                            </div>
-
-                                            {storageSize && (
-                                                <div className="mb-4">
-                                                    <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
-                                                    <span className="text-xs text-gray-400 ml-1">{t('settings.used')}</span>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            disabled={calculatingSize}
-                                            onClick={() => {
-                                                const calc = async () => {
-                                                    setCalculatingSize(true);
-                                                    setStorageSize(null);
-                                                    try {
-                                                        let totalBytes = 0;
-                                                        let totalFiles = 0;
-
-                                                        // Helper to robustly sum folder references
-                                                        const sumFolder = async (folderRef: StorageReference): Promise<void> => {
-                                                            try {
-                                                                const res = await listAll(folderRef);
-                                                                // Batched metadata requests to avoid congestion
-                                                                const chunkSize = 10;
-
-                                                                for (let i = 0; i < res.items.length; i += chunkSize) {
-                                                                    const chunk = res.items.slice(i, i + chunkSize);
-                                                                    totalFiles += chunk.length;
-
-                                                                    const sizes = await Promise.all(chunk.map(async (item) => {
-                                                                        try {
-                                                                            const metadata = await getMetadata(item);
-                                                                            return metadata.size;
-                                                                        } catch (err) {
-                                                                            console.warn(`Skipping file ${item.name}:`, err);
-                                                                            return 0;
-                                                                        }
-                                                                    }));
-                                                                    totalBytes += sizes.reduce((a, b) => a + b, 0);
-                                                                }
-
-                                                                // Recursively process subfolders
-                                                                for (const sub of res.prefixes) {
-                                                                    await sumFolder(sub);
-                                                                }
-                                                            } catch (err) {
-                                                                console.warn(`Skipping folder ${folderRef.name}:`, err);
-                                                            }
-                                                        };
-
-                                                        await sumFolder(ref(storage, 'proofs'));
-
-
-                                                        const mb = totalBytes / (1024 * 1024);
-                                                        let sizeStr = '';
-                                                        if (mb > 1024) {
-                                                            sizeStr = `${(mb / 1024).toFixed(2)} GB`;
-                                                        } else {
-                                                            sizeStr = `${mb.toFixed(2)} MB`;
-                                                        }
-
-                                                        setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
-
-                                                    } catch (e) {
-                                                        console.error(e);
-                                                        onShowAlert('Error', 'Failed to calculate storage size', 'danger');
-                                                    } finally {
-                                                        setCalculatingSize(false);
-                                                    }
-                                                };
-                                                calc();
-                                            }}
-                                            className="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                                        >
-                                            {calculatingSize ? (
-                                                <>
-                                                    <RefreshCw className="animate-spin" size={14} /> Scanning...
-                                                </>
-                                            ) : (
-                                                t('common.calculateUsage')
-                                            )}
-                                        </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="pt-2 border-t border-gray-100 flex flex-wrap justify-end">
-                                <button
-                                    type="submit"
-                                    disabled={loading || refreshing}
-                                    className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {loading ? t('common.loading') : (
-                                        <>
-                                            <Save size={18} /> Save Settings
-                                        </>
-                                    )}
-                                </button>
+                        {/* Backup & Restore Section */}
+                        {(userProfile?.role === Role.ADMINISTRATOR || userProfile?.role === Role.MANAGER) && (
+                            <div ref={backupRef} className="scroll-mt-24">
+                                <BackupRestore onShowAlert={onShowAlert} />
                             </div>
-                        </form>
-                    </div>
-                </div>
-                {/* Backup & Restore Section */}
-                {userProfile?.role === Role.ADMINISTRATOR && (
-                    <div ref={backupRef} className="scroll-mt-24">
-                        <BackupRestore onShowAlert={onShowAlert} />
+                        )}
                     </div>
                 )}
             </div>

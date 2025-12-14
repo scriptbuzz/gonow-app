@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,11 @@ const RoleBadge = ({ role }: { role: Role }) => {
     const { t } = useTranslation();
     switch (role) {
         case Role.ADMINISTRATOR:
+            return (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                    <Shield size={10} /> {t('team.administrator')}
+                </span>
+            );
         case Role.MANAGER:
             return (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
@@ -344,19 +349,23 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                 </button>
                                 <button
                                     onClick={() => onEditUser(user)}
-                                    className="p-2 text-gray-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm rounded-lg transition-all border border-transparent hover:border-gray-200"
-                                    title={t('common.edit')}
+                                    disabled={user.role === Role.ADMINISTRATOR}
+                                    className={`p-2 rounded-lg transition-all border border-transparent ${user.role === Role.ADMINISTRATOR
+                                        ? 'text-gray-300 cursor-not-allowed'
+                                        : 'text-gray-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm hover:border-gray-200'
+                                        }`}
+                                    title={user.role === Role.ADMINISTRATOR ? t('team.adminProtected') : t('common.edit')}
                                 >
-                                    <Edit2 size={16} />
+                                    {user.role === Role.ADMINISTRATOR ? <Lock size={16} /> : <Edit2 size={16} />}
                                 </button>
                                 <button
                                     onClick={() => onDeleteUser(user.id)}
-                                    disabled={user.id === currentUser.id}
-                                    className={`p-2 rounded-lg transition-all border border-transparent ${user.id === currentUser.id
+                                    disabled={user.id === currentUser.id || user.role === Role.ADMINISTRATOR}
+                                    className={`p-2 rounded-lg transition-all border border-transparent ${user.id === currentUser.id || user.role === Role.ADMINISTRATOR
                                         ? 'text-gray-300 cursor-not-allowed'
                                         : 'text-gray-600 hover:bg-white hover:text-red-600 hover:shadow-sm hover:border-gray-200'
                                         }`}
-                                    title={user.id === currentUser.id ? t('team.current') : t('common.delete')}
+                                    title={user.role === Role.ADMINISTRATOR ? t('team.adminProtected') : (user.id === currentUser.id ? t('team.current') : t('common.delete'))}
                                 >
                                     <Trash2 size={16} />
                                 </button>

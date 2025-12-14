@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Check, Building2 } from 'lucide-react';
 import { Customer } from '../types';
 import { useTranslation } from 'react-i18next';
+import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 
 const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
     slate: { bg: '#f1f5f9', text: '#475569', base: '#64748b' },
@@ -37,6 +38,15 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
     const { t } = useTranslation();
     const [form, setForm] = useState<Partial<Customer>>({ color: 'blue' });
 
+    // Confirmation State
+    const [confirmModal, setConfirmModal] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        variant: ModalVariant;
+        onConfirm: () => void;
+    }>({ isOpen: false, title: '', message: '', variant: 'warning', onConfirm: () => { } });
+
     useEffect(() => {
         if (isOpen) {
             if (initialData) {
@@ -46,6 +56,51 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
             }
         }
     }, [isOpen, initialData]);
+
+    const hasUnsavedChanges = () => {
+        if (initialData) {
+            // Edit Mode Check
+            if (form.name !== initialData.name) return true;
+            if ((form.address || '') !== (initialData.address || '')) return true;
+            if ((form.city || '') !== (initialData.city || '')) return true;
+            if ((form.region || '') !== (initialData.region || '')) return true;
+            if ((form.contactName || '') !== (initialData.contactName || '')) return true;
+            if ((form.phone1 || '') !== (initialData.phone1 || '')) return true;
+            if ((form.phone2 || '') !== (initialData.phone2 || '')) return true;
+            if ((form.geoLocation || '') !== (initialData.geoLocation || '')) return true;
+            if (form.color !== initialData.color) return true;
+        } else {
+            // New Customer Check
+            // Check if any field has been touched/entered (except default color)
+            if (form.name?.trim()) return true;
+            if (form.address?.trim()) return true;
+            if (form.city?.trim()) return true;
+            if (form.region?.trim()) return true;
+            if (form.contactName?.trim()) return true;
+            if (form.phone1?.trim()) return true;
+            if (form.phone2?.trim()) return true;
+            if (form.geoLocation?.trim()) return true;
+            if (form.color !== 'blue') return true;
+        }
+        return false;
+    };
+
+    const handleClose = () => {
+        if (hasUnsavedChanges()) {
+            setConfirmModal({
+                isOpen: true,
+                title: t('common.unsavedChanges'),
+                message: t('common.confirmDiscard'),
+                variant: 'warning',
+                onConfirm: () => {
+                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                    onClose();
+                }
+            });
+        } else {
+            onClose();
+        }
+    };
 
     const handleChange = (field: keyof Customer, value: string) => {
         setForm(prev => ({ ...prev, [field]: value }));
@@ -81,13 +136,22 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
 
     return (
         <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+            <ConfirmationModal
+                isOpen={confirmModal.isOpen}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+                onConfirm={confirmModal.onConfirm}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                variant={confirmModal.variant}
+                confirmLabel={t('common.discard')}
+            />
             <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-scale-in">
                 <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
                     <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         <Building2 className="text-indigo-600" size={24} />
                         {initialData ? t('customerManagement.editing') : t('customerManagement.addNew')}
                     </h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+                    <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 transition-colors">
                         <X size={24} />
                     </button>
                 </div>
@@ -201,7 +265,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                     <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-gray-50 text-base pb-safe">
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={handleClose}
                             className="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
                         >
                             {t('common.cancel')}

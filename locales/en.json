@@ -46,7 +46,10 @@
         "files": "Files",
         "calculateUsage": "Calculate Usage",
         "currentView": "Current Page Guide",
-        "editing": "Editing..."
+        "editing": "Editing...",
+        "unsavedChanges": "Unsaved Changes",
+        "confirmDiscard": "You have unsaved changes. Are you sure you want to discard them?",
+        "discard": "Discard"
     },
     "routes": {
         "newRoute": "New Delivery Route",
@@ -93,7 +96,8 @@
         "administrator": "Administrator",
         "employee": "Employee",
         "viewer": "Viewer",
-        "pending": "Pending Approval"
+        "pending": "Pending Approval",
+        "adminProtected": "Protected Administrator Account"
     },
     "filters": {
         "title": "Filter",
@@ -324,7 +328,7 @@
     "aboutPage": {
         "title": "GoNow Planner",
         "copyright": "© 2025 Hazim Bitar",
-        "subtitle": "A comprehensive solution for delivery management, team coordination, and route planning.",
+        "subtitle": "A comprehensive solution for logistics management, team coordination, and route planning.",
         "auth": {
             "title": "Authentication & User Management",
             "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication with Invisible reCAPTCHA.",
@@ -449,8 +453,8 @@
         "useCaution": "Use Caution:",
         "cautionMessage": "Manually setting the daily counter will reset the sequence for TODAY only. For example, setting it to 5 means the next Route ID generated today will be 'YYMMDD.6'.",
         "currentLastId": "Current Last ID:",
-        "setNextId": "Set Daily Count (Last Used)",
-        "nextIdHint": "The next route created TODAY will use this count + 1.",
+        "setNextId": "Next Route Sequence Number",
+        "nextIdHint": "The next route created will be assigned this number.",
         "updateCounter": "Update Daily Count",
         "saving": "Saving...",
         "invalidInput": "Invalid Input",

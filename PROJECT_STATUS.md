@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-14 12:15 PM (Asia/Amman) | **Version:** v0.1.399
+**Last Updated:** 2025-12-14 12:45 PM (Asia/Amman) | **Version:** v0.1.414
 
 ## UI/UX Standards & Guidelines
 
@@ -124,6 +124,10 @@
         - Extend date range (-30 to +14 days) for better reporting data.
         - Denser data generation (90% attendance).
     - **Deployment**: Successfully deployed v0.1.403 to Firebase Hosting.
+	- **System Settings Refactor**:
+        - **Tabbed Interface**: Organized settings into "Configuration" (Route, Warehouse, Camera) and "Maintenance" (Storage, Backups) tabs for better usability.
+        - **Backup Error Handling**: Improved error messaging for backup operations to provide specific reasons for failures instead of generic alerts.
+        - **Permissions**: Fixed "Access Denied" issues for Administrators by ensuring role checks use the persistent user profile from Firestore.
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.

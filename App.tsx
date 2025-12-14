@@ -954,7 +954,7 @@ const App = () => {
             {currentView === 'APP_STATUS' && isManager && (
               <AppStatus onConfirm={showConfirm} />
             )}
-            {currentView === 'SETTINGS' && (
+            {currentView === 'SETTINGS' && isManager && (
               <SystemSettings onShowAlert={showAlert} />
             )}
           </div>

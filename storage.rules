@@ -26,7 +26,7 @@ service firebase.storage {
     
     // Backups (Admin Only)
     match /backups/{allPaths=**} {
-      allow read, write: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'ADMINISTRATOR';
+      allow read, write: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
     }
 
     // Default deny

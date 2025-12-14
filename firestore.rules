@@ -97,24 +97,19 @@ service cloud.firestore {
       allow update, delete: if isAuthenticated() && isManager();
     }
 
-    // 6. System Config (Counters)
-    match /config/counters {
-       // Allow read for all authenticated/approved users (needed for task creation)
+    // 6. System Config
+    // General read for all config docs (needed for Backup listing)
+    match /config/{docId} {
        allow read: if isAuthenticated() && isApproved();
-       
-       // Allow write for:
-       // 1. Managers/Admins explicitly (System Settings)
-       // 2. Any approved user ONLY if they are incrementing the counter (Task Creation)
-       //    - Complex to validate atomically in rules, so for now we restrict to Managers OR rely on backend function/logic.
-       //    Wait, client-side App.tsx calls getNextRouteId().
-       //    To perform the transaction, the USER needs WRITE access.
-       //    So we must allow write for approved users.
+    }
+
+    match /config/counters {
+       // Allow write for Task Creation (incrementing)
        allow write: if isAuthenticated() && isApproved();
     }
 
-    // 7. System Config (Settings)
     match /config/settings {
-       allow read: if isAuthenticated() && isApproved();
+       // Allow write for System Settings (Managers only)
        allow write: if isAuthenticated() && isManager();
     }
   }

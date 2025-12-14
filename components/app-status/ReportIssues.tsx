@@ -158,7 +158,24 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
     };
 
     const cancelEdit = () => {
-        setEditingIssue(null);
+        const issue = issues.find(i => i.id === editingIssue);
+        const hasChanges = issue && (
+            issue.issueDescription !== editForm.description ||
+            issue.severity !== editForm.severity ||
+            issue.status !== editForm.status
+        );
+
+        if (hasChanges && onConfirm) {
+            onConfirm(
+                t('common.unsavedChanges'),
+                t('common.confirmDiscard'),
+                () => setEditingIssue(null),
+                'warning',
+                t('common.discard')
+            );
+        } else {
+            setEditingIssue(null);
+        }
     };
 
     const getSeverityColor = (severity: string) => {
@@ -168,6 +185,29 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
             case 'MEDIUM': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
             case 'LOW': return 'bg-blue-100 text-blue-800 border-blue-200';
             default: return 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+    };
+
+    const handleCancelReport = () => {
+        if (!newIssueDescription.trim()) {
+            setNewIssueSeverity('LOW');
+            return;
+        }
+
+        if (onConfirm) {
+            onConfirm(
+                t('common.unsavedChanges'),
+                t('common.confirmDiscard'),
+                () => {
+                    setNewIssueDescription('');
+                    setNewIssueSeverity('LOW');
+                },
+                'warning',
+                t('common.discard')
+            );
+        } else {
+            setNewIssueDescription('');
+            setNewIssueSeverity('LOW');
         }
     };
 
@@ -204,7 +244,17 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                         </select>
                     </div>
                 </div>
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-3">
+                    {newIssueDescription.trim().length > 0 && (
+                        <button
+                            type="button"
+                            onClick={handleCancelReport}
+                            disabled={submittingIssue}
+                            className="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50 font-medium transition-colors"
+                        >
+                            {t('common.cancel')}
+                        </button>
+                    )}
                     <button
                         type="submit"
                         disabled={submittingIssue}

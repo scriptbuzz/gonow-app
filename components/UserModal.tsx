@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, User as UserIcon, Shield, Mail, Phone, Lock } from 'lucide-react';
 import { User, Role } from '../types';
+import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 
 interface UserModalProps {
   isOpen: boolean;
@@ -22,6 +23,15 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
   const [role, setRole] = useState<Role>(Role.EMPLOYEE);
   const [password, setPassword] = useState('');
 
+  // Confirmation State
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: ModalVariant;
+    onConfirm: () => void;
+  }>({ isOpen: false, title: '', message: '', variant: 'warning', onConfirm: () => { } });
+
   useEffect(() => {
     if (isOpen) {
       if (existingUser) {
@@ -39,6 +49,42 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
       }
     }
   }, [isOpen, existingUser]);
+
+  const hasUnsavedChanges = () => {
+    if (existingUser) {
+      if (name !== existingUser.name) return true;
+      if (email !== existingUser.email) return true;
+      if (phoneNumber !== (existingUser.phoneNumber || '')) return true;
+      if (role !== existingUser.role) return true;
+      // Password usually empty when editing unless changed
+      // But we initialized it to existingUser.password || ''
+      if (password !== (existingUser.password || '')) return true;
+    } else {
+      if (name !== '') return true;
+      if (email !== '') return true;
+      if (phoneNumber !== '') return true;
+      if (role !== Role.EMPLOYEE) return true;
+      if (password !== 'password123') return true;
+    }
+    return false;
+  };
+
+  const handleClose = () => {
+    if (hasUnsavedChanges()) {
+      setConfirmModal({
+        isOpen: true,
+        title: t('common.unsavedChanges'),
+        message: t('common.confirmDiscard'),
+        variant: 'warning',
+        onConfirm: () => {
+          setConfirmModal(prev => ({ ...prev, isOpen: false }));
+          onClose();
+        }
+      });
+    } else {
+      onClose();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,12 +120,21 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        variant={confirmModal.variant}
+        confirmLabel={t('common.discard')}
+      />
       <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-md md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-fade-in">
         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
           <h2 className="text-xl font-semibold text-gray-900">
             {existingUser ? t('userModal.editMember') : t('userModal.addMember')}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+          <button onClick={handleClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
             <X size={24} />
           </button>
         </div>
@@ -178,7 +233,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
           <div className="pt-2 flex gap-3 shrink-0 pb-safe">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
             >
               {t('common.cancel')}

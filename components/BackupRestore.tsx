@@ -41,7 +41,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     };
 
     useEffect(() => {
-        if (userProfile?.role === Role.ADMINISTRATOR) {
+        if (userProfile?.role === Role.ADMINISTRATOR || userProfile?.role === Role.MANAGER) {
             fetchBackups();
         }
     }, [userProfile]);
@@ -53,9 +53,9 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
             await createBackup(userProfile);
             onShowAlert('Success', t('settings.backup.successCreate'), 'success');
             await fetchBackups();
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            onShowAlert('Error', 'Failed to create backup.', 'danger');
+            onShowAlert('Error', `Failed to create backup: ${error.message || 'Unknown error'}`, 'danger');
         } finally {
             setActionLoading(false);
         }
@@ -110,13 +110,13 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
         }
     };
 
-    if (userProfile?.role !== Role.ADMINISTRATOR) {
+    if (userProfile?.role !== Role.ADMINISTRATOR && userProfile?.role !== Role.MANAGER) {
         return (
             <div className="p-6 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-4">
                 <ShieldAlert className="text-red-500" size={24} />
                 <div>
                     <h3 className="font-semibold text-red-900">Access Denied</h3>
-                    <p className="text-red-700 text-sm">Only Administrators can manage backups.</p>
+                    <p className="text-red-700 text-sm">Only Administrators and Managers can manage backups.</p>
                 </div>
             </div>
         );
