@@ -265,12 +265,10 @@ const CUSTOMERS = [
     }
 ];
 
-const EMPLOYEES = [
-    'evIJc99NmUW21aYeJVqUAs30w4p1', // Khalil (Employee)
-    'sNp7YCz139d28SDJsfnm2Di8Zvm1', // Huda (Employee)
-    'dsyl5VCyGTUUQ3iIG83TxqbNI5u2', // Saleem (Manager)
-    'Spbqz0eg4vcJykVXUZPDZr61j2B2'  // Manager
-];
+// Dynamically filter employees to exclude Administrators from business tasks
+const EMPLOYEES = usersToSeed
+    .filter(u => u.role !== 'ADMINISTRATOR')
+    .map(u => u.uid);
 
 const APP_ISSUES = [
     {
@@ -464,8 +462,13 @@ async function seedFirestore() {
     let todayDateStrForCounter = '';
     let todayFinalCount = 0;
 
-    for (let day = -21; day <= 21; day++) {
+    // RANGE: -30 days (History) to +14 days (Future) to ensure populated reports
+    for (let day = -30; day <= 14; day++) {
         const date = addDays(startDate, day);
+
+        // SKIP FRIDAYS (Weekend)
+        if (date.getDay() === 5) continue;
+
         const year = date.getFullYear().toString().slice(-2);
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
         const dayStr = date.getDate().toString().padStart(2, '0');
@@ -475,8 +478,9 @@ async function seedFirestore() {
 
         for (const empId of EMPLOYEES) {
 
-            if (day !== 0 && Math.random() > 0.5) continue; // 50% chance to work on any given day
-            if (day === 0 && Math.random() > 0.2) continue; // 80% chance to work today
+            // EVEN DISTRIBUTION: 90% chance to work on any given workday
+            // This ensures data is dense and evenly distributed across the week.
+            if (Math.random() > 0.9) continue;
 
             dailyCount++;
             const routeId = `${idDatePart}.${dailyCount}`;
@@ -507,7 +511,7 @@ async function seedFirestore() {
                     let completionTime = null;
 
                     if (day < 0) {
-                        isDone = Math.random() > 0.25; // 75% chance of completion in past
+                        isDone = Math.random() > 0.15; // 85% chance of completion in past (High completion rate)
                         if (isDone) {
                             const d = new Date(date);
                             d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
@@ -603,12 +607,15 @@ async function seedFirestore() {
     console.log('🐛  Seeding App Issues...');
     console.log('---------------------------------------------');
     const issueBatch = db.batch();
+
+    const potentialReporters = usersToSeed.filter(u => u.role !== 'ADMINISTRATOR');
+
     for (const [index, issue] of APP_ISSUES.entries()) {
         const issueId = `issue-seed-${index}`;
         const issueRef = db.collection('app_issues').doc(issueId);
 
         // Pick a random user from existing seeded users
-        const reporter = usersToSeed[Math.floor(Math.random() * usersToSeed.length)];
+        const reporter = potentialReporters[Math.floor(Math.random() * potentialReporters.length)];
 
         const reportedAt = new Date();
         reportedAt.setDate(reportedAt.getDate() - Math.floor(Math.random() * 30));

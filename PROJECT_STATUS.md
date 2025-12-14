@@ -114,7 +114,14 @@
     - **Clean Code**: Resolved type definition discrepancies and standardized color palettes (Flat Indigo vs Gradient).
     - **UI Refinement**: Removed redundant "Group By" controls from Customer History Report.
     - **Bug Fix**: Fixed Date Range filtering in "Customer Last Delivery Report".
-    - **Deployment**: Successfully deployed v0.1.399 to Firebase Hosting.
+    - **UI Update**: Hidden date range selection widgets for "Customer Last Delivery History" report to default to full history view, as per user request.
+    - **UI Update**: Report Date Range Preset filter now persists visual selection state (e.g., "Last 7 Days") until manually overridden by custom date inputs.
+    - **App Logic**: Excluded **Administrators** from "Business User" lists. They no longer appear in valid Route Assignee dropdowns or Employee Performance Reports, ensuring they are strictly treated as technical admins.
+    - **Data Seeding**: Refined seeding script to:
+        - Exclude Fridays (weekend) from schedule.
+        - Extend date range (-30 to +14 days) for better reporting data.
+        - Denser data generation (90% attendance).
+    - **Deployment**: Successfully deployed v0.1.403 to Firebase Hosting.
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.

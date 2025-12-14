@@ -26,6 +26,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
     start: new Date(),
     end: new Date(),
   });
+  const [selectedPreset, setSelectedPreset] = useState<string>(''); // Track selected preset to keep it visible
   const [isExporting, setIsExporting] = useState(false);
 
   const reportContentRef = useRef<HTMLDivElement>(null);
@@ -253,83 +254,91 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       {/* Detailed Report View */}
       {currentReport && (
         <>
-          {/* Date Range Picker (Common for all reports) */}
-          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4 animate-fade-in">
-            <div className="flex items-center gap-2 text-gray-700 font-medium">
-              <Calendar size={20} className="text-gray-400" />
-              <span>{t('filters.dateRange')}:</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="date"
-                value={dateRange.start.toISOString().split('T')[0]}
-                onChange={(e) => setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }))}
-                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-              />
-              <span className="text-gray-400">→</span>
-              <input
-                type="date"
-                value={dateRange.end.toISOString().split('T')[0]}
-                onChange={(e) => setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }))}
-                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-              />
-            </div>
+          {/* Date Range Picker (Common for all reports, hidden for Customer History) */}
+          {currentReport !== 'CUSTOMER_HISTORY' && (
+            <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4 animate-fade-in">
+              <div className="flex items-center gap-2 text-gray-700 font-medium">
+                <Calendar size={20} className="text-gray-400" />
+                <span>{t('filters.dateRange')}:</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  value={dateRange.start.toISOString().split('T')[0]}
+                  onChange={(e) => {
+                    setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }));
+                    setSelectedPreset(''); // Clear preset on manual change
+                  }}
+                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                />
+                <span className="text-gray-400">→</span>
+                <input
+                  type="date"
+                  value={dateRange.end.toISOString().split('T')[0]}
+                  onChange={(e) => {
+                    setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }));
+                    setSelectedPreset(''); // Clear preset on manual change
+                  }}
+                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                />
+              </div>
 
-            <div className="flex items-center gap-2">
-              <select
-                onChange={(e) => {
-                  const now = new Date();
-                  const val = e.target.value;
-                  if (!val) return;
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedPreset}
+                  onChange={(e) => {
+                    const now = new Date();
+                    const val = e.target.value;
+                    setSelectedPreset(val); // Update selected preset state
 
-                  let start = now;
-                  let end = now;
+                    if (!val) return;
 
-                  switch (val) {
-                    case 'today':
-                      start = startOfDay(now);
-                      end = endOfDay(now);
-                      break;
-                    case 'yesterday':
-                      const yest = subDays(now, 1);
-                      start = startOfDay(yest);
-                      end = endOfDay(yest);
-                      break;
-                    case 'last7Days':
-                      start = startOfDay(subDays(now, 6)); // Includes today
-                      end = endOfDay(now);
-                      break;
-                    case 'last30Days':
-                      start = startOfDay(subDays(now, 29));
-                      end = endOfDay(now);
-                      break;
-                    case 'thisMonth':
-                      start = startOfMonth(now);
-                      end = endOfMonth(now);
-                      break;
-                    case 'lastMonth':
-                      const lastM = subMonths(now, 1);
-                      start = startOfMonth(lastM);
-                      end = endOfMonth(lastM);
-                      break;
-                  }
-                  setDateRange({ start, end });
-                  // Reset select to default if needed or keep it. Keeping it might show wrong state if custom dates picked.
-                  // For simplicity, we just trigger the change. UIs usually rely on the date inputs reflecting the change.
-                  e.target.value = '';
-                }}
-                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
-              >
-                <option value="" disabled selected>{t('filters.dateRange')}...</option>
-                <option value="today">{t('filters.today')}</option>
-                <option value="yesterday">{t('filters.yesterday')}</option>
-                <option value="last7Days">{t('filters.last7Days')}</option>
-                <option value="last30Days">{t('filters.last30Days')}</option>
-                <option value="thisMonth">{t('filters.thisMonth')}</option>
-                <option value="lastMonth">{t('filters.lastMonth')}</option>
-              </select>
+                    let start = now;
+                    let end = now;
+
+                    switch (val) {
+                      case 'today':
+                        start = startOfDay(now);
+                        end = endOfDay(now);
+                        break;
+                      case 'yesterday':
+                        const yest = subDays(now, 1);
+                        start = startOfDay(yest);
+                        end = endOfDay(yest);
+                        break;
+                      case 'last7Days':
+                        start = startOfDay(subDays(now, 6)); // Includes today
+                        end = endOfDay(now);
+                        break;
+                      case 'last30Days':
+                        start = startOfDay(subDays(now, 29));
+                        end = endOfDay(now);
+                        break;
+                      case 'thisMonth':
+                        start = startOfMonth(now);
+                        end = endOfMonth(now);
+                        break;
+                      case 'lastMonth':
+                        const lastM = subMonths(now, 1);
+                        start = startOfMonth(lastM);
+                        end = endOfMonth(lastM);
+                        break;
+                    }
+                    setDateRange({ start, end });
+                  }}
+                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <option value="" disabled>{t('filters.dateRange')}...</option>
+                  <option value="today">{t('filters.today')}</option>
+                  <option value="yesterday">{t('filters.yesterday')}</option>
+                  <option value="last7Days">{t('filters.last7Days')}</option>
+                  <option value="last30Days">{t('filters.last30Days')}</option>
+                  <option value="thisMonth">{t('filters.thisMonth')}</option>
+                  <option value="lastMonth">{t('filters.lastMonth')}</option>
+                </select>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Report Content */}
           <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24 animate-fade-in">
@@ -345,8 +354,6 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
               <CustomerHistoryReport
                 customers={customers}
                 routes={routes}
-                startDate={dateRange.start}
-                endDate={dateRange.end}
               />
             )}
             {currentReport === 'EMPLOYEE_PERFORMANCE' && (

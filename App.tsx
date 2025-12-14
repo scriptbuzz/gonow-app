@@ -287,6 +287,11 @@ const App = () => {
     return list;
   }, [routes, currentUser, statusFilter, filterStartDate, filterEndDate]);
 
+  // Derived list of business users (excluding Administrators)
+  const businessUsers = useMemo(() => {
+    return users.filter(user => user.role !== Role.ADMINISTRATOR);
+  }, [users]);
+
   // --- Authentication ---
   const handleLogin = (user: User) => {
     setCurrentUser(user);
@@ -940,7 +945,7 @@ const App = () => {
               <Reporting
                 customers={customers}
                 routes={routes}
-                users={users}
+                users={businessUsers}
               />
             )}
             {currentView === 'ABOUT' && (
@@ -961,7 +966,7 @@ const App = () => {
           onClose={() => setIsRouteModalOpen(false)}
           onSave={handleSaveRoute}
           onDelete={handleDeleteRoute}
-          users={users}
+          users={businessUsers}
           customers={customers}
           currentUser={currentUser}
           existingRoute={selectedRoute}
