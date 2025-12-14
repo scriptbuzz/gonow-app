@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Check, Building2 } from 'lucide-react';
-import { TaskCategory } from '../types';
+import { Customer } from '../types';
 import { useTranslation } from 'react-i18next';
 
 const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
@@ -29,13 +29,13 @@ const AVAILABLE_COLORS = Object.keys(COLOR_MAP);
 interface CustomerModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onSave: (customer: Omit<TaskCategory, 'id'> | TaskCategory) => void;
-    initialData?: TaskCategory | null;
+    onSave: (customer: Omit<Customer, 'id'> | Customer) => void;
+    initialData?: Customer | null;
 }
 
 const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, initialData }) => {
     const { t } = useTranslation();
-    const [form, setForm] = useState<Partial<TaskCategory>>({ color: 'blue' });
+    const [form, setForm] = useState<Partial<Customer>>({ color: 'blue' });
 
     useEffect(() => {
         if (isOpen) {
@@ -47,7 +47,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
         }
     }, [isOpen, initialData]);
 
-    const handleChange = (field: keyof TaskCategory, value: string) => {
+    const handleChange = (field: keyof Customer, value: string) => {
         setForm(prev => ({ ...prev, [field]: value }));
     };
 
@@ -80,9 +80,9 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-scale-in">
-                <div className="flex justify-between items-center p-6 border-b border-gray-100">
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+            <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-scale-in">
+                <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
                     <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         <Building2 className="text-indigo-600" size={24} />
                         {initialData ? t('customerManagement.editing') : t('customerManagement.addNew')}
@@ -92,7 +92,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 overflow-y-auto max-h-[80vh]">
+                <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex-1">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                         <div className="md:col-span-12 space-y-1">
                             <label className="text-xs font-medium text-gray-500">{t('customerManagement.form.name')}</label>
@@ -198,7 +198,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                         </div>
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-gray-50">
+                    <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-gray-50 text-base pb-safe">
                         <button
                             type="button"
                             onClick={onClose}

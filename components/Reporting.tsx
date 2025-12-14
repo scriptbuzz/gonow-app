@@ -9,6 +9,7 @@ import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
 import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
 import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths } from 'date-fns';
+import { PageHeader } from './PageHeader';
 
 interface ReportingProps {
   customers: Customer[];
@@ -175,47 +176,58 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
-      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-3">
-          {currentReport ? (
-            <div className="flex items-center gap-2">
+      <PageHeader
+        title={
+          currentReport ? (
+            <div className="flex items-center gap-2 overflow-hidden text-lg md:text-2xl">
               <button
                 onClick={() => setCurrentReport(null)}
-                className="text-gray-500 hover:text-gray-900 transition-colors"
+                className="text-gray-500 hover:text-gray-900 transition-colors shrink-0"
               >
                 {t('reporting.title')}
               </button>
-              <ChevronRight size={24} className="text-gray-400" />
-              <span>
+              <ChevronRight size={20} className="text-gray-400 shrink-0" />
+              <span className="truncate text-gray-900">
                 {reports.find(r => r.id === currentReport)?.title}
               </span>
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <BarChart2 className="text-indigo-600" />
+              <BarChart2 className="text-indigo-600 shrink-0" />
               {t('reporting.title')}
             </div>
-          )}
-        </h1>
-
-        {currentReport && (
-          <button
-            onClick={handleDownloadPDF}
-            disabled={isExporting}
-            className="self-start md:self-auto flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-            {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
-          </button>
-        )}
-      </div>
+          )
+        }
+        subtitle={!currentReport ? t('reporting.selectReportDesc') : undefined}
+        actions={
+          currentReport && (
+            <button
+              onClick={handleDownloadPDF}
+              disabled={isExporting}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+              {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
+            </button>
+          )
+        }
+        mobileActions={
+          currentReport && (
+            <button
+              onClick={handleDownloadPDF}
+              disabled={isExporting}
+              className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+              {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
+            </button>
+          )
+        }
+      />
 
       {/* Dashboard View (List of Reports) */}
       {!currentReport && (
         <div>
-          {!currentReport && (
-            <p className="text-gray-500 mb-6">{t('reporting.selectReportDesc')}</p>
-          )}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {reports.map((report) => (
               <button

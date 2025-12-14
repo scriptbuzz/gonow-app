@@ -4,6 +4,7 @@ import { Customer, Role, User } from '../types';
 import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon, Search, ArrowUpDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CustomerModal from './CustomerModal';
+import { PageHeader } from './PageHeader';
 
 interface CustomerManagementProps {
   customers: Customer[];
@@ -132,20 +133,30 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in relative pb-24">
-      <div className="mb-6 md:mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-xl md:text-2xl font-bold text-gray-900">{t('customerManagement.title')}</h2>
-          <p className="text-sm md:text-base text-gray-500">{t('customerManagement.subtitle')}</p>
-        </div>
-        {isManager && (
-          <button
-            onClick={handleAddClick}
-            className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-lg font-medium transition-all flex items-center gap-2 shadow-md hover:shadow-lg"
-          >
-            <Plus size={18} /> {t('customerManagement.addNew')}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title={t('customerManagement.title')}
+        subtitle={t('customerManagement.subtitle')}
+        actions={
+          isManager && (
+            <button
+              onClick={handleAddClick}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+            >
+              <Plus size={18} /> {t('customerManagement.addNew')}
+            </button>
+          )
+        }
+        mobileActions={
+          isManager && (
+            <button
+              onClick={handleAddClick}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
+            >
+              <Plus size={18} /> {t('customerManagement.addNew')}
+            </button>
+          )
+        }
+      />
 
 
 

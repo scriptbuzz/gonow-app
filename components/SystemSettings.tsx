@@ -8,6 +8,7 @@ import { ref, deleteObject, listAll, StorageReference, getMetadata } from 'fireb
 import ConfirmationModal from './ConfirmationModal';
 import InputModal from './InputModal';
 import { subDays, subMonths } from 'date-fns';
+import { PageHeader } from './PageHeader';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -396,15 +397,17 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
 
     return (
         <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-6">
-            <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-indigo-100 text-indigo-600 rounded-xl">
-                    <Settings size={28} />
-                </div>
-                <div>
-                    <h1 className="text-xl md:text-2xl font-bold text-gray-900">{t('settings.title')}</h1>
-                    <p className="text-gray-500">{t('settings.subtitle')}</p>
-                </div>
-            </div>
+            <PageHeader
+                title={
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
+                            <Settings size={24} />
+                        </div>
+                        <span>{t('settings.title')}</span>
+                    </div>
+                }
+                subtitle={t('settings.subtitle')}
+            />
 
             {/* Quick Navigation */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-2">

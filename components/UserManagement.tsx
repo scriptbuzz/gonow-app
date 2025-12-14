@@ -6,6 +6,7 @@ import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { enUS, ar } from 'date-fns/locale';
+import { PageHeader } from './PageHeader';
 
 interface UserManagementProps {
     users: User[];
@@ -266,22 +267,33 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
     // --- Render User Grid (Premium Card Layout) ---
     return (
-        <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">{t('team.title')}</h2>
-                    <p className="text-gray-500 mt-1">{t('team.subtitle')}</p>
-                </div>
-                {isManager && (
-                    <button
-                        onClick={onAddUser}
-                        className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
-                    >
-                        <Plus size={20} />
-                        <span>{t('team.addMember')}</span>
-                    </button>
-                )}
-            </div>
+        <div className="p-4 md:p-6 max-w-7xl mx-auto animate-fade-in pb-24 md:pb-6">
+            <PageHeader
+                title={t('team.title')}
+                subtitle={t('team.subtitle')}
+                actions={
+                    isManager && (
+                        <button
+                            onClick={onAddUser}
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+                        >
+                            <Plus size={18} />
+                            {t('team.addMember')}
+                        </button>
+                    )
+                }
+                mobileActions={
+                    isManager && (
+                        <button
+                            onClick={onAddUser}
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
+                        >
+                            <Plus size={18} />
+                            {t('team.addMember')}
+                        </button>
+                    )
+                }
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {users.map((user) => (
