@@ -31,8 +31,8 @@ const restoreReviver = (key: string, value: any) => {
 };
 
 export const createBackup = async (currentUser: User): Promise<void> => {
-    if (currentUser.role !== Role.ADMINISTRATOR) {
-        throw new Error("Unauthorized: Only Administrators can create backups.");
+    if (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.MANAGER) {
+        throw new Error("Unauthorized: Only Administrators and Managers can create backups.");
     }
 
     const backupData: Record<string, any[]> = {};
@@ -104,8 +104,8 @@ export const listBackups = async (): Promise<BackupFile[]> => {
 };
 
 export const restoreBackup = async (backupPath: string, currentUser: User): Promise<void> => {
-    if (currentUser.role !== Role.ADMINISTRATOR) {
-        throw new Error("Unauthorized: Only Administrators can restore backups.");
+    if (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.MANAGER) {
+        throw new Error("Unauthorized: Only Administrators and Managers can restore backups.");
     }
 
     // 1. Fetch JSON
@@ -153,8 +153,8 @@ export const restoreBackup = async (backupPath: string, currentUser: User): Prom
 };
 
 export const deleteBackup = async (backupFolderPath: string, currentUser: User): Promise<void> => {
-    if (currentUser.role !== Role.ADMINISTRATOR) {
-        throw new Error("Unauthorized: Only Administrators can delete backups.");
+    if (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.MANAGER) {
+        throw new Error("Unauthorized: Only Administrators and Managers can delete backups.");
     }
 
     // backupFolderPath is like "backups/backup_2025..." (the folder, derived from listBackups logic)
