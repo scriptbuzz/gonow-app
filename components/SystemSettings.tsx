@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert } from 'lucide-react';
+import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert, Database } from 'lucide-react';
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/RouteService';
 import { useTranslation } from 'react-i18next';
 import { db, storage } from '../services/firebase';
@@ -9,6 +9,9 @@ import ConfirmationModal from './ConfirmationModal';
 import InputModal from './InputModal';
 import { subDays, subMonths } from 'date-fns';
 import { PageHeader } from './PageHeader';
+import { useAuth } from '../contexts/AuthContext';
+import { Role } from '../types';
+import BackupRestore from './BackupRestore';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -37,6 +40,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     const warehouseRef = useRef<HTMLDivElement>(null);
     const cameraRef = useRef<HTMLDivElement>(null);
     const storageRef = useRef<HTMLDivElement>(null);
+    const backupRef = useRef<HTMLDivElement>(null);
+
+    const { currentUser } = useAuth();
 
     // Modal State
     const [confirmModal, setConfirmModal] = useState<{
@@ -454,6 +460,19 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <h3 className="font-semibold text-gray-900 mb-1">{t('settings.storage')}</h3>
                     <p className="text-xs text-gray-500">{t('settings.cleanupOptimize')}</p>
                 </button>
+
+                {currentUser?.role === Role.ADMINISTRATOR && (
+                    <button
+                        onClick={() => scrollToSection(backupRef)}
+                        className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
+                    >
+                        <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg w-fit mb-3 group-hover:bg-indigo-100 transition-colors">
+                            <Database size={20} />
+                        </div>
+                        <h3 className="font-semibold text-gray-900 mb-1">{t('settings.backup.title')}</h3>
+                        <p className="text-xs text-gray-500">{t('settings.backup.subtitle')}</p>
+                    </button>
+                )}
             </div>
 
             <div className="grid grid-cols-1 gap-6">
@@ -518,6 +537,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                     </button>
                                 </form>
                             </div>
+
+                            {currentUser?.role === Role.ADMINISTRATOR && (
+                                <div ref={backupRef} className="scroll-mt-24">
+                                    <BackupRestore onShowAlert={onShowAlert} />
+                                </div>
+                            )}
+
                         </div>
                     </div>
                 </div>
