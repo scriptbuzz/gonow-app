@@ -73,8 +73,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
 
     return (
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <h3 className="text-lg font-bold text-gray-900">{t('reporting.visitHistoryTitle')}</h3>
+            <div className="flex flex-col md:flex-row md:items-center justify-end gap-4 mb-6">
 
                 <div className="flex flex-wrap gap-2 md:gap-3 no-print">
                     {/* Sort Controls */}

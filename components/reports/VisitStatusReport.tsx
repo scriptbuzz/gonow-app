@@ -54,22 +54,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
 
   return (
     <div className="space-y-8">
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="p-4 bg-green-50 rounded-xl border border-green-100 shadow-sm">
-          <div className="text-sm font-medium text-green-800">{t('reporting.visited')}</div>
-          <div className="text-3xl font-bold mt-2 text-green-700">{visited.length}</div>
-        </div>
-
-        <div className="p-4 bg-red-50 rounded-xl border border-red-100 shadow-sm">
-          <div className="text-sm font-medium text-red-800">{t('reporting.notVisited')}</div>
-          <div className="text-3xl font-bold mt-2 text-red-700">{notVisited.length}</div>
-        </div>
-
-        <div className="p-4 bg-yellow-50 rounded-xl border border-yellow-100 shadow-sm">
-          <div className="text-sm font-medium text-yellow-800">{t('reporting.noAssignments')}</div>
-          <div className="text-3xl font-bold mt-2 text-yellow-700">{noAssignments.length}</div>
-        </div>
-      </div>
+      <div className="hidden"></div>
 
       {/* Chart Section */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">

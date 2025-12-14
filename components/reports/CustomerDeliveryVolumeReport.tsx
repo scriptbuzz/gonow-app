@@ -96,14 +96,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
 
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h2 className="text-lg font-bold text-gray-900">{t('reporting.customerDeliveryVolumeTitle')}</h2>
-                    <p className="text-sm text-gray-500">{t('reporting.customerDeliveryVolumeDesc')}</p>
-                </div>
-
-
-            </div>
+            <div className="p-1"></div>
 
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">

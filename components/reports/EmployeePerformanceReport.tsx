@@ -131,7 +131,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         </div>
                         <h3 className="font-medium text-gray-700">{t('reporting.employees')}</h3>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{stats.length}</p>
+                    <p className="text-xl md:text-2xl font-bold text-gray-900">{stats.length}</p>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
@@ -141,7 +141,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         </div>
                         <h3 className="font-medium text-gray-700">{t('reporting.completedDeliveries')}</h3>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">
+                    <p className="text-xl md:text-2xl font-bold text-gray-900">
                         {stats.reduce((acc, curr) => acc + curr.completed, 0)}
                     </p>
                 </div>
@@ -153,7 +153,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         </div>
                         <h3 className="font-medium text-gray-700">{t('reporting.pendingDeliveries')}</h3>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">
+                    <p className="text-xl md:text-2xl font-bold text-gray-900">
                         {stats.reduce((acc, curr) => acc + curr.pending, 0)}
                     </p>
                 </div>

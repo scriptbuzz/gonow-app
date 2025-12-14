@@ -401,7 +401,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <Settings size={28} />
                 </div>
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">{t('settings.title')}</h1>
+                    <h1 className="text-xl md:text-2xl font-bold text-gray-900">{t('settings.title')}</h1>
                     <p className="text-gray-500">{t('settings.subtitle')}</p>
                 </div>
             </div>

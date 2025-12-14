@@ -110,6 +110,12 @@
         "dueToday": "مستحقة اليوم",
         "dueThisWeek": "مستحقة هذا الأسبوع",
         "overdue": "متأخرة",
+        "today": "اليوم",
+        "yesterday": "الأمس",
+        "last7Days": "آخر 7 أيام",
+        "last30Days": "آخر 30 يوم",
+        "thisMonth": "هذا الشهر",
+        "lastMonth": "الشهر الماضي",
         "noRoutes": "لا توجد مسارات توصيل تطابق التصفيات."
     },
     "reporting": {

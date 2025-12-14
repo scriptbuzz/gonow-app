@@ -8,7 +8,7 @@ import VisitStatusReport from './reports/VisitStatusReport';
 import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
 import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
-import { startOfMonth, endOfMonth } from 'date-fns';
+import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths } from 'date-fns';
 
 interface ReportingProps {
   customers: Customer[];
@@ -22,8 +22,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
   const { t, i18n } = useTranslation();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
-    start: startOfMonth(new Date()),
-    end: endOfMonth(new Date()),
+    start: new Date(),
+    end: new Date(),
   });
   const [isExporting, setIsExporting] = useState(false);
 
@@ -62,12 +62,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
 
   const handleReportChange = (report: ReportType) => {
     setCurrentReport(report);
-    // On small screens, scroll to the report content
-    if (window.innerWidth < 768) {
-      setTimeout(() => {
-        reportContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDownloadPDF = async () => {
@@ -181,7 +176,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-3">
           {currentReport ? (
             <div className="flex items-center gap-2">
               <button
@@ -207,7 +202,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
           <button
             onClick={handleDownloadPDF}
             disabled={isExporting}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+            className="self-start md:self-auto flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
             {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
@@ -267,6 +262,61 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
                 className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
               />
             </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                onChange={(e) => {
+                  const now = new Date();
+                  const val = e.target.value;
+                  if (!val) return;
+
+                  let start = now;
+                  let end = now;
+
+                  switch (val) {
+                    case 'today':
+                      start = startOfDay(now);
+                      end = endOfDay(now);
+                      break;
+                    case 'yesterday':
+                      const yest = subDays(now, 1);
+                      start = startOfDay(yest);
+                      end = endOfDay(yest);
+                      break;
+                    case 'last7Days':
+                      start = startOfDay(subDays(now, 6)); // Includes today
+                      end = endOfDay(now);
+                      break;
+                    case 'last30Days':
+                      start = startOfDay(subDays(now, 29));
+                      end = endOfDay(now);
+                      break;
+                    case 'thisMonth':
+                      start = startOfMonth(now);
+                      end = endOfMonth(now);
+                      break;
+                    case 'lastMonth':
+                      const lastM = subMonths(now, 1);
+                      start = startOfMonth(lastM);
+                      end = endOfMonth(lastM);
+                      break;
+                  }
+                  setDateRange({ start, end });
+                  // Reset select to default if needed or keep it. Keeping it might show wrong state if custom dates picked.
+                  // For simplicity, we just trigger the change. UIs usually rely on the date inputs reflecting the change.
+                  e.target.value = '';
+                }}
+                className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
+              >
+                <option value="" disabled selected>{t('filters.dateRange')}...</option>
+                <option value="today">{t('filters.today')}</option>
+                <option value="yesterday">{t('filters.yesterday')}</option>
+                <option value="last7Days">{t('filters.last7Days')}</option>
+                <option value="last30Days">{t('filters.last30Days')}</option>
+                <option value="thisMonth">{t('filters.thisMonth')}</option>
+                <option value="lastMonth">{t('filters.lastMonth')}</option>
+              </select>
+            </div>
           </div>
 
           {/* Report Content */}
@@ -309,8 +359,9 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
             {t('reporting.generatedAt')}: {new Date().toLocaleString(i18n.language)}
           </div>
         </>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 };
 

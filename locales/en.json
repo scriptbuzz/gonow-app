@@ -110,6 +110,12 @@
         "dueToday": "Due Today",
         "dueThisWeek": "Due This Week",
         "overdue": "Overdue",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last7Days": "Last 7 Days",
+        "last30Days": "Last 30 Days",
+        "thisMonth": "This Month",
+        "lastMonth": "Last Month",
         "noRoutes": "No delivery routes match the filters."
     },
     "reporting": {
