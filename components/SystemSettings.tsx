@@ -477,11 +477,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="p-6">
                         <div className="flex flex-col md:flex-row gap-8">
                             <div className="flex-1 space-y-4">
-                                <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm flex gap-3 items-start">
-                                    <AlertTriangle className="shrink-0 mt-0.5" size={16} />
-                                    <p>
-                                        <strong>{t('settings.useCaution')}</strong> {t('settings.cautionMessage')}
-                                    </p>
+                                <div className="text-sm text-blue-800 bg-blue-50 p-4 rounded-xl leading-relaxed">
+                                    {t('settings.cautionMessage')}
                                 </div>
 
                                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
@@ -558,12 +555,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             placeholder={t('settings.mapsLinkPlaceholder')}
                                             required
                                         />
-                                        <div className="mt-2 text-xs text-gray-500 space-y-1">
-                                            <p className="flex items-start gap-1">
-                                                <AlertTriangle size={12} className="mt-0.5 text-amber-500 shrink-0" />
-                                                <span><strong>Note:</strong> {t('settings.shortLinkNote')}</span>
-                                            </p>
-                                            <p>{t('settings.shortLinkInstruction')}</p>
+                                        <div className="mt-3 text-sm text-amber-800 bg-amber-50 p-3 rounded-lg border border-amber-100 leading-relaxed">
+                                            {t('settings.shortLinkNote')} {t('settings.shortLinkInstruction')}
                                         </div>
                                     </div>
                                 </div>
@@ -592,9 +585,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             />
                                         </div>
                                     </div>
-                                    <p className="text-xs text-indigo-500">
+                                    <div className="text-sm text-gray-500 mt-2 leading-relaxed">
                                         {t('settings.coordinatesHint')}
-                                    </p>
+                                    </div>
 
                                 </div>
                             </div>
@@ -606,7 +599,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200">
                                     <div>
                                         <div className="font-medium text-gray-900">{t('settings.enablePhotoCapture')}</div>
-                                        <div className="text-xs text-gray-500 mt-1">
+                                        <div className="text-sm text-gray-500 mt-1.5 leading-relaxed max-w-xl">
                                             {t('settings.enablePhotoCaptureDesc')}
                                         </div>
                                     </div>
@@ -633,7 +626,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             <ShieldAlert className="text-red-500 mt-1" size={20} />
                                             <div>
                                                 <div className="font-medium text-red-900">{t('settings.emergencyStop')}</div>
-                                                <div className="text-xs text-red-600 mt-1 max-w-md">
+                                                <div className="text-sm text-red-700 mt-1.5 leading-relaxed max-w-lg">
                                                     {t('settings.emergencyStopDesc')}
                                                 </div>
                                             </div>
@@ -657,7 +650,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             <AlertTriangle size={16} className="text-red-500" />
                                             {t('settings.bulkDelete')}
                                         </div>
-                                        <div className="text-xs text-gray-500 mb-3">
+                                        <div className="text-sm text-gray-600 mb-4 leading-relaxed">
                                             {t('settings.bulkDeleteDesc')}
                                         </div>
                                         <div className="flex flex-wrap gap-2">
@@ -704,7 +697,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                 <HardDrive size={16} className="text-indigo-500" />
                                                 {t('settings.storageAnalyzerTitle')}
                                             </div>
-                                            <div className="text-xs text-gray-500 mb-4">
+                                            <div className="text-sm text-gray-600 mb-4 leading-relaxed">
                                                 {t('settings.storageAnalyzerDesc')}
                                             </div>
 
