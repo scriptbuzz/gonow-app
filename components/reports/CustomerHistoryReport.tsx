@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { isAfter, format } from 'date-fns';
+import { isAfter, isBefore, subDays, format } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
     const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+    const [showStale, setShowStale] = useState(false);
 
 
     const customerHistory = useMemo(() => {
@@ -45,6 +46,11 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
     const processedHistory = useMemo((): Record<string, (Customer & { lastVisit: Date | null })[]> => {
         let data = [...customerHistory];
 
+        if (showStale) {
+            const cutoff = subDays(new Date(), 30);
+            data = data.filter(item => !item.lastVisit || isBefore(item.lastVisit, cutoff));
+        }
+
         // Sort
         data.sort((a, b) => {
             let res = 0;
@@ -61,7 +67,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
 
         // Group
         return { 'All': data };
-    }, [customerHistory, sortBy, sortOrder]);
+    }, [customerHistory, sortBy, sortOrder, showStale]);
 
     return (
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
@@ -94,6 +100,17 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                     </div>
 
 
+                </div>
+
+
+                {/* Filter Controls */}
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => setShowStale(!showStale)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${showStale ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+                    >
+                        {t('reporting.staleOnly')}
+                    </button>
                 </div>
             </div>
 
@@ -133,7 +150,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                     </div>
                 ))}
             </div>
-        </div>
+        </div >
     );
 };
 

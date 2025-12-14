@@ -158,6 +158,7 @@
         "date": "Date",
         "region": "Region",
         "city": "City",
+        "staleOnly": "Stale (> 30 Days)",
         "none": "None",
         "ascending": "Ascending",
         "descending": "Descending",

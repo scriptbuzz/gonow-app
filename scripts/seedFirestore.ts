@@ -464,7 +464,7 @@ async function seedFirestore() {
     let todayDateStrForCounter = '';
     let todayFinalCount = 0;
 
-    for (let day = -7; day < 14; day++) {
+    for (let day = -21; day <= 21; day++) {
         const date = addDays(startDate, day);
         const year = date.getFullYear().toString().slice(-2);
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -475,8 +475,8 @@ async function seedFirestore() {
 
         for (const empId of EMPLOYEES) {
 
-            if (day !== 0 && Math.random() > 0.8) continue;
-            if (day === 0 && Math.random() > 0.5) continue;
+            if (day !== 0 && Math.random() > 0.5) continue; // 50% chance to work on any given day
+            if (day === 0 && Math.random() > 0.2) continue; // 80% chance to work today
 
             dailyCount++;
             const routeId = `${idDatePart}.${dailyCount}`;
@@ -489,7 +489,7 @@ async function seedFirestore() {
             const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
 
             const shuffledCustomers = [...CUSTOMERS].sort(() => 0.5 - Math.random());
-            const stopCount = Math.floor(Math.random() * 4) + 1;
+            const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
             let status = 'PENDING';
@@ -507,7 +507,7 @@ async function seedFirestore() {
                     let completionTime = null;
 
                     if (day < 0) {
-                        isDone = Math.random() > 0.15;
+                        isDone = Math.random() > 0.25; // 75% chance of completion in past
                         if (isDone) {
                             const d = new Date(date);
                             d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
