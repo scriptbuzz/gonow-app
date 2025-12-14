@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-14 11:30 AM (Asia/Amman) | **Version:** v0.1.396
+**Last Updated:** 2025-12-14 11:35 AM (Asia/Amman) | **Version:** v0.1.397
 
 ## UI/UX Standards & Guidelines
 
@@ -112,7 +112,8 @@
     - **Unified Headers**: Introduced `PageHeader` component to enforce consistent typography, spacing, and responsive action buttons across Team, Customer, and Reporting modules.
     - **Visual Consistency**: Refactored `UserManagement`, `Reporting`, `CustomerManagement`, and `SystemSettings` to share the same visual hierarchy and code structure.
     - **Clean Code**: Resolved type definition discrepancies and standardized color palettes (Flat Indigo vs Gradient).
-    - **Deployment**: Successfully deployed v0.1.396 to Firebase Hosting.
+    - **UI Refinement**: Removed redundant "Group By" controls from Customer History Report.
+    - **Deployment**: Successfully deployed v0.1.397 to Firebase Hosting.
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
