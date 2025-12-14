@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { isAfter, isBefore, subDays, format } from 'date-fns';
+import { isAfter, format } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
@@ -11,12 +11,11 @@ type Props = {
     endDate?: Date;
 };
 
-const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
+const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, endDate }) => {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const [sortBy, setSortBy] = useState<'name' | 'date'>('date');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-    const [showStale, setShowStale] = useState(false);
 
 
     const customerHistory = useMemo(() => {
@@ -28,6 +27,9 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                 if (dest.isCompleted && dest.completedAt) {
                     // Ensure we have a Date object
                     const completedDate = dest.completedAt instanceof Date ? dest.completedAt : (dest.completedAt as any).toDate ? (dest.completedAt as any).toDate() : new Date(dest.completedAt);
+
+                    if (startDate && completedDate < startDate) return;
+                    if (endDate && completedDate > endDate) return;
 
                     const currentLast = history.get(dest.customerId);
                     if (!currentLast || isAfter(completedDate, currentLast)) {
@@ -41,15 +43,10 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
             ...cat,
             lastVisit: history.get(cat.id) || null
         }));
-    }, [customers, routes]);
+    }, [customers, routes, startDate, endDate]);
 
     const processedHistory = useMemo((): Record<string, (Customer & { lastVisit: Date | null })[]> => {
         let data = [...customerHistory];
-
-        if (showStale) {
-            const cutoff = subDays(new Date(), 30);
-            data = data.filter(item => !item.lastVisit || isBefore(item.lastVisit, cutoff));
-        }
 
         // Sort
         data.sort((a, b) => {
@@ -67,7 +64,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
 
         // Group
         return { 'All': data };
-    }, [customerHistory, sortBy, sortOrder, showStale]);
+    }, [customerHistory, sortBy, sortOrder]);
 
     return (
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
@@ -100,17 +97,6 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                     </div>
 
 
-                </div>
-
-
-                {/* Filter Controls */}
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={() => setShowStale(!showStale)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${showStale ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
-                    >
-                        {t('reporting.staleOnly')}
-                    </button>
                 </div>
             </div>
 
@@ -150,7 +136,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes }) => {
                     </div>
                 ))}
             </div>
-        </div >
+        </div>
     );
 };
 

@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-14 12:05 PM (Asia/Amman) | **Version:** v0.1.399
+**Last Updated:** 2025-12-14 12:15 PM (Asia/Amman) | **Version:** v0.1.399
 
 ## UI/UX Standards & Guidelines
 
@@ -113,7 +113,8 @@
     - **Visual Consistency**: Refactored `UserManagement`, `Reporting`, `CustomerManagement`, and `SystemSettings` to share the same visual hierarchy and code structure.
     - **Clean Code**: Resolved type definition discrepancies and standardized color palettes (Flat Indigo vs Gradient).
     - **UI Refinement**: Removed redundant "Group By" controls from Customer History Report.
-    - **Deployment**: Successfully deployed v0.1.397 to Firebase Hosting.
+    - **Bug Fix**: Fixed Date Range filtering in "Customer Last Delivery Report".
+    - **Deployment**: Successfully deployed v0.1.399 to Firebase Hosting.
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
