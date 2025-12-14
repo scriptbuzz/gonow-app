@@ -13,7 +13,7 @@ interface BackupRestoreProps {
 
 const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     const { t } = useTranslation();
-    const { currentUser } = useAuth();
+    const { userProfile } = useAuth();
     const [backups, setBackups] = useState<BackupFile[]>([]);
     const [loading, setLoading] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
@@ -41,16 +41,16 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     };
 
     useEffect(() => {
-        if (currentUser?.role === Role.ADMINISTRATOR) {
+        if (userProfile?.role === Role.ADMINISTRATOR) {
             fetchBackups();
         }
-    }, [currentUser]);
+    }, [userProfile]);
 
     const handleCreateBackup = async () => {
-        if (!currentUser) return;
+        if (!userProfile) return;
         setActionLoading(true);
         try {
-            await createBackup(currentUser);
+            await createBackup(userProfile);
             onShowAlert('Success', t('settings.backup.successCreate'), 'success');
             await fetchBackups();
         } catch (error) {
@@ -72,10 +72,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     };
 
     const executeRestore = async (backup: BackupFile) => {
-        if (!currentUser) return;
+        if (!userProfile) return;
         setActionLoading(true);
         try {
-            await restoreBackup(backup.path, currentUser);
+            await restoreBackup(backup.path, userProfile);
             onShowAlert('Success', t('settings.backup.successRestore'), 'success');
         } catch (error) {
             console.error(error);
@@ -96,10 +96,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     };
 
     const executeDelete = async (backup: BackupFile) => {
-        if (!currentUser) return;
+        if (!userProfile) return;
         setActionLoading(true);
         try {
-            await deleteBackup(backup.path, currentUser);
+            await deleteBackup(backup.path, userProfile);
             onShowAlert('Success', t('settings.backup.successDelete'), 'success');
             await fetchBackups();
         } catch (error) {
@@ -110,7 +110,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
         }
     };
 
-    if (currentUser?.role !== Role.ADMINISTRATOR) {
+    if (userProfile?.role !== Role.ADMINISTRATOR) {
         return (
             <div className="p-6 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-4">
                 <ShieldAlert className="text-red-500" size={24} />

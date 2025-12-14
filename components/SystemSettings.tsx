@@ -42,7 +42,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     const storageRef = useRef<HTMLDivElement>(null);
     const backupRef = useRef<HTMLDivElement>(null);
 
-    const { currentUser } = useAuth();
+    const { userProfile } = useAuth();
 
     // Modal State
     const [confirmModal, setConfirmModal] = useState<{
@@ -461,7 +461,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <p className="text-xs text-gray-500">{t('settings.cleanupOptimize')}</p>
                 </button>
 
-                {currentUser?.role === Role.ADMINISTRATOR && (
+                {userProfile?.role === Role.ADMINISTRATOR && (
                     <button
                         onClick={() => scrollToSection(backupRef)}
                         className="p-4 bg-white rounded-xl border border-gray-100 hover:border-indigo-200 hover:shadow-md transition-all text-left group"
@@ -538,11 +538,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 </form>
                             </div>
 
-                            {currentUser?.role === Role.ADMINISTRATOR && (
-                                <div ref={backupRef} className="scroll-mt-24">
-                                    <BackupRestore onShowAlert={onShowAlert} />
-                                </div>
-                            )}
+
 
                         </div>
                     </div>
@@ -830,6 +826,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                         </form>
                     </div>
                 </div>
+                {/* Backup & Restore Section */}
+                {userProfile?.role === Role.ADMINISTRATOR && (
+                    <div ref={backupRef} className="scroll-mt-24">
+                        <BackupRestore onShowAlert={onShowAlert} />
+                    </div>
+                )}
             </div>
 
             {/* Modals */}
