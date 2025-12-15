@@ -31,6 +31,7 @@
         "settings": "System Settings"
     },
     "common": {
+        "selectData": "Select Data",
         "add": "Add",
         "edit": "Edit",
         "delete": "Delete",
@@ -469,7 +470,7 @@
         "camera": "Camera",
         "photoSettings": "Photo capture settings",
         "storage": "Storage",
-        "cleanupOptimize": "Cleanup & Optimization",
+        "cleanupOptimize": "Data Tools",
         "warehouseName": "Warehouse / Start Location Name",
         "warehousePlaceholder": "e.g. Main Warehouse",
         "mapsLink": "Google Maps Link (Required)",
@@ -505,6 +506,25 @@
             "folderName": "Backup Name",
             "size": "Size",
             "date": "Date Created"
+        },
+        "export": {
+            "title": "Export App Data",
+            "subtitle": "Download Data Snapshot",
+            "description": "Select the data collections you wish to export below, then choose your preferred format. JSON is ideal for backups, while CSV is best for spreadsheet analysis.",
+            "button": "Export to JSON",
+            "buttonCSV": "Export to CSV",
+            "exportButton": "Export Data",
+            "selectFormat": "Select Format",
+            "jsonDesc": "Best for backup/restore",
+            "csvDesc": "Best for spreadsheet analysis",
+            "exporting": "Exporting...",
+            "users": "Users",
+            "customers": "Customers",
+            "routes": "Routes",
+            "issues": "Issues",
+            "success": "JSON export initiated successfully.",
+            "successCSV": "Successfully initiated {{count}} CSV download(s).",
+            "error": "Failed to export data."
         },
         "bulkDeleteDesc": "Recursively delete an entire month of photo proofs (and all daily subfolders) from storage (/proofs/year=YYYY/month=MM).",
         "confirmBulkDelete": "Confirm Bulk Delete",

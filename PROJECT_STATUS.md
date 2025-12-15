@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-15 11:47 AM (Asia/Amman) | **Version:** v0.1.443
+**Last Updated:** 2025-12-15 12:35 PM (Asia/Amman) | **Version:** v0.1.452
 
 ## UI/UX Standards & Guidelines
 

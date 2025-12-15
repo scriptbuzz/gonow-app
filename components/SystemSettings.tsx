@@ -12,6 +12,7 @@ import { PageHeader } from './PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
 import BackupRestore from './BackupRestore';
+import ExportData from './ExportData';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -501,7 +502,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                         }`}
                 >
                     <HardDrive size={18} />
-                    {t('settings.cleanupOptimize')} & Tools
+                    {t('settings.cleanupOptimize')}
                 </button>
             </div>
 
@@ -721,136 +722,139 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 {activeTab === 'maintenance' && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         {/* Storage Maintenance */}
+                        {/* Storage Analyzer Card */}
                         <div ref={storageRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                                     <HardDrive size={20} className="text-indigo-600" />
-                                    {t('settings.storageOptimization')}
+                                    {t('settings.storageAnalyzerTitle')}
                                 </h2>
                             </div>
                             <div className="p-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Storage Size Test */}
-                                    <div className="p-4 bg-white rounded-xl border border-gray-200 h-full flex flex-col justify-between">
-                                        <div>
-                                            <div className="font-medium text-gray-900 mb-2 flex items-center gap-2">
-                                                <HardDrive size={16} className="text-indigo-500" />
-                                                {t('settings.storageAnalyzerTitle')}
-                                            </div>
-                                            <div className="text-sm text-gray-600 mb-4 leading-relaxed">
-                                                {t('settings.storageAnalyzerDesc')} <span className="font-mono text-xs bg-gray-100 px-1 rounded">[{['proofs', 'backups'].join(', ')}]</span>
-                                            </div>
-
-                                            {storageSize && (
-                                                <div className="mb-4">
-                                                    <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
-                                                    <span className="text-xs text-gray-400 ml-1">{t('settings.used')}</span>
-                                                </div>
-                                            )}
+                                <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+                                    <div className="flex-1">
+                                        <div className="text-sm text-gray-600 mb-2 leading-relaxed max-w-2xl">
+                                            {t('settings.storageAnalyzerDesc')} <span className="font-mono text-xs bg-gray-100 px-1 rounded ml-1">[{['proofs', 'backups'].join(', ')}]</span>
                                         </div>
-
-                                        <button
-                                            type="button"
-                                            disabled={calculatingSize}
-                                            onClick={() => {
-                                                const calc = async () => {
-                                                    setCalculatingSize(true);
-                                                    setStorageSize(null);
-                                                    try {
-                                                        const SCAN_FOLDERS = ['proofs', 'backups'];
-                                                        let totalBytes = 0;
-                                                        let totalFiles = 0;
-
-                                                        // Helper to robustly sum folder references
-                                                        const sumFolder = async (folderRef: StorageReference): Promise<void> => {
-                                                            try {
-                                                                const res = await listAll(folderRef);
-                                                                // Batched metadata requests to avoid congestion
-                                                                const chunkSize = 10;
-
-                                                                for (let i = 0; i < res.items.length; i += chunkSize) {
-                                                                    const chunk = res.items.slice(i, i + chunkSize);
-                                                                    totalFiles += chunk.length;
-
-                                                                    const sizes = await Promise.all(chunk.map(async (item) => {
-                                                                        try {
-                                                                            const metadata = await getMetadata(item);
-                                                                            return metadata.size;
-                                                                        } catch (err) {
-                                                                            console.warn(`Skipping file ${item.name}:`, err);
-                                                                            return 0;
-                                                                        }
-                                                                    }));
-                                                                    totalBytes += sizes.reduce((a, b) => a + b, 0);
-                                                                }
-
-                                                                // Recursively process subfolders
-                                                                for (const sub of res.prefixes) {
-                                                                    await sumFolder(sub);
-                                                                }
-                                                            } catch (err) {
-                                                                console.warn(`Skipping folder ${folderRef.name}:`, err);
-                                                            }
-                                                        };
-
-                                                        for (const folder of SCAN_FOLDERS) {
-                                                            await sumFolder(ref(storage, folder));
-                                                        }
-
-
-                                                        const mb = totalBytes / (1024 * 1024);
-                                                        let sizeStr = '';
-                                                        if (mb > 1024) {
-                                                            sizeStr = `${(mb / 1024).toFixed(2)} GB`;
-                                                        } else {
-                                                            sizeStr = `${mb.toFixed(2)} MB`;
-                                                        }
-
-                                                        setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
-
-                                                    } catch (e) {
-                                                        console.error(e);
-                                                        onShowAlert('Error', 'Failed to calculate storage size', 'danger');
-                                                    } finally {
-                                                        setCalculatingSize(false);
-                                                    }
-                                                };
-                                                calc();
-                                            }}
-                                            className="w-full py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                                        >
-                                            {calculatingSize ? (
-                                                <>
-                                                    <RefreshCw className="animate-spin" size={14} /> Scanning...
-                                                </>
-                                            ) : (
-                                                t('common.calculateUsage')
-                                            )}
-                                        </button>
+                                        {storageSize && (
+                                            <div className="flex items-center gap-2 mt-3">
+                                                <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
+                                                <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{t('settings.used')}</span>
+                                            </div>
+                                        )}
                                     </div>
 
-                                    {/* Month/Year Manual Cleanup */}
-                                    <div className="p-4 bg-white rounded-xl border border-gray-200">
-                                        <div className="font-medium text-red-900 mb-2 flex items-center gap-2">
-                                            <AlertTriangle size={16} className="text-red-500" />
-                                            {t('settings.bulkDelete')}
-                                        </div>
-                                        <div className="text-sm text-gray-600 mb-4 leading-relaxed">
+                                    <button
+                                        type="button"
+                                        disabled={calculatingSize}
+                                        onClick={() => {
+                                            const calc = async () => {
+                                                setCalculatingSize(true);
+                                                setStorageSize(null);
+                                                try {
+                                                    const SCAN_FOLDERS = ['proofs', 'backups'];
+                                                    let totalBytes = 0;
+                                                    let totalFiles = 0;
+
+                                                    const sumFolder = async (folderRef: StorageReference): Promise<void> => {
+                                                        try {
+                                                            const res = await listAll(folderRef);
+                                                            const chunkSize = 10;
+                                                            for (let i = 0; i < res.items.length; i += chunkSize) {
+                                                                const chunk = res.items.slice(i, i + chunkSize);
+                                                                totalFiles += chunk.length;
+                                                                const sizes = await Promise.all(chunk.map(async (item) => {
+                                                                    try {
+                                                                        const metadata = await getMetadata(item);
+                                                                        return metadata.size;
+                                                                    } catch (err) {
+                                                                        return 0;
+                                                                    }
+                                                                }));
+                                                                totalBytes += sizes.reduce((a, b) => a + b, 0);
+                                                            }
+                                                            for (const sub of res.prefixes) {
+                                                                await sumFolder(sub);
+                                                            }
+                                                        } catch (err) {
+                                                            console.warn(`Skipping folder ${folderRef.name}:`, err);
+                                                        }
+                                                    };
+
+                                                    for (const folder of SCAN_FOLDERS) {
+                                                        await sumFolder(ref(storage, folder));
+                                                    }
+
+                                                    const mb = totalBytes / (1024 * 1024);
+                                                    let sizeStr = '';
+                                                    if (mb > 1024) {
+                                                        sizeStr = `${(mb / 1024).toFixed(2)} GB`;
+                                                    } else {
+                                                        sizeStr = `${mb.toFixed(2)} MB`;
+                                                    }
+                                                    setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
+
+                                                } catch (e) {
+                                                    console.error(e);
+                                                    onShowAlert('Error', 'Failed to calculate storage size', 'danger');
+                                                } finally {
+                                                    setCalculatingSize(false);
+                                                }
+                                            };
+                                            calc();
+                                        }}
+                                        className="h-11 px-6 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0 whitespace-nowrap"
+                                    >
+                                        {calculatingSize ? (
+                                            <>
+                                                <RefreshCw className="animate-spin" size={16} />
+                                                <span>Scanning...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <RefreshCw size={16} />
+                                                <span>{t('common.calculateUsage')}</span>
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Bulk Storage Cleanup Card */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <h2 className="text-lg font-semibold text-red-700 flex items-center gap-2">
+                                    <Trash2 size={20} className="text-red-600" />
+                                    {t('settings.bulkDelete')}
+                                </h2>
+                            </div>
+                            <div className="p-6">
+                                <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+                                    <div className="max-w-2xl">
+                                        <p className="text-sm text-gray-600 leading-relaxed mb-4 md:mb-0">
                                             {t('settings.bulkDeleteDesc')}
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            <input type="number" id="cleanYear" defaultValue={subMonths(new Date(), 1).getFullYear()} className="w-24 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50" placeholder="YYYY" />
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-2 w-full md:w-auto">
+                                        <div className="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+                                            <input
+                                                type="number"
+                                                id="cleanYear"
+                                                defaultValue={subMonths(new Date(), 1).getFullYear()}
+                                                className="w-24 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-red-100 outline-none transition-all"
+                                                placeholder="YYYY"
+                                            />
                                             <select
                                                 id="cleanMonth"
                                                 defaultValue={(subMonths(new Date(), 1).getMonth() + 1).toString().padStart(2, '0')}
-                                                className="w-24 px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none"
+                                                className="w-32 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none focus:ring-2 focus:ring-red-100 transition-all cursor-pointer"
                                             >
                                                 {Array.from({ length: 12 }, (_, i) => {
                                                     const monthNum = i + 1;
                                                     const monthStr = monthNum.toString().padStart(2, '0');
-                                                    // Create a date for this month to get locale string
                                                     const date = new Date(2000, i, 1);
-                                                    const name = date.toLocaleString('default', { month: 'short' });
+                                                    const name = date.toLocaleString('default', { month: 'long' });
                                                     return <option key={monthNum} value={monthStr}>{name}</option>;
                                                 })}
                                             </select>
@@ -862,14 +866,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     if (y && m) handleDateBasedCleanup(y, m);
                                                 }}
                                                 disabled={isCleaning}
-                                                className="px-4 py-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg text-sm font-medium"
+                                                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                             >
+                                                {isCleaning ? <RefreshCw className="animate-spin" size={16} /> : <Trash2 size={16} />}
                                                 {t('settings.deleteFolder')}
                                             </button>
                                         </div>
-
                                         {cleanupProgress && (
-                                            <div className="mt-3 text-xs font-mono bg-gray-900 text-green-400 p-2 rounded">
+                                            <div className="text-xs font-mono text-red-600 bg-red-50 p-2 rounded w-full text-right">
                                                 {cleanupProgress}
                                             </div>
                                         )}
@@ -880,7 +884,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
 
                         {/* Backup & Restore Section */}
                         {(userProfile?.role === Role.ADMINISTRATOR || userProfile?.role === Role.MANAGER) && (
-                            <div ref={backupRef} className="scroll-mt-24">
+                            <div ref={backupRef} className="scroll-mt-24 space-y-6">
+                                <ExportData onShowAlert={onShowAlert} />
                                 <BackupRestore onShowAlert={onShowAlert} />
                             </div>
                         )}
