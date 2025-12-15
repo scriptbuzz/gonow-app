@@ -25,7 +25,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
             description: t('appStatus.systemHealthDesc', 'System health, connectivity, and infrastructure monitoring'),
             icon: Activity,
             color: 'bg-green-50 text-green-600',
-            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]
+            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR]
         },
         {
             id: 'issues',

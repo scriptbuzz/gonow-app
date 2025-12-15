@@ -244,10 +244,10 @@
             "title": "System Health & Support",
             "desc": "Monitor app health, view login history, and report bugs.",
             "instructions": [
-                "Check 'System Health' indicators for Database and Internet connectivity.",
-                "**Report Issues**: Use the form to submit bugs or feedback directly to the development team.",
-                "View 'Login History' to audit system access (who logged in, when, and from what device).",
-                "Track the status of reported issues (Pending/Closed) and view developer comments."
+                "Check 'System Health' indicators for Database and Internet connectivity (Managers only).",
+                "**Report Issues**: All users can submit bug reports or feedback directly to the development team.",
+                "**Manage Issues**: You can edit or delete issues you have reported. Managers have full control over all tickets.",
+                "View 'Login History' to audit system access (Admin only)."
             ]
         },
         "settings": {

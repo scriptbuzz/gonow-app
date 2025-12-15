@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-14 12:45 PM (Asia/Amman) | **Version:** v0.1.414
+**Last Updated:** 2025-12-15 11:47 AM (Asia/Amman) | **Version:** v0.1.443
 
 ## UI/UX Standards & Guidelines
 
@@ -128,6 +128,14 @@
         - **Tabbed Interface**: Organized settings into "Configuration" (Route, Warehouse, Camera) and "Maintenance" (Storage, Backups) tabs for better usability.
         - **Backup Error Handling**: Improved error messaging for backup operations to provide specific reasons for failures instead of generic alerts.
         - **Permissions**: Fixed "Access Denied" issues for Administrators by ensuring role checks use the persistent user profile from Firestore.
+		
+## Recent Updates (Dec 15, 2025)
+- **App Status & Issue Reporting**:
+    - **Democratized Access**: "App Status" page is now accessible to **Employees** and **Viewers**, strictly for reporting issues.
+    - **View Restrictions**: "System Health" (Connectivity, Database, Resources) tab is now restricted to **Managers** and **Admins**. Employees only see the Issue Reporting interface.
+    - **Self-Service Management**: All users can now **Edit** or **Delete** their *own* reported issues, empowering them to correct mistakes without Manager intervention.
+    - **Bug Fix**: Resolved an issue where Employees could not see their submitted issues in the list due to a missing Firestore index on the compound query. Switched to client-side sorting for robust visibility.
+    - **Documentation**: Updated Help and About sections (English/Arabic) to reflect these permission changes.
 
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.

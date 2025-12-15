@@ -61,44 +61,82 @@ async function uploadMockProof(routeId: string, destId: string, customerName: st
     return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(filePath)}?alt=media&token=${token}`;
 }
 
+// Generate UID like 'bayxYL7dQ0f24f4NYm8p39HVjvq2' (28 chars)
+function generateUID(length: number = 28): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
+
+// User Configuration
 const usersToSeed = [
+    // 1 Admin
     {
-        uid: 'Adm1nUserUy7x829LmKp3Qr5vNs0', // Generated UID
-        email: 'admin@yourcompany.com',
+        uid: generateUID(),
+        email: 'admin@thewarehouse.com',
         name: 'System Administrator',
-        password: 'Antigravity=6',
+        password: 'Felfel7elo',
         phoneNumber: '',
         role: 'ADMINISTRATOR'
     },
+    // 2 Managers (Includes 'manager@' + Arabic Name)
     {
-        uid: 'Spbqz0eg4vcJykVXUZPDZr61j2B2',
-        email: 'manager@yourcompany.com',
+        uid: generateUID(),
+        email: 'manager@thewarehouse.com',
         name: 'Manager',
-        password: 'password123',
+        password: 'Felfel7elo',
         phoneNumber: '',
         role: 'MANAGER'
     },
     {
-        uid: 'dsyl5VCyGTUUQ3iIG83TxqbNI5u2',
-        email: 'saleem@yourcompany.com',
-        name: 'Saleem Nimer',
-        password: 'password123',
+        uid: generateUID(),
+        email: 'laila@thewarehouse.com',
+        name: 'Laila Al-Mansour',
+        password: 'Felfel7elo',
         phoneNumber: '',
         role: 'MANAGER'
     },
+    // 5 Employees (Includes 'khalil@' + Arabic Names)
     {
-        uid: 'evIJc99NmUW21aYeJVqUAs30w4p1',
-        email: 'khalil@yourcompany.com',
+        uid: generateUID(),
+        email: 'khalil@thewarehouse.com',
         name: 'Khalil Adel',
-        password: 'password123',
+        password: 'Felfel7elo',
         phoneNumber: '',
         role: 'EMPLOYEE'
     },
     {
-        uid: 'sNp7YCz139d28SDJsfnm2Di8Zvm1',
-        email: 'huda@yourcompany.com',
-        name: 'Huda Abed',
-        password: 'password123',
+        uid: generateUID(),
+        email: 'ahmed@thewarehouse.com',
+        name: 'Ahmed Yassin',
+        password: 'Felfel7elo',
+        phoneNumber: '',
+        role: 'EMPLOYEE'
+    },
+    {
+        uid: generateUID(),
+        email: 'sara@thewarehouse.com',
+        name: 'Sara Kareem',
+        password: 'Felfel7elo',
+        phoneNumber: '',
+        role: 'EMPLOYEE'
+    },
+    {
+        uid: generateUID(),
+        email: 'yousef@thewarehouse.com',
+        name: 'Yousef Nabil',
+        password: 'Felfel7elo',
+        phoneNumber: '',
+        role: 'EMPLOYEE'
+    },
+    {
+        uid: generateUID(),
+        email: 'noor@thewarehouse.com',
+        name: 'Noor Salameh',
+        password: 'Felfel7elo',
         phoneNumber: '',
         role: 'EMPLOYEE'
     }
@@ -266,8 +304,9 @@ const CUSTOMERS = [
 ];
 
 // Dynamically filter employees to exclude Administrators from business tasks
+// Use email to find specific seeded users if needed, or filter by role.
 const EMPLOYEES = usersToSeed
-    .filter(u => u.role !== 'ADMINISTRATOR')
+    .filter(u => u.role === 'EMPLOYEE') // Only EMPLOYEES get routes
     .map(u => u.uid);
 
 const APP_ISSUES = [
@@ -319,7 +358,7 @@ function generateTicketNumber() {
 
 async function seedFirestore() {
     console.log('\n=============================================');
-    console.log('🚀  STARTING DATABASE SEEDING (SPARSIFIED + IMAGES)');
+    console.log('🚀  STARTING DATABASE SEEDING (UPDATED RULES)');
     console.log('=============================================\n');
 
     // 0. CLEAR EXISTING DATA
@@ -371,6 +410,9 @@ async function seedFirestore() {
     console.log('👤  Seeding Users...');
     console.log('---------------------------------------------');
 
+    // List of emails we are seeding to compare later for cleanup
+    const seededEmails = new Set(usersToSeed.map(u => u.email));
+
     for (const user of usersToSeed) {
         let finalUid = user.uid;
         try {
@@ -385,22 +427,27 @@ async function seedFirestore() {
             console.log(`   ✅ Created Auth user: ${user.email}`);
         } catch (error: any) {
             // Handle existing user
-            if (error.code === 'auth/email-already-exists' || error.code === 'auth/uid-already-exists') {
-                // Try to update info just in case
+            if (error.code === 'auth/email-already-exists') {
                 try {
-                    // resolve UID if email exists
-                    if (error.code === 'auth/email-already-exists') {
-                        const u = await admin.auth().getUserByEmail(user.email);
-                        finalUid = u.uid;
-                    }
-                    await admin.auth().updateUser(finalUid, {
+                    // Forcefully DELETE existing user to ensure new Random UID is used
+                    const existingUser = await admin.auth().getUserByEmail(user.email);
+                    await admin.auth().deleteUser(existingUser.uid);
+                    console.log(`      🗑️  Deleted existing user ${user.email} (${existingUser.uid}) to enforce new rules.`);
+
+                    // Re-create with new random UID
+                    await admin.auth().createUser({
+                        uid: user.uid,
                         email: user.email,
+                        emailVerified: true,
                         password: user.password,
                         displayName: user.name,
                         disabled: false
                     });
-                    console.log(`   ✅ Updated Auth user: ${user.email} (${finalUid})`);
-                } catch (e) { console.error('Error updating', e); }
+                    console.log(`   ✅ Re-created Auth user: ${user.email} with new UID: ${user.uid}`);
+                } catch (e) { console.error('Error recreating user', e); }
+            } else if (error.code === 'auth/uid-already-exists') {
+                // Should not happen with random UIDs, but handle it
+                console.warn(`   ⚠️  Collision for UID ${user.uid}. Skipping.`);
             }
         }
 
@@ -418,6 +465,21 @@ async function seedFirestore() {
             console.error(`   ❌ Error syncing Firestore:`, error);
         }
     }
+
+    // SYNC AUTH USERS (DELETE EXTRANEOUS)
+    console.log('   🔄 Syncing Auth Users (Cleanup)...');
+    try {
+        const listUsersResult = await admin.auth().listUsers(1000);
+        for (const userRecord of listUsersResult.users) {
+            if (userRecord.email && !seededEmails.has(userRecord.email)) {
+                await admin.auth().deleteUser(userRecord.uid);
+                console.log(`      🗑️  Deleted extraneous Auth user: ${userRecord.email}`);
+            }
+        }
+    } catch (e) {
+        console.error('   ⚠️  Error syncing auth users:', e);
+    }
+
     console.log('   ✨ Users seeding complete.\n');
 
     // 2. SEED CUSTOMERS
@@ -442,14 +504,14 @@ async function seedFirestore() {
     await configRef.set({
         warehouseLocation: {
             name: 'Main Distribution Center',
-            coordinates: { lat: 31.9566, lng: 35.9457 }, // Example: Near Marka/Tabarbour
+            coordinates: { lat: 31.9566, lng: 35.9457 },
             geoLocation: 'https://maps.google.com/?q=31.9566,35.9457'
         }
     }, { merge: true });
     console.log('   ✨ Delivery Configuration seeded.\n');
 
-    // 3. SEED ROUTES (TODOS) -- REVISED FOR VARIETY
-    console.log('📋  Seeding Routes with Gaps & Mock Images...');
+    // 3. SEED ROUTES (Last 4 Days)
+    console.log('📋  Seeding Routes (One per Employee/Day, 4 Days Window)...');
     console.log('---------------------------------------------');
 
     const routeBatch = db.batch();
@@ -462,12 +524,15 @@ async function seedFirestore() {
     let todayDateStrForCounter = '';
     let todayFinalCount = 0;
 
-    // RANGE: -30 days (History) to +14 days (Future) to ensure populated reports
-    for (let day = -30; day <= 14; day++) {
+    // RANGE: -3 days to 0 days (4 days total)
+    for (let day = -3; day <= 0; day++) {
         const date = addDays(startDate, day);
 
         // SKIP FRIDAYS (Weekend)
-        if (date.getDay() === 5) continue;
+        if (date.getDay() === 5) {
+            console.log(`   Skipping Friday: ${date.toDateString()}`);
+            continue;
+        }
 
         const year = date.getFullYear().toString().slice(-2);
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -477,11 +542,7 @@ async function seedFirestore() {
         let dailyCount = 0; // Reset count for this day
 
         for (const empId of EMPLOYEES) {
-
-            // EVEN DISTRIBUTION: 90% chance to work on any given workday
-            // This ensures data is dense and evenly distributed across the week.
-            if (Math.random() > 0.9) continue;
-
+            // ALWAYS CREATE A ROUTE FOR EACH EMPLOYEE ON WORKDAYS
             dailyCount++;
             const routeId = `${idDatePart}.${dailyCount}`;
 
@@ -496,40 +557,34 @@ async function seedFirestore() {
             const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
             const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
-            let status = 'PENDING';
             let destinations = [];
-
             const priorities = ['Low', 'Medium', 'High'];
             const priority = priorities[Math.floor(Math.random() * priorities.length)];
 
             const taskId = `route-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
+
             const buildDestinations = async () => {
                 const dests = [];
                 for (const customer of selectedCustomers) {
                     const destId = Math.random().toString(36).substr(2, 9);
+
+                    // Logic: 40% chance to attach image -> Marked as Completed
+                    const shouldAttachImage = Math.random() < 0.40;
+
                     let isDone = false;
                     let completionTime = null;
-
-                    if (day < 0) {
-                        isDone = Math.random() > 0.15; // 85% chance of completion in past (High completion rate)
-                        if (isDone) {
-                            const d = new Date(date);
-                            d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
-                            completionTime = admin.firestore.Timestamp.fromDate(d);
-                        }
-                    } else if (day === 0) {
-                        const progress = Math.random();
-                        if (progress > 0.3) isDone = Math.random() > 0.5;
-                        if (isDone) {
-                            const d = new Date();
-                            d.setHours(d.getHours() - Math.floor(Math.random() * 4));
-                            completionTime = admin.firestore.Timestamp.fromDate(d);
-                        }
-                    }
-
                     let photos: string[] = [];
-                    // Upload Image if done
-                    if (isDone) {
+
+                    if (shouldAttachImage) {
+                        isDone = true;
+                        // Time: 8AM + Random
+                        const d = new Date(date);
+                        d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
+                        completionTime = admin.firestore.Timestamp.fromDate(d);
+                    }
+                    // ELSE pending.
+
+                    if (shouldAttachImage) {
                         try {
                             const d = completionTime ? completionTime.toDate() : new Date();
                             const url = await uploadMockProof(taskId, destId, customer.name, dateStr, d);
@@ -554,19 +609,20 @@ async function seedFirestore() {
 
             destinations = await buildDestinations();
 
-            const allDone = destinations.every((d: any) => d.isCompleted);
-            if (day < 0 && allDone) status = 'COMPLETED';
-            else if (day === 0 && allDone) status = 'COMPLETED';
-            else status = 'PENDING';
-
+            // Route Status: If all destinations completed -> COMPLETED, else if some -> IN_PROGRESS, else PENDING.
+            const completedCount = destinations.filter((d: any) => d.isCompleted).length;
+            let status = 'PENDING';
+            if (completedCount === destinations.length) status = 'COMPLETED';
+            else if (completedCount > 0) status = 'IN_PROGRESS';
 
             const empUser = usersToSeed.find(u => u.uid === empId);
             const empName = empUser ? empUser.name : 'Unknown';
             let formattedName = empName;
+            // Short name formatting
             if (empName !== 'Unknown') {
                 const parts = empName.trim().split(/\s+/);
                 if (parts.length >= 2) {
-                    formattedName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+                    formattedName = `${parts[0]} ${parts[parts.length - 1]}`;
                 }
             }
 
@@ -590,7 +646,6 @@ async function seedFirestore() {
     await routeBatch.commit();
     console.log(`   ✨ Seeded ${taskCount} routes for ${EMPLOYEES.length} employees.`);
     console.log(`   ✨ Generated & Uploaded ${imageCount} mock proof images.`);
-    console.log(`   ✨ Today's Route Count: ${todayFinalCount} (Last ID: ${todayDateStrForCounter}.${todayFinalCount})`);
 
     if (todayDateStrForCounter) {
         await db.collection('config').doc('counters').set({
@@ -599,7 +654,7 @@ async function seedFirestore() {
         }, { merge: true });
         console.log(`   ✅ Atomic counter updated to ${todayDateStrForCounter}.${todayFinalCount}`);
     } else {
-        console.log('   ℹ️ No tasks seeded for "Today", counter not updated (will start fresh).');
+        console.log('   ℹ️ No tasks seeded for "Today" (Maybe Friday?), counter not updated.');
     }
     console.log('\n');
 
@@ -614,7 +669,6 @@ async function seedFirestore() {
         const issueId = `issue-seed-${index}`;
         const issueRef = db.collection('app_issues').doc(issueId);
 
-        // Pick a random user from existing seeded users
         const reporter = potentialReporters[Math.floor(Math.random() * potentialReporters.length)];
 
         const reportedAt = new Date();

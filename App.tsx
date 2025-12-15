@@ -658,15 +658,14 @@ const App = () => {
               {t('nav.reports')}
             </button>
           )}
-          {isManager && (
-            <button
-              onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'APP_STATUS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Activity size={18} />
-              {t('nav.appStatus')}
-            </button>
-          )}
+          {/* App Status (Issues, Health) - Available to all approved users */}
+          <button
+            onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'APP_STATUS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+          >
+            <Activity size={18} />
+            {t('nav.appStatus')}
+          </button>
           {isManager && (
             <button
               onClick={() => { setCurrentView('SETTINGS'); setIsMobileMenuOpen(false); }}
@@ -951,7 +950,7 @@ const App = () => {
             {currentView === 'ABOUT' && (
               <About />
             )}
-            {currentView === 'APP_STATUS' && isManager && (
+            {currentView === 'APP_STATUS' && (
               <AppStatus onConfirm={showConfirm} />
             )}
             {currentView === 'SETTINGS' && isManager && (

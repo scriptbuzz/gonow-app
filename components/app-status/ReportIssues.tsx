@@ -64,7 +64,8 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
             if (userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) {
                 q = query(collection(db, 'app_issues'), orderBy('reportedAt', 'desc'));
             } else {
-                q = query(collection(db, 'app_issues'), where('userId', '==', currentUser.uid), orderBy('reportedAt', 'desc'));
+                // Removing orderBy to avoid "Missing Index" error for compound query (userId + reportedAt)
+                q = query(collection(db, 'app_issues'), where('userId', '==', currentUser.uid));
             }
 
             const querySnapshot = await getDocs(q);
@@ -83,6 +84,10 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                     developerComment: data.developerComment
                 });
             });
+
+            // Client-side sort to ensure correct order (especially for filtered queries)
+            issuesList.sort((a, b) => b.reportedAt.getTime() - a.reportedAt.getTime());
+
             setIssues(issuesList);
         } catch (error) {
             console.error('Error fetching issues:', error);
@@ -358,7 +363,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                                             </div>
                                         </div>
 
-                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
+                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR || currentUser?.uid === issue.userId) && (
                                             <div className="flex gap-2 ml-2 shrink-0">
                                                 <button
                                                     onClick={() => startEditing(issue)}

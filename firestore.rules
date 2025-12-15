@@ -94,7 +94,10 @@ service cloud.firestore {
         resource.data.userId == request.auth.uid
       );
       allow create: if isAuthenticated();
-      allow update, delete: if isAuthenticated() && isManager();
+      allow update, delete: if isAuthenticated() && (
+        isManager() || 
+        resource.data.userId == request.auth.uid
+      );
     }
 
     // 6. System Config

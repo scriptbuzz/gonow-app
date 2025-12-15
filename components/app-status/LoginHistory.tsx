@@ -23,8 +23,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
     useEffect(() => {
         const q = query(
             collection(db, 'app_status'),
-            orderBy('timestamp', 'desc'),
-            limit(50)
+            orderBy('timestamp', 'desc')
         );
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
