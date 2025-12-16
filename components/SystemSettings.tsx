@@ -3,7 +3,7 @@ import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardD
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/RouteService';
 import { useTranslation } from 'react-i18next';
 import { db, storage } from '../services/firebase';
-import { collection, query, where, getDocs, writeBatch, doc, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, writeBatch, doc, Timestamp, setDoc } from 'firebase/firestore';
 import { ref, deleteObject, listAll, StorageReference, getMetadata } from 'firebase/storage';
 import ConfirmationModal from './ConfirmationModal';
 import InputModal from './InputModal';
@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
 import BackupRestore from './BackupRestore';
 import ExportData from './ExportData';
+import { reseedData } from '../services/clientSeedingService';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -502,9 +503,22 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                         }`}
                 >
                     <HardDrive size={18} />
-                    {t('settings.cleanupOptimize')}
+                    {t('settings.cleanupOptimize')} (Admin)
                 </button>
             </div>
+
+            {/* Reseed Progress Overlay */}
+            {isCleaning && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl p-8 max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-200 text-center">
+                        <div className="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+                            <Database size={32} />
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900 mb-2">{t('common.processing')}</h3>
+                        <p className="text-gray-500 mb-6">{cleanupProgress}</p>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 gap-6">
                 {/* --- CONFIGURATION TAB --- */}
@@ -718,9 +732,60 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     </div>
                 )}
 
-                {/* --- MAINTENANCE TAB --- */}
                 {activeTab === 'maintenance' && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                        {/* Administrator Danger Zone */}
+                        {userProfile?.role === Role.ADMINISTRATOR && (
+                            <div className="bg-white rounded-2xl shadow-sm border border-red-100 overflow-hidden">
+                                <div className="p-6 border-b border-red-100 bg-red-50/30 flex justify-between items-center">
+                                    <h2 className="text-lg font-semibold text-red-900 flex items-center gap-2">
+                                        <Database size={20} className="text-red-600" />
+                                        Data Management (Admin Only)
+                                    </h2>
+                                </div>
+                                <div className="p-6">
+                                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900">Reseed Application Data</h3>
+                                            <p className="text-sm text-gray-500 mt-1 max-w-xl">
+                                                DANGER: This will <strong>permanently delete</strong> all Routes, Customers, and Issues, and regenerate fresh sample data.
+                                                User accounts will NOT be deleted, but existing users will be assigned new random routes.
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setInputModal({
+                                                    isOpen: true,
+                                                    title: "Confirm Data Reseed",
+                                                    message: "Type 'RESEED' to wipe all operational data and generate fresh content. This action cannot be undone.",
+                                                    expectedValue: "RESEED",
+                                                    onConfirm: async () => {
+                                                        try {
+                                                            setIsCleaning(true);
+                                                            setCleanupProgress('Initializing...');
+                                                            await reseedData(setCleanupProgress);
+                                                            onShowAlert('Success', 'Data successfully reseeded.', 'success');
+                                                            fetchData();
+                                                        } catch (e) {
+                                                            console.error(e);
+                                                            onShowAlert('Error', 'Failed to reseed data.', 'danger');
+                                                        } finally {
+                                                            setIsCleaning(false);
+                                                        }
+                                                    }
+                                                });
+                                            }}
+                                            disabled={isCleaning}
+                                            className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                                        >
+                                            <RefreshCw size={18} />
+                                            Re-seed Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         {/* Storage Maintenance */}
                         {/* Storage Analyzer Card */}
                         <div ref={storageRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">

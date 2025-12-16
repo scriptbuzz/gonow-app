@@ -349,23 +349,29 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                 </button>
                                 <button
                                     onClick={() => onEditUser(user)}
-                                    disabled={user.role === Role.ADMINISTRATOR}
-                                    className={`p-2 rounded-lg transition-all border border-transparent ${user.role === Role.ADMINISTRATOR
+                                    // Allow editing if target is NOT Admin OR if current user IS Admin
+                                    disabled={user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR}
+                                    className={`p-2 rounded-lg transition-all border border-transparent ${(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)
                                         ? 'text-gray-300 cursor-not-allowed'
                                         : 'text-gray-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm hover:border-gray-200'
                                         }`}
-                                    title={user.role === Role.ADMINISTRATOR ? t('team.adminProtected') : t('common.edit')}
+                                    title={(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.edit')}
                                 >
-                                    {user.role === Role.ADMINISTRATOR ? <Lock size={16} /> : <Edit2 size={16} />}
+                                    {(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? <Lock size={16} /> : <Edit2 size={16} />}
                                 </button>
                                 <button
                                     onClick={() => onDeleteUser(user.id)}
-                                    disabled={user.id === currentUser.id || user.role === Role.ADMINISTRATOR}
-                                    className={`p-2 rounded-lg transition-all border border-transparent ${user.id === currentUser.id || user.role === Role.ADMINISTRATOR
+                                    // Prevent self-delete. Prevent Admin delete if not Admin.
+                                    disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)}
+                                    className={`p-2 rounded-lg transition-all border border-transparent ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR))
                                         ? 'text-gray-300 cursor-not-allowed'
                                         : 'text-gray-600 hover:bg-white hover:text-red-600 hover:shadow-sm hover:border-gray-200'
                                         }`}
-                                    title={user.role === Role.ADMINISTRATOR ? t('team.adminProtected') : (user.id === currentUser.id ? t('team.current') : t('common.delete'))}
+                                    title={
+                                        user.id === currentUser.id
+                                            ? t('team.current')
+                                            : ((user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.delete'))
+                                    }
                                 >
                                     <Trash2 size={16} />
                                 </button>
