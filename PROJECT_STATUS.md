@@ -137,6 +137,15 @@
     - **Bug Fix**: Resolved an issue where Employees could not see their submitted issues in the list due to a missing Firestore index on the compound query. Switched to client-side sorting for robust visibility.
     - **Documentation**: Updated Help and About sections (English/Arabic) to reflect these permission changes.
 
+## Recent Updates (Dec 16, 2025)
+- **Permissions & Security**:
+    - **Admin Control**: Enhanced `UserManagement` to allow **Administrators** to edit and delete other Administrator accounts (previously restricted). This ensures top-level admins can manage the entire team structure.
+    - **Employee Restrictions**: Enforced stricter rules in `CustomerManagement` and `UserManagement`. **Employees** can no longer access editing or deletion tools for customers or other team members, aligning with the "Least Privilege" security model.
+- **Data Management**:
+    - **Client-Side Seeding**: Implemented a robust "Reseed Data" feature accessible only to Administrators in System Settings. This allows authorized resets of the database state (Users, Customers, Routes) for testing or staging purposes without needing backend cloud function access.
+    - **Permission**: The "Reseed Data" tool is strictly gated to the `ADMINISTRATOR` role.
+
+
 ## Recent Updates (Dec 7, 2025)
 - **Enhanced Help & Support**: Added context-aware Help Modal with detailed instructions for each page (Dashboard, Team, Reports, etc.) in English and Arabic. Improved UI with dynamic highlighting.
 - **Login Improvements**: Added "About GoNow" link to the login screen, allowing users to view app features before signing in. Changed default calendar view to 'Week' upon login.
@@ -678,8 +687,12 @@ If you forget to push from Laptop A and start working on Laptop B, you might get
 121. ✅ **[Performance]** **Optimized App Loading**: Implemented an immediate "skeleton" loading screen in `index.html` to reduce perceived wait time on mobile. This loader appears instantly while the JavaScript bundle is downloading.
 122. ✅ **[UX]** **Seamless Transition**: Unified the loading experience so the initial HTML loader transitions seamlessly into the React app loader (while checking authentication), eliminating the "white screen" flash that previously occurred during startup.
 123. ✅ Successfully deployed version **0.1.326** to Firebase Hosting.
-124. ✅ **[UX]** **Mobile Responsiveness**: Fixed multiple UI wrapping issues (Badges, Toolbars, Buttons) across the app to prevent overflow and ensure a clean, professional look on small screens.
+124. ✅ **[UX]**    - **Mobile Responsiveness**: Fixed multiple UI wrapping issues (Badges, Toolbars, Buttons) across the app to prevent overflow and ensure a clean, professional look on small screens.
 125. ✅ Successfully deployed version **0.1.327** to Firebase Hosting.
+126. ✅ **[Security]** **Admin Permissions**: Unlocked `UserManagement` for **Administrators** to allow them to edit/delete other Admin accounts, fixing a previous "lockout" logic error.
+127. ✅ **[Security]** **Employee Restrictions**: Hardened UI logic to strictly hide "Edit" and "Delete" buttons for Customers and Users when logged in as an **Employee**.
+128. ✅ **[Feature]** **Reseed Tool**: Added an "Admin-Only" Data Reseed button in System Settings, powered by a new client-side service (`clientSeedingService.ts`) to reset the environment safely.
+129. ✅ Successfully deployed version **0.1.328** to Firebase Hosting.
 
 ## Known Issues & TODO
  

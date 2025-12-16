@@ -535,6 +535,13 @@
         "cleanupError": "Failed to delete folder. See console.",
         "cleanupFailPrefix": "Failed: ",
         "deliveryConfig": "Delivery Configuration",
+        "dataManagement": "Data Management (Admin Only)",
+        "reseed": "Reseed Data",
+        "reseedDesc": "Wipe current data and re-populate with fresh seed data (Users, Customers, Routes).",
+        "reseedConfirmTitle": "Confirm Data Reseed",
+        "reseedConfirmMsg": "WARNING: This will delete ALL existing Users, Customers, and Routes. This action cannot be undone. Type \"RESEED\" to confirm.",
+        "reseeding": "Reseeding Data...",
+        "reseedSuccess": "Data reseeded successfully! Please log in again.",
         "deliverySettingsUpdated": "Delivery settings updated successfully.",
         "used": "used"
     },
