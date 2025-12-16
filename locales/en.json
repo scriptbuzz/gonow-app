@@ -505,7 +505,14 @@
             "successDelete": "Backup deleted.",
             "folderName": "Backup Name",
             "size": "Size",
-            "date": "Date Created"
+            "date": "Date Created",
+            "nativeTab": "Disaster Recovery (Native)",
+            "jsonTab": "Standard Backup (JSON)",
+            "nativeTitle": "System Snapshots",
+            "nativeSubtitle": "Full Database Cloud Exports. Reliable for disaster recovery.",
+            "nativeCreate": "Create Cloud Snapshot",
+            "refreshList": "Refresh List",
+            "restoreHelp": "To restore a native snapshot, please contact the DevOps team or use the Firebase Console. This is a destructive operation."
         },
         "export": {
             "title": "Export App Data",

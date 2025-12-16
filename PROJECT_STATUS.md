@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-15 12:35 PM (Asia/Amman) | **Version:** v0.1.452
+**Last Updated:** 2025-12-16 13:52 PM (Asia/Amman) | **Version:** v0.1.468
 
 ## UI/UX Standards & Guidelines
 
@@ -144,6 +144,19 @@
 - **Data Management**:
     - **Client-Side Seeding**: Implemented a robust "Reseed Data" feature accessible only to Administrators in System Settings. This allows authorized resets of the database state (Users, Customers, Routes) for testing or staging purposes without needing backend cloud function access.
     - **Permission**: The "Reseed Data" tool is strictly gated to the `ADMINISTRATOR` role.
+
+## Recent Updates (Dec 16, 2025 - Part 2)
+- **Native Firestore Disaster Recovery (DR)**:
+    - **Cloud Functions**: Implemented a comprehensive backend suite for data safety:
+        - `scheduledFirestoreExport`: Automatically backs up the entire database every 24 hours to a secure GCS bucket.
+        - `manualFirestoreExport`: Allows Administrators to trigger an immediate full snapshot from the UI.
+        - `getBackupList`: Fetches and displays available cloud snapshots directly in the application.
+    - **UI Integration**:
+        - **System Settings**: Added a "Disaster Recovery (Native)" tab under the Maintenance section.
+        - **Snapshot Management**: Admins can now view a list of all native backups (timestamped) and initiate new ones with a single click.
+        - **Localization**: Full English and Arabic support for all DR interfaces.
+    - **Infrastructure**: Configured `firebase.json` and `functions` directory with all necessary Google Cloud dependencies (`@google-cloud/firestore-admin`, etc.).
+    - **Security Note**: Enabled `roles/datastore.importExportAdmin` for the App Engine default service account to permit automated Firestore exports.
 
 
 ## Recent Updates (Dec 7, 2025)

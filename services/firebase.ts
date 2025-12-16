@@ -18,4 +18,6 @@ auth.languageCode = 'en'; // Force English by default
 export const db = getFirestore(app);
 import { getStorage } from "firebase/storage";
 export const storage = getStorage(app);
+import { getFunctions } from "firebase/functions";
+export const functions = getFunctions(app);
 export default app;
