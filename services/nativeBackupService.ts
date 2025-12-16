@@ -33,3 +33,13 @@ export const fetchNativeBackups = async (): Promise<NativeBackup[]> => {
         throw new Error(error.message || "Failed to list native backups.");
     }
 };
+
+export const deleteNativeBackup = async (path: string): Promise<void> => {
+    const deleteBackupFunc = httpsCallable<{ path: string }, void>(functions, 'deleteNativeBackup');
+    try {
+        await deleteBackupFunc({ path });
+    } catch (error: any) {
+        console.error("Delete backup failed:", error);
+        throw new Error(error.message || "Failed to delete native backup.");
+    }
+};

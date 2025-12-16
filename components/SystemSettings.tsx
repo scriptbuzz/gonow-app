@@ -682,13 +682,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                             </label>
                                         </div>
 
-                                        {/* Safety Stop moved to Config as it is a toggle value */}
-                                        <div className="flex items-center justify-between p-4 bg-red-50 rounded-xl border border-red-100 mt-4">
+                                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200 mt-4">
                                             <div className="flex items-start gap-3">
-                                                <ShieldAlert className="text-red-500 mt-1" size={20} />
+                                                <ShieldAlert className="text-gray-400 mt-1" size={20} />
                                                 <div>
-                                                    <div className="font-medium text-red-900">{t('settings.emergencyStop')}</div>
-                                                    <div className="text-sm text-red-700 mt-1.5 leading-relaxed max-w-lg">
+                                                    <div className="font-medium text-gray-900">{t('settings.emergencyStop')}</div>
+                                                    <div className="text-sm text-gray-500 mt-1.5 leading-relaxed max-w-lg">
                                                         {t('settings.emergencyStopDesc')}
                                                     </div>
                                                 </div>
@@ -700,7 +699,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     checked={blockUploads}
                                                     onChange={(e) => setBlockUploads(e.target.checked)}
                                                 />
-                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                                             </label>
                                         </div>
                                     </div>
@@ -736,10 +735,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         {/* Administrator Danger Zone */}
                         {userProfile?.role === Role.ADMINISTRATOR && (
-                            <div className="bg-white rounded-2xl shadow-sm border border-red-100 overflow-hidden">
-                                <div className="p-6 border-b border-red-100 bg-red-50/30 flex justify-between items-center">
-                                    <h2 className="text-lg font-semibold text-red-900 flex items-center gap-2">
-                                        <Database size={20} className="text-red-600" />
+                            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                                <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                    <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                        <Database size={20} className="text-indigo-600" />
                                         Data Management (Admin Only)
                                     </h2>
                                 </div>
@@ -776,7 +775,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                 });
                                             }}
                                             disabled={isCleaning}
-                                            className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                                            className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
                                         >
                                             <RefreshCw size={18} />
                                             Re-seed Data
@@ -889,8 +888,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                         {/* Bulk Storage Cleanup Card */}
                         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-                                <h2 className="text-lg font-semibold text-red-700 flex items-center gap-2">
-                                    <Trash2 size={20} className="text-red-600" />
+                                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                    <Trash2 size={20} className="text-indigo-600" />
                                     {t('settings.bulkDelete')}
                                 </h2>
                             </div>
@@ -907,13 +906,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                 type="number"
                                                 id="cleanYear"
                                                 defaultValue={subMonths(new Date(), 1).getFullYear()}
-                                                className="w-24 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-red-100 outline-none transition-all"
+                                                className="w-24 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                                                 placeholder="YYYY"
                                             />
                                             <select
                                                 id="cleanMonth"
                                                 defaultValue={(subMonths(new Date(), 1).getMonth() + 1).toString().padStart(2, '0')}
-                                                className="w-32 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none focus:ring-2 focus:ring-red-100 transition-all cursor-pointer"
+                                                className="w-32 px-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer"
                                             >
                                                 {Array.from({ length: 12 }, (_, i) => {
                                                     const monthNum = i + 1;
@@ -931,14 +930,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                                     if (y && m) handleDateBasedCleanup(y, m);
                                                 }}
                                                 disabled={isCleaning}
-                                                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                                                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                                             >
                                                 {isCleaning ? <RefreshCw className="animate-spin" size={16} /> : <Trash2 size={16} />}
                                                 {t('settings.deleteFolder')}
                                             </button>
                                         </div>
                                         {cleanupProgress && (
-                                            <div className="text-xs font-mono text-red-600 bg-red-50 p-2 rounded w-full text-right">
+                                            <div className="text-xs font-mono text-indigo-600 bg-indigo-50 p-2 rounded w-full text-right">
                                                 {cleanupProgress}
                                             </div>
                                         )}

@@ -23,7 +23,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getBackupList = exports.manualFirestoreExport = exports.scheduledFirestoreExport = void 0;
+exports.deleteNativeBackup = exports.getBackupList = exports.manualFirestoreExport = exports.scheduledFirestoreExport = void 0;
 const functions = __importStar(require("firebase-functions"));
 const admin = __importStar(require("firebase-admin"));
 const firestore_1 = require("@google-cloud/firestore");
@@ -153,6 +153,40 @@ exports.getBackupList = functions.https.onCall(async (data, context) => {
     catch (err) {
         console.error("List backups failed:", err);
         throw new functions.https.HttpsError("internal", `Failed to list backups: ${err.message}`);
+    }
+});
+/**
+ * Callable function to delete a specific backup folder.
+ * Accessible only by ADMINs.
+ */
+exports.deleteNativeBackup = functions.https.onCall(async (data, context) => {
+    var _a;
+    // 1. Auth Check
+    if (!context.auth)
+        throw new functions.https.HttpsError("unauthenticated", "Auth required.");
+    // 2. Role Check
+    const userRef = admin.firestore().collection("users").doc(context.auth.uid);
+    const userDoc = await userRef.get();
+    if (!userDoc.exists || ((_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.role) !== "ADMINISTRATOR") {
+        throw new functions.https.HttpsError("permission-denied", "Admin only.");
+    }
+    const { path } = data;
+    if (!path || !path.startsWith("backups/")) {
+        throw new functions.https.HttpsError("invalid-argument", "Invalid backup path.");
+    }
+    try {
+        const bucketName = getBucketName();
+        const bucket = storage.bucket(bucketName);
+        // Delete all files with the prefix (effectively deleting the folder)
+        await bucket.deleteFiles({
+            prefix: path
+        });
+        console.log(`Backup deleted: ${path} by ${context.auth.uid}`);
+        return { success: true };
+    }
+    catch (err) {
+        console.error("Delete backup failed:", err);
+        throw new functions.https.HttpsError("internal", `Failed to delete backup: ${err.message}`);
     }
 });
 //# sourceMappingURL=index.js.map

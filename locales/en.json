@@ -50,7 +50,8 @@
         "editing": "Editing...",
         "unsavedChanges": "Unsaved Changes",
         "confirmDiscard": "You have unsaved changes. Are you sure you want to discard them?",
-        "discard": "Discard"
+        "discard": "Discard",
+        "processing": "Processing..."
     },
     "routes": {
         "newRoute": "New Delivery Route",
@@ -255,9 +256,11 @@
             "title": "System Settings",
             "desc": "Manage global configuration and Route IDs (Admin Only).",
             "instructions": [
-                "**Route Counter**: View and manage the atomic counter used for Route IDs.",
-                "**Reset/Update**: Manually set the Daily Count for TODAY if you need to adjust the sequence (use caution!).",
-                "This section is restricted to Managers and Administrators to ensure data integrity."
+                "**Start Location**: Configure the default start location for delivery routes.",
+                "**Photo Documentation**: Enable/Disable driver photo capture and Emergency Stop for uploads.",
+                "**Disaster Recovery**: Managers and Admins can create full system snapshots (Native Cloud Backups) and delete old ones.",
+                "**Data Maintenance**: Tools for re-seeding data (Admin only) and bulk deleting old storage files.",
+                "**Route Counter**: Manually adjust the daily route sequence if necessary."
             ]
         }
     },
@@ -370,7 +373,8 @@
         "system": {
             "title": "System Health & Support",
             "health": "App Health: Monitor system connectivity, database status, and resource usage.",
-            "issues": "Report Issues: Submit bug reports with specific severity levels (Low, Medium, High, Critical) and track their resolution status.",
+            "issues": "Report Issues: Submit bug reports with specific severity levels and track resolution.",
+            "recovery": "Disaster Recovery: Native Cloud Snapshots for full system backup and restoration capabilities.",
             "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, IP address, and phone numbers."
         },
         "footer": "© 2025 All Rights Reserved"
@@ -489,30 +493,28 @@
         "emergencyStopDesc": "Prevent ALL new photo uploads immediately. Use this if you are close to the 5GB limit to avoid billing.",
         "bulkDelete": "Bulk Storage Delete",
         "backup": {
-            "title": "Data Backup & Restore",
-            "subtitle": "Create full snapshots of your database securely.",
-            "create": "Create Backup",
+            "title": "Disaster Recovery",
+            "subtitle": "Create full cloud snapshots of your database securely.",
+            "create": "Create Snapshot",
             "restore": "Restore",
-            "noBackups": "No backups found.",
+            "noBackups": "No snapshots found.",
             "confirmRestoreTitle": "Confirm Restore",
             "confirmRestoreMsg": "Are you sure you want to restore from '{{name}}'? This will OVERWRITE existing data with the snapshot content. This action cannot be undone.",
-            "confirmDeleteTitle": "Delete Backup",
-            "confirmDeleteMsg": "Are you sure you want to delete backup '{{name}}'?",
-            "creating": "Creating Backup...",
+            "confirmDeleteTitle": "Delete Snapshot",
+            "confirmDeleteMsg": "Are you sure you want to delete snapshot '{{name}}'?",
+            "creating": "Creating Snapshot...",
             "restoring": "Restoring Data...",
-            "successCreate": "Backup created successfully.",
+            "successCreate": "Snapshot created successfully.",
             "successRestore": "System restored successfully.",
-            "successDelete": "Backup deleted.",
-            "folderName": "Backup Name",
+            "successDelete": "Snapshot deleted.",
+            "folderName": "Snapshot Name",
             "size": "Size",
             "date": "Date Created",
-            "nativeTab": "Disaster Recovery (Native)",
-            "jsonTab": "Standard Backup (JSON)",
             "nativeTitle": "System Snapshots",
             "nativeSubtitle": "Full Database Cloud Exports. Reliable for disaster recovery.",
             "nativeCreate": "Create Cloud Snapshot",
             "refreshList": "Refresh List",
-            "restoreHelp": "To restore a native snapshot, please contact the DevOps team or use the Firebase Console. This is a destructive operation."
+            "restoreHelp": "To restore a snapshot, please contact the DevOps team or use the Firebase Console. This is a destructive operation."
         },
         "export": {
             "title": "Export App Data",

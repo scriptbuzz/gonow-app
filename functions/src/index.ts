@@ -152,3 +152,41 @@ export const getBackupList = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError("internal", `Failed to list backups: ${err.message}`);
     }
 });
+
+/**
+ * Callable function to delete a specific backup folder.
+ * Accessible only by ADMINs.
+ */
+export const deleteNativeBackup = functions.https.onCall(async (data: { path: string }, context) => {
+    // 1. Auth Check
+    if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Auth required.");
+
+    // 2. Role Check
+    const userRef = admin.firestore().collection("users").doc(context.auth.uid);
+    const userDoc = await userRef.get();
+    if (!userDoc.exists || userDoc.data()?.role !== "ADMINISTRATOR") {
+        throw new functions.https.HttpsError("permission-denied", "Admin only.");
+    }
+
+    const { path } = data;
+    if (!path || !path.startsWith("backups/")) {
+        throw new functions.https.HttpsError("invalid-argument", "Invalid backup path.");
+    }
+
+    try {
+        const bucketName = getBucketName();
+        const bucket = storage.bucket(bucketName);
+
+        // Delete all files with the prefix (effectively deleting the folder)
+        await bucket.deleteFiles({
+            prefix: path
+        });
+
+        console.log(`Backup deleted: ${path} by ${context.auth.uid}`);
+        return { success: true };
+
+    } catch (err: any) {
+        console.error("Delete backup failed:", err);
+        throw new functions.https.HttpsError("internal", `Failed to delete backup: ${err.message}`);
+    }
+});
