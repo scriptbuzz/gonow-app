@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 import { v1 } from "@google-cloud/firestore";
 import { Storage } from "@google-cloud/storage";
@@ -33,7 +33,7 @@ const getBucketName = () => {
  */
 export const scheduledFirestoreExport = functions.pubsub
     .schedule("every 24 hours")
-    .onRun(async (context) => {
+    .onRun(async (context: functions.EventContext) => {
         const projectId = process.env.GCLOUD_PROJECT || admin.instanceId().app.options.projectId;
         const databaseName = client.databasePath(projectId!, "(default)");
         const bucketName = getBucketName();
@@ -58,7 +58,7 @@ export const scheduledFirestoreExport = functions.pubsub
  * Callable function to manually trigger a backup from the UI.
  * Accessible only by ADMINs.
  */
-export const manualFirestoreExport = functions.https.onCall(async (data, context) => {
+export const manualFirestoreExport = functions.https.onCall(async (data: any, context: functions.https.CallableContext) => {
     // 1. Verify Authentication
     if (!context.auth) {
         throw new functions.https.HttpsError(
@@ -107,7 +107,7 @@ export const manualFirestoreExport = functions.https.onCall(async (data, context
  * Callable function to list available backups.
  * Returns a list of backup folders and their timestamps.
  */
-export const getBackupList = functions.https.onCall(async (data, context) => {
+export const getBackupList = functions.https.onCall(async (data: any, context: functions.https.CallableContext) => {
     // 1. Auth Check
     if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Auth required.");
 
@@ -133,19 +133,28 @@ export const getBackupList = functions.https.onCall(async (data, context) => {
         // @ts-ignore - Google Cloud types can be tricky with delimiters
         const folderPrefixes = (apiResponse.prefixes || []) as string[];
 
-        const backups = folderPrefixes.map((prefix) => {
-            // Format: backups/2025-12-16T10-30-00.000Z/
+        const folders = await Promise.all(folderPrefixes.map(async (prefix) => {
             const parts = prefix.split("/");
-            const timePart = parts[1]; // The timestamp folder
+            const timePart = parts[1];
+
+            // Calculate size for this folder
+            const [files] = await bucket.getFiles({ prefix: prefix });
+            const totalSize = files.reduce((acc, file) => {
+                const sizeStr = file.metadata.size;
+                const size = sizeStr ? parseInt(sizeStr.toString()) : 0;
+                return acc + size;
+            }, 0);
+
             return {
                 id: timePart,
                 path: prefix,
-                date: timePart
+                date: timePart,
+                size: totalSize
             };
-        });
+        }));
 
         // Sort newest first
-        return backups.sort((a, b) => b.id.localeCompare(a.id));
+        return folders.sort((a, b) => b.id.localeCompare(a.id));
 
     } catch (err: any) {
         console.error("List backups failed:", err);
@@ -157,7 +166,7 @@ export const getBackupList = functions.https.onCall(async (data, context) => {
  * Callable function to delete a specific backup folder.
  * Accessible only by ADMINs.
  */
-export const deleteNativeBackup = functions.https.onCall(async (data: { path: string }, context) => {
+export const deleteNativeBackup = functions.https.onCall(async (data: { path: string }, context: functions.https.CallableContext) => {
     // 1. Auth Check
     if (!context.auth) throw new functions.https.HttpsError("unauthenticated", "Auth required.");
 

@@ -15,6 +15,16 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
     const { t } = useTranslation();
     const { userProfile } = useAuth();
 
+    // Helper to format bytes
+    const formatBytes = (bytes?: number) => {
+        if (bytes === undefined || bytes === null) return '-';
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    };
+
     // Native State
     const [nativeBackups, setNativeBackups] = useState<NativeBackup[]>([]);
     const [nativeLoading, setNativeLoading] = useState(false);
@@ -167,6 +177,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
                                 <tr>
                                     <th className="px-4 py-3">Snapshot ID</th>
                                     <th className="px-4 py-3">{t('settings.backup.date')}</th>
+                                    <th className="px-4 py-3">{t('settings.backup.size')}</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-right">Actions</th>
                                 </tr>
@@ -201,6 +212,9 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({ onShowAlert }) => {
                                                     return backup.date;
                                                 }
                                             })()}
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-600 font-mono text-xs">
+                                            {formatBytes(backup.size)}
                                         </td>
                                         <td className="px-4 py-3 text-gray-500">
                                             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium">

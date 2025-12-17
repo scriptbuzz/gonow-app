@@ -5,6 +5,7 @@ export interface NativeBackup {
     id: string;   // Timestamp ID e.g. "2025-12-16T10-30-00.000Z"
     path: string; // Internal GCS path e.g. "backups/2025-12-16T10-30-00.000Z/"
     date: string; // The raw date string from the ID
+    size?: number; // Total size in bytes
 }
 
 export interface ManualExportResponse {

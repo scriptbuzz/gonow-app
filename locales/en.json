@@ -491,7 +491,7 @@
         "storageOptimization": "Storage Optimization",
         "emergencyStop": "Emergency Stop",
         "emergencyStopDesc": "Prevent ALL new photo uploads immediately. Use this if you are close to the 5GB limit to avoid billing.",
-        "bulkDelete": "Bulk Storage Delete",
+        "bulkDelete": "Bulk Image Delete",
         "backup": {
             "title": "Disaster Recovery",
             "subtitle": "Create full cloud snapshots of your database securely.",

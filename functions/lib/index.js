@@ -24,7 +24,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteNativeBackup = exports.getBackupList = exports.manualFirestoreExport = exports.scheduledFirestoreExport = void 0;
-const functions = __importStar(require("firebase-functions"));
+const functions = __importStar(require("firebase-functions/v1"));
 const admin = __importStar(require("firebase-admin"));
 const firestore_1 = require("@google-cloud/firestore");
 const storage_1 = require("@google-cloud/storage");
@@ -137,18 +137,25 @@ exports.getBackupList = functions.https.onCall(async (data, context) => {
         // The 'prefixes' array in apiResponse contains the "subdirectories"
         // @ts-ignore - Google Cloud types can be tricky with delimiters
         const folderPrefixes = (apiResponse.prefixes || []);
-        const backups = folderPrefixes.map((prefix) => {
-            // Format: backups/2025-12-16T10-30-00.000Z/
+        const folders = await Promise.all(folderPrefixes.map(async (prefix) => {
             const parts = prefix.split("/");
-            const timePart = parts[1]; // The timestamp folder
+            const timePart = parts[1];
+            // Calculate size for this folder
+            const [files] = await bucket.getFiles({ prefix: prefix });
+            const totalSize = files.reduce((acc, file) => {
+                const sizeStr = file.metadata.size;
+                const size = sizeStr ? parseInt(sizeStr.toString()) : 0;
+                return acc + size;
+            }, 0);
             return {
                 id: timePart,
                 path: prefix,
-                date: timePart
+                date: timePart,
+                size: totalSize
             };
-        });
+        }));
         // Sort newest first
-        return backups.sort((a, b) => b.id.localeCompare(a.id));
+        return folders.sort((a, b) => b.id.localeCompare(a.id));
     }
     catch (err) {
         console.error("List backups failed:", err);

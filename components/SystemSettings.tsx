@@ -745,7 +745,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                 <div className="p-6">
                                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                                         <div>
-                                            <h3 className="font-semibold text-gray-900">Reseed Application Data</h3>
+                                            <h3 className="font-semibold text-gray-900">Reseed With Test Data</h3>
                                             <p className="text-sm text-gray-500 mt-1 max-w-xl">
                                                 DANGER: This will <strong>permanently delete</strong> all Routes, Customers, and Issues, and regenerate fresh sample data.
                                                 User accounts will NOT be deleted, but existing users will be assigned new random routes.
