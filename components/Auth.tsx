@@ -476,7 +476,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                 <Info className="text-indigo-600" size={20} />
                                 About Application
                             </h2>
-                            <button onClick={() => setIsAboutOpen(false)} className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-full transition-colors">
+                            <button onClick={() => setIsAboutOpen(false)} className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-full transition-colors" aria-label="Close">
                                 <X size={24} />
                             </button>
                         </div>
