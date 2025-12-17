@@ -82,8 +82,10 @@ service cloud.firestore {
 
     // 4. App Status (Audit Logs)
     match /app_status/{docId} {
-      // Allow create for everyone so failed logins (unauthenticated) can be logged
-      allow create: if true;
+      // Allow create for unauthenticated users (for login failure logs) but enforce schema
+      allow create: if true 
+        && request.resource.data.keys().hasAll(['type', 'timestamp'])
+        && request.resource.data.size() < 10; // Prevent massive objects
       allow read, update, delete: if isAuthenticated() && isManager();
     }
 
