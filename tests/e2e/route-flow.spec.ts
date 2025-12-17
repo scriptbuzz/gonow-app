@@ -5,8 +5,8 @@ test.describe('Route Management', () => {
     test.beforeEach(async ({ page }) => {
         // 1. Login first
         await page.goto('/');
-        await page.locator('input[type="email"]').fill('manager@yourcompany.com');
-        await page.locator('input[type="password"]').fill('password123');
+        await page.locator('input[type="email"]').fill('manager@thewarehouse.com');
+        await page.locator('input[type="password"]').fill('Felfel7elo');
         await page.getByRole('button', { name: /Sign In/i }).click();
         await expect(page.getByText('Delivery Calendar')).toBeVisible({ timeout: 15000 });
     });

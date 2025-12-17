@@ -5,8 +5,8 @@ test.describe('Manager Role Access', () => {
         // 1. Login
         await page.goto('/');
         await expect(page.locator('text=Sign In').first()).toBeVisible();
-        await page.fill('input[type="email"]', 'manager@yourcompany.com');
-        await page.fill('input[type="password"]', 'password123');
+        await page.fill('input[type="email"]', 'manager@thewarehouse.com');
+        await page.fill('input[type="password"]', 'Felfel7elo');
         await page.click('button:has-text("Sign In")');
 
         // 2. Verify Dashboard (Calendar) access to confirm login

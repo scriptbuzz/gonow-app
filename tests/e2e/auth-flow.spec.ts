@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test.describe('Authentication Flow', () => {
     // Test User Credentials (as seeded in ensure-test-user.ts/seedFirestore.ts)
     const TEST_USER = {
-        email: 'manager@yourcompany.com',
-        password: 'password123',
+        email: 'manager@thewarehouse.com',
+        password: 'Felfel7elo',
         name: 'Manager',
     };
 

@@ -18,8 +18,8 @@ admin.initializeApp({
 const db = admin.firestore();
 const auth = admin.auth();
 
-const email = 'manager@yourcompany.com';
-const password = 'password123';
+const email = 'manager@thewarehouse.com';
+const password = 'Felfel7elo';
 const name = 'Manager';
 
 async function ensureUser() {
