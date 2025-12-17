@@ -39,7 +39,10 @@
 - **Data Seeding**:
     - **Update**: Updated `ensure-test-user.ts` helper script to use new `@thewarehouse.com` credentials (`manager` / `Felfel7elo`).
 - **Documentation**:
-    - Updated `locales/en.json` to include new "Quality Assurance" section in the About page.
+    - Updated `locales/en.json` and `locales/ar.json` to include new "Quality Assurance" section and detailed "System Settings" help.
+- **Security Hardening**:
+    - **Firestore**: implemented schema validation and size limits on `app_status` collection to prevent spam.
+    - **Audit**: Conducted security audit and resolved npm vulnerabilities.
 
 ## Recent Updates (Dec 16, 2025)
 - **Native Firestore Disaster Recovery (DR)**:
