@@ -256,11 +256,13 @@
             "title": "System Settings",
             "desc": "Manage global configuration and Route IDs (Admin Only).",
             "instructions": [
-                "**Start Location**: Configure the default start location for delivery routes.",
-                "**Photo Documentation**: Enable/Disable driver photo capture and Emergency Stop for uploads.",
-                "**Disaster Recovery**: Managers and Admins can create full system snapshots (Native Cloud Backups) and delete old ones.",
-                "**Data Maintenance**: Tools for re-seeding data (Admin only) and bulk deleting old storage files.",
-                "**Route Counter**: Manually adjust the daily route sequence if necessary."
+                "**Start Location**: Set the default warehouse or start location for delivery routes.",
+                "**Photo Settings**: Enable/Disable photo capture. Photos are watermarked with Store Name & Time (GPS coordinates are validated but not printed).",
+                "**Storage Analyzer**: Scan and monitor your Firebase Storage usage (File count & Size) to stay within quotas.",
+                "**Disaster Recovery**: Create full Cloud Firestore snapshots for off-site backup. Admins can view and restore these native backups.",
+                "**Data Maintenance**: 'Reseed Data' (Admin Only) resets the app to a fresh state for testing/staging.",
+                "**Recursive Cleanup**: 'Bulk Delete' tool now performs deep cleaning of daily/monthly storage folders.",
+                "**Route Counter**: Reset or adjust the daily route sequence (e.g., reset to #1) if needed."
             ]
         }
     },
@@ -328,56 +330,6 @@
             "nameAsc": "Name (A-Z)",
             "nameDesc": "Name (Z-A)"
         }
-    },
-    "aboutPage": {
-        "title": "GoNow Planner",
-        "copyright": "© 2025 Hazim Bitar",
-        "subtitle": "A comprehensive solution for logistics management, team coordination, and route planning.",
-        "auth": {
-            "title": "Authentication & User Management",
-            "secureLogin": "Secure Login: Email/Password and Phone Number (OTP) authentication with Invisible reCAPTCHA.",
-            "roleBased": "Role-Based Access: Secure approval workflow for new accounts. Granular permissions for Managers, Employees, and Viewers. Enterprise-grade security rules.",
-            "profile": "User Profiles: Manage contact details via a modern visual card interface."
-        },
-        "routes": {
-            "title": "Route Management & Delivery",
-            "create": "Create & Assign: Easily create delivery routes and assign them to team members.",
-            "track": "Track Progress: Monitor status (Pending/Completed) in real-time.",
-            "routes": "Smart Routes: Group multiple customers into a single delivery run.",
-            "calendar": "Calendar View: Visualize schedule with Month, Week, and Day views.",
-            "media": "Smart Photo & Watermark: Optimized uploads (Max 3 per stop) watermarked with Location Name & Time."
-        },
-        "customers": {
-            "title": "Customer Management",
-            "database": "Central Database: Store customer locations, contacts, and details.",
-            "search": "Quick Search: Find customers instantly by name or region.",
-            "mapping": "Geo-Mapping: Integrated Google Maps links for precise navigation."
-        },
-        "reports": {
-            "title": "Reporting & Analytics",
-            "status": "Delivery Status: Visual breakdown of delivered vs. pending tasks.",
-            "performance": "Employee Performance: Monitor team efficiency with performance reports.",
-            "export": "Data Export: Generate professional PDF reports for printing and sharing.",
-            "history": "Visit History: View detailed history of customer visits."
-        },
-        "mobile": {
-            "title": "Mobile-First Experience",
-            "responsive": "Fully Responsive: Optimized for smartphones with adaptive grid layouts and card-based navigation.",
-            "touch": "Touch Optimized: Designed for easy navigation on touch screens with large touch targets.",
-            "sync": "Real-Time Sync: Changes update instantly across all your devices."
-        },
-        "performance": {
-            "title": "High Performance",
-            "desc": "Optimized Experience: Fast load times with lazy loading and optimized asset delivery."
-        },
-        "system": {
-            "title": "System Health & Support",
-            "health": "App Health: Monitor system connectivity, database status, and resource usage.",
-            "issues": "Report Issues: Submit bug reports with specific severity levels and track resolution.",
-            "recovery": "Disaster Recovery: Native Cloud Snapshots for full system backup and restoration capabilities.",
-            "loginHistory": "Login History: Comprehensive tracking of user login activity, including browser time, device type, IP address, and phone numbers."
-        },
-        "footer": "© 2025 All Rights Reserved"
     },
     "appStatus": {
         "title": "App Status",
@@ -583,5 +535,56 @@
         "fuchsia": "Fuchsia",
         "pink": "Pink",
         "rose": "Rose"
+    },
+    "aboutPage": {
+        "title": "About GoNow",
+        "subtitle": "A secure task management application built for modern delivery teams. Developed with the latest web technologies.",
+        "copyright": "© 2026 GoNow. All rights reserved.",
+        "footer": "GoNow v0.1.472",
+        "auth": {
+            "title": "Authentication & Users",
+            "secureLogin": "Secure Login via Firebase Authentication",
+            "roleBased": "Role-Based Access (Admin, Manager, Employee)",
+            "profile": "Detailed User Profiles with Login History"
+        },
+        "routes": {
+            "title": "Route Management",
+            "create": "Create Multi-Stop Delivery Routes",
+            "routes": "AI-Assisted Route Descriptions",
+            "track": "Real-time Status Tracking",
+            "calendar": "Interactive Calendar Views",
+            "media": "Photo Proof of Delivery with Metadata"
+        },
+        "customers": {
+            "title": "Customer Management",
+            "database": "Centralized Customer Database",
+            "search": "Fast Search & Filtering",
+            "mapping": "One-click Google Maps Integration"
+        },
+        "reports": {
+            "title": "Reporting & Analytics",
+            "status": "Delivery Status Reports",
+            "performance": "Employee Performance Metrics",
+            "export": "Professional PDF Export",
+            "history": "Historical Data Analysis"
+        },
+        "mobile": {
+            "title": "Mobile First Design",
+            "responsive": "Fully Responsive Layouts",
+            "touch": "Optimized Touch Interfaces",
+            "sync": "Real-time Data Synchronization"
+        },
+        "system": {
+            "title": "System Health",
+            "health": "Real-time Connectivity Monitoring",
+            "issues": "In-app Issue Reporting",
+            "loginHistory": "Detailed Access Logs"
+        },
+        "testing": {
+            "title": "Quality Assurance",
+            "unit": "Comprehensive Unit Testing (Vitest)",
+            "e2e": "End-to-End Browser Automation (Playwright)",
+            "coverage": "High Code Coverage for Critical Paths"
+        }
     }
 }
