@@ -141,6 +141,14 @@ const CUSTOMERS = [
     }
 ].filter(c => c.name !== 'Monoprix (Excluded)');
 
+const PRODUCTS = [
+    { name: "Galactic Gummies", sku: "CDY-001", category: "Candy", price: 2.50, unit: "pack", inStock: true },
+    { name: "Nebula Nougat", sku: "CDY-002", category: "Candy", price: 1.75, unit: "bar", inStock: true },
+    { name: "Solar Sours", sku: "CDY-003", category: "Candy", price: 3.00, unit: "bag", inStock: true },
+    { name: "Comet Crunch", sku: "CDY-004", category: "Candy", price: 1.50, unit: "bar", inStock: true },
+    { name: "Stardust Lollipops", sku: "CDY-005", category: "Candy", price: 0.50, unit: "pc", inStock: true },
+];
+
 const APP_ISSUES = [
     {
         description: "App crashes when trying to upload a photo of the delivery.",
@@ -236,6 +244,8 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         await clearCollection('app_issues');
         onProgress('Clearing Config...');
         // await clearCollection('config'); // Maybe keep config? Let's refresh it.
+        onProgress('Clearing Products...');
+        await clearCollection('products');
 
         // 2. Seed Customers
         onProgress('Seeding Customers...');
@@ -264,6 +274,19 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                 geoLocation: 'https://maps.google.com/?q=25.1670,51.4390'
             }
         }, { merge: true });
+
+        // 3.5 Seed Products
+        onProgress('Seeding Products...');
+        const prodBatch = writeBatch(db);
+        for (const prod of PRODUCTS) {
+            const ref = doc(collection(db, 'products'));
+            prodBatch.set(ref, {
+                ...prod,
+                id: ref.id,
+                createdAt: Timestamp.now()
+            });
+        }
+        await prodBatch.commit();
 
         // 4. Seed Routes
         onProgress('Seeding Routes (Past 4 Days)...');

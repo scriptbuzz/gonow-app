@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-17 14:52 PM (Asia/Amman) | **Version:** v0.1.480
+**Last Updated:** 2025-12-22 14:00 PM (Asia/Amman) | **Version:** v0.1.487
 
 ## UI/UX Standards & Guidelines
 
@@ -24,7 +24,60 @@
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
+### Recent Updates (v0.1.487)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.487.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Warehouse & Navigation Refinement (v0.1.486)**:
+  - **Navigation**:
+    - **Inventory Menu**: Created a new collapsible "Inventory" sidebar menu grouping "Products" and "Warehouse".
+    - **State**: Added persistence for the menu's collapsed/expanded state.
+  - **Warehouse View**:
+    - **Assignee Names**: Fixed "Loading Plan" to display actual user names instead of IDs or placeholders using a propagated `users` prop.
+    - **Inventory Status**: Added real-time quantity display to the inventory table.
+  - **Product Management**:
+    - **Quantity Field**: Fully integrated `quantity` into the `Product` schema, forms, and display cards.
+    - **Seeding**: Updated seeding scripts to include random stock quantities.
+  - **Localization**:
+    - **Inventory Keys**: Added and translated new navigation items (`nav.inventory`).
+    - **Arabic Support**: Completed Arabic translations for the Product Catalog module.
 
+### Recent Updates (v0.1.485)
+- **Warehouse Enhancements**:
+  - **Tabbed Interface**: Implemented Picking Manifest, Loading Plan, and Inventory Status tabs in `WarehouseView.tsx`.
+  - **Loading Plan**: Added per-route item consolidation view for loading bay operations.
+  - **Inventory Status**: Added real-time stock status overview (In/Out of Stock).
+  - **Localization**: Fully translated warehouse features into Arabic and English.
+- **Route Page Refactor**:
+  - **UI/UX Overhaul**: Refactored "Delivery Route" view from a modal popup to a dedicated **Route Editor Page** (`RouteEditor.tsx`) for a seamless, full-screen experience.
+  - **Navigation**: Updated `App.tsx` routing to support the new `ROUTE_EDITOR` view, replacing sidebar and header logic accordingly.
+  - **Architecture**: Restored and validated `RouteService.ts` to ensuring robust handling of Route IDs (Atomic Counters) and Delivery Configurations.
+  - **Cleanup**: Removed deprecated `RouteModal` component and simplified App state management.
+- **Product Catalog Fixes**:
+  - Validated and updated Firestore Security Rules to allow product reading for all users (fixing "Permission Denied" errors).
+  - Implemented full localization for Product Catalog, Warehouse Manifest, and Packing List in both English and Arabic.
+  - Added new sidebar navigation keys to translations.
+- **Product Management Integration**:
+  - Full CRUD capabilities for products.
+  - "Warehouse View" for aggregated picking lists.
+  - "Packing List" verification in Driver View.
+  - Global seeding integration.
+
+## Recent Updates (Dec 22, 2025) - Product & Inventory Integration
+- **Product Integration (Phase 2 & 3 Completed)**:
+    - **Warehouse View**: Implemented a dedicated **Warehouse Manifest** dashboard (`components/WarehouseView.tsx`).
+        - Aggregates all products needed for a specific day's routes.
+        - Displays total quantities and unit count needed for picking.
+        - Includes print functionality for physical checklists.
+    - **Driver Verification**:
+        - Updated `RouteModal` to allow drivers/assignees to interactively **Verify** items on the packing list.
+        - Added green checkmark/visual feedback for verified items.
+    - **Global Seeding**:
+        - Integrated product data (`PRODUCTS` constant) into both server-side (`seedFirestore.ts`) and client-side (`clientSeedingService.ts`) seeding scripts.
+        - Ensured consistent product data availability for demos.
+    - **UI/Navigation**:
+        - Added **Warehouse** and **Products** to the main sidebar (Manager restricted).
+        - Updated App routing to include the new Warehouse view.
 
 ## Recent Updates (Dec 17, 2025)
 - **Test Coverage Expansion**:

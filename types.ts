@@ -42,6 +42,19 @@ export interface Customer {
   color: string; // e.g. 'red', 'blue', 'green' - used for Tailwind classes
 }
 
+export interface Product {
+  id: string;
+  name: string;
+  sku?: string;
+  category: string;
+  price: number;
+  unit: string;
+  imageUrl?: string;
+  inStock: boolean;
+  quantity?: number;
+  createdAt: Date;
+}
+
 export interface DeliveryDestination {
   id: string;
   customerId: string; // Reference to Customer
@@ -49,6 +62,17 @@ export interface DeliveryDestination {
   comments?: string;
   completedAt?: Date;
   photos?: string[]; // Array of Storage URLs
+
+  // Fulfillment Fields
+  items?: {
+    productId: string;
+    name: string;
+    quantity: number;
+    unit: string;
+    isVerified?: boolean; // Driver verified this item
+  }[];
+  isPacked?: boolean; // Warehouse packed this order
+  signature?: string; // Optional Proof of Delivery
 }
 
 export interface Route {

@@ -54,6 +54,14 @@ service cloud.firestore {
       allow write: if isAuthenticated() && isManager();
     }
 
+    // Products Collection (New)
+    match /products/{productId} {
+      // Everyone can read products (needed for Drivers in Route view)
+      allow read: if isAuthenticated() && isApproved();
+      // Only Managers can manage products
+      allow write: if isAuthenticated() && isManager();
+    }
+
     // 3. Todos (Tasks)
     match /routes/{routeId} {
       allow read: if isAuthenticated() && isApproved();

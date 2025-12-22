@@ -1,90 +1,109 @@
 import { db } from './firebase';
-import { doc, runTransaction, setDoc, getDoc } from 'firebase/firestore';
-
+import { doc, getDoc, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 
-const COUNTER_DOC_REF = doc(db, 'config', 'counters');
+export interface DeliveryConfig {
+    warehouseLocation?: {
+        name: string;
+        coordinates?: {
+            lat: number;
+            lng: number;
+        };
+        geoLocation?: string; // URL
+    };
+    enableCamera?: boolean;
+    blockUploads?: boolean;
+}
 
-/**
- * Atomically increments the route counter and returns the new ID.
- * Format: YYMMDD.COUNT (e.g., 241209.1)
- */
-export const getNextRouteId = async (): Promise<string> => {
+export const getDeliveryConfig = async (): Promise<DeliveryConfig | null> => {
     try {
-        const todayStr = format(new Date(), 'yyMMdd');
+        const docRef = doc(db, 'config', 'settings'); // Using 'settings' based on security rules & assumption
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as DeliveryConfig;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error getting delivery config:", error);
+        return null;
+    }
+};
 
-        const newIdString = await runTransaction(db, async (transaction) => {
-            const counterDoc = await transaction.get(COUNTER_DOC_REF);
+export const saveDeliveryConfig = async (config: DeliveryConfig): Promise<void> => {
+    const docRef = doc(db, 'config', 'settings');
+    await setDoc(docRef, config, { merge: true });
+};
 
-            let lastDateStr = '';
+// Route ID Logic
+// We use a daily counter stored in 'config/counters'
+// ID Format: yyyyMMdd.Sequence (e.g., 20231027.1, 20231027.2)
+
+export const getNextRouteId = async (): Promise<string> => {
+    const todayStr = format(new Date(), 'yyyyMMdd');
+    const counterRef = doc(db, 'config', 'counters');
+
+    try {
+        const newId = await runTransaction(db, async (transaction) => {
+            const counterDoc = await transaction.get(counterRef);
+
             let currentCount = 0;
+            let lastDate = '';
 
             if (counterDoc.exists()) {
                 const data = counterDoc.data();
-                lastDateStr = data.lastDateStr || '';
-                currentCount = data.dailyCount || 0;
+                currentCount = data.currentCount || 0;
+                lastDate = data.lastDate || '';
             }
 
-            let nextCount = 1;
-
-            if (lastDateStr === todayStr) {
-                nextCount = currentCount + 1;
+            // Reset if new day
+            if (lastDate !== todayStr) {
+                currentCount = 0;
+                lastDate = todayStr;
             }
-            // If date changed, nextCount remains 1 (reset)
 
-            transaction.set(COUNTER_DOC_REF, {
-                lastDateStr: todayStr,
-                dailyCount: nextCount
+            const nextCount = currentCount + 1;
+
+            transaction.set(counterRef, {
+                currentCount: nextCount,
+                lastDate: lastDate, // Ensure date is set
+                updatedAt: serverTimestamp()
             }, { merge: true });
 
             return `${todayStr}.${nextCount}`;
         });
 
-        return newIdString;
+        return newId;
     } catch (error) {
-        console.error("Error getting next route ID:", error);
+        console.error("Error generating route ID:", error);
+        // Fallback?
         throw error;
     }
 };
 
-/**
- * Sets the daily counter manually (Admin only).
- * Useful if you want to reset the sequence for TODAY.
- * @param count The number to set as the LAST used count (next will be count + 1)
- */
-export const setDailyCounter = async (count: number): Promise<void> => {
-    const todayStr = format(new Date(), 'yyMMdd');
-    await setDoc(COUNTER_DOC_REF, {
-        lastDateStr: todayStr,
-        dailyCount: count
-    }, { merge: true });
-};
-
-/**
- * Gets the current route ID value (last generated).
- */
-export const getCurrentRouteId = async (): Promise<string> => {
-    const docSnap = await getDoc(COUNTER_DOC_REF);
-    if (docSnap.exists()) {
-        const data = docSnap.data();
-        if (data.lastDateStr && data.dailyCount) {
-            return `${data.lastDateStr}.${data.dailyCount}`;
+export const getCurrentRouteId = async (): Promise<string | null> => {
+    const counterRef = doc(db, 'config', 'counters');
+    try {
+        const docSnap = await getDoc(counterRef);
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data.lastDate && data.currentCount) {
+                return `${data.lastDate}.${data.currentCount}`;
+            }
         }
+        return null;
+    } catch (error) {
+        console.error("Error fetching current route ID:", error);
+        return null;
     }
-    return `${format(new Date(), 'yyMMdd')}.0`;
 };
 
-const SETTINGS_DOC_REF = doc(db, 'config', 'settings');
-import { DeliveryConfig } from '../types';
+export const setDailyCounter = async (count: number): Promise<void> => {
+    const todayStr = format(new Date(), 'yyyyMMdd');
+    const counterRef = doc(db, 'config', 'counters');
 
-export const getDeliveryConfig = async (): Promise<DeliveryConfig | null> => {
-    const docSnap = await getDoc(SETTINGS_DOC_REF);
-    if (docSnap.exists()) {
-        return docSnap.data() as DeliveryConfig;
-    }
-    return null;
-};
-
-export const saveDeliveryConfig = async (config: DeliveryConfig): Promise<void> => {
-    await setDoc(SETTINGS_DOC_REF, config, { merge: true });
+    await setDoc(counterRef, {
+        currentCount: count,
+        lastDate: todayStr,
+        updatedAt: serverTimestamp()
+    }, { merge: true });
 };

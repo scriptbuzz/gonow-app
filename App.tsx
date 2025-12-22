@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
+
 import {
 
   Calendar as CalendarIcon,
@@ -16,14 +17,17 @@ import {
   HelpCircle,
   Info,
   Settings,
-  Activity
+  Activity,
+  Package,
+  Box,
+  ClipboardList
 } from 'lucide-react';
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, startOfDay, isAfter, isBefore, endOfDay } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { User, Role, Route, Status, ViewMode, Customer, DeliveryDestination } from './types';
 import { ModalVariant } from './components/ConfirmationModal';
 const CalendarView = React.lazy(() => import('./components/CalendarView'));
-const RouteModal = React.lazy(() => import('./components/RouteModal'));
+const RouteEditor = React.lazy(() => import('./components/RouteEditor').then(module => ({ default: module.RouteEditor })));
 const UserManagement = React.lazy(() => import('./components/UserManagement'));
 const CustomerManagement = React.lazy(() => import('./components/CustomerManagement'));
 const UserModal = React.lazy(() => import('./components/UserModal'));
@@ -34,6 +38,8 @@ const Reporting = React.lazy(() => import('./components/Reporting'));
 const About = React.lazy(() => import('./components/About'));
 const AppStatus = React.lazy(() => import('./components/AppStatus'));
 const SystemSettings = React.lazy(() => import('./components/SystemSettings'));
+import { ProductManagement } from './components/ProductManagement';
+import { WarehouseView } from './components/WarehouseView';
 import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
@@ -51,7 +57,7 @@ import LoadingScreen from './components/LoadingScreen';
 
 
 
-type AppView = 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS';
+type AppView = 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR';
 
 const App = () => {
   const { t, i18n } = useTranslation();
@@ -67,6 +73,7 @@ const App = () => {
 
   // Navigation state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isInventoryOpen, setIsInventoryOpen] = useState(true);
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -76,7 +83,7 @@ const App = () => {
   const [filterStartDate, setFilterStartDate] = useState<Date | null>(null);
   const [filterEndDate, setFilterEndDate] = useState<Date | null>(null);
 
-  const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
+
   const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
   const [initialAssigneeId, setInitialAssigneeId] = useState<string | null>(null);
   const [initialDestinations, setInitialDestinations] = useState<DeliveryDestination[]>([]);
@@ -249,14 +256,14 @@ const App = () => {
     setInitialDestinations(initialDests);
     setInitialAssigneeId(undefined); // Or current user?
     setSelectedRoute(null);
-    setIsRouteModalOpen(true);
+    setCurrentView('ROUTE_EDITOR');
   };
 
   const handleCreateRouteClick = (assigneeId?: string) => {
     setInitialDestinations([]);
     setInitialAssigneeId(assigneeId);
     setSelectedRoute(null);
-    setIsRouteModalOpen(true);
+    setCurrentView('ROUTE_EDITOR');
   };
 
   // Filter routes based on user role, status and optional date range
@@ -438,7 +445,6 @@ const App = () => {
       setViewMode(ViewMode.DAY); // Switch to Day view for better visibility
 
       setSelectedRoute(null);
-      setIsRouteModalOpen(false);
       showAlert('Success', 'Delivery route saved successfully', 'success');
     } catch (error) {
       console.error("Error saving route:", error);
@@ -453,7 +459,7 @@ const App = () => {
       async () => {
         try {
           await deleteDoc(doc(db, 'routes', routeId));
-          setIsRouteModalOpen(false);
+          setCurrentView('CALENDAR');
           setSelectedRoute(null);
           showAlert('Success', 'Route deleted successfully', 'success');
         } catch (error) {
@@ -468,7 +474,9 @@ const App = () => {
 
   const handleRouteClick = (route: Route) => {
     setSelectedRoute(route);
-    setIsRouteModalOpen(true);
+    setInitialAssigneeId(null);
+    setInitialDestinations([]);
+    setCurrentView('ROUTE_EDITOR');
   };
 
 
@@ -658,6 +666,39 @@ const App = () => {
               {t('nav.reports')}
             </button>
           )}
+          {isManager && (
+            <div className="space-y-1">
+              <button
+                onClick={() => { setIsInventoryOpen(!isInventoryOpen); }}
+                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' || currentView === 'PRODUCTS' ? 'text-indigo-600 bg-indigo-50/50' : 'text-gray-600 hover:bg-gray-50'}`}
+              >
+                <div className="flex items-center gap-3">
+                  <Box size={18} />
+                  <span>{t('nav.inventory', 'Inventory')}</span>
+                </div>
+                <ChevronRight size={16} className={`transition-transform duration-200 ${isInventoryOpen ? 'rotate-90' : ''}`} />
+              </button>
+
+              {isInventoryOpen && (
+                <div className="pl-4 space-y-1 animate-fadeIn">
+                  <button
+                    onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                  >
+                    <ClipboardList size={18} />
+                    {t('nav.warehouse')}
+                  </button>
+                  <button
+                    onClick={() => { setCurrentView('PRODUCTS'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                  >
+                    <Package size={18} />
+                    {t('nav.products')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {/* App Status (Issues, Health) - Available to all approved users */}
           <button
             onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
@@ -776,7 +817,9 @@ const App = () => {
                       : currentView === 'ABOUT' ? t('nav.about')
                         : currentView === 'APP_STATUS' ? t('nav.appStatus')
                           : currentView === 'SETTINGS' ? (t('nav.settings') || 'System Settings')
-                            : t('nav.reports')}
+                            : currentView === 'PRODUCTS' ? t('products.title')
+                              : currentView === 'WAREHOUSE' ? t('warehouse.title')
+                                : t('nav.reports')}
                 </h1>
               </div>
 
@@ -940,11 +983,32 @@ const App = () => {
                 onCreateRoute={handleCreateRouteFromCustomers}
               />
             )}
+            {currentView === 'PRODUCTS' && isManager && (
+              <ProductManagement />
+            )}
+            {currentView === 'WAREHOUSE' && isManager && (
+              <WarehouseView users={users} />
+            )}
             {currentView === 'REPORTS' && (
               <Reporting
                 customers={customers}
                 routes={routes}
                 users={businessUsers}
+              />
+            )}
+            {currentView === 'ROUTE_EDITOR' && (
+              <RouteEditor
+                onClose={() => setCurrentView('CALENDAR')}
+                onSave={handleSaveRoute}
+                onDelete={handleDeleteRoute}
+                users={businessUsers}
+                customers={customers}
+                currentUser={currentUser}
+                existingRoute={selectedRoute}
+                initialAssigneeId={initialAssigneeId}
+                initialDestinations={initialDestinations}
+                onConfirm={showConfirm}
+                onAlert={showAlert}
               />
             )}
             {currentView === 'ABOUT' && (
@@ -960,20 +1024,7 @@ const App = () => {
         </main>
 
         {/* Modals */}
-        <RouteModal
-          isOpen={isRouteModalOpen}
-          onClose={() => setIsRouteModalOpen(false)}
-          onSave={handleSaveRoute}
-          onDelete={handleDeleteRoute}
-          users={businessUsers}
-          customers={customers}
-          currentUser={currentUser}
-          existingRoute={selectedRoute}
-          initialAssigneeId={initialAssigneeId}
-          initialDestinations={initialDestinations}
-          onConfirm={showConfirm}
-          onAlert={showAlert}
-        />
+
 
         <UserModal
           isOpen={isUserModalOpen}

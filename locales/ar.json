@@ -28,7 +28,10 @@
         "reports": "التقارير",
         "about": "حول التطبيق",
         "appStatus": "حالة التطبيق",
-        "settings": "إعدادات النظام"
+        "settings": "إعدادات النظام",
+        "products": "المنتجات",
+        "warehouse": "المستودع",
+        "inventory": "المخزون"
     },
     "common": {
         "selectData": "تحديد البيانات",
@@ -78,7 +81,15 @@
         "removeStopConfirm": "إزالة هذه المحطة من مسار التوصيل؟",
         "commentPlaceholder": "أضف ملاحظات التوصيل...",
         "discardPhoto": "تجاهل الصورة",
-        "discardPhotoConfirm": "هل أنت متأكد أنك تريد تجاهل هذه الصورة غير المحفوظة؟"
+        "discardPhotoConfirm": "هل أنت متأكد أنك تريد تجاهل هذه الصورة غير المحفوظة؟",
+        "packing": {
+            "title": "Packing List",
+            "packed": "Packed",
+            "noItems": "No items added.",
+            "selectProduct": "Select Product...",
+            "limitReached": "Limit Reached",
+            "verified": "Verified"
+        }
     },
     "view": {
         "today": "اليوم",
@@ -330,6 +341,54 @@
             "nameAsc": "الاسم (أ-ي)",
             "nameDesc": "الاسم (ي-أ)"
         }
+    },
+    "products": {
+        "title": "كتالوج المنتجات",
+        "subtitle": "إدارة عناصر المخزون والأسعار.",
+        "add": "إضافة منتج",
+        "edit": "تعديل منتج",
+        "search": "بحث عن منتجات...",
+        "noProducts": "لم يتم العثور على منتجات.",
+        "generateDemo": "توليد بيانات تجريبية",
+        "confirmDelete": "هل أنت متأكد من حذف هذا المنتج؟",
+        "form": {
+            "name": "اسم المنتج",
+            "sku": "رمز المنتج (SKU)",
+            "category": "الفئة",
+            "price": "السعر",
+            "unit": "الوحدة",
+            "quantity": "الكمية",
+            "inStock": "متوفر في المخزون",
+            "save": "حفظ التغييرات",
+            "create": "إنشاء المنتج"
+        },
+        "units": {
+            "pcs": "قطعة",
+            "pack": "حزمة",
+            "box": "صندوق",
+            "kg": "كجم",
+            "bag": "كيس",
+            "bar": "لوح"
+        }
+    },
+    "warehouse": {
+        "title": "بيان المستودع",
+        "subtitle": "قائمة التجهيز اليومية ومتطلبات المخزون المجمعة.",
+        "consolidatedList": "قائمة التجهيز الموحدة",
+        "pendingRoutes": "المسارات المعلقة",
+        "totalStops": "إجمالي المحطات",
+        "totalItems": "إجمالي العناصر",
+        "productName": "اسم المنتج",
+        "totalQty": "الكمية الكلية",
+        "unit": "الوحدة",
+        "routeCount": "عدد المسارات",
+        "pickingManifest": "بيان التجهيز",
+        "loadingPlan": "خطة التحميل",
+        "inventory": "المخزون",
+        "inventoryStatus": "حالة المخزون",
+        "noRoutes": "لا توجد مسارات نشطة لهذا التاريخ.",
+        "routeId": "مسار #{{id}}",
+        "noItems": "لا توجد عناصر مجدولة للتوصيل في هذا التاريخ."
     },
     "aboutPage": {
         "title": "GoNow مخطط",

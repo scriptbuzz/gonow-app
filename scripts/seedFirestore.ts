@@ -138,8 +138,15 @@ const usersToSeed = [
         name: 'Noor Al-Hassan',
         password: 'Felfel7elo',
         phoneNumber: '+97477000007',
-        role: 'EMPLOYEE'
     }
+];
+
+const PRODUCTS = [
+    { name: "Galactic Gummies", sku: "CDY-001", category: "Candy", price: 2.50, unit: "pack", inStock: true },
+    { name: "Nebula Nougat", sku: "CDY-002", category: "Candy", price: 1.75, unit: "bar", inStock: true },
+    { name: "Solar Sours", sku: "CDY-003", category: "Candy", price: 3.00, unit: "bag", inStock: true },
+    { name: "Comet Crunch", sku: "CDY-004", category: "Candy", price: 1.50, unit: "bar", inStock: true },
+    { name: "Stardust Lollipops", sku: "CDY-005", category: "Candy", price: 0.50, unit: "pc", inStock: true },
 ];
 
 const CUSTOMERS = [
@@ -348,7 +355,7 @@ async function seedFirestore() {
         console.warn('   ⚠️  Warning: Could not clear storage bucket (check permissions or existence):', err);
     }
 
-    const collectionsToClear = ['users', 'customers', 'categories', 'routes', 'app_issues'];
+    const collectionsToClear = ['users', 'customers', 'categories', 'routes', 'app_issues', 'products'];
 
     for (const collectionName of collectionsToClear) {
         const snapshot = await db.collection(collectionName).get();
@@ -483,6 +490,22 @@ async function seedFirestore() {
         }
     }, { merge: true });
     console.log('   ✨ Delivery Configuration seeded.\n');
+
+    // 2.7 SEED PRODUCTS
+    console.log('🍬  Seeding Products...');
+    console.log('---------------------------------------------');
+    const prodBatch = db.batch();
+    for (const prod of PRODUCTS) {
+        const ref = db.collection('products').doc();
+        prodBatch.set(ref, {
+            ...prod,
+            id: ref.id,
+            createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        console.log(`   🔹 Prepared product: ${prod.name}`);
+    }
+    await prodBatch.commit();
+    console.log('   ✨ Products seeding complete.\n');
 
     // 3. SEED ROUTES (Last 4 Days)
     console.log('📋  Seeding Routes (One per Employee/Day, 4 Days Window)...');

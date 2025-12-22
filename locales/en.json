@@ -28,7 +28,10 @@
         "reports": "Reports",
         "about": "About App",
         "appStatus": "App Status",
-        "settings": "System Settings"
+        "settings": "System Settings",
+        "products": "Products",
+        "warehouse": "Warehouse",
+        "inventory": "Inventory"
     },
     "common": {
         "selectData": "Select Data",
@@ -78,7 +81,15 @@
         "removeStopConfirm": "Remove this stop from the delivery route?",
         "commentPlaceholder": "Add delivery notes...",
         "discardPhoto": "Discard Photo",
-        "discardPhotoConfirm": "Are you sure you want to discard this unsaved photo?"
+        "discardPhotoConfirm": "Are you sure you want to discard this unsaved photo?",
+        "packing": {
+            "title": "Packing List",
+            "packed": "Packed",
+            "noItems": "No items added.",
+            "selectProduct": "Select Product...",
+            "limitReached": "Limit Reached",
+            "verified": "Verified"
+        }
     },
     "view": {
         "today": "Today",
@@ -535,6 +546,54 @@
         "fuchsia": "Fuchsia",
         "pink": "Pink",
         "rose": "Rose"
+    },
+    "products": {
+        "title": "Product Catalog",
+        "subtitle": "Manage inventory items and pricing.",
+        "add": "Add Product",
+        "edit": "Edit Product",
+        "search": "Search products...",
+        "noProducts": "No products found.",
+        "generateDemo": "Generate Demo Data",
+        "confirmDelete": "Are you sure you want to delete this product?",
+        "form": {
+            "name": "Product Name",
+            "sku": "SKU",
+            "category": "Category",
+            "price": "Price",
+            "unit": "Unit",
+            "quantity": "Quantity",
+            "inStock": "Available in Stock",
+            "save": "Save Changes",
+            "create": "Create Product"
+        },
+        "units": {
+            "pcs": "Pieces",
+            "pack": "Pack",
+            "box": "Box",
+            "kg": "Kg",
+            "bag": "Bag",
+            "bar": "Bar"
+        }
+    },
+    "warehouse": {
+        "title": "Warehouse Manifest",
+        "subtitle": "Daily picking list and aggregated inventory requirements.",
+        "consolidatedList": "Consolidated Picking List",
+        "pendingRoutes": "Pending Routes",
+        "totalStops": "Total Stops",
+        "totalItems": "Total Items to Pick",
+        "productName": "Product Name",
+        "totalQty": "Total Qty",
+        "unit": "Unit",
+        "routeCount": "Route Count",
+        "pickingManifest": "Picking Manifest",
+        "loadingPlan": "Loading Plan",
+        "inventory": "Inventory",
+        "inventoryStatus": "Inventory Status",
+        "noRoutes": "No active delivery routes found for this date.",
+        "routeId": "Route #{{id}}",
+        "noItems": "No items scheduled for delivery on this date."
     },
     "aboutPage": {
         "title": "About GoNow",
