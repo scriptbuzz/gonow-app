@@ -8,164 +8,138 @@ import { addDays } from 'date-fns';
 
 const CUSTOMERS = [
     {
-        name: 'Miles Supermarket',
-        address: 'Mecca Street',
-        city: 'Amman',
-        region: 'West Amman',
-        contactName: 'Fadi Jaber',
-        phone1: '+96265510001',
-        phone2: '+962795551001',
-        geoLocation: 'https://maps.google.com/?q=31.9632,35.9304',
-        coordinates: { lat: 31.9632, lng: 35.9304 },
-        color: 'blue'
-    },
-    {
-        name: 'Rex Bakery',
-        address: 'Rainbow Street',
-        city: 'Amman',
-        region: 'Jabal Amman',
-        contactName: 'Mahmoud Abbas',
-        phone1: '+96264620002',
-        geoLocation: 'https://maps.google.com/?q=31.9500,35.9333',
-        coordinates: { lat: 31.9500, lng: 35.9333 },
-        color: 'orange'
-    },
-    {
-        name: 'Safeway',
-        address: '7th Circle',
-        city: 'Amman',
-        region: 'Seventh Circle',
-        contactName: 'Rania Obeidat',
-        phone1: '+96265850003',
-        phone2: '+962775552003',
-        geoLocation: 'https://maps.google.com/?q=31.9550,35.8950',
-        coordinates: { lat: 31.9550, lng: 35.8950 },
-        color: 'red'
-    },
-    {
-        name: 'Qabalan Bakery',
-        address: 'Madina Munawara St',
-        city: 'Amman',
-        region: 'Tla Al Ali',
-        contactName: 'Khaled Qabalan',
-        phone1: '+96265660004',
-        geoLocation: 'https://maps.google.com/?q=31.9800,35.8900',
-        coordinates: { lat: 31.9800, lng: 35.8900 },
-        color: 'amber'
-    },
-    {
-        name: 'Mukhtar Supermarket',
-        address: 'Sport City Circle',
-        city: 'Amman',
-        region: 'Sport City',
-        contactName: 'Samir Khalil',
-        phone1: '+96265150005',
-        geoLocation: 'https://maps.google.com/?q=31.9900,35.9100',
-        coordinates: { lat: 31.9900, lng: 35.9100 },
+        name: 'Al Meera',
+        address: 'Al Mansoura Street',
+        city: 'Doha',
+        region: 'Al Mansoura',
+        contactName: 'Mohammed Ali',
+        phone1: '+97444112233',
+        geoLocation: 'https://maps.google.com/?q=25.2700,51.5400',
+        coordinates: { lat: 25.2700, lng: 51.5400 },
         color: 'green'
     },
     {
-        name: 'Yassir Supermarket',
-        address: 'Gardens Street',
-        city: 'Amman',
-        region: 'Gardens',
-        contactName: 'Yassir Al-Hajj',
-        phone1: '+96265690006',
-        phone2: '+962785553006',
-        geoLocation: 'https://maps.google.com/?q=31.9750,35.8980',
-        coordinates: { lat: 31.9750, lng: 35.8980 },
-        color: 'emerald'
+        name: 'Lulu Hypermarket',
+        address: 'D Ring Road',
+        city: 'Doha',
+        region: 'Old Airport',
+        contactName: 'Suresh Kumar',
+        phone1: '+97444667788',
+        geoLocation: 'https://maps.google.com/?q=25.2635,51.5280',
+        coordinates: { lat: 25.2635, lng: 51.5280 },
+        color: 'red'
     },
     {
-        name: 'Centro Stores',
-        address: 'Abdoun Circle',
-        city: 'Amman',
-        region: 'Abdoun',
-        contactName: 'Layla Naber',
-        phone1: '+96265920007',
-        geoLocation: 'https://maps.google.com/?q=31.9480,35.8880',
-        coordinates: { lat: 31.9480, lng: 35.8880 },
-        color: 'purple'
-    },
-    {
-        name: 'Cozmo',
-        address: '7th Circle',
-        city: 'Amman',
-        region: 'Sweifieh',
-        contactName: 'George Khoury',
-        phone1: '+96265800008',
-        phone2: '+962796664008',
-        geoLocation: 'https://maps.google.com/?q=31.9560,35.8600',
-        coordinates: { lat: 31.9560, lng: 35.8600 },
-        color: 'indigo'
-    },
-    {
-        name: 'Carrefour',
-        address: 'City Mall',
-        city: 'Amman',
-        region: 'Dabouq',
-        contactName: 'Mall Manager',
-        phone1: '+96265800009',
-        geoLocation: 'https://maps.google.com/?q=31.9800,35.8400',
-        coordinates: { lat: 31.9800, lng: 35.8400 },
+        name: 'Family Food Centre',
+        address: 'Al Mirqab Al Jadeed St',
+        city: 'Doha',
+        region: 'Al Nasr',
+        contactName: 'Abdul Rahman',
+        phone1: '+97444422456',
+        geoLocation: 'https://maps.google.com/?q=25.2854,51.5034',
+        coordinates: { lat: 25.2854, lng: 51.5034 },
         color: 'blue'
     },
     {
-        name: 'Family Basket',
-        address: 'Taj Mall',
-        city: 'Amman',
-        region: 'Abdoun',
-        contactName: 'Branch Manager',
-        phone1: '+96265920010',
-        geoLocation: 'https://maps.google.com/?q=31.9400,35.8900',
-        coordinates: { lat: 31.9400, lng: 35.8900 },
-        color: 'rose'
-    },
-    {
-        name: 'Crumz Bakery',
-        address: 'Abdoun',
-        city: 'Amman',
-        region: 'Abdoun',
-        contactName: 'Head Baker',
-        phone1: '+96265920011',
-        geoLocation: 'https://maps.google.com/?q=31.9450,35.8850',
-        coordinates: { lat: 31.9450, lng: 35.8850 },
+        name: 'Safari Mall',
+        address: 'Abu Hamour',
+        city: 'Doha',
+        region: 'Abu Hamour',
+        contactName: 'Manager Safari',
+        phone1: '+97444191441',
+        geoLocation: 'https://maps.google.com/?q=25.2100,51.4900',
+        coordinates: { lat: 25.2100, lng: 51.4900 },
         color: 'orange'
     },
     {
-        name: 'Paradise Bakery',
-        address: 'Khalda',
-        city: 'Amman',
-        region: 'Khalda',
-        contactName: 'Sales Manager',
-        phone1: '+96265500012',
-        geoLocation: 'https://maps.google.com/?q=31.9950,35.8500',
-        coordinates: { lat: 31.9950, lng: 35.8500 },
+        name: 'Saudia Hypermarket',
+        address: 'Salwa Road',
+        city: 'Doha',
+        region: 'Al Aziziyah',
+        contactName: 'Ali Hassan',
+        phone1: '+97444556677',
+        geoLocation: 'https://maps.google.com/?q=25.2800,51.4200',
+        coordinates: { lat: 25.2800, lng: 51.4200 },
+        color: 'purple'
+    },
+    {
+        name: 'Souq Al Baladi',
+        address: 'Wholesale Market St',
+        city: 'Doha',
+        region: 'Abu Hamour',
+        contactName: 'Baladi Fresh',
+        phone1: '+97444998877',
+        geoLocation: 'https://maps.google.com/?q=25.2200,51.5000',
+        coordinates: { lat: 25.2200, lng: 51.5000 },
+        color: 'emerald'
+    },
+    {
+        name: 'Al Meera Legtaifiya',
+        address: 'Legtaifiya',
+        city: 'Doha',
+        region: 'West Bay',
+        contactName: 'Store Manager',
+        phone1: '+97440112233',
+        geoLocation: 'https://maps.google.com/?q=25.3500,51.5200',
+        coordinates: { lat: 25.3500, lng: 51.5200 },
+        color: 'teal'
+    },
+    {
+        name: 'Mega Mart',
+        address: 'The Centre',
+        city: 'Doha',
+        region: 'Salwa Road',
+        contactName: 'Mega Manager',
+        phone1: '+97444440000',
+        geoLocation: 'https://maps.google.com/?q=25.2600,51.5000',
+        coordinates: { lat: 25.2600, lng: 51.5000 },
+        color: 'indigo'
+    },
+    {
+        name: 'Spinneys',
+        address: 'The Pearl',
+        city: 'Doha',
+        region: 'Porto Arabia',
+        contactName: 'Spinneys Manager',
+        phone1: '+97444111222',
+        geoLocation: 'https://maps.google.com/?q=25.3600,51.5500',
+        coordinates: { lat: 25.3600, lng: 51.5500 },
+        color: 'rose'
+    },
+    {
+        name: 'Lulu Express',
+        address: 'Education City',
+        city: 'Al Rayyan',
+        region: 'Qatar Foundation',
+        contactName: 'QF Branch Manager',
+        phone1: '+97444559988',
+        geoLocation: 'https://maps.google.com/?q=25.3200,51.4400',
+        coordinates: { lat: 25.3200, lng: 51.4400 },
         color: 'amber'
     },
     {
-        name: 'Al-Sufara Bakery',
-        address: 'Sweifieh',
-        city: 'Amman',
-        region: 'Sweifieh',
-        contactName: 'Abu Ahmad',
-        phone1: '+96265800013',
-        geoLocation: 'https://maps.google.com/?q=31.9580,35.8620',
-        coordinates: { lat: 31.9580, lng: 35.8620 },
+        name: 'Rawabi Hypermarket',
+        address: 'Al Rayyan',
+        city: 'Al Rayyan',
+        region: 'Al Rayyan',
+        contactName: 'Rawabi Manager',
+        phone1: '+97444880000',
+        geoLocation: 'https://maps.google.com/?q=25.2900,51.4300',
+        coordinates: { lat: 25.2900, lng: 51.4300 },
         color: 'yellow'
     },
     {
-        name: 'Kareem Hypermarket',
-        address: 'Marj Al Hamam',
-        city: 'Amman',
-        region: 'Marj Al Hamam',
-        contactName: 'Kareem Owner',
-        phone1: '+96265700014',
-        geoLocation: 'https://maps.google.com/?q=31.9000,35.8800',
-        coordinates: { lat: 31.9000, lng: 35.8800 },
-        color: 'teal'
+        name: 'Grand Hypermarket',
+        address: 'Ezdan Mall',
+        city: 'Al Wukair',
+        region: 'Al Wukair',
+        contactName: 'Grand Manager',
+        phone1: '+97444778899',
+        geoLocation: 'https://maps.google.com/?q=25.1700,51.5800',
+        coordinates: { lat: 25.1700, lng: 51.5800 },
+        color: 'blue'
     }
-];
+].filter(c => c.name !== 'Monoprix (Excluded)');
 
 const APP_ISSUES = [
     {
@@ -285,9 +259,9 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         onProgress('Seeding Configuration...');
         await setDoc(doc(db, 'config', 'settings'), {
             warehouseLocation: {
-                name: 'Main Distribution Center',
-                coordinates: { lat: 31.9566, lng: 35.9457 },
-                geoLocation: 'https://maps.google.com/?q=31.9566,35.9457'
+                name: 'Doha Industrial Area Warehouse',
+                coordinates: { lat: 25.1670, lng: 51.4390 },
+                geoLocation: 'https://maps.google.com/?q=25.1670,51.4390'
             }
         }, { merge: true });
 
