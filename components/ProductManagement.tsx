@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles } from 'lucide-react';
+import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown } from 'lucide-react';
 import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
@@ -13,6 +13,13 @@ export function ProductManagement() {
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Filter & Sort State
+    const [searchTerm, setSearchTerm] = useState('');
+    const [categoryFilter, setCategoryFilter] = useState('ALL');
+    const [stockFilter, setStockFilter] = useState<'ALL' | 'IN_STOCK' | 'OUT_OF_STOCK'>('ALL');
+    const [sortBy, setSortBy] = useState<'name' | 'price' | 'quantity'>('name');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
     // Form State
     const [formData, setFormData] = useState<Partial<Product>>({
@@ -107,6 +114,27 @@ export function ProductManagement() {
         setShowModal(true);
     };
 
+    // Derived State
+    const categories = Array.from(new Set(products.map(p => p.category))).sort();
+
+    const filteredProducts = products
+        .filter(p => {
+            const matchesSearch = (p.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+                (p.sku?.toLowerCase() || '').includes(searchTerm.toLowerCase());
+            const matchesCategory = categoryFilter === 'ALL' || p.category === categoryFilter;
+            const matchesStock = stockFilter === 'ALL' ||
+                (stockFilter === 'IN_STOCK' && p.inStock) ||
+                (stockFilter === 'OUT_OF_STOCK' && !p.inStock);
+            return matchesSearch && matchesCategory && matchesStock;
+        })
+        .sort((a, b) => {
+            let comparison = 0;
+            if (sortBy === 'name') comparison = (a.name || '').localeCompare(b.name || '');
+            if (sortBy === 'price') comparison = a.price - b.price;
+            if (sortBy === 'quantity') comparison = (a.quantity || 0) - (b.quantity || 0);
+            return sortOrder === 'asc' ? comparison : -comparison;
+        });
+
     return (
         <div className="space-y-6 animate-fadeIn">
             {toast && (
@@ -137,6 +165,68 @@ export function ProductManagement() {
                 </div>
             </div>
 
+            {/* Filters */}
+            <div className="flex flex-col xl:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+                <div className="flex-1 relative min-w-[200px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                        type="text"
+                        placeholder={t('products.search')}
+                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+
+                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2">
+                        <Filter className="w-4 h-4 text-gray-400" />
+                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('filters.title', 'Filter')}</span>
+                    </div>
+
+                    <select
+                        value={categoryFilter}
+                        onChange={(e) => setCategoryFilter(e.target.value)}
+                        className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors"
+                    >
+                        <option value="ALL">{t('products.filter.allCategories')}</option>
+                        {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+
+                    <select
+                        value={stockFilter}
+                        onChange={(e) => setStockFilter(e.target.value as any)}
+                        className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors"
+                    >
+                        <option value="ALL">{t('products.filter.allStock')}</option>
+                        <option value="IN_STOCK">{t('products.form.inStock')}</option>
+                        <option value="OUT_OF_STOCK">{t('products.form.outOfStock')}</option>
+                    </select>
+
+                    <div className="flex items-center gap-2 px-3 border-l border-r border-gray-100 mx-2">
+                        <ArrowUpDown className="w-4 h-4 text-gray-400" />
+                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('products.sort.label')}</span>
+                    </div>
+
+                    <select
+                        value={`${sortBy}-${sortOrder}`}
+                        onChange={(e) => {
+                            const [field, order] = e.target.value.split('-');
+                            setSortBy(field as any);
+                            setSortOrder(order as any);
+                        }}
+                        className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[180px]"
+                    >
+                        <option value="name-asc">{t('products.sort.nameAsc')}</option>
+                        <option value="name-desc">{t('products.sort.nameDesc')}</option>
+                        <option value="price-asc">{t('products.sort.priceAsc')}</option>
+                        <option value="price-desc">{t('products.sort.priceDesc')}</option>
+                        <option value="quantity-asc">{t('products.sort.qtyAsc')}</option>
+                        <option value="quantity-desc">{t('products.sort.qtyDesc')}</option>
+                    </select>
+                </div>
+            </div>
+
             {/* Grid */}
             {isLoading ? (
                 <div className="flex justify-center py-12">
@@ -149,50 +239,69 @@ export function ProductManagement() {
                     <button onClick={handleSeed} className="text-indigo-600 hover:underline mt-2">{t('products.generateDemo')}</button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {products.map((product) => (
-                        <div key={product.id} className="group bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br opacity-10 rounded-bl-full transition-transform group-hover:scale-110 from-indigo-500 to-blue-500" />
-
-                            <div className="flex justify-between items-start mb-4 relative z-10">
-                                <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center text-2xl">
-                                    📦
-                                </div>
-                                <div className="flex gap-1">
-                                    <button onClick={() => openEdit(product)} className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                                        <Edit2 className="w-4 h-4" />
-                                    </button>
-                                    <button onClick={() => handleDelete(product.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="relative z-10">
-                                <h3 className="font-bold text-gray-900 text-lg mb-1 truncate">{product.name}</h3>
-                                <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-                                    <span className="bg-gray-100 px-2 py-1 rounded-md">{product.sku || 'No SKU'}</span>
-                                    <span>•</span>
-                                    <span>{product.category}</span>
-                                </div>
-
-                                <div className="flex justify-between items-end border-t border-gray-50 pt-4">
-                                    <div>
-                                        <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">{t('products.form.price')}</p>
-                                        <p className="font-bold text-indigo-600 text-lg">
-                                            ${product.price.toFixed(2)} <span className="text-sm text-gray-400 font-normal">/ {product.unit}</span>
-                                        </p>
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            Qty: <span className="font-medium text-gray-800">{product.quantity || 0}</span>
-                                        </p>
-                                    </div>
-                                    <div className={`px-2 py-1 rounded-md text-xs font-bold ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                                        {product.inStock ? 'In Stock' : 'Out of Stock'}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
+                                    <th className="px-6 py-4 font-semibold">{t('products.form.name')}</th>
+                                    <th className="px-6 py-4 font-semibold">{t('products.form.sku')}</th>
+                                    <th className="px-6 py-4 font-semibold">{t('products.form.category')}</th>
+                                    <th className="px-6 py-4 font-semibold text-right">{t('products.form.price')}</th>
+                                    <th className="px-6 py-4 font-semibold text-center">{t('products.form.quantity', 'Qty')}</th>
+                                    <th className="px-6 py-4 font-semibold text-center">{t('products.form.inStock')}</th>
+                                    <th className="px-6 py-4 font-semibold text-right">{t('common.actions', 'Actions')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {filteredProducts.map((product) => (
+                                    <tr key={product.id} className="hover:bg-gray-50/50 transition-colors group">
+                                        <td className="px-6 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-xl shrink-0">
+                                                    📦
+                                                </div>
+                                                <div className="font-medium text-gray-900">{product.name}</div>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
+                                        <td className="px-6 py-3 text-sm text-gray-600">
+                                            <span className="bg-gray-100 px-2 py-1 rounded-md text-xs">{product.category}</span>
+                                        </td>
+                                        <td className="px-6 py-3 text-sm font-medium text-gray-900 text-right">
+                                            ${product.price.toFixed(2)} <span className="text-gray-400 text-xs font-normal">/ {product.unit}</span>
+                                        </td>
+                                        <td className="px-6 py-3 text-sm text-gray-600 text-center font-medium">
+                                            {product.quantity || 0}
+                                        </td>
+                                        <td className="px-6 py-3 text-center">
+                                            <span className={`px-2 py-1 rounded-full text-xs font-bold inline-block ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                                {product.inStock ? t('products.inStock', 'In Stock') : t('products.outOfStock', 'Out of Stock')}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-3 text-right">
+                                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button
+                                                    onClick={() => openEdit(product)}
+                                                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                    title={t('common.edit')}
+                                                >
+                                                    <Edit2 className="w-4 h-4" />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(product.id)}
+                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                    title={t('common.delete')}
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 
@@ -290,7 +399,7 @@ export function ProductManagement() {
                                     onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
                                 />
                                 <label htmlFor="inStock" className="text-sm font-medium text-gray-700 cursor-pointer select-none">
-                                    {t('products.form.inStock')}
+                                    {t('products.form.inStockLabel')}
                                 </label>
                             </div>
 

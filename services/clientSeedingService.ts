@@ -142,11 +142,37 @@ const CUSTOMERS = [
 ].filter(c => c.name !== 'Monoprix (Excluded)');
 
 const PRODUCTS = [
-    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 50 },
-    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true, quantity: 30 },
-    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true, quantity: 20 },
-    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true, quantity: 100 },
-    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true, quantity: 15 },
+    // Office
+    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 150 },
+    { name: "Ballpoint Pens (Blue)", sku: "OFF-002", category: "Office", price: 4.99, unit: "pack", inStock: true, quantity: 200 },
+    { name: "Heavy Duty Stapler", sku: "OFF-003", category: "Office", price: 18.25, unit: "pcs", inStock: true, quantity: 45 },
+    { name: "Sticky Notes (Neon)", sku: "OFF-004", category: "Office", price: 3.50, unit: "pack", inStock: true, quantity: 300 },
+    { name: "File Folders (Manila)", sku: "OFF-005", category: "Office", price: 8.75, unit: "pack", inStock: false, quantity: 0 },
+
+    // Electronics
+    { name: "Wireless Mouse", sku: "ELE-001", category: "Electronics", price: 29.99, unit: "pcs", inStock: true, quantity: 85 },
+    { name: "Mechanical Keyboard", sku: "ELE-002", category: "Electronics", price: 89.50, unit: "pcs", inStock: true, quantity: 20 },
+    { name: "USB-C Hub (7-in-1)", sku: "ELE-003", category: "Electronics", price: 45.00, unit: "pcs", inStock: false, quantity: 0 },
+    { name: "27\" IPS Monitor", sku: "ELE-004", category: "Electronics", price: 249.00, unit: "pcs", inStock: true, quantity: 12 },
+    { name: "HDMI Cable (2m)", sku: "ELE-005", category: "Electronics", price: 15.00, unit: "pcs", inStock: true, quantity: 100 },
+
+    // Grocery
+    { name: "Organic Coffee Beans", sku: "GRO-001", category: "Grocery", price: 18.50, unit: "bag", inStock: true, quantity: 40 },
+    { name: "Green Tea (Matcha)", sku: "GRO-002", category: "Grocery", price: 12.00, unit: "box", inStock: true, quantity: 60 },
+    { name: "Almond Milk (Unsweetened)", sku: "GRO-003", category: "Grocery", price: 3.99, unit: "pack", inStock: true, quantity: 120 },
+    { name: "Sugar Packets", sku: "GRO-004", category: "Grocery", price: 5.50, unit: "box", inStock: true, quantity: 200 },
+    { name: "Sparkling Water (Lemon)", sku: "GRO-005", category: "Grocery", price: 1.25, unit: "bottle", inStock: false, quantity: 0 },
+
+    // Packaging & Supplies
+    { name: "Industrial Tape", sku: "PKG-001", category: "Packaging", price: 6.50, unit: "roll", inStock: true, quantity: 300 },
+    { name: "Cardboard Boxes (Large)", sku: "PKG-002", category: "Packaging", price: 2.50, unit: "pcs", inStock: true, quantity: 500 },
+    { name: "Bubble Wrap (50m)", sku: "PKG-003", category: "Packaging", price: 22.00, unit: "roll", inStock: true, quantity: 30 },
+    { name: "Cleaning Kit (Pro)", sku: "SUP-001", category: "Supplies", price: 55.00, unit: "kit", inStock: true, quantity: 25 },
+    { name: "Hand Sanitizer (5L)", sku: "SUP-002", category: "Supplies", price: 35.00, unit: "bottle", inStock: true, quantity: 50 },
+
+    // Furniture
+    { name: "Ergonomic Office Chair", sku: "FUR-001", category: "Furniture", price: 350.00, unit: "pcs", inStock: true, quantity: 8 },
+    { name: "Standing Desk (Electric)", sku: "FUR-002", category: "Furniture", price: 599.00, unit: "pcs", inStock: false, quantity: 0 }
 ];
 
 const APP_ISSUES = [

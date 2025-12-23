@@ -26,10 +26,11 @@
         "customers": "Manage Delivery",
         "team": "Team",
         "reports": "Reports",
+        "analytics": "Analytics",
         "about": "About App",
         "appStatus": "App Status",
         "settings": "System Settings",
-        "products": "Products",
+        "products": "Product Catalog",
         "warehouse": "Warehouse",
         "inventory": "Inventory"
     },
@@ -38,6 +39,7 @@
         "add": "Add",
         "edit": "Edit",
         "delete": "Delete",
+        "actions": "Actions",
         "save": "Save",
         "cancel": "Cancel",
         "close": "Close",
@@ -567,7 +569,9 @@
             "price": "Price",
             "unit": "Unit",
             "quantity": "Quantity",
-            "inStock": "Available in Stock",
+            "inStock": "In Stock",
+            "outOfStock": "Out of Stock",
+            "inStockLabel": "Available in Stock",
             "save": "Save Changes",
             "create": "Create Product"
         },
@@ -578,6 +582,21 @@
             "kg": "Kg",
             "bag": "Bag",
             "bar": "Bar"
+        },
+        "filter": {
+            "category": "Category",
+            "stock": "Stock Status",
+            "allCategories": "All Categories",
+            "allStock": "All Stock"
+        },
+        "sort": {
+            "label": "Sort By",
+            "nameAsc": "Name (A-Z)",
+            "nameDesc": "Name (Z-A)",
+            "priceAsc": "Price (Low-High)",
+            "priceDesc": "Price (High-Low)",
+            "qtyAsc": "Qty (Low-High)",
+            "qtyDesc": "Qty (High-Low)"
         }
     },
     "warehouse": {

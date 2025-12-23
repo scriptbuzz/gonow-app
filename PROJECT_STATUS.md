@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-23 13:30 PM (Asia/Amman) | **Version:** v0.1.488
+**Last Updated:** 2025-12-23 19:55 PM (Asia/Amman) | **Version:** v0.1.509
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,35 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.509)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.509.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Data Seeding**:
+  - **Expanded Product Data**: Updated seeding scripts (`clientSeedingService.ts` & `seedFirestore.ts`) with 22 distinct products across 6 categories (Office, Electronics, Grocery, Packaging, Supplies, Furniture).
+  - **Test Scenarios**: Included products with 'Out of Stock' status and zero quantity to validate filtering logic.
+
+### Recent Updates (v0.1.508)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.508.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Product Catalog Enhancements**:
+  - **Filters**: Added capability to filter by Category and Stock Status (In Stock/Out of Stock).
+  - **Sorting**: Implemented sorting by Name (A-Z/Z-A), Price, and Quantity.
+  - **Search**: Added real-time text search for Product Name and SKU.
+  - **UI**: Added a responsive filter bar with Lucide icons (`Search`, `Filter`, `ArrowUpDown`).
+
+
+### Recent Updates (v0.1.507)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.507.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Navigation Restructure**:
+  - **Flattened Hierarchy**: Promoted "Product Catalog", "Warehouse", and "Reports" to top-level sidebar items for faster access.
+  - **Removed Grouping**: Removed the "Inventory" nested menu to simplify navigation flow.
+  - **Warehouse**: Established "Warehouse" as a primary module alongside Team and Customers.
+
 
 ### Recent Updates (v0.1.499)
 - **Deployment**:

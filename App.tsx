@@ -73,7 +73,6 @@ const App = () => {
 
   // Navigation state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isInventoryOpen, setIsInventoryOpen] = useState(true);
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -667,41 +666,28 @@ const App = () => {
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <BarChart size={18} />
-              {t('nav.reports')}
+              <span>{t('nav.reports')}</span>
             </button>
           )}
-          {isManager && (
-            <div className="space-y-1">
-              <button
-                onClick={() => { setIsInventoryOpen(!isInventoryOpen); }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' || currentView === 'PRODUCTS' ? 'text-indigo-600 bg-indigo-50/50' : 'text-gray-600 hover:bg-gray-50'}`}
-              >
-                <div className="flex items-center gap-3">
-                  <Box size={18} />
-                  <span>{t('nav.inventory', 'Inventory')}</span>
-                </div>
-                <ChevronRight size={16} className={`transition-transform duration-200 ${isInventoryOpen ? 'rotate-90' : ''}`} />
-              </button>
 
-              {isInventoryOpen && (
-                <div className="pl-4 space-y-1 animate-fadeIn">
-                  <button
-                    onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
-                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                  >
-                    <ClipboardList size={18} />
-                    {t('nav.warehouse')}
-                  </button>
-                  <button
-                    onClick={() => { setCurrentView('PRODUCTS'); setIsMobileMenuOpen(false); }}
-                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                  >
-                    <Package size={18} />
-                    {t('nav.products')}
-                  </button>
-                </div>
-              )}
-            </div>
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <ClipboardList size={18} />
+              {t('nav.warehouse')}
+            </button>
+          )}
+
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('PRODUCTS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Package size={18} />
+              {t('nav.products')}
+            </button>
           )}
           {/* App Status (Issues, Health) - Available to all approved users */}
           <button
