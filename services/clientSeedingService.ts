@@ -142,11 +142,11 @@ const CUSTOMERS = [
 ].filter(c => c.name !== 'Monoprix (Excluded)');
 
 const PRODUCTS = [
-    { name: "Galactic Gummies", sku: "CDY-001", category: "Candy", price: 2.50, unit: "pack", inStock: true },
-    { name: "Nebula Nougat", sku: "CDY-002", category: "Candy", price: 1.75, unit: "bar", inStock: true },
-    { name: "Solar Sours", sku: "CDY-003", category: "Candy", price: 3.00, unit: "bag", inStock: true },
-    { name: "Comet Crunch", sku: "CDY-004", category: "Candy", price: 1.50, unit: "bar", inStock: true },
-    { name: "Stardust Lollipops", sku: "CDY-005", category: "Candy", price: 0.50, unit: "pc", inStock: true },
+    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true },
+    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true },
+    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true },
+    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true },
+    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true },
 ];
 
 const APP_ISSUES = [

@@ -75,18 +75,18 @@ export const ProductService = {
         }
     },
 
-    // Seed basic candy data (One-time utility)
-    seedCandies: async (): Promise<void> => {
-        const CANDIES = [
-            { name: "Galactic Gummies", sku: "CDY-001", category: "Candy", price: 2.50, unit: "pack", inStock: true, quantity: 150 },
-            { name: "Nebula Nougat", sku: "CDY-002", category: "Candy", price: 1.75, unit: "bar", inStock: true, quantity: 85 },
-            { name: "Solar Sours", sku: "CDY-003", category: "Candy", price: 3.00, unit: "bag", inStock: true, quantity: 200 },
-            { name: "Comet Crunch", sku: "CDY-004", category: "Candy", price: 1.50, unit: "bar", inStock: true, quantity: 45 },
-            { name: "Stardust Lollipops", sku: "CDY-005", category: "Candy", price: 0.50, unit: "pc", inStock: true, quantity: 500 },
+    // Seed basic demo data (One-time utility)
+    seedDemoProducts: async (): Promise<void> => {
+        const PRODUCTS = [
+            { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 50 },
+            { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true, quantity: 30 },
+            { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true, quantity: 20 },
+            { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true, quantity: 100 },
+            { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true, quantity: 15 },
         ];
 
-        for (const candy of CANDIES) {
-            await ProductService.add(candy);
+        for (const prod of PRODUCTS) {
+            await ProductService.add(prod);
         }
     }
 };

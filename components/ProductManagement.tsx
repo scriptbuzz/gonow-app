@@ -82,12 +82,12 @@ export function ProductManagement() {
     };
 
     const handleSeed = async () => {
-        if (!confirm(t('products.confirmSeed', 'This will add 5 demo candy products. Continue?'))) return;
+        if (!confirm(t('products.confirmSeed', 'This will add 5 demo products. Continue?'))) return;
         try {
             setIsLoading(true);
-            await ProductService.seedCandies();
+            await ProductService.seedDemoProducts();
             await loadProducts();
-            showToast(t('products.seedSuccess', 'Candies added!'), 'success');
+            showToast(t('products.seedSuccess', 'Demo products added!'), 'success');
         } catch (err) {
             console.error(err);
             showToast(t('products.seedError', 'Seeding failed'), 'error');
@@ -152,12 +152,11 @@ export function ProductManagement() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {products.map((product) => (
                         <div key={product.id} className="group bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 relative overflow-hidden">
-                            <div className={`absolute top-0 right-0 w-16 h-16 bg-gradient-to-br opacity-10 rounded-bl-full transition-transform group-hover:scale-110 
-                    ${product.category === 'Candy' ? 'from-pink-500 to-rose-500' : 'from-indigo-500 to-blue-500'}`} />
+                            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br opacity-10 rounded-bl-full transition-transform group-hover:scale-110 from-indigo-500 to-blue-500" />
 
                             <div className="flex justify-between items-start mb-4 relative z-10">
                                 <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center text-2xl">
-                                    {product.category === 'Candy' ? '🍬' : '📦'}
+                                    📦
                                 </div>
                                 <div className="flex gap-1">
                                     <button onClick={() => openEdit(product)} className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
@@ -215,7 +214,7 @@ export function ProductManagement() {
                                         className="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        placeholder="e.g. Galactic Gummies"
+                                        placeholder="e.g. Premium Paper"
                                     />
                                 </div>
 
@@ -226,7 +225,7 @@ export function ProductManagement() {
                                         className="w-full px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
                                         value={formData.sku}
                                         onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                                        placeholder="CDY-001"
+                                        placeholder="OFF-001"
                                     />
                                 </div>
                                 <div>
