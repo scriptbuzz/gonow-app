@@ -634,6 +634,7 @@ async function seedFirestore() {
                 status: status,
                 priority: priority,
                 createdAt: admin.firestore.Timestamp.now(),
+                createdBy: usersToSeed.find(u => u.role === 'MANAGER')?.uid || 'system',
                 destinations: destinations
             });
             taskCount++;

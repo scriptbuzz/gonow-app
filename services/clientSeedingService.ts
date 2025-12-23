@@ -374,6 +374,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                         dueDate: date,
                         status: status,
                         createdAt: new Date(),
+                        createdBy: usersSnap.docs.find(d => d.data().role === 'MANAGER')?.id || 'system',
                         destinations: destinations
                     };
 
