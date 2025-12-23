@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Calendar, Loader2, RefreshCw, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box } from 'lucide-react';
+import { Package, Calendar, Loader2, RefreshCw, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box, Download } from 'lucide-react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import { format } from 'date-fns';
 import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
@@ -117,6 +119,60 @@ export function WarehouseView({ users }: { users?: User[] }) {
         // Skipping complex nested update for this iteration, focusing on read-only reports
     };
 
+    const handleDownloadSlip = async (routeId: string, title: string) => {
+        const element = document.getElementById(`loading-slip-${routeId}`);
+        if (!element) return;
+
+        try {
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff',
+                onclone: (document) => {
+                    const elementsToHide = document.querySelectorAll('.no-print');
+                    elementsToHide.forEach((el) => {
+                        (el as HTMLElement).style.display = 'none';
+                    });
+                }
+            });
+
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const margin = 10;
+            const imgHeight = (canvas.height * (pdfWidth - 2 * margin)) / canvas.width;
+
+            let heightLeft = imgHeight;
+            let position = margin;
+
+            // Add Header
+            pdf.setFontSize(14);
+            pdf.setTextColor(40, 40, 40);
+            pdf.text(t('warehouse.loadingSlip') || 'Loading Slip', margin, margin);
+
+            pdf.setFontSize(10);
+            pdf.setTextColor(100, 100, 100);
+            pdf.text(`${t('warehouse.generatedAt')}: ${new Date().toLocaleString()}`, margin, margin + 6);
+
+            const imgData = canvas.toDataURL('image/png');
+
+            //Ideally slips are small enough for one page.
+            pdf.addImage(imgData, 'PNG', margin, position + 10, pdfWidth - 2 * margin, imgHeight);
+
+            // Generate filename from title (e.g. "Route #251223.1" -> "loading-slip-Route-251223-1.pdf")
+            const filenameSafe = title.split('|')[0].trim()
+                .replace(/[^a-zA-Z0-9\s]/g, '') // Remove special chars keeping spaces
+                .replace(/\s+/g, '-') // Replace spaces with dashes
+                .replace(/-+/g, '-');
+
+            pdf.save(`loading-slip-${filenameSafe || routeId}.pdf`);
+        } catch (error) {
+            console.error('Error generating PDF:', error);
+            alert(t('common.error'));
+        }
+    };
+
     const handlePrint = () => {
         window.print();
     };
@@ -133,7 +189,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <p className="text-gray-500 mt-1">{t('warehouse.subtitle')}</p>
                 </div>
 
-                <div className="flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
                     <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
@@ -289,7 +345,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                 const itemsArray = Object.values(routeItems);
 
                                 return (
-                                    <div key={route.id} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                                    <div key={route.id} id={`loading-slip-${route.id}`} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
                                         <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-start">
                                             <div>
                                                 <div className="font-bold text-gray-900 line-clamp-1">{route.title}</div>
@@ -321,9 +377,12 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                                 </table>
                                             )}
                                         </div>
-                                        <div className="p-3 bg-gray-50 border-t border-gray-100 text-center">
-                                            <button className="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center justify-center gap-1 w-full">
-                                                <Printer size={12} /> Print Loading Slip
+                                        <div className="p-3 bg-gray-50 border-t border-gray-100 text-center no-print">
+                                            <button
+                                                onClick={() => handleDownloadSlip(route.id, route.title)}
+                                                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center justify-center gap-1 w-full"
+                                            >
+                                                <Download size={12} /> {t('warehouse.printSlip', 'Download Loading Slip')}
                                             </button>
                                         </div>
                                     </div>

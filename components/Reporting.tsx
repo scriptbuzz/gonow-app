@@ -1,6 +1,6 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight } from 'lucide-react'; // Import Package, Download, Loader2 icons
+import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight, Printer } from 'lucide-react'; // Import Printer icon
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route, User } from '../types';
@@ -175,6 +175,10 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
       <PageHeader
@@ -202,14 +206,23 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
         subtitle={!currentReport ? t('reporting.selectReportDesc') : undefined}
         actions={
           currentReport && (
-            <button
-              onClick={handleDownloadPDF}
-              disabled={isExporting}
-              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-              {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePrint}
+                className="flex items-center gap-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium transition-all shadow-sm hover:shadow-md"
+              >
+                <Printer size={18} />
+                {t('common.print', 'Print')}
+              </button>
+              <button
+                onClick={handleDownloadPDF}
+                disabled={isExporting}
+                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+                {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
+              </button>
+            </div>
           )
         }
         mobileActions={
@@ -255,89 +268,99 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       {currentReport && (
         <>
           {/* Date Range Picker (Common for all reports, hidden for Customer History) */}
+          {/* Date Range Picker (Common for all reports, hidden for Customer History) */}
           {currentReport !== 'CUSTOMER_HISTORY' && (
-            <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4 animate-fade-in">
-              <div className="flex items-center gap-2 text-gray-700 font-medium">
-                <Calendar size={20} className="text-gray-400" />
-                <span>{t('filters.dateRange')}:</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="date"
-                  value={dateRange.start.toISOString().split('T')[0]}
-                  onChange={(e) => {
-                    setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }));
-                    setSelectedPreset(''); // Clear preset on manual change
-                  }}
-                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-                />
-                <span className="text-gray-400">→</span>
-                <input
-                  type="date"
-                  value={dateRange.end.toISOString().split('T')[0]}
-                  onChange={(e) => {
-                    setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }));
-                    setSelectedPreset(''); // Clear preset on manual change
-                  }}
-                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-                />
+            <>
+              {/* Print Only Date Range Display */}
+              <div className="hidden print:block mb-4 p-4 border border-gray-200 rounded-lg">
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">{t('filters.dateRange')}:</span> {dateRange.start.toLocaleDateString()} - {dateRange.end.toLocaleDateString()}
+                </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedPreset}
-                  onChange={(e) => {
-                    const now = new Date();
-                    const val = e.target.value;
-                    setSelectedPreset(val); // Update selected preset state
+              <div className="no-print bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-6 flex flex-wrap items-center gap-4 animate-fade-in">
+                <div className="flex items-center gap-2 text-gray-700 font-medium">
+                  <Calendar size={20} className="text-gray-400" />
+                  <span>{t('filters.dateRange')}:</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="date"
+                    value={dateRange.start.toISOString().split('T')[0]}
+                    onChange={(e) => {
+                      setDateRange(prev => ({ ...prev, start: new Date(e.target.value) }));
+                      setSelectedPreset(''); // Clear preset on manual change
+                    }}
+                    className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                  />
+                  <span className="text-gray-400">→</span>
+                  <input
+                    type="date"
+                    value={dateRange.end.toISOString().split('T')[0]}
+                    onChange={(e) => {
+                      setDateRange(prev => ({ ...prev, end: new Date(e.target.value) }));
+                      setSelectedPreset(''); // Clear preset on manual change
+                    }}
+                    className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
+                  />
+                </div>
 
-                    if (!val) return;
+                <div className="flex items-center gap-2">
+                  <select
+                    value={selectedPreset}
+                    onChange={(e) => {
+                      const now = new Date();
+                      const val = e.target.value;
+                      setSelectedPreset(val); // Update selected preset state
 
-                    let start = now;
-                    let end = now;
+                      if (!val) return;
 
-                    switch (val) {
-                      case 'today':
-                        start = startOfDay(now);
-                        end = endOfDay(now);
-                        break;
-                      case 'yesterday':
-                        const yest = subDays(now, 1);
-                        start = startOfDay(yest);
-                        end = endOfDay(yest);
-                        break;
-                      case 'last7Days':
-                        start = startOfDay(subDays(now, 6)); // Includes today
-                        end = endOfDay(now);
-                        break;
-                      case 'last30Days':
-                        start = startOfDay(subDays(now, 29));
-                        end = endOfDay(now);
-                        break;
-                      case 'thisMonth':
-                        start = startOfMonth(now);
-                        end = endOfMonth(now);
-                        break;
-                      case 'lastMonth':
-                        const lastM = subMonths(now, 1);
-                        start = startOfMonth(lastM);
-                        end = endOfMonth(lastM);
-                        break;
-                    }
-                    setDateRange({ start, end });
-                  }}
-                  className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
-                >
-                  <option value="" disabled>{t('filters.dateRange')}...</option>
-                  <option value="today">{t('filters.today')}</option>
-                  <option value="yesterday">{t('filters.yesterday')}</option>
-                  <option value="last7Days">{t('filters.last7Days')}</option>
-                  <option value="last30Days">{t('filters.last30Days')}</option>
-                  <option value="thisMonth">{t('filters.thisMonth')}</option>
-                  <option value="lastMonth">{t('filters.lastMonth')}</option>
-                </select>
+                      let start = now;
+                      let end = now;
+
+                      switch (val) {
+                        case 'today':
+                          start = startOfDay(now);
+                          end = endOfDay(now);
+                          break;
+                        case 'yesterday':
+                          const yest = subDays(now, 1);
+                          start = startOfDay(yest);
+                          end = endOfDay(yest);
+                          break;
+                        case 'last7Days':
+                          start = startOfDay(subDays(now, 6)); // Includes today
+                          end = endOfDay(now);
+                          break;
+                        case 'last30Days':
+                          start = startOfDay(subDays(now, 29));
+                          end = endOfDay(now);
+                          break;
+                        case 'thisMonth':
+                          start = startOfMonth(now);
+                          end = endOfMonth(now);
+                          break;
+                        case 'lastMonth':
+                          const lastM = subMonths(now, 1);
+                          start = startOfMonth(lastM);
+                          end = endOfMonth(lastM);
+                          break;
+                      }
+                      setDateRange({ start, end });
+                    }}
+                    className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
+                  >
+                    <option value="" disabled>{t('filters.dateRange')}...</option>
+                    <option value="today">{t('filters.today')}</option>
+                    <option value="yesterday">{t('filters.yesterday')}</option>
+                    <option value="last7Days">{t('filters.last7Days')}</option>
+                    <option value="last30Days">{t('filters.last30Days')}</option>
+                    <option value="thisMonth">{t('filters.thisMonth')}</option>
+                    <option value="lastMonth">{t('filters.lastMonth')}</option>
+                  </select>
+                </div>
               </div>
-            </div>
+            </>
           )}
 
           {/* Report Content */}

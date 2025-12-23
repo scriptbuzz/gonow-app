@@ -616,7 +616,10 @@
         "inventoryStatus": "Inventory Status",
         "noRoutes": "No active delivery routes found for this date.",
         "routeId": "Route #{{id}}",
-        "noItems": "No items scheduled for delivery on this date."
+        "noItems": "No items scheduled for delivery on this date.",
+        "loadingSlip": "Loading Plan Slip",
+        "generatedAt": "Generated At",
+        "printSlip": "Download Loading Slip"
     },
     "aboutPage": {
         "title": "About GoNow",

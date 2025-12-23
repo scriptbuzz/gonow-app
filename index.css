@@ -29,3 +29,92 @@
      text-align: right;
    }
 */
+
+@media print {
+  /* Reset Layout */
+  @page {
+    margin: 10mm;
+    size: auto;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  /* Only show the element being printed if a specific area is targeted, 
+     otherwise we rely on classes to hide non-print stuff */
+  
+  /* DEFAULT: Show everything inside #root, but hide specific UI widgets */
+  #root, #root * {
+    visibility: visible;
+  }
+  
+  /* Reset Layout Containers to be static/block for printing */
+  html, body, #root, main, .overflow-hidden, .overflow-y-auto {
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    position: static !important;
+    display: block !important;
+  }
+  
+  /* Hide typical UI Navigation & Controls */
+  .no-print,
+  aside, 
+  nav, 
+  header, 
+  footer, 
+  button, 
+  .fixed, 
+  [role="dialog"],
+  .toast-container {
+    display: none !important;
+  }
+
+  /* Specific fix for our Dashboard/Reporting grid layout */
+  .grid {
+    display: block !important;
+  }
+  
+  .grid > * {
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+
+  /* Typography Adjustments */
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+    color: black !important;
+    background: white !important;
+  }
+
+  h1, h2, h3 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Table styling for print */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  
+  th, td {
+    border: 1px solid #ddd !important;
+    padding: 8px !important;
+  }
+
+  /* Ensure background colors (like charts/headers) print if user enables it, 
+     but forced colors usually stripped by browser. adding print-color-adjust helps */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  /* Hide scrollbars */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+

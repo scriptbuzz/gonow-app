@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-23 19:55 PM (Asia/Amman) | **Version:** v0.1.509
+**Last Updated:** 2025-12-23 20:39 PM (Asia/Amman) | **Version:** v0.1.512
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,32 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.512)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.512.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Reporting Improvements**:
+  - **Print CSS**: Implemented comprehensive `@media print` styles to hide UI widgets (sidebar, buttons, filters) and scale content for proper A4 output.
+  - **Context**: Added print-only date range summaries so printed reports retain context while hiding interactive date pickers.
+
+### Recent Updates (v0.1.511)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.511.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Reporting & Exports**:
+  - **Global Print Support**: Added native browser "Print" capability to all analysis reports (Visit Status, History, Performance, etc.).
+  - **Warehouse Slips**: Improved generated PDF filenames to use the Route Title (e.g., `loading-slip-Route-#123.pdf`) instead of internal IDs for better file management.
+
+
+### Recent Updates (v0.1.510)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.510.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Reporting Improvements**:
+  - **Warehouse Loading Slips**: Implemented PDF generation for "Loading Slips" in the Warehouse module using `html2canvas` and `jsPDF`.
+  - **UX**: Replaced "Print" with "Download Loading Slip" to provide a consistent export experience matching other reports.
+
 
 ### Recent Updates (v0.1.509)
 - **Deployment**:
