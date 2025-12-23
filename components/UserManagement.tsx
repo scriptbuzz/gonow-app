@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock, Users } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -274,7 +274,12 @@ const UserManagement: React.FC<UserManagementProps> = ({
     return (
         <div className="p-4 md:p-6 max-w-7xl mx-auto animate-fade-in pb-24 md:pb-6">
             <PageHeader
-                title={t('team.title')}
+                title={
+                    <div className="flex items-center gap-3">
+                        <Users className="w-8 h-8 text-indigo-600" />
+                        {t('team.title')}
+                    </div>
+                }
                 subtitle={t('team.subtitle')}
                 actions={
                     isManager && (

@@ -292,7 +292,7 @@ export function ProductManagement() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-3 text-right">
-                                            <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="flex items-center justify-end gap-1">
                                                 <button
                                                     onClick={() => openEdit(product)}
                                                     className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"

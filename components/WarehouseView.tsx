@@ -324,7 +324,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                     {aggregatedItems.map((item) => (
                                         <tr key={item.productId} className="hover:bg-gray-50/80 transition-colors group">
                                             <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
-                                                <div className="w-2 h-2 rounded-full bg-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                <div className="w-2 h-2 rounded-full bg-indigo-500" />
                                                 {item.name}
                                             </td>
                                             <td className="px-6 py-4 text-center">

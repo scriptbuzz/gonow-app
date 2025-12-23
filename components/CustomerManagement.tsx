@@ -134,7 +134,12 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in relative pb-24">
       <PageHeader
-        title={t('customerManagement.title')}
+        title={
+          <div className="flex items-center gap-3">
+            <Building2 className="w-8 h-8 text-indigo-600" />
+            {t('customerManagement.title')}
+          </div>
+        }
         subtitle={t('customerManagement.subtitle')}
         actions={
           isManager && (
@@ -258,7 +263,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
               </div>
 
               {isManager && (
-                <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => handleEditClick(customer)}
                     className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
