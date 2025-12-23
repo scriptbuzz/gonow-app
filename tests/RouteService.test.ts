@@ -25,10 +25,11 @@ vi.mock('firebase/firestore', () => ({
     getDoc: (...args: any[]) => mockGetDoc(...args),
     setDoc: (...args: any[]) => mockSetDoc(...args),
     collection: vi.fn(),
+    serverTimestamp: vi.fn(),
 }));
 
 describe('RouteService', () => {
-    const todayStr = format(new Date(), 'yyMMdd');
+    const todayStr = format(new Date(), 'yyyyMMdd');
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -60,7 +61,7 @@ describe('RouteService', () => {
                 const transaction = {
                     get: vi.fn().mockResolvedValue({
                         exists: () => true,
-                        data: () => ({ lastDateStr: todayStr, dailyCount: 5 }),
+                        data: () => ({ lastDate: todayStr, currentCount: 5 }),
                     }),
                     set: vi.fn(),
                 };
@@ -78,7 +79,7 @@ describe('RouteService', () => {
                 const transaction = {
                     get: vi.fn().mockResolvedValue({
                         exists: () => true,
-                        data: () => ({ lastDateStr: yesterdayStr, dailyCount: 100 }),
+                        data: () => ({ lastDate: yesterdayStr, currentCount: 100 }),
                     }),
                     set: vi.fn(),
                 };
@@ -94,7 +95,7 @@ describe('RouteService', () => {
         it('should return last stored id if exists', async () => {
             mockGetDoc.mockResolvedValue({
                 exists: () => true,
-                data: () => ({ lastDateStr: todayStr, dailyCount: 10 }),
+                data: () => ({ lastDate: todayStr, currentCount: 10 }),
             });
 
             const result = await routeService.getCurrentRouteId();
@@ -107,7 +108,7 @@ describe('RouteService', () => {
             });
 
             const result = await routeService.getCurrentRouteId();
-            expect(result).toBe(`${todayStr}.0`);
+            expect(result).toBeNull();
         });
     });
 
@@ -117,7 +118,7 @@ describe('RouteService', () => {
 
             expect(mockSetDoc).toHaveBeenCalledWith(
                 expect.anything(), // Ref
-                { lastDateStr: todayStr, dailyCount: 50 },
+                { lastDate: todayStr, currentCount: 50, updatedAt: undefined },
                 { merge: true }
             );
         });
