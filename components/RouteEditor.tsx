@@ -867,7 +867,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
               )}
 
               {/* Destinations List */}
-              <div className="space-y-2 max-h-48 overflow-y-auto">
+              <div className="space-y-2">
                 {destinations.length === 0 && (
                   <div className="text-xs text-center text-gray-400 py-2 italic">{t('routes.noCustomers')}</div>
                 )}
