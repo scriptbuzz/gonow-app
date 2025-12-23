@@ -4,6 +4,7 @@ import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from './PageHeader';
 
 export function ProductManagement() {
     const { t } = useTranslation();
@@ -146,24 +147,35 @@ export function ProductManagement() {
             )}
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent flex items-center gap-2">
+            <PageHeader
+                title={
+                    <div className="flex items-center gap-2">
                         <Package className="w-8 h-8 text-indigo-600" />
-                        {t('products.title')}
-                    </h2>
-                    <p className="text-gray-500 mt-1">{t('products.subtitle')}</p>
-                </div>
-                <div className="flex gap-2">
+                        <span className="bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
+                            {t('products.title')}
+                        </span>
+                    </div>
+                }
+                subtitle={t('products.subtitle')}
+                actions={
                     <button
                         onClick={() => { resetForm(); setShowModal(true); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 font-medium"
+                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm hover:shadow-md font-medium"
                     >
                         <Plus className="w-5 h-5" />
                         {t('products.add')}
                     </button>
-                </div>
-            </div>
+                }
+                mobileActions={
+                    <button
+                        onClick={() => { resetForm(); setShowModal(true); }}
+                        className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-sm hover:shadow-md font-medium w-full"
+                    >
+                        <Plus className="w-5 h-5" />
+                        {t('products.add')}
+                    </button>
+                }
+            />
 
             {/* Filters */}
             <div className="flex flex-col xl:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">

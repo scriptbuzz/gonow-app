@@ -8,6 +8,7 @@ import { db } from '../services/firebase';
 import { Route, DeliveryDestination, Product, User } from '../types';
 import { ProductService } from '../services/productService';
 import { getInitials } from '../utils';
+import { PageHeader } from './PageHeader';
 
 interface AggregatedItem {
     productId: string;
@@ -180,42 +181,71 @@ export function WarehouseView({ users }: { users?: User[] }) {
     return (
         <div className="space-y-6 animate-fadeIn p-6 max-w-7xl mx-auto">
             {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 pb-6">
-                <div>
-                    <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+            <PageHeader
+                title={
+                    <div className="flex items-center gap-3">
                         <Package className="w-8 h-8 text-indigo-600" />
                         {t('warehouse.title')}
-                    </h2>
-                    <p className="text-gray-500 mt-1">{t('warehouse.subtitle')}</p>
-                </div>
-
-                <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                    <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input
-                            type="date"
-                            value={selectedDate}
-                            onChange={(e) => setSelectedDate(e.target.value)}
-                            className="pl-9 pr-4 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600"
-                        />
                     </div>
-                    <div className="h-6 w-px bg-gray-200" />
-                    <button
-                        onClick={loadDailyManifest}
-                        className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                        title="Refresh"
-                    >
-                        <RefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
-                    </button>
-                    <button
-                        onClick={handlePrint}
-                        className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-                        title="Print Manifest"
-                    >
-                        <Printer size={18} />
-                    </button>
-                </div>
-            </div>
+                }
+                subtitle={t('warehouse.subtitle')}
+                actions={
+                    <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                        <div className="relative">
+                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                            <input
+                                type="date"
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                                className="pl-9 pr-4 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600"
+                            />
+                        </div>
+                        <div className="h-6 w-px bg-gray-200" />
+                        <button
+                            onClick={loadDailyManifest}
+                            className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                            title="Refresh"
+                        >
+                            <RefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
+                        </button>
+                        <button
+                            onClick={handlePrint}
+                            className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                            title="Print Manifest"
+                        >
+                            <Printer size={18} />
+                        </button>
+                    </div>
+                }
+                mobileActions={
+                    // Reusing desktop actions for mobile as it fits well here (just date picker and buttons)
+                    <div className="no-print w-full flex items-center justify-between gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                        <div className="relative flex-1">
+                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                            <input
+                                type="date"
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                                className="w-full pl-9 pr-2 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600 min-w-0"
+                            />
+                        </div>
+                        <div className="flex shrink-0">
+                            <button
+                                onClick={loadDailyManifest}
+                                className="p-2 text-gray-500 hover:text-indigo-600"
+                            >
+                                <RefreshCw size={18} />
+                            </button>
+                            <button
+                                onClick={handlePrint}
+                                className="p-2 text-indigo-600"
+                            >
+                                <Printer size={18} />
+                            </button>
+                        </div>
+                    </div>
+                }
+            />
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

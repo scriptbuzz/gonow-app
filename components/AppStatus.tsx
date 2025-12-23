@@ -6,6 +6,7 @@ import ReportIssues from './app-status/ReportIssues';
 import LoginHistory from './app-status/LoginHistory';
 import { Role } from '../types';
 import { useAuth } from '../contexts/AuthContext';
+import { PageHeader } from './PageHeader';
 
 type AppStatusView = 'health' | 'issues' | 'logins';
 
@@ -62,31 +63,31 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-8">
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    {selectedView ? (
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => setSelectedView(null)}
-                                className="text-gray-500 hover:text-gray-900 transition-colors"
-                            >
+            <div className="mb-0">
+                <PageHeader
+                    title={
+                        selectedView ? (
+                            <div className="flex items-center gap-2">
+                                <span
+                                    onClick={() => setSelectedView(null)}
+                                    className="text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                                >
+                                    {t('appStatus.title')}
+                                </span>
+                                <ChevronRight size={24} className="text-gray-400" />
+                                <span>
+                                    {views.find(v => v.id === selectedView)?.title}
+                                </span>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-3">
+                                <Activity className="text-indigo-600" />
                                 {t('appStatus.title')}
-                            </button>
-                            <ChevronRight size={24} className="text-gray-400" />
-                            <span>
-                                {views.find(v => v.id === selectedView)?.title}
-                            </span>
-                        </div>
-                    ) : (
-                        <div className="flex items-center gap-3">
-                            <Activity className="text-indigo-600" />
-                            {t('appStatus.title')}
-                        </div>
-                    )}
-                </h1>
-                {!selectedView && (
-                    <p className="text-gray-500 mt-1">{t('appStatus.subtitle')}</p>
-                )}
+                            </div>
+                        )
+                    }
+                    subtitle={!selectedView ? t('appStatus.subtitle') : undefined}
+                />
             </div>
 
             {!selectedView ? (
