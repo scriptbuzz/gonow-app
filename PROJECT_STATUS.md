@@ -24,6 +24,19 @@
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
+### Recent Updates (v0.1.499)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.499.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Route Management**:
+  - **Route Creator Tracking**: Added `createdBy` tracking to all Routes. The system now logs which user created a route.
+  - **Day View Update**: Replaced the "Assigned To" column with "Created By" in the Calendar Day View list to provide better visibility into route origin.
+  - **Flexible Assignment**: Removed role-based restrictions on route creation. Employees can now create and assign routes to others.
+  - **Editor UX**: `RouteEditor` now enforces selecting an Assignee (defaulting to empty/prompt) instead of auto-assigning to avoid ambiguity.
+- **Seeding & Data**:
+  - **Seeding Consistency**: Updated `scripts/seedFirestore.ts` and `services/clientSeedingService.ts` to include valid `createdBy` references (using a Manager's ID) for seeded routes.
+  - **Localization**: Added missing localization keys for valid "Created By" labels.
+
 ### Recent Updates (v0.1.488)
 - **Deployment**:
   - **Version Bump**: Incremented version to v0.1.488.

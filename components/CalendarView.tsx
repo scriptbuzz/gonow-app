@@ -1,5 +1,6 @@
 
 import React, { useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   format,
   startOfWeek,
@@ -39,6 +40,7 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
 };
 
 const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, customers, users, viewMode, onRouteClick }) => {
+  const { t } = useTranslation();
 
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
@@ -391,10 +393,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-xs font-medium text-gray-700 truncate">
-                        {users.find(u => u.id === route.createdBy)?.name || (route.createdBy === 'system' ? 'System' : 'Unknown')}
+                        {users.find(u => u.id === route.createdBy)?.name || (route.createdBy === 'system' ? 'System' : t('common.unknown', 'Unknown'))}
                       </span>
                       <span className="text-[10px] text-gray-400 leading-none truncate">
-                        Created By
+                        {t('routes.createdBy', 'Created By')}
                       </span>
                     </div>
                   </div>

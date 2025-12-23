@@ -212,7 +212,7 @@
             "instructions": [
                 "Click the '+' button or any day cell to create a new delivery route.",
                 "**Auto-ID**: Route titles are automatically generated using a smart Date-based Route ID (e.g., #241209.1) which resets daily.",
-                "Assign routes to specific team members (Managers/Employees).",
+                "Assign routes to specific team members (Managers/Employees). You can see who created a route in the Day View.",
                 "Set a priority (Low/Medium/High) to help drivers organize their day.",
                 "Add multiple customers to a single 'Route' for efficiency.",
                 "Use the 'AI Assist' button to generate route descriptions automatically.",
@@ -600,7 +600,7 @@
         "title": "About GoNow",
         "subtitle": "A secure task management application built for modern delivery teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.472",
+        "footer": "GoNow v0.1.499",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
