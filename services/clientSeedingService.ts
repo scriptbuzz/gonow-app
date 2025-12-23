@@ -142,11 +142,11 @@ const CUSTOMERS = [
 ].filter(c => c.name !== 'Monoprix (Excluded)');
 
 const PRODUCTS = [
-    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true },
-    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true },
-    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true },
-    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true },
-    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true },
+    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 50 },
+    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true, quantity: 30 },
+    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true, quantity: 20 },
+    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true, quantity: 100 },
+    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true, quantity: 15 },
 ];
 
 const APP_ISSUES = [
@@ -278,13 +278,16 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         // 3.5 Seed Products
         onProgress('Seeding Products...');
         const prodBatch = writeBatch(db);
+        const seededProducts: any[] = [];
         for (const prod of PRODUCTS) {
             const ref = doc(collection(db, 'products'));
-            prodBatch.set(ref, {
+            const pData = {
                 ...prod,
                 id: ref.id,
                 createdAt: Timestamp.now()
-            });
+            };
+            seededProducts.push(pData);
+            prodBatch.set(ref, pData);
         }
         await prodBatch.commit();
 
@@ -340,6 +343,24 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                         const isDone = Math.random() < 0.40; // 40% completed
                         const photos = isDone ? [getMockPhotoUrl(c.name)] : [];
 
+                        // Add Items
+                        const items = [];
+                        const numItems = Math.floor(Math.random() * 3) + 1;
+                        const shuffledProds = [...seededProducts].sort(() => 0.5 - Math.random());
+
+                        for (let k = 0; k < numItems; k++) {
+                            const p = shuffledProds[k];
+                            if (p) {
+                                items.push({
+                                    productId: p.id,
+                                    name: p.name,
+                                    quantity: Math.floor(Math.random() * 5) + 1,
+                                    unit: p.unit,
+                                    isVerified: isDone
+                                });
+                            }
+                        }
+
                         return {
                             id: crypto.randomUUID(),
                             customerId: c.id,
@@ -347,7 +368,8 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                             completedAt: isDone ? new Date() : null, // Firestore does not support undefined
                             photos: photos,
                             signature: null,
-                            scannedCodes: []
+                            scannedCodes: [],
+                            items: items
                         };
                     });
 

@@ -142,11 +142,11 @@ const usersToSeed = [
 ];
 
 const PRODUCTS = [
-    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true },
-    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true },
-    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true },
-    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true },
-    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true },
+    { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 50 },
+    { name: "Wireless Mouse", sku: "ELE-002", category: "Electronics", price: 25.00, unit: "pcs", inStock: true, quantity: 30 },
+    { name: "Organic Coffee Beans", sku: "GRO-003", category: "Grocery", price: 18.00, unit: "bag", inStock: true, quantity: 20 },
+    { name: "Industrial Tape", sku: "PKG-004", category: "Packaging", price: 5.50, unit: "roll", inStock: true, quantity: 100 },
+    { name: "Cleaning Kit", sku: "SUP-005", category: "Supplies", price: 45.00, unit: "kit", inStock: true, quantity: 15 },
 ];
 
 const CUSTOMERS = [
@@ -495,13 +495,16 @@ async function seedFirestore() {
     console.log('📦  Seeding Products...');
     console.log('---------------------------------------------');
     const prodBatch = db.batch();
+    const seededProducts: any[] = [];
     for (const prod of PRODUCTS) {
         const ref = db.collection('products').doc();
-        prodBatch.set(ref, {
+        const pData = {
             ...prod,
             id: ref.id,
             createdAt: admin.firestore.FieldValue.serverTimestamp()
-        });
+        };
+        seededProducts.push(pData);
+        prodBatch.set(ref, pData);
         console.log(`   🔹 Prepared product: ${prod.name}`);
     }
     await prodBatch.commit();
@@ -593,12 +596,31 @@ async function seedFirestore() {
                         }
                     }
 
+                    let items = [];
+                    // Add 1-3 random products to the delivery
+                    const numItems = Math.floor(Math.random() * 3) + 1;
+                    const shuffledProducts = [...seededProducts].sort(() => 0.5 - Math.random());
+
+                    for (let k = 0; k < numItems; k++) {
+                        const prod = shuffledProducts[k];
+                        if (prod) {
+                            items.push({
+                                productId: prod.id,
+                                name: prod.name,
+                                quantity: Math.floor(Math.random() * 5) + 1,
+                                unit: prod.unit,
+                                isVerified: isDone // If the route is done, assume items were verified
+                            });
+                        }
+                    }
+
                     dests.push({
                         id: destId,
                         customerId: (customer as any).id,
                         isCompleted: isDone,
                         completedAt: completionTime,
-                        photos: photos
+                        photos: photos,
+                        items: items
                     });
                 }
                 return dests;
