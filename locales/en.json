@@ -72,6 +72,7 @@
         "selectCustomer": "Select customer to add...",
         "noCustomers": "No customers in route yet",
         "assignee": "Delivery Manager",
+        "createdBy": "Created By",
         "dueDate": "Due Date",
         "status": "Delivery Route Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",
@@ -598,7 +599,7 @@
     "aboutPage": {
         "title": "About GoNow",
         "subtitle": "A secure task management application built for modern delivery teams. Developed with the latest web technologies.",
-        "copyright": "© 2026 GoNow. All rights reserved.",
+        "copyright": "© 2026 Hazim Bitar. All rights reserved.",
         "footer": "GoNow v0.1.472",
         "auth": {
             "title": "Authentication & Users",

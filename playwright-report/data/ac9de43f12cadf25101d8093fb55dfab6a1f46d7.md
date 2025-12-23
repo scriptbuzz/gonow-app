@@ -1,0 +1,106 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e7]:
+        - img "GoNow Logo" [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]: GoNow Planner
+          - generic [ref=e11]: v0.1.487
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - generic [ref=e14]: MA
+          - generic [ref=e15]:
+            - generic [ref=e16]: Manager
+            - generic [ref=e17]: MANAGER
+        - generic [ref=e18]:
+          - paragraph [ref=e19]: Menu
+          - button "Delivery Calendar" [ref=e20] [cursor=pointer]:
+            - img [ref=e21]
+            - text: Delivery Calendar
+          - button "Team" [ref=e23] [cursor=pointer]:
+            - img [ref=e24]
+            - text: Team
+          - button "Manage Delivery" [ref=e29] [cursor=pointer]:
+            - img [ref=e30]
+            - text: Manage Delivery
+          - button "Reports" [ref=e34] [cursor=pointer]:
+            - img [ref=e35]
+            - text: Reports
+          - generic [ref=e36]:
+            - button "Inventory" [ref=e37] [cursor=pointer]:
+              - generic [ref=e38]:
+                - img [ref=e39]
+                - generic [ref=e42]: Inventory
+              - img [ref=e43]
+            - generic [ref=e45]:
+              - button "Warehouse" [ref=e46] [cursor=pointer]:
+                - img [ref=e47]
+                - text: Warehouse
+              - button "Products" [ref=e50] [cursor=pointer]:
+                - img [ref=e51]
+                - text: Products
+          - button "App Status" [ref=e55] [cursor=pointer]:
+            - img [ref=e56]
+            - text: App Status
+          - button "System Settings" [ref=e58] [cursor=pointer]:
+            - img [ref=e59]
+            - text: System Settings
+          - button "About App" [ref=e62] [cursor=pointer]:
+            - img [ref=e63]
+            - text: About App
+      - button "Sign Out" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - generic [ref=e70]: Sign Out
+  - main [ref=e71]:
+    - generic [ref=e72]:
+      - heading "Warehouse Manifest" [level=1] [ref=e75]
+      - generic [ref=e76]:
+        - button "Help & Features" [ref=e77] [cursor=pointer]:
+          - img [ref=e78]
+        - button "العربية" [ref=e81] [cursor=pointer]:
+          - img [ref=e82]
+          - generic [ref=e85]: العربية
+    - generic [ref=e87]:
+      - generic [ref=e88]:
+        - generic [ref=e89]:
+          - heading "Warehouse Manifest" [level=2] [ref=e90]:
+            - img [ref=e91]
+            - text: Warehouse Manifest
+          - paragraph [ref=e95]: Daily picking list and aggregated inventory requirements.
+        - generic [ref=e96]:
+          - generic [ref=e97]:
+            - img [ref=e98]
+            - textbox [ref=e100]: 2025-12-23
+          - button "Refresh" [ref=e102] [cursor=pointer]:
+            - img [ref=e103]
+          - button "Print Manifest" [ref=e108] [cursor=pointer]:
+            - img [ref=e109]
+      - generic [ref=e113]:
+        - generic [ref=e114]:
+          - paragraph [ref=e115]: Pending Routes
+          - paragraph [ref=e116]: "0"
+        - generic [ref=e117]:
+          - paragraph [ref=e118]: Total Stops
+          - paragraph [ref=e119]: "0"
+        - generic [ref=e120]:
+          - paragraph [ref=e121]: Total Items to Pick
+          - paragraph [ref=e122]: "0"
+      - generic [ref=e123]:
+        - button "Picking Manifest" [ref=e124] [cursor=pointer]:
+          - img [ref=e125]
+          - text: Picking Manifest
+        - button "Loading Plan" [ref=e128] [cursor=pointer]:
+          - img [ref=e129]
+          - text: Loading Plan
+        - button "Inventory" [ref=e134] [cursor=pointer]:
+          - img [ref=e135]
+          - text: Inventory
+      - generic [ref=e138]:
+        - generic [ref=e139]:
+          - heading "Consolidated Picking List" [level=3] [ref=e140]
+          - generic [ref=e141]: 2025-12-23
+        - img [ref=e143]
+```

@@ -80,6 +80,7 @@ export interface Route {
   title: string;
   description: string;
   assignedTo: string; // User UID
+  createdBy: string; // User UID of the creator
   category?: string; // Keep for backward compatibility if needed, or remove? Let's keep as optional.
   // We should prefer looking up customer details via destinations[0].customerId now for "main" customer.
   dueDate: Date;

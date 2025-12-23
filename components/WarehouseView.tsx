@@ -301,9 +301,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <span className="text-xs font-mono bg-indigo-100 text-indigo-700 px-2 py-1 rounded">
-                                                    {t('warehouse.routeId', { id: route.id.split('.').pop() })}
-                                                </span>
                                             </div>
                                         </div>
                                         <div className="p-0 flex-1">

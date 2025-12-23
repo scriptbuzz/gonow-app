@@ -384,19 +384,20 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
                   )}
                   {!primaryCustomer && <div className="hidden lg:block w-48 shrink-0" />}
 
-                  {assignee ? (
-                    <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0 md:w-60 lg:w-72 overflow-hidden">
-                      <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">
-                        {getInitials(assignee.name)}
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-medium text-gray-700 truncate">{assignee.name}</span>
-                        <span className="text-[10px] text-gray-400 leading-none truncate">{assignee.role}</span>
-                      </div>
+                  {/* Created By Column (Replaces Assignee) */}
+                  <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0 md:w-60 lg:w-72 overflow-hidden">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">
+                      {users.find(u => u.id === route.createdBy)?.name ? getInitials(users.find(u => u.id === route.createdBy)!.name) : '?'}
                     </div>
-                  ) : (
-                    <div className="hidden md:block md:w-60 lg:w-72" />
-                  )}
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs font-medium text-gray-700 truncate">
+                        {users.find(u => u.id === route.createdBy)?.name || (route.createdBy === 'system' ? 'System' : 'Unknown')}
+                      </span>
+                      <span className="text-[10px] text-gray-400 leading-none truncate">
+                        Created By
+                      </span>
+                    </div>
+                  </div>
                 </div>
               );
             })

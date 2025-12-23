@@ -66,11 +66,8 @@ service cloud.firestore {
     match /routes/{routeId} {
       allow read: if isAuthenticated() && isApproved();
       
-      // Create: Managers or Self-Assign
-      allow create: if isAuthenticated() && isApproved() && (
-        isManager() || 
-        request.resource.data.assignedTo == request.auth.uid
-      );
+      // Create: Approved Users (can assign to anyone)
+      allow create: if isAuthenticated() && isApproved();
 
       // Update:
       // Managers can update everything.

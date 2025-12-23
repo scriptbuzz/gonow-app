@@ -17,7 +17,8 @@ interface RouteEditorProps {
   onClose: () => void;
   onSave: (route: Omit<Route, 'id' | 'createdAt'> | Route) => Promise<void> | void;
   onDelete?: (id: string) => void;
-  users: User[];
+  users: User[]; // Assignable users
+  allUsers: User[]; // All users for lookup
   customers: Customer[];
   currentUser: User;
   existingRoute?: Route | null;
@@ -49,7 +50,7 @@ const TAILWIND_COLORS: Record<string, { bg500: string }> = {
   rose: { bg500: 'bg-rose-500' },
 };
 
-export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDelete, users, customers, currentUser, existingRoute, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
+export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDelete, users, allUsers, customers, currentUser, existingRoute, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
   // ... (rest of component state)
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
@@ -108,7 +109,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     } else {
       setTitle('');
       setDescription('');
-      setAssigneeId(initialAssigneeId || currentUser.id);
+      setAssigneeId(initialAssigneeId || '');
       setDueDate(format(new Date(), 'yyyy-MM-dd'));
       setStatus(Status.PENDING);
       setDestinations(initialDestinations || []);
@@ -535,6 +536,12 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!assignedTo) {
+      onAlert?.('Missing Field', 'Please assign a driver to this route.', 'warning');
+      return;
+    }
+
     setIsUploading(true);
 
     try {
@@ -629,7 +636,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
         dueDate: finalDueDate,
         status,
         destinations: finalDestinations,
-        ...(existingRoute && { id: existingRoute.id, createdAt: existingRoute.createdAt })
+        ...(existingRoute && { id: existingRoute.id, createdAt: existingRoute.createdAt, createdBy: existingRoute.createdBy })
       };
 
       await onSave(routeData as any);
@@ -1100,11 +1107,28 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                   className={`w-full px-3 py-2 rounded-lg border border-gray-200 outline-none ${canEditDetails ? 'bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200' : 'bg-gray-50 text-gray-500 cursor-not-allowed'
                     }`}
                 >
+                  <option value="">{t('routes.selectDriver', 'Select Driver...')}</option>
                   {users.map(u => (
                     <option key={u.id} value={u.id}>{formatName(u.name)}</option>
                   ))}
                 </select>
               </div>
+
+              {/* Created By */}
+              {existingRoute && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
+                    <UserIcon size={14} className="text-gray-400" /> {t('routes.createdBy', 'Created By')}
+                  </label>
+                  <input
+                    type="text"
+                    value={allUsers.find(u => u.id === existingRoute.createdBy)?.name || t('common.unknown', 'Unknown')}
+                    readOnly
+                    disabled
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed outline-none"
+                  />
+                </div>
+              )}
 
               {/* Due Date */}
               <div className="space-y-2">

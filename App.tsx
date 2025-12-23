@@ -370,6 +370,9 @@ const App = () => {
               } else {
                 assigneeName = assigneeUser.name;
               }
+            } else if (routeData.assignedTo) {
+              // Fallback if user not found in local 'users' state yet, but ID exists
+              assigneeName = 'Assigned';
             }
 
             const dateStr = format(new Date(), 'MMM.dd.yy');
@@ -433,7 +436,8 @@ const App = () => {
         const newRoute: Route = {
           ...sanitizedRouteData,
           id: newRouteId,
-          createdAt: new Date()
+          createdAt: new Date(),
+          createdBy: currentUser?.id || 'system'
         } as Route;
 
         await setDoc(doc(db, 'routes', newRouteId), newRoute);
@@ -1002,6 +1006,7 @@ const App = () => {
                 onSave={handleSaveRoute}
                 onDelete={handleDeleteRoute}
                 users={businessUsers}
+                allUsers={users}
                 customers={customers}
                 currentUser={currentUser}
                 existingRoute={selectedRoute}

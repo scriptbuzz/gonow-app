@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-22 14:00 PM (Asia/Amman) | **Version:** v0.1.487
+**Last Updated:** 2025-12-23 13:30 PM (Asia/Amman) | **Version:** v0.1.488
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,15 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.488)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.488.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
+- **Quality Assurance**:
+  - **Unit Tests**: Fixed `RouteService` tests to align with Firestore mocking requirements.
+  - **E2E Tests**: Added `warehouse-products.spec.ts` for comprehensive Warehouse & Product flow testing.
+  - **Selectors**: accessibility-first selector updates for better test stability.
 
 ### Recent Updates (v0.1.487)
 - **Deployment**:
