@@ -1009,7 +1009,7 @@ const App = () => {
               <AppStatus onConfirm={showConfirm} />
             )}
             {currentView === 'SETTINGS' && isManager && (
-              <SystemSettings onShowAlert={showAlert} />
+              <SystemSettings onShowAlert={showAlert} onClose={() => setCurrentView('CALENDAR')} />
             )}
           </div>
         </main>

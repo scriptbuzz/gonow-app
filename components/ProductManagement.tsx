@@ -5,6 +5,7 @@ import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from './PageHeader';
+import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 
 export function ProductManagement() {
     const { t } = useTranslation();
@@ -31,6 +32,15 @@ export function ProductManagement() {
         category: 'General',
         inStock: true
     });
+
+    // Confirmation State
+    const [confirmModal, setConfirmModal] = useState<{
+        isOpen: boolean;
+        title: string;
+        message: string;
+        variant: ModalVariant;
+        onConfirm: () => void;
+    }>({ isOpen: false, title: '', message: '', variant: 'warning', onConfirm: () => { } });
 
     useEffect(() => {
         loadProducts();
@@ -115,6 +125,49 @@ export function ProductManagement() {
         setShowModal(true);
     };
 
+    const hasUnsavedChanges = () => {
+        if (editingProduct) {
+            if (formData.name !== editingProduct.name) return true;
+            if ((formData.sku || '') !== (editingProduct.sku || '')) return true;
+            if (formData.price !== editingProduct.price) return true;
+            if (formData.unit !== editingProduct.unit) return true;
+            if (formData.category !== editingProduct.category) return true;
+            if (formData.inStock !== editingProduct.inStock) return true;
+        } else {
+            // New Product Check
+            // Check if critical fields (name, price) or typical optional fields have content
+            // Default unit is 'pcs', default category 'General', default inStock true.
+            if (formData.name !== '') return true;
+            if (formData.sku !== '') return true;
+            if (formData.price !== 0) return true;
+            if (formData.unit !== 'pcs') return true;
+            if (formData.category !== 'General') return true;
+            // inStock defaults to true, so check if false? user could toggle it.
+            if (formData.inStock !== true) return true;
+        }
+        return false;
+    };
+
+    const handleCancel = () => {
+        if (hasUnsavedChanges()) {
+            setConfirmModal({
+                isOpen: true,
+                title: t('common.unsavedChanges'),
+                message: t('common.confirmDiscard'),
+                variant: 'warning',
+                onConfirm: () => {
+                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                    setShowModal(false);
+                    // Reset happens when modal closes or opens usually, but let's be safe if needed
+                    // Actually resetForm is called on submit, or when opening new.
+                    // If we just close, next time we openEdit or New, it resets.
+                }
+            });
+        } else {
+            setShowModal(false);
+        }
+    };
+
     // Derived State
     const categories = Array.from(new Set(products.map(p => p.category))).sort();
 
@@ -145,6 +198,16 @@ export function ProductManagement() {
                     onClose={() => setToast(null)}
                 />
             )}
+
+            <ConfirmationModal
+                isOpen={confirmModal.isOpen}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+                onConfirm={confirmModal.onConfirm}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                variant={confirmModal.variant}
+                confirmLabel={t('common.discard')}
+            />
 
             {/* Header */}
             <PageHeader
@@ -418,7 +481,7 @@ export function ProductManagement() {
                             <div className="flex justify-end gap-3 pt-4">
                                 <button
                                     type="button"
-                                    onClick={() => setShowModal(false)}
+                                    onClick={handleCancel}
                                     className="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-xl transition-colors font-medium"
                                 >
                                     {t('common.cancel')}

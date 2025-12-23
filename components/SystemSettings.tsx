@@ -17,9 +17,10 @@ import { reseedData } from '../services/clientSeedingService';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
+    onClose?: () => void;
 }
 
-const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
+const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose }) => {
     const { t } = useTranslation();
     const [currentId, setCurrentId] = useState<string | null>(null);
     const [dailyCount, setDailyCount] = useState<string>('');
@@ -59,6 +60,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
         isOpen: boolean;
         title: string;
         message: string;
+        variant?: 'warning' | 'danger' | 'info';
+        confirmLabel?: string;
         onConfirm: () => void;
     }>({ isOpen: false, title: '', message: '', onConfirm: () => { } });
 
@@ -159,6 +162,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                     isOpen: true,
                     title: t('settings.useCaution'),
                     message: t('settings.confirmLower'),
+                    variant: 'warning',
+                    confirmLabel: t('common.save'),
                     onConfirm: () => executeUpdateCounter(countVal)
                 });
                 return;
@@ -267,19 +272,25 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
     };
 
     const handleResetDeliveryConfig = () => {
-        if (!initialConfig) return;
+        if (!initialConfig) {
+            if (onClose) onClose();
+            return;
+        }
 
         if (hasUnsavedDeliveryChanges()) {
             setConfirmModal({
                 isOpen: true,
                 title: t('common.unsavedChanges'),
                 message: t('common.confirmDiscard'),
+                variant: 'warning',
+                confirmLabel: t('common.discard'),
                 onConfirm: () => {
+                    setConfirmModal(prev => ({ ...prev, isOpen: false })); // Close modal first
                     setWarehouseName(initialConfig.warehouseName);
                     setWarehouseGeo(initialConfig.warehouseGeo);
                     setEnableCamera(initialConfig.enableCamera);
                     setBlockUploads(initialConfig.blockUploads);
-                    // Re-calculate coords for the restored geo link
+                    // Re-calculate coords
                     const coords = extractCoordinatesFromUrl(initialConfig.warehouseGeo);
                     if (coords) {
                         setWarehouseLat(coords.lat);
@@ -288,9 +299,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                         setWarehouseLat('');
                         setWarehouseLng('');
                     }
-                    setConfirmModal(prev => ({ ...prev, isOpen: false })); // Close modal
+                    if (onClose) onClose();
                 }
             });
+        } else {
+            if (onClose) onClose();
         }
     };
 
@@ -708,7 +721,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                                         <button
                                             type="button"
                                             onClick={handleResetDeliveryConfig}
-                                            disabled={loading || refreshing || !hasUnsavedDeliveryChanges()}
+                                            disabled={loading || refreshing}
                                             className="flex items-center justify-center gap-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {t('common.cancel')}
@@ -964,8 +977,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert }) => {
                 onConfirm={confirmModal.onConfirm}
                 title={confirmModal.title}
                 message={confirmModal.message}
-                variant="warning"
-                confirmLabel={t('common.save')}
+                variant={confirmModal.variant as any || 'warning'}
+                confirmLabel={confirmModal.confirmLabel || t('common.save')}
             />
 
             <InputModal
