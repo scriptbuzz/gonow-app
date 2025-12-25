@@ -40,10 +40,10 @@ export const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose, d
     };
 
     return (
-        <div className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg animate-slide-up ${getStyles()}`}>
+        <div className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg animate-slide-up max-w-[calc(100vw-2rem)] md:max-w-md ${getStyles()}`}>
             {getIcon()}
-            <p className="font-medium text-sm">{message}</p>
-            <button onClick={onClose} className="p-1 hover:bg-black/5 rounded-full transition-colors">
+            <p className="font-medium text-sm break-words line-clamp-3">{message}</p>
+            <button onClick={onClose} className="p-1 hover:bg-black/5 rounded-full transition-colors shrink-0">
                 <X size={16} />
             </button>
         </div>

@@ -179,7 +179,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
     };
 
     return (
-        <div className="space-y-6 animate-fadeIn p-6 max-w-7xl mx-auto">
+        <div className="space-y-4 md:space-y-6 animate-fadeIn p-4 md:p-6 max-w-7xl mx-auto">
             {/* Header */}
             <PageHeader
                 title={
@@ -251,15 +251,15 @@ export function WarehouseView({ users }: { users?: User[] }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                     <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.pendingRoutes')}</p>
-                    <p className="text-4xl font-bold text-gray-900 mt-2">{stats.totalRoutes}</p>
+                    <p className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{stats.totalRoutes}</p>
                 </div>
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                     <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalStops')}</p>
-                    <p className="text-4xl font-bold text-indigo-600 mt-2">{stats.totalStops}</p>
+                    <p className="text-3xl md:text-4xl font-bold text-indigo-600 mt-2">{stats.totalStops}</p>
                 </div>
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                     <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalItems')}</p>
-                    <p className="text-4xl font-bold text-green-600 mt-2">{stats.totalItems}</p>
+                    <p className="text-3xl md:text-4xl font-bold text-green-600 mt-2">{stats.totalItems}</p>
                 </div>
             </div>
 
@@ -314,28 +314,28 @@ export function WarehouseView({ users }: { users?: User[] }) {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/50">
-                                        <th className="px-6 py-4">{t('warehouse.productName')}</th>
-                                        <th className="px-6 py-4 text-center">{t('warehouse.totalQty')}</th>
-                                        <th className="px-6 py-4 text-center">{t('warehouse.unit')}</th>
-                                        <th className="px-6 py-4 text-right">{t('warehouse.routeCount')}</th>
+                                        <th className="px-4 md:px-6 py-4">{t('warehouse.productName')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-center">{t('warehouse.totalQty')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-center">{t('warehouse.unit')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-right">{t('warehouse.routeCount')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {aggregatedItems.map((item) => (
                                         <tr key={item.productId} className="hover:bg-gray-50/80 transition-colors group">
-                                            <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
+                                            <td className="px-4 md:px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
                                                 <div className="w-2 h-2 rounded-full bg-indigo-500" />
                                                 {item.name}
                                             </td>
-                                            <td className="px-6 py-4 text-center">
+                                            <td className="px-4 md:px-6 py-4 text-center">
                                                 <span className="inline-flex items-center justify-center px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-bold">
                                                     {item.totalQuantity}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-center text-gray-500">
+                                            <td className="px-4 md:px-6 py-4 text-center text-gray-500">
                                                 {item.unit}
                                             </td>
-                                            <td className="px-6 py-4 text-right text-gray-500">
+                                            <td className="px-4 md:px-6 py-4 text-right text-gray-500">
                                                 {item.routeIds.length}
                                             </td>
                                         </tr>

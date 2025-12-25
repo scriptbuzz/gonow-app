@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-23 20:59 PM (Asia/Amman) | **Version:** v0.1.513
+**Last Updated:** 2025-12-25 11:35 AM (Asia/Amman) | **Version:** v0.1.521
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,34 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.522)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.522.
+  - **Status**: Successfully deployed to Firebase Hosting.
+- **Data Safety (Unsaved Changes)**:
+  - **Global Guardrails**: Implemented widespread confirmation prompts across all major forms (`ProductManagement`, `CustomerManagement`, `RouteEditor`, `SystemSettings`) to prevent accidental data loss.
+  - **Modal Logic**: Enhanced `CustomerModal` and `UserModal` to internally track dirty state and block closure if unsaved changes exist.
+
+### Recent Updates (v0.1.521)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.521.
+  - **Status**: Successfully deployed to Firebase Hosting.
+- **Mobile Responsiveness**:
+  - **Unified Layout**: Standardized content padding (`p-4 md:p-6`) across all major views (`Calendar`, `Reporting`, `About`, `Settings`, `Warehouse`, `Products`) for consistent spacing.
+  - **Edge-to-Edge Views**: Optimized `RouteEditor` for full-width mobile experience (`p-0`) to maximize map/form visibility.
+  - **Widget Fixes**: Constrained `Toast` notification width and optimized table/card typography to prevent horizontal overflow on small screens.
+- **Inventory Management**:
+  - **Auto-Deduction**: Implemented logic to automatically decrement product inventory when items are assigned to a route.
+  - **Smart Adjustments**: Updates inventory on route edits (increment/decrement based on quantity diffs).
+  - **Negative Stock**: Enabled support for negative inventory quantities to allow overselling.
+
+### Recent Updates (v0.1.520)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.520.
+  - **Status**: Successfully deployed to Firebase Hosting.
+- **Maintenance**:
+  - **Synchronization**: Aligned project status with package versioning to resolve drift.
 
 ### Recent Updates (v0.1.513)
 - **Deployment**:
@@ -68,8 +96,12 @@
 - **Deployment**:
   - **Version Bump**: Incremented version to v0.1.508.
   - **Deployment**: Successfully deployed to Firebase Hosting.
-- **Product Catalog Enhancements**:
-  - **Filters**: Added capability to filter by Category and Stock Status (In Stock/Out of Stock).
+- **Product Catalog- **Inventory Management**:
+  - Real-time product catalog.
+  - Automatic inventory deduction when products are assigned to delivery routes.
+  - Smart handling of quantity changes (increment/decrement) during route editing.
+  - Support for negative inventory quantities (overselling allowed).
+  - Visualization of Stock Status (In Stock / Out of Stock).
   - **Sorting**: Implemented sorting by Name (A-Z/Z-A), Price, and Quantity.
   - **Search**: Added real-time text search for Product Name and SKU.
   - **UI**: Added a responsive filter bar with Lucide icons (`Search`, `Filter`, `ArrowUpDown`).

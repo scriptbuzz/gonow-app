@@ -639,11 +639,66 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
         ...(existingRoute && { id: existingRoute.id, createdAt: existingRoute.createdAt, createdBy: existingRoute.createdBy })
       };
 
+      // --- INVENTORY ADJUSTMENT LOGIC ---
+      // We only deduct inventory for NEW items or Changed Quantities.
+      // Doing this accurately without a backend transaction log is tricky.
+      // SImplification for MVP: 
+      // 1. Calculate TOTAL items needed for this route state.
+      // 2. Calculate TOTAL items that were in the OLD route state (if exists).
+      // 3. The difference is what we deduct/add.
+
+      const newItemsMap: Record<string, number> = {};
+      finalDestinations.forEach(d => {
+        d.items?.forEach(i => {
+          newItemsMap[i.productId] = (newItemsMap[i.productId] || 0) + i.quantity;
+        });
+      });
+
+      const oldItemsMap: Record<string, number> = {};
+      if (existingRoute && existingRoute.destinations) {
+        existingRoute.destinations.forEach(d => {
+          d.items?.forEach(i => {
+            oldItemsMap[i.productId] = (oldItemsMap[i.productId] || 0) + i.quantity;
+          });
+        });
+      }
+
+      const adjustments: { productId: string, change: number }[] = [];
+
+      // Calculate changes needed
+      // All items in new map
+      Object.keys(newItemsMap).forEach(pid => {
+        const newQty = newItemsMap[pid];
+        const oldQty = oldItemsMap[pid] || 0;
+        const diff = newQty - oldQty;
+
+        if (diff !== 0) {
+          // If diff is positive (we added items), we need to DEDUCT from inventory (change is negative)
+          // If diff is negative (we removed items), we need to ADD to inventory (change is positive)
+          adjustments.push({ productId: pid, change: -diff });
+        }
+      });
+
+      // All items that were in old map but are completely gone in new map
+      Object.keys(oldItemsMap).forEach(pid => {
+        if (!newItemsMap[pid]) {
+          const oldQty = oldItemsMap[pid];
+          // We removed this item completely, so we ADD back to inventory
+          adjustments.push({ productId: pid, change: oldQty });
+        }
+      });
+
+      if (adjustments.length > 0) {
+        console.log("Adjusting Inventory:", adjustments);
+        await ProductService.batchUpdateInventory(adjustments);
+      }
+      // ----------------------------------
+
       await onSave(routeData as any);
       onClose();
     } catch (error) {
-      console.error("Failed to save task with photos", error);
-      onAlert?.('Error', "Failed to upload photos. Please try again.", 'danger');
+      console.error("Failed to save route", error);
+      onAlert?.('Error', "Failed to save route or update inventory.", 'danger');
     } finally {
       setIsUploading(false);
     }

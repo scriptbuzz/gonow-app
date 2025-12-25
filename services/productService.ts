@@ -65,6 +65,37 @@ export const ProductService = {
         }
     },
 
+    // Batch update product quantities
+    batchUpdateInventory: async (adjustments: { productId: string, change: number }[]): Promise<void> => {
+        try {
+            // Since we don't have a backend function for batch updates yet, we'll do it client-side one by one for now.
+            // In a production environment with high concurrency, this should be a Transaction or Cloud Function.
+            // However, for this MVP/PoC, we will iterate and update.
+            // We use getDoc then updateDoc to ensure we are decrementing from current value.
+
+            // Note: Parallel execution might be faster but could hit rate limits if too many. 
+            // Sequential is safer for reliability here.
+            for (const adj of adjustments) {
+                const docRef = doc(db, COLLECTION_NAME, adj.productId);
+                const snap = await import('firebase/firestore').then(mod => mod.getDoc(docRef));
+
+                if (snap.exists()) {
+                    const currentQty = snap.data().quantity || 0;
+                    const newQty = currentQty + adj.change; // change can be negative for deduction
+                    await updateDoc(docRef, {
+                        quantity: newQty,
+                        inStock: newQty > 0 // Auto-update stock status? Or keep it loose? Let's strictly update it.
+                        // Actually, user said "support negative qty".
+                        // So if newQty <= 0, we mark as out of stock BUT we allow the negative number.
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error updating inventory:', error);
+            throw error;
+        }
+    },
+
     // Delete a product
     delete: async (id: string): Promise<void> => {
         try {

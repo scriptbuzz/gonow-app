@@ -180,7 +180,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in pb-24">
+    <div className="p-4 md:p-6 max-w-7xl mx-auto animate-fade-in pb-24">
       <PageHeader
         title={
           currentReport ? (

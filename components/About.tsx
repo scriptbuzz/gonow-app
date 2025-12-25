@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle } from 'lucide-react';
+import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle, Package } from 'lucide-react';
 
 const About = () => {
     const { t } = useTranslation();
 
     return (
-        <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-8 md:space-y-12">
+        <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-8 md:space-y-12">
             <div className="text-center mb-12">
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{t('aboutPage.title')}</h1>
                 <p className="text-sm text-gray-500 mb-4">{t('aboutPage.copyright')}</p>
@@ -70,6 +70,32 @@ const About = () => {
                                 <li className="flex items-start gap-3">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span className="leading-relaxed">{t('aboutPage.routes.media')}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Inventory Management */}
+                <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100">
+                    <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">
+                        <div className="p-3 bg-emerald-100 text-emerald-600 rounded-xl shrink-0">
+                            <Package size={24} />
+                        </div>
+                        <div>
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4">{t('aboutPage.inventory.title')}</h2>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.inventory.catalog')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.inventory.manifest')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.inventory.tracking')}</span>
                                 </li>
                             </ul>
                         </div>

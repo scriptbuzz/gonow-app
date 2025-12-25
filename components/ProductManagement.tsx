@@ -161,10 +161,12 @@ export function ProductManagement() {
                     // Reset happens when modal closes or opens usually, but let's be safe if needed
                     // Actually resetForm is called on submit, or when opening new.
                     // If we just close, next time we openEdit or New, it resets.
+                    resetForm();
                 }
             });
         } else {
             setShowModal(false);
+            resetForm();
         }
     };
 
@@ -190,7 +192,7 @@ export function ProductManagement() {
         });
 
     return (
-        <div className="space-y-6 animate-fadeIn">
+        <div className="space-y-4 md:space-y-6 animate-fadeIn p-4 md:p-6 max-w-7xl mx-auto">
             {toast && (
                 <Toast
                     message={toast.message}
@@ -319,19 +321,19 @@ export function ProductManagement() {
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
-                                    <th className="px-6 py-4 font-semibold">{t('products.form.name')}</th>
-                                    <th className="px-6 py-4 font-semibold">{t('products.form.sku')}</th>
-                                    <th className="px-6 py-4 font-semibold">{t('products.form.category')}</th>
-                                    <th className="px-6 py-4 font-semibold text-right">{t('products.form.price')}</th>
-                                    <th className="px-6 py-4 font-semibold text-center">{t('products.form.quantity', 'Qty')}</th>
-                                    <th className="px-6 py-4 font-semibold text-center">{t('products.form.inStock')}</th>
-                                    <th className="px-6 py-4 font-semibold text-right">{t('common.actions', 'Actions')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.name')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.sku')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.category')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold text-right">{t('products.form.price')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold text-center">{t('products.form.quantity', 'Qty')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold text-center">{t('products.form.inStock')}</th>
+                                    <th className="px-4 md:px-6 py-4 font-semibold text-right">{t('common.actions', 'Actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
                                 {filteredProducts.map((product) => (
                                     <tr key={product.id} className="hover:bg-gray-50/50 transition-colors group">
-                                        <td className="px-6 py-3">
+                                        <td className="px-4 md:px-6 py-3">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-xl shrink-0">
                                                     📦
@@ -339,22 +341,22 @@ export function ProductManagement() {
                                                 <div className="font-medium text-gray-900">{product.name}</div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
-                                        <td className="px-6 py-3 text-sm text-gray-600">
+                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
+                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600">
                                             <span className="bg-gray-100 px-2 py-1 rounded-md text-xs">{product.category}</span>
                                         </td>
-                                        <td className="px-6 py-3 text-sm font-medium text-gray-900 text-right">
+                                        <td className="px-4 md:px-6 py-3 text-sm font-medium text-gray-900 text-right">
                                             ${product.price.toFixed(2)} <span className="text-gray-400 text-xs font-normal">/ {product.unit}</span>
                                         </td>
-                                        <td className="px-6 py-3 text-sm text-gray-600 text-center font-medium">
+                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600 text-center font-medium">
                                             {product.quantity || 0}
                                         </td>
-                                        <td className="px-6 py-3 text-center">
+                                        <td className="px-4 md:px-6 py-3 text-center">
                                             <span className={`px-2 py-1 rounded-full text-xs font-bold inline-block ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                                                 {product.inStock ? t('products.inStock', 'In Stock') : t('products.outOfStock', 'Out of Stock')}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-3 text-right">
+                                        <td className="px-4 md:px-6 py-3 text-right">
                                             <div className="flex items-center justify-end gap-1">
                                                 <button
                                                     onClick={() => openEdit(product)}
@@ -383,7 +385,7 @@ export function ProductManagement() {
             {/* Add/Edit Modal */}
             {showModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-                    <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-8 animate-scaleIn">
+                    <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-6 md:p-8 animate-scaleIn m-4">
                         <h3 className="text-xl font-bold mb-6 text-gray-900 border-b pb-4">
                             {editingProduct ? t('products.edit') : t('products.add')}
                         </h3>

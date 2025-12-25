@@ -1,7 +1,7 @@
 # Security Audit Findings
 
 **Date**: 2025-12-12
-** Auditor**: Antigravity
+
 
 ## 1. Git-tracked Secrets
 *   **Status**: ✅ **PASSED**

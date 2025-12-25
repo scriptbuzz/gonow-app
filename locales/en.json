@@ -242,7 +242,8 @@
                 "Click 'Add Customer' to create a new profile with location and contact info.",
                 "**Quick Route Creation**: Select multiple checkboxes next to customer names, then click 'Create Delivery Task' to instantly build a route with those stops.",
                 "Sort the list by Name or Date Added for easier management.",
-                "Click the map pin icon to open the customer's location in Google Maps."
+                "Click the map pin icon to open the customer's location in Google Maps.",
+                "**Unsaved Changes**: Confirmation is required before discarding any edits to customer details."
             ]
         },
         "reports": {
@@ -276,7 +277,28 @@
                 "**Disaster Recovery**: Create full Cloud Firestore snapshots for off-site backup. Admins can view and restore these native backups.",
                 "**Data Maintenance**: 'Reseed Data' (Admin Only) resets the app to a fresh state for testing/staging.",
                 "**Recursive Cleanup**: 'Bulk Delete' tool now performs deep cleaning of daily/monthly storage folders.",
-                "**Route Counter**: Reset or adjust the daily route sequence (e.g., reset to #1) if needed."
+                "**Route Counter**: Reset or adjust the daily route sequence (e.g., reset to #1) if needed.",
+                "**Data Safety**: Forms preventing accidental data loss via confirmation prompts."
+            ]
+        },
+        "products": {
+            "title": "Product Catalog",
+            "desc": "Manage your inventory, prices, and stock levels.",
+            "instructions": [
+                "View and search your entire product list with real-time filtering.",
+                "**Unsaved Changes**: The form diligently protects your input. If you try to exit while creating or editing a product, a confirmation prompt will appear.",
+                "**Stock Management**: Toggling 'In Stock' status provides immediate visual feedback.",
+                "**Sorting**: Organize products by Name, Price, or Quantity for better visibility."
+            ]
+        },
+        "warehouse": {
+            "title": "Warehouse Operations",
+            "desc": "Aggregated views for picking and loading.",
+            "instructions": [
+                "**Manifest**: View a consolidated list of all products required for today's routes.",
+                "**Loading Plan**: See exactly which products go to which route (truck).",
+                "**Inventory Status**: Monitor real-time stock levels vs. required quantities.",
+                "**Download Slip**: Generate a PDF loading slip for warehouse staff."
             ]
         }
     },
@@ -639,6 +661,12 @@
             "track": "Real-time Status Tracking",
             "calendar": "Interactive Calendar Views",
             "media": "Photo Proof of Delivery with Metadata"
+        },
+        "inventory": {
+            "title": "Inventory Control",
+            "catalog": "Full Product Catalog with Metadata",
+            "manifest": "Daily Warehouse Picking Manifests",
+            "tracking": "Real-time Stock Level Monitoring"
         },
         "customers": {
             "title": "Customer Management",

@@ -1,7 +1,7 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.519",
+  "version": "0.1.525",
   "type": "module",
   "repository": {
     "type": "git",

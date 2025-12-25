@@ -483,7 +483,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     const [activeTab, setActiveTab] = useState<'config' | 'maintenance'>('config');
 
     return (
-        <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-6">
+        <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
             <PageHeader
                 title={
                     <div className="flex items-center gap-3">

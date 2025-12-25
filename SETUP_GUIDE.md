@@ -1,8 +1,8 @@
 # GoNow Application - Development Setup Guide
 
-This guide details the steps to provision and configure development environments for **Mac** and **Windows** laptops. By following these steps, you ensure that the application (and your AI Pair Programmer, GoNow Antigravity) has a consistent context across machines.
+This guide details the steps to provision and configure development environments for **Mac** and **Windows** laptops. By following these steps, you ensure that the application context is consistent across machines.
 
-**Core Concept:** Your AI assistant derives its context from the current state of the **Git Repository**. To keep "Antigravity" updated on both machines, you must regularly commit and push changes from one machine and pull them on the other.
+**Core Concept:** The development workflow relies on the current state of the **Git Repository**. To keep the environment updated on both machines, you must regularly commit and push changes from one machine and pull them on the other.
 
 ---
 
@@ -50,7 +50,7 @@ Follow these steps on **BOTH** machines.
     cd GoNow
     ```
     *   *Note:* Ensure you have access to the private repository. You may need to set up SSH keys or use a Personal Access Token.
-    *   **Pro Tip:** For the AI to help you best, keep this local path simple (e.g., `~/development/gonow` on Mac, `C:\development\gonow` on Windows).
+    *   "Pro Tip:** Keep this local path simple (e.g., `~/development/gonow` on Mac, `C:\development\gonow` on Windows).
 
 2.  **Install Dependencies**:
     ```bash
@@ -97,9 +97,9 @@ The application requires specific environment variables to connect to Firebase.
 
 ---
 
-## 5. Syncing Context for AI (Antigravity)
+## 5. Syncing Development Context
 
-To ensure the AI knows "what's going on" on each laptop:
+To ensure the development environment states are aligned on each laptop:
 
 1.  **Commit Often**: When you finish a task on Laptop A, commit and push.
     ```bash

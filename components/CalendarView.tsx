@@ -410,7 +410,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
   }
 
   return (
-    <div className="animate-fade-in h-full" key={viewMode}>
+    <div className="animate-fade-in h-full p-4 md:p-6" key={viewMode}>
       {viewMode === ViewMode.MONTH && renderMonthView()}
       {viewMode === ViewMode.WEEK && renderWeekView()}
       {viewMode === ViewMode.DAY && renderDayView()}
