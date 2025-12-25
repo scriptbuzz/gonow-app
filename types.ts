@@ -45,6 +45,7 @@ export interface Customer {
 export interface Product {
   id: string;
   name: string;
+  searchKey?: string; // Lowercase name for case-insensitive search
   sku?: string;
   category: string;
   price: number;
