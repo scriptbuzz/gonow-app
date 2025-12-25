@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity, Settings } from 'lucide-react';
+import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity, Settings, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface HelpModalProps {
@@ -21,6 +21,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
         'REPORTS': 'reports',
         'APP_STATUS': 'appStatus',
         'SETTINGS': 'settings',
+        'PRODUCTS': 'products',
+        'WAREHOUSE': 'warehouse',
+        'ROUTE_EDITOR': 'calendar'
     };
 
     const activeKey = currentView ? viewMapping[currentView] : null;
@@ -57,6 +60,22 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
             title: t('help.customers.title'),
             description: t('help.customers.desc'),
             instructions: t('help.customers.instructions', { returnObjects: true }) as string[]
+        },
+        {
+            key: 'products',
+            icon: <Package className="text-white" size={24} />,
+            bg: 'bg-pink-500',
+            title: t('help.products.title'),
+            description: t('help.products.desc'),
+            instructions: t('help.products.instructions', { returnObjects: true }) as string[]
+        },
+        {
+            key: 'warehouse',
+            icon: <LayoutDashboard className="text-white" size={24} />, // Reusing layout or maybe Truck?
+            bg: 'bg-cyan-600',
+            title: t('help.warehouse.title'),
+            description: t('help.warehouse.desc'),
+            instructions: t('help.warehouse.instructions', { returnObjects: true }) as string[]
         },
         {
             key: 'reports',
