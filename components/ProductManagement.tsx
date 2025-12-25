@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown } from 'lucide-react';
+import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown, ChevronDown } from 'lucide-react';
 import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
@@ -16,8 +16,16 @@ export function ProductManagement() {
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Pagination State
+    const [lastVisible, setLastVisible] = useState<any>(null);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
     // Filter & Sort State
     const [searchTerm, setSearchTerm] = useState('');
+    // Note: With server-side pagination, these filters only apply to ALREADY LOADED items.
+    // For full server-side filtering, we would need to update the query in ProductService.
+    // For now, we filter the loaded list.
     const [categoryFilter, setCategoryFilter] = useState('ALL');
     const [stockFilter, setStockFilter] = useState<'ALL' | 'IN_STOCK' | 'OUT_OF_STOCK'>('ALL');
     const [sortBy, setSortBy] = useState<'name' | 'price' | 'quantity'>('name');
@@ -42,19 +50,68 @@ export function ProductManagement() {
         onConfirm: () => void;
     }>({ isOpen: false, title: '', message: '', variant: 'warning', onConfirm: () => { } });
 
-    useEffect(() => {
-        loadProducts();
-    }, []);
+    // Initial Load - removed because the Search Effect triggers on mount (searchTerm='')
+    // useEffect(() => {
+    //     loadProducts();
+    // }, []);
 
-    const loadProducts = async () => {
+    const loadProducts = async (isLoadMore = false) => {
         try {
-            setIsLoading(true);
-            const data = await ProductService.getAll();
-            setProducts(data);
+            if (isLoadMore) {
+                setIsLoadingMore(true);
+            } else {
+                setIsLoading(true);
+            }
+
+            // MODE 1: Search takes precedence
+            if (searchTerm.trim().length > 0) {
+                // If searching, we skip pagination for now and just fetch 'matches'
+                if (isLoadMore) {
+                    // Search doesn't implementation pagination in this iteration
+                    setIsLoadingMore(false);
+                    return;
+                }
+                const results = await ProductService.searchProducts(searchTerm);
+                setProducts(results);
+                setHasMore(false); // Disable load more during search for simplicity
+            }
+            // MODE 2: Standard Browsing
+            else {
+                // If it's a fresh load (filtering/sorting change), reset cursor
+                const cursor = isLoadMore ? lastVisible : null;
+
+                const { products: newProducts, lastVisible: newLast } = await ProductService.getPaginated(cursor);
+
+                if (isLoadMore) {
+                    setProducts(prev => [...prev, ...newProducts]);
+                } else {
+                    setProducts(newProducts);
+                }
+
+                setLastVisible(newLast);
+                setHasMore(newProducts.length === 20);
+            }
+
         } catch (err) {
             showToast('Failed to load products', 'error');
         } finally {
             setIsLoading(false);
+            setIsLoadingMore(false);
+        }
+    };
+
+    // Debounce Search
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            loadProducts();
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    const handleLoadMore = () => {
+        if (!isLoadingMore && hasMore) {
+            loadProducts(true);
         }
     };
 
@@ -175,13 +232,12 @@ export function ProductManagement() {
 
     const filteredProducts = products
         .filter(p => {
-            const matchesSearch = (p.name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-                (p.sku?.toLowerCase() || '').includes(searchTerm.toLowerCase());
+            // We still keep client side filtering for category/stock even on searched results
             const matchesCategory = categoryFilter === 'ALL' || p.category === categoryFilter;
             const matchesStock = stockFilter === 'ALL' ||
                 (stockFilter === 'IN_STOCK' && p.inStock) ||
                 (stockFilter === 'OUT_OF_STOCK' && !p.inStock);
-            return matchesSearch && matchesCategory && matchesStock;
+            return matchesCategory && matchesStock;
         })
         .sort((a, b) => {
             let comparison = 0;
@@ -248,6 +304,7 @@ export function ProductManagement() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                         type="text"
+                        data-testid="search-input"
                         placeholder={t('products.search')}
                         className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
                         value={searchTerm}
@@ -263,6 +320,7 @@ export function ProductManagement() {
 
                     <select
                         value={categoryFilter}
+                        data-testid="category-filter"
                         onChange={(e) => setCategoryFilter(e.target.value)}
                         className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors"
                     >
@@ -272,6 +330,7 @@ export function ProductManagement() {
 
                     <select
                         value={stockFilter}
+                        data-testid="stock-filter"
                         onChange={(e) => setStockFilter(e.target.value as any)}
                         className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors"
                     >
@@ -381,6 +440,30 @@ export function ProductManagement() {
                     </div>
                 </div>
             )}
+            {/* Load More Button */}
+            {hasMore && !isLoading && products.length > 0 && (
+                <div className="flex justify-center py-4">
+                    <button
+                        onClick={handleLoadMore}
+                        data-testid="load-more-btn"
+                        disabled={isLoadingMore}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm disabled:opacity-50"
+                    >
+                        {isLoadingMore ? (
+                            <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                {t('common.loading', 'Loading...')}
+                            </>
+                        ) : (
+                            <>
+                                <ChevronDown className="w-4 h-4" />
+                                {t('common.loadMore', 'Load More')}
+                            </>
+                        )}
+                    </button>
+                </div>
+            )}
+
 
             {/* Add/Edit Modal */}
             {showModal && (

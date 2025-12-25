@@ -141,7 +141,7 @@ const usersToSeed = [
     }
 ];
 
-const PRODUCTS = [
+const BASE_PRODUCTS = [
     // Office
     { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 150 },
     { name: "Ballpoint Pens (Blue)", sku: "OFF-002", category: "Office", price: 4.99, unit: "pack", inStock: true, quantity: 200 },
@@ -518,23 +518,46 @@ async function seedFirestore() {
     console.log('   ✨ Delivery Configuration seeded.\n');
 
     // 2.7 SEED PRODUCTS
-    console.log('📦  Seeding Products...');
+    console.log('📦  Seeding Products (Expanded to 55 items)...');
     console.log('---------------------------------------------');
     const prodBatch = db.batch();
     const seededProducts: any[] = [];
-    for (const prod of PRODUCTS) {
+
+    // Generate 55 products for Pagination Testing (Base 16 + Variations)
+    const generatedProducts = [];
+
+    // Add Base Products
+    BASE_PRODUCTS.forEach(p => generatedProducts.push(p));
+
+    // Generate random variations
+    const ADJECTIVES = ['Super', 'Economy', 'Bulk', 'Mini', 'XL', 'Premium', 'Basic', 'Ultra', 'Recycled', 'Smart'];
+    for (let i = 0; i < 40; i++) {
+        // Pick a base product
+        const base = BASE_PRODUCTS[Math.floor(Math.random() * BASE_PRODUCTS.length)];
+        const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
+        generatedProducts.push({
+            ...base,
+            name: `${adj} ${base.name}`,
+            price: Number((base.price * (0.8 + Math.random() * 0.5)).toFixed(2)),
+            sku: `${base.sku}-${Math.floor(Math.random() * 1000)}`,
+            quantity: Math.floor(Math.random() * 500)
+        });
+    }
+
+    // Process all products
+    for (const prod of generatedProducts) {
         const ref = db.collection('products').doc();
         const pData = {
             ...prod,
             id: ref.id,
+            searchKey: prod.name.toLowerCase(), // CRITICAL FOR SEARCH
             createdAt: admin.firestore.FieldValue.serverTimestamp()
         };
         seededProducts.push(pData);
         prodBatch.set(ref, pData);
-        console.log(`   🔹 Prepared product: ${prod.name}`);
     }
     await prodBatch.commit();
-    console.log('   ✨ Products seeding complete.\n');
+    console.log(`   ✨ Seeded ${generatedProducts.length} products with SearchKeys.\n`);
 
     // 3. SEED ROUTES (Last 4 Days)
     console.log('📋  Seeding Routes (One per Employee/Day, 4 Days Window)...');

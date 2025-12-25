@@ -8,7 +8,12 @@ import {
     updateDoc,
     Timestamp,
     query,
-    orderBy
+    orderBy,
+    limit,
+    startAfter,
+    where,
+    QueryDocumentSnapshot,
+    DocumentData
 } from 'firebase/firestore';
 import { db } from './firebase'; // Ensure you have this exported from firebase.ts
 import { Product } from '../types';
@@ -26,7 +31,48 @@ const convertDoc = (doc: any): Product => {
 };
 
 export const ProductService = {
-    // Get all products
+    // Get products with pagination
+    getPaginated: async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ products: Product[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
+        try {
+            let q = query(collection(db, COLLECTION_NAME), orderBy('name'), limit(pageSize));
+
+            if (lastDoc) {
+                q = query(collection(db, COLLECTION_NAME), orderBy('name'), startAfter(lastDoc), limit(pageSize));
+            }
+
+            const snapshot = await getDocs(q);
+            const products = snapshot.docs.map(convertDoc);
+            const lastVisible = snapshot.docs[snapshot.docs.length - 1] || null;
+
+            return { products, lastVisible };
+        } catch (error) {
+            console.error('Error fetching paginated products:', error);
+            throw error;
+        }
+    },
+
+    // Search products (Prefix search)
+    searchProducts: async (term: string): Promise<Product[]> => {
+        try {
+            const searchTerm = term.toLowerCase();
+            // Firestore Prefix Search: searchKey >= term AND searchKey <= term + '\uf8ff'
+            const q = query(
+                collection(db, COLLECTION_NAME),
+                where('searchKey', '>=', searchTerm),
+                where('searchKey', '<=', searchTerm + '\uf8ff'),
+                orderBy('searchKey'),
+                limit(50) // Limit search results to 50
+            );
+
+            const snapshot = await getDocs(q);
+            return snapshot.docs.map(convertDoc);
+        } catch (error) {
+            console.error('Error searching products:', error);
+            return [];
+        }
+    },
+
+    // Get all products (legacy/small datasets)
     getAll: async (): Promise<Product[]> => {
         try {
             const q = query(collection(db, COLLECTION_NAME), orderBy('name'));
@@ -44,6 +90,7 @@ export const ProductService = {
             const docRef = doc(collection(db, COLLECTION_NAME));
             await setDoc(docRef, {
                 ...product,
+                searchKey: product.name.toLowerCase(),
                 id: docRef.id,
                 createdAt: Timestamp.now(),
             });
@@ -58,7 +105,11 @@ export const ProductService = {
     update: async (id: string, updates: Partial<Product>): Promise<void> => {
         try {
             const docRef = doc(db, COLLECTION_NAME, id);
-            await updateDoc(docRef, { ...updates });
+            const finalUpdates = { ...updates };
+            if (updates.name) {
+                finalUpdates.searchKey = updates.name.toLowerCase();
+            }
+            await updateDoc(docRef, finalUpdates);
         } catch (error) {
             console.error('Error updating product:', error);
             throw error;
