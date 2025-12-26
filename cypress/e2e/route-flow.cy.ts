@@ -9,85 +9,111 @@ describe('Route Management Flow', () => {
     };
 
     beforeEach(() => {
+        cy.clearAllLocalStorage();
+        cy.clearAllSessionStorage();
+
         waitAppReady();
 
-        // Ensure logged in as manager
+        // Ensure logged in as manager (Force login since we cleared session)
         cy.get('body').then(($body) => {
             if ($body.find('input[type="email"]').length > 0) {
                 cy.get('input[type="email"]').type('manager@thewarehouse.com');
                 cy.get('input[type="password"]').type('Felfel7elo');
                 cy.contains('button', 'Sign In').click();
+                cy.wait(3000); // Wait for full login and profile fetch
+            } else {
+                // If by some miracle we are logged in (Firebase persistence?), log out first
+                cy.contains('button', 'Sign Out').click();
+                cy.get('input[type="email"]').should('be.visible').type('manager@thewarehouse.com');
+                cy.get('input[type="password"]').type('Felfel7elo');
+                cy.contains('button', 'Sign In').click();
+                cy.wait(3000);
             }
         });
 
         // Ensure we are in the main app
-        cy.contains('button', 'Sign Out', { timeout: 15000 }).should('be.visible');
+        cy.contains('button', 'Sign Out', { timeout: 20000 }).should('be.visible');
     });
 
-    it('Creates a new delivery route with one stop', () => {
-        // Go to Calendar
+    it('Creates and Deletes a delivery route', () => {
+        // --- Create ---
         cy.contains('button', 'Delivery Calendar').click();
+        cy.wait(1000);
 
         // Start new route
         cy.contains('button', 'New Delivery Route', { timeout: 10000 }).should('be.visible').click();
 
         // Verify Route Editor
         cy.contains('h2', 'New Delivery Route').should('be.visible');
+        cy.wait(1000);
 
-        // Select a driver - using a more robust way to find the select
-        cy.get('select').first().should('be.visible').then(($select) => {
-            // Find an option that looks like a name (not the default "Select Driver...")
-            const options = $select.find('option');
-            let valueToSelect = '';
-            for (let i = 0; i < options.length; i++) {
-                if (options[i].text.includes('Fahad') || options[i].text.includes('Kuwari')) {
-                    valueToSelect = options[i].value;
-                    break;
-                }
-            }
-            if (valueToSelect) {
-                cy.get('select').first().select(valueToSelect);
-            } else {
-                // Fallback to second option if Fahad not found
-                cy.get('select').first().select(1);
+        // Select a driver - Wait for options to load
+        cy.get('select').first().should('be.visible').find('option').should('have.length.gt', 1);
+        cy.get('select').first().select(1); // Select the first real user
+        cy.wait(500);
+
+        // Add a customer
+        const customerName = 'Lulu Hypermarket';
+        // Placeholder is "Select customer to add..." based on en.json
+        cy.get('input[placeholder="Select customer to add..."]').type('Lulu');
+        // Wait for results and click
+        cy.contains('button', customerName, { timeout: 10000 }).should('be.visible').click();
+        cy.wait(500);
+
+        // Verify stop added
+        cy.get('.space-y-3').contains(customerName).should('be.visible');
+
+        // DEBUG: Check if we are in "Edit Mode" (Cancel button) or "Read Only" (Close button)
+        //This helps determine if canSave is true or false
+        cy.get('button').contains(/Cancel|Close/).then($btn => {
+            cy.log(`Found button: ${$btn.text()}`);
+            if ($btn.text().includes('Close')) {
+                throw new Error("RouteEditor is in Read-Only mode (Close button found). canSave is false.");
             }
         });
 
-        // Add a customer
-        // Seeding creates "Global Logistics" or similar? No, wait.
-        // Seeding CUSTOMERS has: "Al Meera", "Lulu Hypermarket", "Family Food Centre", etc.
-        // Let's use "Lulu" as it's common.
-        cy.get('input[placeholder*="Search customers"]').type('Lulu');
-        // Wait for results in the dropdown
-        cy.contains('button', 'Lulu Hypermarket', { timeout: 10000 }).should('be.visible').click();
+        // Ensure form is scrolled to bottom
+        cy.get('form').scrollTo('bottom');
 
-        // Verify stop added
-        cy.get('.space-y-3').contains('Lulu Hypermarket').should('be.visible');
-
-        // Save
-        cy.contains('button', 'Save').click();
+        // Save/Create
+        // Using force: true just in case it's slightly covered, but it should be visible.
+        cy.get('button[type="submit"]').should('exist').click({ force: true });
 
         // Verify success
         cy.contains('Success', { timeout: 15000 }).should('be.visible');
         cy.contains('Delivery route saved successfully').should('be.visible');
+        cy.wait(1000);
 
         // Verify displayed in Day view
-        cy.contains('Lulu Hypermarket').should('be.visible');
-    });
+        // The title usually contains the customer name if generated from customers
+        cy.contains(customerName).should('be.visible');
+        cy.wait(1000);
 
-    it('Deletes an existing route', () => {
-        // Ensure we are in Day view and can see the route
-        cy.contains('Lulu Hypermarket').first().should('be.visible').click();
+        // --- Delete ---
+        // Click the route card to open editor
+        cy.contains(customerName).first().click();
 
-        // Click Delete 
-        cy.contains('button', 'Delete').click();
+        // Verify Editor Open
+        cy.contains('h2', 'Edit Delivery Route', { timeout: 10000 }).should('be.visible');
+        cy.wait(1000);
 
-        // Confirm
-        cy.contains('button', 'Delete').click();
+        // Click Delete in Editor
+        cy.contains('button', 'Delete').should('be.visible').click();
+        cy.wait(500);
+
+        // Verify Confirmation Modal
+        cy.contains('h3', 'Delete Route').should('be.visible');
+
+        // Click Delete in Modal (Targeting the specific confirmation button)
+        // We can look for the button inside the modal to be specific
+        cy.get('div[role="dialog"] button').contains('Delete').click();
 
         // Verify success
         cy.contains('Success', { timeout: 15000 }).should('be.visible');
         cy.contains('Route deleted successfully').should('be.visible');
-        cy.contains('Lulu Hypermarket').should('not.exist');
+        cy.wait(1000);
+
+        // Verify removed
+        cy.contains(customerName).should('not.exist');
     });
 });
