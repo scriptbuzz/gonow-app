@@ -67,15 +67,15 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
                 <PageHeader
                     title={
                         selectedView ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 overflow-hidden text-base md:text-2xl min-w-0 flex-1">
                                 <span
                                     onClick={() => setSelectedView(null)}
-                                    className="text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                                    className="text-gray-500 hover:text-gray-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                                 >
                                     {t('appStatus.title')}
                                 </span>
-                                <ChevronRight size={24} className="text-gray-400" />
-                                <span>
+                                <ChevronRight size={20} className="text-gray-400 shrink-0" />
+                                <span className="truncate text-gray-900 font-semibold min-w-0">
                                     {views.find(v => v.id === selectedView)?.title}
                                 </span>
                             </div>

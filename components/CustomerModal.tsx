@@ -135,7 +135,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm md:p-4">
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-sm p-0 md:p-4">
             <ConfirmationModal
                 isOpen={confirmModal.isOpen}
                 onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
@@ -146,7 +146,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                 confirmLabel={t('common.discard')}
             />
             <div className="bg-white w-full h-full md:h-auto md:max-h-[90vh] md:max-w-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up-mobile md:animate-scale-in">
-                <div className="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
+                <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0">
                     <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         <Building2 className="text-indigo-600" size={24} />
                         {initialData ? t('customerManagement.editing') : t('customerManagement.addNew')}

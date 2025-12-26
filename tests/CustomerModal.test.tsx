@@ -25,6 +25,10 @@ describe('CustomerModal', () => {
     const mockOnClose = vi.fn();
     const mockOnSave = vi.fn();
 
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
     const mockCustomer: Customer = {
         id: '1',
         name: 'Test Customer',

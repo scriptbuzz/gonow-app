@@ -184,15 +184,15 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
       <PageHeader
         title={
           currentReport ? (
-            <div className="flex items-center gap-2 overflow-hidden text-lg md:text-2xl">
+            <div className="flex items-center gap-2 overflow-hidden text-base md:text-2xl min-w-0 flex-1">
               <button
                 onClick={() => setCurrentReport(null)}
-                className="text-gray-500 hover:text-gray-900 transition-colors shrink-0"
+                className="text-gray-500 hover:text-gray-900 transition-colors shrink-0 whitespace-nowrap"
               >
                 {t('reporting.title')}
               </button>
-              <ChevronRight size={20} className="text-gray-400 shrink-0" />
-              <span className="truncate text-gray-900">
+              <ChevronRight size={18} className="text-gray-400 shrink-0" />
+              <span className="truncate text-gray-900 font-semibold min-w-0">
                 {reports.find(r => r.id === currentReport)?.title}
               </span>
             </div>

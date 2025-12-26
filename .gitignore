@@ -29,3 +29,9 @@ service-account.json.firebase
 serviceAccountKey.json
 service-account.json
 coverage
+
+# Playwright
+playwright-report
+test-results
+blob-report
+playwright/.cache

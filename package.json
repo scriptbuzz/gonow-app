@@ -1,7 +1,7 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.542",
+  "version": "0.1.544",
   "type": "module",
   "repository": {
     "type": "git",
@@ -15,8 +15,7 @@
     "deploy": "npm run increment-version && npm run build && npx firebase-tools deploy",
     "cleanup-users": "tsx scripts/cleanupAuthUsers.ts",
     "dev-sync": "tsx scripts/dev-sync.ts",
-    "test": "vitest",
-    "test:e2e": "playwright test"
+    "test": "vitest"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
@@ -41,8 +40,6 @@
     "recharts": "^3.5.0"
   },
   "devDependencies": {
-    "@executeautomation/playwright-mcp-server": "^1.0.4",
-    "@playwright/test": "^1.57.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
