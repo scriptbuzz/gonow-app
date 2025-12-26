@@ -962,8 +962,10 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                   return (
                     <div key={dest.id} className="relative overflow-hidden rounded-lg mb-2">
                       {/* Swipe Backgrounds */}
-                      <div className="absolute inset-0 flex items-center justify-between text-white font-bold p-4 z-0">
-                        <div className={`flex items-center gap-2 ${dest.isCompleted ? 'bg-amber-500' : 'bg-green-500'} w-full h-full absolute left-0 pl-4 justify-start`}>
+                      {/* Swipe Backgrounds */}
+                      <div className="absolute inset-0 flex z-0">
+                        {/* Left Side (Complete/Undo) - Green/Amber */}
+                        <div className={`flex-1 flex items-center justify-start pl-4 gap-2 text-white font-bold ${dest.isCompleted ? 'bg-amber-500' : 'bg-green-500'}`}>
                           {dest.isCompleted ? (
                             <>
                               <CircleDashed size={20} />
@@ -976,12 +978,16 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                             </>
                           )}
                         </div>
-                        {(canEditDetails) && (
-                          <div className="bg-red-500 w-full h-full absolute right-0 flex items-center justify-end pr-4 gap-2">
-                            <span>Delete</span>
-                            <Trash2 size={20} />
-                          </div>
-                        )}
+
+                        {/* Right Side (Delete) - Red */}
+                        <div className={`flex-1 flex items-center justify-end pr-4 gap-2 text-white font-bold ${canEditDetails ? 'bg-red-500' : 'bg-gray-100'}`}>
+                          {canEditDetails && (
+                            <>
+                              <span>Delete</span>
+                              <Trash2 size={20} />
+                            </>
+                          )}
+                        </div>
                       </div>
 
                       <motion.div
