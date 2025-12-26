@@ -619,15 +619,7 @@ const App = () => {
               {t('nav.customers')}
             </button>
           )}
-          {isManager && (
-            <button
-              onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <BarChart size={18} />
-              <span>{t('nav.reports')}</span>
-            </button>
-          )}
+
 
           {isManager && (
             <button
@@ -646,6 +638,16 @@ const App = () => {
             >
               <Package size={18} />
               {t('nav.products')}
+            </button>
+          )}
+
+          {isManager && (
+            <button
+              onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <BarChart size={18} />
+              <span>{t('nav.reports')}</span>
             </button>
           )}
           {/* App Status (Issues, Health) - Available to all approved users */}
