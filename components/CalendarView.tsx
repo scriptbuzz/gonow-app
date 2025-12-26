@@ -1,5 +1,5 @@
 
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   format,
@@ -15,11 +15,12 @@ import {
 import { Route, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
+import { getRoutesByDateRange } from '../services/RouteService';
+import { CustomerService } from '../services/customerService';
 
 interface CalendarViewProps {
   currentDate: Date;
-  routes: Route[];
-  customers: Customer[];
+  customers?: Customer[]; // internal state or passed prop fallback
   users: User[];
   viewMode: ViewMode;
   onRouteClick: (route: Route) => void;
@@ -39,8 +40,11 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
   }
 };
 
-const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, customers, users, viewMode, onRouteClick }) => {
+const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMode, onRouteClick }) => {
   const { t } = useTranslation();
+  const [routes, setRoutes] = useState<Route[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]); // internal state
+  const [isLoading, setIsLoading] = useState(false);
 
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
@@ -75,7 +79,58 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, routes, custom
     }, 100);
 
     return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [viewMode, currentDate]);
+
+  // Fetch Routes when date or view mode changes
+  useEffect(() => {
+    const fetchRoutes = async () => {
+      setIsLoading(true);
+      try {
+        let start = startOfMonth(currentDate);
+        let end = endOfMonth(currentDate);
+
+        if (viewMode === ViewMode.WEEK) {
+          start = startOfWeek(currentDate);
+          end = endOfWeek(currentDate);
+        } else if (viewMode === ViewMode.DAY) {
+          start = startOfDay(currentDate);
+          end = format(currentDate, 'yyyy-MM-dd') + 'T23:59:59' as any; // Firestore date handling might be tricky
+          // Easier: just fetch the month logic to be safe or week
+          // Let's settle on fetching the month's data to ensure smooth transitions
+          start = startOfMonth(currentDate);
+          end = endOfMonth(currentDate);
+        }
+
+        const fetchedRoutes = await getRoutesByDateRange(start, end);
+        setRoutes(fetchedRoutes);
+
+        // Extract and fetch unique customers
+        const customerIds = new Set<string>();
+        fetchedRoutes.forEach(r => {
+          if (r.destinations) {
+            r.destinations.forEach(d => {
+              if (d.customerId) customerIds.add(d.customerId);
+            });
+          }
+        });
+
+        if (customerIds.size > 0) {
+          const ids = Array.from(customerIds);
+          const fetchedCustomers = await CustomerService.getByIds(ids);
+          setCustomers(fetchedCustomers);
+        } else {
+          setCustomers([]);
+        }
+      } catch (error) {
+        console.error("Failed to load routes", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRoutes();
+  }, [currentDate, viewMode]);
 
   // Get routes for a specific day, sorted by most recent first
   const getRoutesForDay = (date: Date) => {

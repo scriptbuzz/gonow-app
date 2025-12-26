@@ -11,6 +11,8 @@ import { ModalVariant } from './ConfirmationModal';
 import { getDeliveryConfig, getNextRouteId } from '../services/RouteService';
 import RouteMap from './RouteMap';
 import { ProductService } from '../services/productService';
+import { CustomerService } from '../services/customerService';
+import AsyncCustomerSelect from './AsyncCustomerSelect';
 import { Product } from '../types';
 
 interface RouteEditorProps {
@@ -59,9 +61,19 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
   const [dueDate, setDueDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [status, setStatus] = useState<Status>(Status.PENDING);
   const [destinations, setDestinations] = useState<DeliveryDestination[]>([]);
-  const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState('');
+  // const [selectedCustomerToAdd, setSelectedCustomerToAdd] = useState(''); // REPLACED by AsyncSelect
   const [products, setProducts] = useState<Product[]>([]);
   const [productInputs, setProductInputs] = useState<Record<string, { productId: string, quantity: number }>>({});
+
+  // Local cache of customers (either fetched on load or added via search)
+  const [localCustomers, setLocalCustomers] = useState<Customer[]>([]);
+
+  const allKnownCustomers = React.useMemo(() => {
+    const map = new Map();
+    customers.forEach(c => map.set(c.id, c));
+    localCustomers.forEach(c => map.set(c.id, c));
+    return Array.from(map.values());
+  }, [customers, localCustomers]);
 
   // ... (rest of state)
   const [originalDestinations, setOriginalDestinations] = useState<DeliveryDestination[]>([]);
@@ -106,6 +118,17 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
       setStatus(existingRoute.status);
       setDestinations(existingRoute.destinations || []);
       setOriginalDestinations(existingRoute.destinations || []);
+
+      // Fetch missing customers
+      const ids = existingRoute.destinations?.map(d => d.customerId) || [];
+      const knownIds = new Set(customers.map(c => c.id));
+      const missingIds = ids.filter(id => !knownIds.has(id));
+
+      if (missingIds.length > 0) {
+        CustomerService.getByIds(missingIds).then(found => {
+          setLocalCustomers(prev => [...prev, ...found]);
+        });
+      }
     } else {
       setTitle('');
       setDescription('');
@@ -114,13 +137,24 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
       setStatus(Status.PENDING);
       setDestinations(initialDestinations || []);
       setOriginalDestinations(initialDestinations || []);
+
+      // Fetch missing customers for initialDestinations
+      const ids = initialDestinations?.map(d => d.customerId) || [];
+      const knownIds = new Set(customers.map(c => c.id));
+      const missingIds = ids.filter(id => !knownIds.has(id));
+
+      if (missingIds.length > 0) {
+        CustomerService.getByIds(missingIds).then(found => {
+          setLocalCustomers(prev => [...prev, ...found]);
+        });
+      }
     }
-    setSelectedCustomerToAdd('');
+    // setSelectedCustomerToAdd(''); // Removed
     setShowMap(false);
     setIsMapExpanded(false);
     setPendingUploads({});
     setIsUploading(false);
-  }, [existingRoute, initialAssigneeId, initialDestinations, currentUser.id]);
+  }, [existingRoute, initialAssigneeId, initialDestinations, currentUser.id, customers]); // Added customers dependency to ensure we check against loaded props
 
   // ... (hasUnsavedChanges unchanged)
   const hasUnsavedChanges = () => {
@@ -199,16 +233,19 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     }
   }, [destinations]);
 
-  const handleAddDestination = () => {
-    if (!selectedCustomerToAdd) return;
+  const handleAddDestination = (customer: Customer) => {
+    // Add to local cache if not present
+    setLocalCustomers(prev => {
+      if (prev.find(c => c.id === customer.id)) return prev;
+      return [...prev, customer];
+    });
 
     const newDest: DeliveryDestination = {
       id: Math.random().toString(36).substr(2, 9),
-      customerId: selectedCustomerToAdd,
+      customerId: customer.id,
       isCompleted: false
     };
     setDestinations([...destinations, newDest]);
-    setSelectedCustomerToAdd('');
   };
 
   const handleRemoveDestination = (e: React.MouseEvent, id: string) => {
@@ -364,8 +401,9 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     setOriginalDestinations([...destinations]);
 
     // 1. Prepare Data
+    // 1. Prepare Data
     const validDestinations = destinations.map(d => {
-      const cat = customers.find(c => c.id === d.customerId);
+      const cat = allKnownCustomers.find(c => c.id === d.customerId);
       return {
         ...d,
         coordinates: cat?.coordinates
@@ -588,7 +626,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
 
             const sequence = (dIdx + 1).toString().padStart(2, '0');
 
-            const customerName = customers.find(c => c.id === d.customerId)?.name || 'Unknown';
+            const customerName = allKnownCustomers.find(c => c.id === d.customerId)?.name || 'Unknown';
             const safeCustomerName = customerName.replace(/[^a-zA-Z0-9]/g, '-');
 
             const timestamp = format(now, 'HHmm');
@@ -723,7 +761,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
 
   // Helper to get customer info
   const getCustomerInfo = (customerId: string) => {
-    return customers.find(c => c.id === customerId);
+    return allKnownCustomers.find(c => c.id === customerId);
   };
 
 
@@ -898,26 +936,13 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
 
               {/* Add Destination (Manager Only) */}
               {canEditDetails && (
-                <div className="flex gap-2">
-                  <select
-                    value={selectedCustomerToAdd}
-                    onChange={(e) => setSelectedCustomerToAdd(e.target.value)}
-                    className="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-white min-w-0"
-                  >
-                    <option value="">{t('routes.selectCustomer')}</option>
-                    {customers.map(cat => (
-                      <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={handleAddDestination}
-                    disabled={!selectedCustomerToAdd}
-                    className={`px-3 py-2 rounded-lg transition-colors ${selectedCustomerToAdd ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                      }`}
-                  >
-                    <Plus size={18} />
-                  </button>
+                <div className="flex gap-2 items-center">
+                  <div className="flex-1">
+                    <AsyncCustomerSelect
+                      onSelect={handleAddDestination}
+                      placeholder={t('routes.selectCustomer', 'Search Customer...')}
+                    />
+                  </div>
                 </div>
               )}
 

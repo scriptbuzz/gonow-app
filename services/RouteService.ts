@@ -1,6 +1,27 @@
 import { db } from './firebase';
 import { doc, getDoc, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
+import { Route } from '../types';
+import { collection, query, orderBy, limit, startAfter, where, getDocs, QueryDocumentSnapshot, DocumentData, Timestamp } from 'firebase/firestore';
+
+const COLLECTION_NAME = 'routes';
+
+// Helper to convert Firestore formatted route
+const convertRouteDoc = (doc: any): Route => {
+    const data = doc.data();
+    return {
+        id: doc.id,
+        ...data,
+        dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
+        // deep convert timestamps in nested arrays if needed
+        destinations: data.destinations?.map((d: any) => ({
+            ...d,
+            completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
+        })) || []
+    } as Route;
+}
+
 
 export interface DeliveryConfig {
     warehouseLocation?: {
@@ -106,4 +127,48 @@ export const setDailyCounter = async (count: number): Promise<void> => {
         lastDate: todayStr,
         updatedAt: serverTimestamp()
     }, { merge: true });
+};
+
+// --- Pagination & Querying ---
+
+export const getPaginatedRoutes = async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ routes: Route[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
+    try {
+        // Order by createdAt desc by default
+        let q = query(collection(db, COLLECTION_NAME), orderBy('dueDate', 'desc'), limit(pageSize));
+
+        if (lastDoc) {
+            q = query(collection(db, COLLECTION_NAME), orderBy('dueDate', 'desc'), startAfter(lastDoc), limit(pageSize));
+        }
+
+        const snapshot = await getDocs(q);
+        const routes = snapshot.docs.map(convertRouteDoc);
+        const lastVisible = snapshot.docs[snapshot.docs.length - 1] || null;
+
+        return { routes, lastVisible };
+    } catch (error) {
+        console.error('Error fetching paginated routes:', error);
+        throw error;
+    }
+};
+
+export const getRoutesByDateRange = async (startDate: Date, endDate: Date): Promise<Route[]> => {
+    try {
+        // Firestore queries matching date range
+        // Note: This requires an index on dueDate
+        const start = Timestamp.fromDate(startDate);
+        const end = Timestamp.fromDate(endDate);
+
+        const q = query(
+            collection(db, COLLECTION_NAME),
+            where('dueDate', '>=', start),
+            where('dueDate', '<=', end),
+            orderBy('dueDate', 'asc')
+        );
+
+        const snapshot = await getDocs(q);
+        return snapshot.docs.map(convertRouteDoc);
+    } catch (error) {
+        console.error('Error fetching routes by date:', error);
+        return [];
+    }
 };

@@ -25,7 +25,8 @@ Currently, `App.tsx` is over 1000 lines because it manages all data listeners di
 **Goal**: Ensure the app stays fast as you grow to 10,000+ customers or routes.
 Currently, the app downloads **ALL** customers and routes on startup. This works for 500 items but will crash the browser at 5,000.
 
-*   **Pagination**: Migrate Customers and Routes to the "Paginated + Search" pattern (same as the new Product Catalog).
-*   **Server-Side Search**: Implement efficient search queries for customer lookup.
+*   **Pagination**: Migrate Customers and Routes to the "Paginated + Search" pattern (same as the new Product Catalog). [x]
+*   **Server-Side Search**: Implement efficient search queries for customer lookup. [x]
+*   **Status**: **COMPLETED**
 *   **Estimated Effort**: High.
 *   **Impact**: Future-proofs the application to handle unlimited data volumes without performance degradation.

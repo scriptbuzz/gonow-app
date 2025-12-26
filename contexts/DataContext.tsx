@@ -55,7 +55,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return () => unsubscribe();
     }, [currentUser]);
 
-    // Subscribe to Customers
+    // Subscribe to Customers - DISABLED FOR INFINITE SCALE (Stage 3)
+    /*
     useEffect(() => {
         if (!currentUser) {
             setCustomers([]);
@@ -78,8 +79,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         return () => unsubscribe();
     }, [currentUser]);
+    */
 
-    // Subscribe to Routes
+    // Subscribe to Routes - DISABLED FOR INFINITE SCALE (Stage 3)
+    /*
     useEffect(() => {
         if (!currentUser) {
             setRoutes([]);
@@ -114,6 +117,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         return () => unsubscribe();
     }, [currentUser]);
+    */
+
+    // Set loading to false immediately for routes/customers since we don't fetch them here anymore
+    useEffect(() => {
+        setLoading(false);
+    }, []);
 
     return (
         <DataContext.Provider value={{ users, customers, routes, loading, error }}>

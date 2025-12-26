@@ -24,6 +24,17 @@
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
+### Recent Updates (v0.1.532)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.532.
+  - **Status**: Successfully deployed to Firebase Hosting.
+- **Optimization Stage 3 (Infinite Scale)**:
+  - **Pagination & Search**: Implemented server-side pagination and search for `Customers` and `Routes`.
+  - **Infinite Scroll/Load More**: Added "Load More" capability to customer lists.
+  - **Async Select**: Replaced large dropdowns with async search in `RouteEditor`.
+  - **Performance**: Disabled global listeners for customers and routes to reduce initial payload.
+  - **Calendar**: Updated `CalendarView` to fetch routes dynamically by date range.
+
 ### Recent Updates (v0.1.531)
 - **Deployment**:
   - **Version Bump**: Incremented version to v0.1.531.

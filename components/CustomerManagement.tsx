@@ -1,17 +1,20 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Customer, Role, User } from '../types';
-import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon, Search, ArrowUpDown } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as UserIcon, Search, ArrowUpDown, ChevronDown, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CustomerModal from './CustomerModal';
 import { PageHeader } from './PageHeader';
+import { CustomerService } from '../services/customerService';
+import { Toast } from './Toast';
 
 interface CustomerManagementProps {
-  customers: Customer[];
-  currentUser: User;
-  onAdd: (customer: Omit<Customer, 'id'>) => void;
-  onUpdate: (customer: Customer) => void;
-  onDelete: (id: string) => void;
+  // Legacy props - can be optional or ignored as we fetch internally now
+  customers?: Customer[];
+  currentUser: User | null;
+  onAdd?: (customer: Omit<Customer, 'id'>) => void;
+  onUpdate?: (customer: Customer) => void;
+  onDelete?: (id: string) => void;
   onCreateRoute: (customerIds: string[]) => void;
 }
 
@@ -39,63 +42,88 @@ const COLOR_MAP: Record<string, { bg: string, text: string, base: string }> = {
 type SortOption = 'nameAsc' | 'nameDesc';
 
 const CustomerManagement: React.FC<CustomerManagementProps> = ({
-  customers,
   currentUser,
-  onAdd,
-  onUpdate,
-  onDelete,
   onCreateRoute
 }) => {
   const { t, i18n } = useTranslation();
+
+  // Data State
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [lastVisible, setLastVisible] = useState<any>(null);
+
+  // UI State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [selectedCustomers, setSelectedCustomers] = useState<Set<string>>(new Set());
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Search and Sort State
+  // Search & Sort State
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('nameAsc');
 
-  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
-  const canView = isManager || currentUser.role === Role.EMPLOYEE;
+  const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR;
+  const canView = isManager || currentUser?.role === Role.EMPLOYEE;
 
-  const filteredAndSortedCustomers = useMemo(() => {
-    let result = [...customers];
+  // Initial Load
+  useEffect(() => {
+    // Debounce search
+    const timer = setTimeout(() => {
+      loadCustomers();
+    }, 500);
 
-    // Filter
-    if (searchTerm.trim()) {
-      const lowerTerm = searchTerm.toLowerCase();
-      result = result.filter(cat =>
-        cat.name.toLowerCase().includes(lowerTerm) ||
-        cat.contactName?.toLowerCase().includes(lowerTerm) ||
-        cat.city?.toLowerCase().includes(lowerTerm) ||
-        cat.region?.toLowerCase().includes(lowerTerm) ||
-        cat.phone1?.includes(lowerTerm)
-      );
-    }
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
-    // Sort
-    result.sort((a, b) => {
-      switch (sortOption) {
-        case 'nameAsc':
-          return a.name.localeCompare(b.name);
-        case 'nameDesc':
-          return b.name.localeCompare(a.name);
-        default:
-          return 0;
+  const loadCustomers = async (isLoadMore = false) => {
+    try {
+      if (isLoadMore) setIsLoadingMore(true);
+      else setIsLoading(true);
+
+      if (searchTerm.trim()) {
+        // Search Mode
+        if (isLoadMore) {
+          // Simple search doesn't support pagination in this MVP
+          setIsLoadingMore(false);
+          return;
+        }
+        const results = await CustomerService.searchCustomers(searchTerm);
+        setCustomers(results);
+        setHasMore(false);
+      } else {
+        // Pagination Mode
+        const cursor = isLoadMore ? lastVisible : null;
+        const { customers: newCusts, lastVisible: newLast } = await CustomerService.getPaginated(cursor);
+
+        if (isLoadMore) {
+          setCustomers(prev => [...prev, ...newCusts]);
+        } else {
+          setCustomers(newCusts);
+        }
+        setLastVisible(newLast);
+        setHasMore(newCusts.length === 20);
       }
-    });
+    } catch (error) {
+      console.error("Failed to load customers", error);
+      showToast('Error loading customers', 'error');
+    } finally {
+      setIsLoading(false);
+      setIsLoadingMore(false);
+    }
+  };
 
-    return result;
-  }, [customers, searchTerm, sortOption]);
+  const handleLoadMore = () => {
+    if (!isLoadingMore && hasMore) {
+      loadCustomers(true);
+    }
+  };
 
-  if (!canView) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-400">
-        <Building2 size={48} className="mb-4 opacity-20" />
-        <p>{t('customerManagement.onlyManagers')}</p>
-      </div>
-    );
-  }
+  const showToast = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const handleAddClick = () => {
     setEditingCustomer(null);
@@ -107,13 +135,33 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
     setIsModalOpen(true);
   };
 
-  const handleSave = (data: Omit<Customer, 'id'> | Customer) => {
-    if ('id' in data) {
-      onUpdate(data as Customer);
-    } else {
-      onAdd(data);
+  const handleSave = async (data: Omit<Customer, 'id'> | Customer) => {
+    try {
+      if ('id' in data) {
+        await CustomerService.update(data.id, data);
+        showToast(t('common.updateSuccess', 'Customer updated'), 'success');
+      } else {
+        await CustomerService.add(data);
+        showToast(t('common.createSuccess', 'Customer created'), 'success');
+      }
+      setIsModalOpen(false);
+      loadCustomers(); // Reload to refresh list
+    } catch (error) {
+      console.error("Save failed", error);
+      showToast(t('common.error'), 'error');
     }
-    setIsModalOpen(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm(t('common.confirmDelete'))) return;
+    try {
+      await CustomerService.delete(id);
+      showToast(t('common.deleteSuccess', 'Customer deleted'), 'success');
+      loadCustomers(); // Reload
+    } catch (error) {
+      console.error("Delete failed", error);
+      showToast(t('common.error'), 'error');
+    }
   };
 
   const toggleSelection = (id: string) => {
@@ -131,8 +179,31 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
     setSelectedCustomers(new Set());
   };
 
+  // Sorting - Applied Client Side to the loaded page for now
+  // Ideally we sort in Firestore but that requires complex index for each field
+  const displayedCustomers = useMemo(() => {
+    let result = [...customers];
+    result.sort((a, b) => {
+      if (sortOption === 'nameAsc') return a.name.localeCompare(b.name);
+      if (sortOption === 'nameDesc') return b.name.localeCompare(a.name);
+      return 0;
+    });
+    return result;
+  }, [customers, sortOption]);
+
+  if (!canView) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full text-gray-400">
+        <Building2 size={48} className="mb-4 opacity-20" />
+        <p>{t('customerManagement.onlyManagers')}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in relative pb-24">
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+
       <PageHeader
         title={
           <div className="flex items-center gap-3">
@@ -163,11 +234,8 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
         }
       />
 
-
-
       {/* Search and Sort Controls */}
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
           <input
@@ -194,103 +262,132 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       </div>
 
       {/* List Customers */}
-      <div className="space-y-4">
-        {filteredAndSortedCustomers.map((customer) => (
-          <div
-            key={customer.id}
-            className="bg-white rounded-lg border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
-          >
-            <div className="p-2 md:p-3 flex items-center gap-3">
-              <div className="shrink-0 flex items-center">
-                <input
-                  type="checkbox"
-                  checked={selectedCustomers.has(customer.id)}
-                  onChange={() => toggleSelection(customer.id)}
-                  className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-                />
-              </div>
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {displayedCustomers.map((customer) => (
+            <div
+              key={customer.id}
+              className="bg-white rounded-lg border border-gray-200 shadow-sm hover:border-gray-300 transition-all overflow-hidden group"
+            >
+              <div className="p-2 md:p-3 flex items-center gap-3">
+                <div className="shrink-0 flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={selectedCustomers.has(customer.id)}
+                    onChange={() => toggleSelection(customer.id)}
+                    className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  />
+                </div>
 
-              <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[customer.color]?.bg || '#f3f4f6', color: COLOR_MAP[customer.color]?.text || '#4b5563' }}>
-                <Building2 size={16} />
-              </div>
+                <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLOR_MAP[customer.color]?.bg || '#f3f4f6', color: COLOR_MAP[customer.color]?.text || '#4b5563' }}>
+                  <Building2 size={16} />
+                </div>
 
-              <div className="flex-1 min-w-0 flex items-center gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <h4
-                      className={`font-semibold text-gray-900 text-sm truncate ${i18n.language === 'ar' ? 'text-left md:text-start' : ''}`}
-                      dir="auto"
-                    >
-                      {customer.name}
-                    </h4>
-                    {customer.geoLocation && (
-                      <a href={customer.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
-                        <Globe size={12} />
-                      </a>
+                <div className="flex-1 min-w-0 flex items-center gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h4
+                        className={`font-semibold text-gray-900 text-sm truncate ${i18n.language === 'ar' ? 'text-left md:text-start' : ''}`}
+                        dir="auto"
+                      >
+                        {customer.name}
+                      </h4>
+                      {customer.geoLocation && (
+                        <a href={customer.geoLocation} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-600" title={t('customerManagement.viewMap')}>
+                          <Globe size={12} />
+                        </a>
+                      )}
+                    </div>
+                    {(customer.contactName || customer.phone1) && (
+                      <div className="text-xs text-gray-500 truncate md:hidden">
+                        {[customer.contactName, customer.phone1].filter(Boolean).join(' • ')}
+                      </div>
                     )}
                   </div>
-                  {(customer.contactName || customer.phone1) && (
-                    <div className="text-xs text-gray-500 truncate md:hidden">
-                      {[customer.contactName, customer.phone1].filter(Boolean).join(' • ')}
-                    </div>
-                  )}
+
+                  <div className="hidden md:flex items-center gap-6 text-sm text-gray-500">
+                    {customer.contactName && (
+                      <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate" title={customer.contactName}>
+                        <UserIcon size={14} className="shrink-0 text-gray-400" />
+                        <span className="truncate">{customer.contactName}</span>
+                      </div>
+                    )}
+
+                    {(customer.city || customer.region) && (
+                      <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate">
+                        <MapPin size={14} className="shrink-0 text-gray-400" />
+                        <span className="truncate">
+                          {[customer.city, customer.region].filter(Boolean).join(', ')}
+                        </span>
+                      </div>
+                    )}
+
+                    {customer.phone1 && (
+                      <div className="flex items-center gap-1.5 w-28 lg:w-40 truncate">
+                        <Phone size={14} className="shrink-0 text-gray-400" />
+                        <span className="truncate">{customer.phone1}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="hidden md:flex items-center gap-6 text-sm text-gray-500">
-                  {customer.contactName && (
-                    <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate" title={customer.contactName}>
-                      <UserIcon size={14} className="shrink-0 text-gray-400" />
-                      <span className="truncate">{customer.contactName}</span>
-                    </div>
-                  )}
-
-                  {(customer.city || customer.region) && (
-                    <div className="flex items-center gap-1.5 w-32 lg:w-48 truncate">
-                      <MapPin size={14} className="shrink-0 text-gray-400" />
-                      <span className="truncate">
-                        {[customer.city, customer.region].filter(Boolean).join(', ')}
-                      </span>
-                    </div>
-                  )}
-
-                  {customer.phone1 && (
-                    <div className="flex items-center gap-1.5 w-28 lg:w-40 truncate">
-                      <Phone size={14} className="shrink-0 text-gray-400" />
-                      <span className="truncate">{customer.phone1}</span>
-                    </div>
-                  )}
-                </div>
+                {isManager && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => handleEditClick(customer)}
+                      className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                      title={t('customerManagement.editTooltip')}
+                    >
+                      <Edit2 size={16} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(customer.id)}
+                      className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      title={t('customerManagement.deleteTooltip')}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
-
-              {isManager && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => handleEditClick(customer)}
-                    className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                    title={t('customerManagement.editTooltip')}
-                  >
-                    <Edit2 size={16} />
-                  </button>
-                  <button
-                    onClick={() => onDelete(customer.id)}
-                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    title={t('customerManagement.deleteTooltip')}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              )}
             </div>
-          </div>
-        ))}
+          ))}
 
-        {customers.length === 0 && (
-          <div className="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300 text-gray-400">
-            <p>{t('customerManagement.noCustomers')}</p>
-            <p className="text-sm">{t('customerManagement.addFirst')}</p>
-          </div>
-        )}
-      </div>
+          {customers.length === 0 && (
+            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300 text-gray-400">
+              <p>{t('customerManagement.noCustomers')}</p>
+              <p className="text-sm">{t('customerManagement.addFirst')}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Load More Button */}
+      {hasMore && !isLoading && customers.length > 0 && (
+        <div className="flex justify-center mt-6">
+          <button
+            onClick={handleLoadMore}
+            disabled={isLoadingMore}
+            className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm disabled:opacity-50"
+          >
+            {isLoadingMore ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {t('common.loading', 'Loading...')}
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-4 h-4" />
+                {t('common.loadMore', 'Load More')}
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Floating Action Bar for Selection */}
       {selectedCustomers.size > 0 && (
@@ -311,11 +408,6 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       <CustomerModal
         isOpen={isModalOpen}
         onClose={() => {
-          // We need to implement a check here if we can access the dirty state of the modal.
-          // Since CustomerModal manages its own form state, we should ideally move the state up or pass a close handler that checks.
-          // For now, let's just close it. Ideally refactor CustomerModal to handle this internally or expose isDirty.
-          // However, the instruction is "ensure all cancel/exit actions check for changes".
-          // I will assume CustomerModal needs to be edited to support onCancel with check.
           setIsModalOpen(false);
         }}
         onSave={handleSave}
