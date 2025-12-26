@@ -1130,7 +1130,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                               </div>
                             ))}
                             {(!dest.items || dest.items.length === 0) && (
-                              <div className="text-xs text-gray-400 italic pl-1">{t('routes.packing.noItems')}</div>
+                              <div className="text-xs text-gray-400 italic pl-1 hidden md:block">{t('routes.packing.noItems')}</div>
                             )}
                           </div>
 
@@ -1184,7 +1184,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
               {/* Assignee */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                  <UserIcon size={14} /> {t('routes.assignee')}
+                  <UserIcon size={14} /> <span className="hidden md:inline">{t('routes.assignee')}</span>
                 </label>
                 <select
                   value={assignedTo}
@@ -1204,7 +1204,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
               {existingRoute && (
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                    <UserIcon size={14} className="text-gray-400" /> {t('routes.createdBy', 'Created By')}
+                    <UserIcon size={14} className="text-gray-400" /> <span className="hidden md:inline">{t('routes.createdBy', 'Created By')}</span>
                   </label>
                   <input
                     type="text"
@@ -1219,7 +1219,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
               {/* Due Date */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 flex items-center gap-1">
-                  <CalendarIcon size={14} /> {t('routes.dueDate')}
+                  <CalendarIcon size={14} /> <span className="hidden md:inline">{t('routes.dueDate')}</span>
                 </label>
                 <input
                   type="date"
