@@ -958,54 +958,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
 
                   return (
                     <div key={dest.id} className="relative overflow-hidden rounded-lg mb-2">
-                      {/* Swipe Backgrounds */}
-                      {/* Swipe Backgrounds */}
-                      <div className="absolute inset-0 flex z-0">
-                        {/* Left Side (Complete/Undo) - Green/Amber */}
-                        <div className={`flex-1 flex items-center justify-start pl-4 gap-2 text-white font-bold ${dest.isCompleted ? 'bg-amber-500' : 'bg-green-500'}`}>
-                          {dest.isCompleted ? (
-                            <>
-                              <CircleDashed size={20} />
-                              <span>Undo</span>
-                            </>
-                          ) : (
-                            <>
-                              <CheckSquare size={20} />
-                              <span>Complete</span>
-                            </>
-                          )}
-                        </div>
-
-                        {/* Right Side (Delete) - Red */}
-                        <div className={`flex-1 flex items-center justify-end pr-4 gap-2 text-white font-bold ${canEditDetails ? 'bg-red-500' : 'bg-gray-100'}`}>
-                          {canEditDetails && (
-                            <>
-                              <span>Delete</span>
-                              <Trash2 size={20} />
-                            </>
-                          )}
-                        </div>
-                      </div>
-
-                      <motion.div
-                        drag="x"
-                        dragConstraints={{ left: 0, right: 0 }}
-                        onDragEnd={async (event, info) => {
-                          const offset = info.offset.x;
-                          const threshold = 100;
-
-                          if (offset > threshold && canEditStatus) {
-                            // Swiped Right -> Complete/Undo
-                            handleToggleDestination(dest.id);
-                          } else if (offset < -threshold && canEditDetails) {
-                            // Swiped Left -> Delete
-                            handleRemoveDestination(event as any, dest.id);
-                          }
-                        }}
-                        className="relative z-10 bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-3"
-                        style={{ x: 0 }}
-                        whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
-                      >
+                      <div className="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-3">
                         <button
                           type="button"
                           disabled={!canEditStatus}
@@ -1219,7 +1172,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                           )}
                         </div>
 
-                      </motion.div>
+                      </div>
                     </div>
                   );
                 })}
