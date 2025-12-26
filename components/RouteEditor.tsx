@@ -15,7 +15,7 @@ import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 import AsyncCustomerSelect from './AsyncCustomerSelect';
 import { Product } from '../types';
-import { motion, PanInfo, useAnimation } from 'framer-motion';
+import { motion, PanInfo } from 'framer-motion';
 
 interface RouteEditorProps {
   onClose: () => void;
@@ -955,9 +955,6 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                 )}
                 {destinations.map((dest, index) => {
                   const customer = getCustomerInfo(dest.customerId);
-
-                  // Motion controls
-                  const controls = useAnimation();
 
                   return (
                     <div key={dest.id} className="relative overflow-hidden rounded-lg mb-2">
