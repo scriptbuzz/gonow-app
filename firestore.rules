@@ -59,7 +59,12 @@ service cloud.firestore {
       // Everyone can read products (needed for Drivers in Route view)
       allow read: if isAuthenticated() && isApproved();
       // Only Managers can manage products
-      allow write: if isAuthenticated() && isManager();
+      allow delete: if isAuthenticated() && isManager();
+      allow create, update: if isAuthenticated() && isManager()
+        && request.resource.data.name is string
+        && request.resource.data.category is string
+        && request.resource.data.price is number && request.resource.data.price >= 0
+        && request.resource.data.quantity is number;
     }
 
     // 3. Todos (Tasks)
