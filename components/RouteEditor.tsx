@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route as RouteIcon, MessageSquare, Map as MapIcon, Maximize2, Minimize2, Camera, Image as ImageIcon, Loader2, CheckCircle, Circle } from 'lucide-react';
+import { ArrowLeft, X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin, Plus, Trash2, CheckSquare, Square, Route as RouteIcon, MessageSquare, Map as MapIcon, Maximize2, Minimize2, Camera, Image as ImageIcon, Loader2, CheckCircle, Circle, CircleDashed } from 'lucide-react';
 import { storage } from '../services/firebase';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import CameraCapture from './CameraCapture';
@@ -11,9 +11,11 @@ import { ModalVariant } from './ConfirmationModal';
 import { getDeliveryConfig, getNextRouteId } from '../services/RouteService';
 import RouteMap from './RouteMap';
 import { ProductService } from '../services/productService';
+import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 import AsyncCustomerSelect from './AsyncCustomerSelect';
 import { Product } from '../types';
+import { motion, PanInfo, useAnimation } from 'framer-motion';
 
 interface RouteEditorProps {
   onClose: () => void;
@@ -953,220 +955,268 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                 )}
                 {destinations.map((dest, index) => {
                   const customer = getCustomerInfo(dest.customerId);
-                  return (
-                    <div key={dest.id} className="flex items-start gap-3 bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm">
-                      <button
-                        type="button"
-                        disabled={!canEditStatus}
-                        onClick={() => handleToggleDestination(dest.id)}
-                        className={`mt-0.5 transition-colors shrink-0 ${canEditStatus ? 'text-indigo-600 hover:text-indigo-700' : 'text-gray-300 cursor-not-allowed'}`}
-                      >
-                        {dest.isCompleted ? <CheckSquare size={18} /> : <Square size={18} />}
-                      </button>
 
-                      <div className="flex-1 min-w-0">
-                        <div className={`flex items-center gap-2 ${dest.isCompleted ? 'opacity-50' : ''}`}>
-                          <span className="text-xs font-bold bg-gray-100 text-gray-600 px-1.5 rounded">#{index + 1}</span>
-                          <span className={`font-medium text-sm truncate ${dest.isCompleted ? 'line-through' : 'text-gray-800'}`}>
-                            {customer?.name || 'Unknown Customer'}
-                          </span>
-                          {customer && (
-                            <div className={`w-2 h-2 rounded-full ${TAILWIND_COLORS[customer.color]?.bg500 || 'bg-gray-500'} shrink-0`} />
-                          )}
-                          {dest.isCompleted && dest.completedAt && (
-                            <span className="text-[10px] text-gray-400 ml-auto">
-                              {format(dest.completedAt, 'MMM d, HH:mm')}
-                            </span>
+                  // Motion controls
+                  const controls = useAnimation();
+
+                  return (
+                    <div key={dest.id} className="relative overflow-hidden rounded-lg mb-2">
+                      {/* Swipe Backgrounds */}
+                      <div className="absolute inset-0 flex items-center justify-between text-white font-bold p-4 z-0">
+                        <div className={`flex items-center gap-2 ${dest.isCompleted ? 'bg-amber-500' : 'bg-green-500'} w-full h-full absolute left-0 pl-4 justify-start`}>
+                          {dest.isCompleted ? (
+                            <>
+                              <CircleDashed size={20} />
+                              <span>Undo</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckSquare size={20} />
+                              <span>Complete</span>
+                            </>
                           )}
                         </div>
-                        {customer?.address && (
-                          <div className={`text-xs text-gray-500 flex items-center gap-1 mt-0.5 ${dest.isCompleted ? 'line-through opacity-75' : ''}`}>
-                            <MapPin size={10} /> {customer.address}
+                        {(canEditDetails) && (
+                          <div className="bg-red-500 w-full h-full absolute right-0 flex items-center justify-end pr-4 gap-2">
+                            <span>Delete</span>
+                            <Trash2 size={20} />
                           </div>
                         )}
+                      </div>
 
-                        {/* Comment Input */}
-                        <div className="mt-2 relative">
-                          <MessageSquare size={12} className="absolute left-2 top-2 text-gray-400" />
-                          <input
-                            type="text"
-                            value={dest.comments || ''}
-                            onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
-                            placeholder={t('routes.commentPlaceholder')}
-                            disabled={!canEditStatus}
-                            className="w-full pl-7 pr-3 py-1.5 text-xs rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors placeholder-gray-400"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        </div>
+                      <motion.div
+                        drag="x"
+                        dragConstraints={{ left: 0, right: 0 }}
+                        onDragEnd={async (event, info) => {
+                          const offset = info.offset.x;
+                          const threshold = 100;
 
-                        {/* Photo Section */}
-                        {(enableCamera || (dest.photos && dest.photos.length > 0) || (pendingUploads[dest.id] && pendingUploads[dest.id].length > 0)) && (
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {/* Existing Photos */}
-                            {dest.photos && dest.photos.map((photoUrl, pIdx) => (
-                              <div key={`existing-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-gray-200 cursor-pointer">
-                                {/* Click image to View */}
-                                <img
-                                  src={photoUrl}
-                                  alt="Shelf"
-                                  loading="lazy"
-                                  className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    window.open(photoUrl, '_blank');
-                                  }}
-                                />
+                          if (offset > threshold && canEditStatus) {
+                            // Swiped Right -> Complete/Undo
+                            handleToggleDestination(dest.id);
+                          } else if (offset < -threshold && canEditDetails) {
+                            // Swiped Left -> Delete
+                            handleRemoveDestination(event as any, dest.id);
+                          }
+                        }}
+                        className="relative z-10 bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-start gap-3"
+                        style={{ x: 0 }}
+                        whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
+                      >
+                        <button
+                          type="button"
+                          disabled={!canEditStatus}
+                          onClick={() => handleToggleDestination(dest.id)}
+                          className={`mt-0.5 transition-colors shrink-0 ${canEditStatus ? 'text-indigo-600 hover:text-indigo-700 w-10 h-10 flex items-center justify-center' : 'text-gray-300 cursor-not-allowed w-10 h-10 flex items-center justify-center'}`}
+                        >
+                          {dest.isCompleted ? <CheckSquare size={18} /> : <Square size={18} />}
+                        </button>
 
-                                {/* Delete Button (Overlay) */}
-                                {canEditDetails && (
+                        <div className="flex-1 min-w-0">
+                          <div className={`flex items-center gap-2 ${dest.isCompleted ? 'opacity-50' : ''}`}>
+                            <span className="text-xs font-bold bg-gray-100 text-gray-600 px-1.5 rounded">#{index + 1}</span>
+                            <span className={`font-medium text-sm truncate ${dest.isCompleted ? 'line-through' : 'text-gray-800'}`}>
+                              {customer?.name || 'Unknown Customer'}
+                            </span>
+                            {customer && (
+                              <div className={`w-2 h-2 rounded-full ${TAILWIND_COLORS[customer.color]?.bg500 || 'bg-gray-500'} shrink-0`} />
+                            )}
+                            {dest.isCompleted && dest.completedAt && (
+                              <span className="text-[10px] text-gray-400 ml-auto">
+                                {format(dest.completedAt, 'MMM d, HH:mm')}
+                              </span>
+                            )}
+                          </div>
+                          {customer?.address && (
+                            <div className={`text-xs text-gray-500 flex items-center gap-1 mt-0.5 ${dest.isCompleted ? 'line-through opacity-75' : ''}`}>
+                              <MapPin size={10} /> {customer.address}
+                            </div>
+                          )}
+
+                          {/* Comment Input */}
+                          <div className="mt-2 relative">
+                            <MessageSquare size={12} className="absolute left-2 top-2 text-gray-400" />
+                            <input
+                              type="text"
+                              value={dest.comments || ''}
+                              onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
+                              placeholder={t('routes.commentPlaceholder')}
+                              disabled={!canEditStatus}
+                              className="w-full pl-7 pr-3 py-1.5 text-xs rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors placeholder-gray-400"
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          </div>
+
+                          {/* Photo Section */}
+                          {(enableCamera || (dest.photos && dest.photos.length > 0) || (pendingUploads[dest.id] && pendingUploads[dest.id].length > 0)) && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {/* Existing Photos */}
+                              {dest.photos && dest.photos.map((photoUrl, pIdx) => (
+                                <div key={`existing-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-gray-200 cursor-pointer">
+                                  {/* Click image to View */}
+                                  <img
+                                    src={photoUrl}
+                                    alt="Shelf"
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      window.open(photoUrl, '_blank');
+                                    }}
+                                  />
+
+                                  {/* Delete Button (Overlay) */}
+                                  {canEditDetails && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => { e.stopPropagation(); handleRemoveExistingPhoto(dest.id, photoUrl); }}
+                                      className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity"
+                                      title="Delete Photo"
+                                    >
+                                      <Trash2 size={10} />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+
+                              {/* Pending Photos */}
+                              {pendingUploads[dest.id] && pendingUploads[dest.id].map((p, pIdx) => (
+                                <div key={`pending-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-indigo-200 ring-1 ring-indigo-500">
+                                  <img src={p.previewUrl} alt="Pending" className="w-full h-full object-cover" />
                                   <button
                                     type="button"
-                                    onClick={(e) => { e.stopPropagation(); handleRemoveExistingPhoto(dest.id, photoUrl); }}
-                                    className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity"
-                                    title="Delete Photo"
+                                    onClick={(e) => { e.stopPropagation(); handleRemovePendingPhoto(dest.id, pIdx); }}
+                                    className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity mb-4"
                                   >
-                                    <Trash2 size={10} />
+                                    <X size={12} />
+                                  </button>
+                                  {/* Uploading Spinner if submitting */}
+                                  {isUploading && (
+                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                      <Loader2 size={16} className="animate-spin text-white" />
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+
+                              {/* Camera Button */}
+                              {enableCamera && canEditStatus && ((dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0) < 3) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (blockUploads) {
+                                      alert("Storage Limit Reached. Uploads are currently disabled by Administrator.");
+                                      return;
+                                    }
+
+                                    // NEW: Check per-destination limit (Max 3)
+                                    const currentCount = (dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0);
+                                    if (currentCount >= 3) {
+                                      alert("Limit Reached: Maximum 3 photos per stop.");
+                                      return;
+                                    }
+
+                                    handleCameraOpen(dest.id);
+                                  }}
+                                  className={`w-12 h-12 rounded-lg border border-dashed flex flex-col items-center justify-center transition-colors ${blockUploads
+                                    ? 'border-red-300 bg-red-50 text-red-400 cursor-not-allowed'
+                                    : 'border-gray-300 text-gray-400 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50'
+                                    }`}
+                                  title={blockUploads ? "Uploads Disabled" : "Take Photo (Max 3)"}
+                                >
+                                  {blockUploads ? <Lock size={16} /> : <Camera size={16} />}
+                                  <span className="text-[9px] mt-0.5">{blockUploads ? 'Full' : 'Add'}</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {canEditDetails && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleRemoveDestination(e, dest.id)}
+                            className="text-gray-400 hover:text-red-500 transition-colors shrink-0 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+
+                        {/* Products / Packing List Section */}
+                        <div className="mt-3 pt-3 border-t border-gray-100">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">📦 {t('routes.packing.title')}</span>
+                            {dest.isPacked && <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium">{t('routes.packing.packed')}</span>}
+                          </div>
+
+                          {/* Existing Items */}
+                          <div className="space-y-1.5 mb-2">
+                            {dest.items?.map((item: any, i: number) => (
+                              <div key={i} className={`flex justify-between items-center text-sm px-2 py-1.5 rounded-md border transition-colors ${item.isVerified ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleItemVerify(dest.id, i)}
+                                    disabled={!canEditStatus}
+                                    className={`transition-colors ${item.isVerified ? 'text-green-600' : 'text-gray-300 hover:text-gray-400'}`}
+                                  >
+                                    {item.isVerified ? <CheckCircle size={16} /> : <Circle size={16} />}
+                                  </button>
+                                  <span className={`font-medium ${item.isVerified ? 'text-green-900' : 'text-gray-900'}`}>{item.quantity} {item.unit}</span>
+                                  <span className={item.isVerified ? 'text-green-700' : 'text-gray-600'}>{item.name}</span>
+                                </div>
+                                {canEditDetails && (
+                                  <button onClick={() => handleRemoveItem(dest.id, i)} className="text-gray-400 hover:text-red-500">
+                                    <X size={14} />
                                   </button>
                                 )}
                               </div>
                             ))}
-
-                            {/* Pending Photos */}
-                            {pendingUploads[dest.id] && pendingUploads[dest.id].map((p, pIdx) => (
-                              <div key={`pending-${pIdx}`} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-indigo-200 ring-1 ring-indigo-500">
-                                <img src={p.previewUrl} alt="Pending" className="w-full h-full object-cover" />
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); handleRemovePendingPhoto(dest.id, pIdx); }}
-                                  className="absolute top-0 right-0 p-1 bg-red-500/80 hover:bg-red-600 text-white rounded-bl-lg transition-opacity mb-4"
-                                >
-                                  <X size={12} />
-                                </button>
-                                {/* Uploading Spinner if submitting */}
-                                {isUploading && (
-                                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                    <Loader2 size={16} className="animate-spin text-white" />
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-
-                            {/* Camera Button */}
-                            {enableCamera && canEditStatus && ((dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0) < 3) && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (blockUploads) {
-                                    alert("Storage Limit Reached. Uploads are currently disabled by Administrator.");
-                                    return;
-                                  }
-
-                                  // NEW: Check per-destination limit (Max 3)
-                                  const currentCount = (dest.photos?.length || 0) + (pendingUploads[dest.id]?.length || 0);
-                                  if (currentCount >= 3) {
-                                    alert("Limit Reached: Maximum 3 photos per stop.");
-                                    return;
-                                  }
-
-                                  handleCameraOpen(dest.id);
-                                }}
-                                className={`w-12 h-12 rounded-lg border border-dashed flex flex-col items-center justify-center transition-colors ${blockUploads
-                                  ? 'border-red-300 bg-red-50 text-red-400 cursor-not-allowed'
-                                  : 'border-gray-300 text-gray-400 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50'
-                                  }`}
-                                title={blockUploads ? "Uploads Disabled" : "Take Photo (Max 3)"}
-                              >
-                                {blockUploads ? <Lock size={16} /> : <Camera size={16} />}
-                                <span className="text-[9px] mt-0.5">{blockUploads ? 'Full' : 'Add'}</span>
-                              </button>
+                            {(!dest.items || dest.items.length === 0) && (
+                              <div className="text-xs text-gray-400 italic pl-1">{t('routes.packing.noItems')}</div>
                             )}
                           </div>
-                        )}
-                      </div>
 
-                      {canEditDetails && (
-                        <button
-                          type="button"
-                          onClick={(e) => handleRemoveDestination(e, dest.id)}
-                          className="text-gray-400 hover:text-red-500 transition-colors shrink-0 p-1"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-
-                      {/* Products / Packing List Section */}
-                      <div className="mt-3 pt-3 border-t border-gray-100">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">📦 {t('routes.packing.title')}</span>
-                          {dest.isPacked && <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium">{t('routes.packing.packed')}</span>}
-                        </div>
-
-                        {/* Existing Items */}
-                        <div className="space-y-1.5 mb-2">
-                          {dest.items?.map((item: any, i: number) => (
-                            <div key={i} className={`flex justify-between items-center text-sm px-2 py-1.5 rounded-md border transition-colors ${item.isVerified ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleItemVerify(dest.id, i)}
-                                  disabled={!canEditStatus}
-                                  className={`transition-colors ${item.isVerified ? 'text-green-600' : 'text-gray-300 hover:text-gray-400'}`}
-                                >
-                                  {item.isVerified ? <CheckCircle size={16} /> : <Circle size={16} />}
-                                </button>
-                                <span className={`font-medium ${item.isVerified ? 'text-green-900' : 'text-gray-900'}`}>{item.quantity} {item.unit}</span>
-                                <span className={item.isVerified ? 'text-green-700' : 'text-gray-600'}>{item.name}</span>
-                              </div>
-                              {canEditDetails && (
-                                <button onClick={() => handleRemoveItem(dest.id, i)} className="text-gray-400 hover:text-red-500">
-                                  <X size={14} />
-                                </button>
-                              )}
+                          {/* Add Item Form */}
+                          {canEditDetails && (
+                            <div className="flex items-center gap-2 mt-2">
+                              <select
+                                className="flex-1 text-xs px-2 py-1.5 border border-gray-200 rounded-md outline-none focus:border-indigo-500 bg-white"
+                                value={productInputs[dest.id]?.productId || ''}
+                                onChange={(e) => setProductInputs(prev => ({
+                                  ...prev,
+                                  [dest.id]: { ...(prev[dest.id] || { quantity: 1 }), productId: e.target.value }
+                                }))}
+                              >
+                                <option value="">{t('routes.packing.selectProduct')}</option>
+                                {products.map(p => (
+                                  <option key={p.id} value={p.id}>{p.name} (${p.price})</option>
+                                ))}
+                              </select>
+                              <input
+                                type="number"
+                                min="1"
+                                className="w-16 text-xs px-2 py-1.5 border border-gray-200 rounded-md outline-none focus:border-indigo-500"
+                                value={productInputs[dest.id]?.quantity || 1}
+                                onChange={(e) => setProductInputs(prev => ({
+                                  ...prev,
+                                  [dest.id]: { ...(prev[dest.id] || { productId: '' }), quantity: parseFloat(e.target.value) }
+                                }))}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleAddItem(dest.id)}
+                                disabled={!productInputs[dest.id]?.productId}
+                                className={`p-1.5 rounded-md transition-colors ${productInputs[dest.id]?.productId ? 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200' : 'bg-gray-100 text-gray-300'}`}
+                              >
+                                <Plus size={16} />
+                              </button>
                             </div>
-                          ))}
-                          {(!dest.items || dest.items.length === 0) && (
-                            <div className="text-xs text-gray-400 italic pl-1">{t('routes.packing.noItems')}</div>
                           )}
                         </div>
 
-                        {/* Add Item Form */}
-                        {canEditDetails && (
-                          <div className="flex items-center gap-2 mt-2">
-                            <select
-                              className="flex-1 text-xs px-2 py-1.5 border border-gray-200 rounded-md outline-none focus:border-indigo-500 bg-white"
-                              value={productInputs[dest.id]?.productId || ''}
-                              onChange={(e) => setProductInputs(prev => ({
-                                ...prev,
-                                [dest.id]: { ...(prev[dest.id] || { quantity: 1 }), productId: e.target.value }
-                              }))}
-                            >
-                              <option value="">{t('routes.packing.selectProduct')}</option>
-                              {products.map(p => (
-                                <option key={p.id} value={p.id}>{p.name} (${p.price})</option>
-                              ))}
-                            </select>
-                            <input
-                              type="number"
-                              min="1"
-                              className="w-16 text-xs px-2 py-1.5 border border-gray-200 rounded-md outline-none focus:border-indigo-500"
-                              value={productInputs[dest.id]?.quantity || 1}
-                              onChange={(e) => setProductInputs(prev => ({
-                                ...prev,
-                                [dest.id]: { ...(prev[dest.id] || { productId: '' }), quantity: parseFloat(e.target.value) }
-                              }))}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleAddItem(dest.id)}
-                              disabled={!productInputs[dest.id]?.productId}
-                              className={`p-1.5 rounded-md transition-colors ${productInputs[dest.id]?.productId ? 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200' : 'bg-gray-100 text-gray-300'}`}
-                            >
-                              <Plus size={16} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                      </motion.div>
                     </div>
                   );
                 })}
