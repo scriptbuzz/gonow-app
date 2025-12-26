@@ -792,7 +792,7 @@ const App = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-end md:justify-end overflow-x-auto pb-1 md:pb-0 [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-end md:justify-end overflow-x-auto md:overflow-visible pb-1 md:pb-0 [&::-webkit-scrollbar]:hidden">
             <button
               onClick={() => setIsHelpOpen(true)}
               className="p-2.5 md:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors shrink-0"
