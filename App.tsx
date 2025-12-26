@@ -40,6 +40,7 @@ const AppStatus = React.lazy(() => import('./components/AppStatus'));
 const SystemSettings = React.lazy(() => import('./components/SystemSettings'));
 const ProductManagement = React.lazy(() => import('./components/ProductManagement').then(module => ({ default: module.ProductManagement })));
 const WarehouseView = React.lazy(() => import('./components/WarehouseView').then(module => ({ default: module.WarehouseView })));
+import { useData } from './contexts/DataContext';
 import { db, auth } from './services/firebase';
 import { collection, onSnapshot, doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 
@@ -64,12 +65,11 @@ const App = () => {
   const dateLocale = i18n.language === 'ar' ? ar : enUS;
 
   // --- State ---
-  const [users, setUsers] = useState<User[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const { currentUser: firebaseUser, loading } = useAuth();
+  const { currentUser: firebaseUser, loading: authLoading } = useAuth();
+  const { users, customers, routes, loading: dataLoading } = useData();
 
-  const [routes, setRoutes] = useState<Route[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  // Navigation state
 
   // Navigation state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -94,18 +94,7 @@ const App = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // Subscribe to users collection
-  useEffect(() => {
-    if (!firebaseUser) return;
-    const unsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
-      const fetchedUsers: User[] = [];
-      snapshot.forEach((doc) => {
-        fetchedUsers.push(doc.data() as User);
-      });
-      setUsers(fetchedUsers);
-    });
 
-    return () => unsubscribe();
-  }, [firebaseUser]);
 
   // Sync current user to Firestore
   useEffect(() => {
@@ -152,40 +141,9 @@ const App = () => {
       if (unsubscribe) unsubscribe();
     };
   }, [firebaseUser]);
-  // Subscribe to customers
-  useEffect(() => {
-    if (!firebaseUser) return;
-    const unsubscribe = onSnapshot(collection(db, 'customers'), (snapshot) => {
-      const fetchedCustomers: Customer[] = [];
-      snapshot.forEach((doc) => {
-        fetchedCustomers.push(doc.data() as Customer);
-      });
-      setCustomers(fetchedCustomers);
-    });
-    return () => unsubscribe();
-  }, [firebaseUser]);
 
-  // Subscribe to routes
-  useEffect(() => {
-    if (!firebaseUser) return;
-    const unsubscribe = onSnapshot(collection(db, 'routes'), (snapshot) => {
-      const fetchedRoutes: Route[] = [];
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        fetchedRoutes.push({
-          ...data,
-          dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
-          destinations: data.destinations?.map((d: any) => ({
-            ...d,
-            completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
-          })) || []
-        } as Route);
-      });
-      setRoutes(fetchedRoutes);
-    });
-    return () => unsubscribe();
-  }, [firebaseUser]);
+
+
 
 
 
@@ -495,8 +453,9 @@ const App = () => {
         const userRef = doc(db, 'users', userData.id);
         await setDoc(userRef, userData, { merge: true });
 
+
         // Optimistic update (though subscription will handle it)
-        setUsers(prev => prev.map(u => u.id === userData.id ? { ...u, ...userData } : u));
+        // setUsers(prev => prev.map(u => u.id === userData.id ? { ...u, ...userData } : u));
         if (currentUser && currentUser.id === userData.id) {
           setCurrentUser({ ...currentUser, ...userData } as User);
         }
@@ -518,7 +477,7 @@ const App = () => {
         await setDoc(doc(db, 'users', newUser.id), newUser);
 
         // Optimistic update
-        setUsers(prev => [...prev, newUser]);
+        // setUsers(prev => [...prev, newUser]);
       }
       setSelectedUser(null);
     } catch (error: any) {
@@ -540,7 +499,7 @@ const App = () => {
       try {
         await deleteDoc(doc(db, 'users', userToDelete.id));
         // Optimistic update
-        setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
+        // setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
         showAlert('Success', 'Team member deleted successfully', 'success');
       } catch (error) {
         console.error("Error deleting user:", error);
@@ -729,7 +688,7 @@ const App = () => {
   );
 
   // --- Login Guard ---
-  if (loading) {
+  if (authLoading || (firebaseUser && dataLoading)) {
     return <LoadingScreen />;
   }
 
