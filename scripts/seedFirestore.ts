@@ -338,6 +338,34 @@ const CUSTOMERS = [
     { name: 'Ezdan Oasis', address: 'Al Wukair', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Compound Mgr', phone1: '+97444112666', color: 'lime' }
 ];
 
+// PROGRAMMATICALLY ADD 80 MORE CUSTOMERS TO REACH ~110
+const MORE_CUSTOMER_TYPES = ['Supermarket', 'Grocery', 'Restaurant', 'Cafe', 'Boutique', 'Pharmacy', 'Bakery', 'Electronics'];
+const MORE_REGIONS = ['West Bay', 'The Pearl', 'Lusail', 'Al Sadd', 'Bin Mahmoud', 'Madinat Khalifa', 'Al Rayyan', 'Umm Salal'];
+const COLORS = ['slate', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
+
+for (let i = 1; i <= 83; i++) {
+    const type = MORE_CUSTOMER_TYPES[Math.floor(Math.random() * MORE_CUSTOMER_TYPES.length)];
+    const region = MORE_REGIONS[Math.floor(Math.random() * MORE_REGIONS.length)];
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+    // Random roughly around Doha
+    const lat = 25.15 + (Math.random() * 0.2);
+    const lng = 51.40 + (Math.random() * 0.2);
+
+    CUSTOMERS.push({
+        name: `${type} ${Math.floor(Math.random() * 900) + 100} - ${region}`,
+        address: `Street ${Math.floor(Math.random() * 100)}, Bldg ${Math.floor(Math.random() * 50)}`,
+        city: 'Doha',
+        region: region,
+        contactName: `Manager ${i}`,
+        phone1: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+        geoLocation: `https://maps.google.com/?q=${lat.toFixed(4)},${lng.toFixed(4)}`,
+        coordinates: { lat, lng },
+        color: color
+    } as any);
+}
+
+
 // Dynamically filter employees to exclude Administrators from business tasks
 // Use email to find specific seeded users if needed, or filter by role.
 const EMPLOYEES = usersToSeed
@@ -491,7 +519,7 @@ async function seedFirestore() {
                 id: finalUid,
                 name: user.name,
                 email: user.email,
-                phoneNumber: user.phoneNumber,
+                phoneNumber: user.phoneNumber || '',
                 role: user.role,
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
@@ -652,8 +680,8 @@ async function seedFirestore() {
                     for (const customer of selectedCustomers) {
                         const destId = Math.random().toString(36).substr(2, 9);
 
-                        // Logic: 40% chance to attach image -> Marked as Completed
-                        const shouldAttachImage = Math.random() < 0.40;
+                        // Logic: 5% chance to attach image (Minimal)
+                        const shouldAttachImage = Math.random() < 0.05;
 
                         let isDone = false;
                         let completionTime = null;

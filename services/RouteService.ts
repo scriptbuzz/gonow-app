@@ -172,3 +172,43 @@ export const getRoutesByDateRange = async (startDate: Date, endDate: Date): Prom
         return [];
     }
 };
+
+// LITE version for Calendar Month View (Network optimization not possible without backend changes, but Logic/Memory optimization)
+// Strips heavy fields like description, photos, and item lists to reduce React state memory usage and processing.
+export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): Promise<Route[]> => {
+    try {
+        const start = Timestamp.fromDate(startDate);
+        const end = Timestamp.fromDate(endDate);
+
+        const q = query(
+            collection(db, COLLECTION_NAME),
+            where('dueDate', '>=', start),
+            where('dueDate', '<=', end),
+            orderBy('dueDate', 'asc')
+        );
+
+        const snapshot = await getDocs(q);
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            // Manually construct LITE object
+            return {
+                id: doc.id,
+                title: data.title,
+                status: data.status,
+                assignedTo: data.assignedTo,
+                dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
+                createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
+                createdBy: data.createdBy,
+                // Keep minimal destination info for Customer ID (Color)
+                destinations: data.destinations?.map((d: any) => ({
+                    customerId: d.customerId,
+                    // Strip items, photos, timestamps, etc.
+                })) || [],
+                // Omit description
+            } as Route;
+        });
+    } catch (error) {
+        console.error('Error fetching lite routes by date:', error);
+        return [];
+    }
+};

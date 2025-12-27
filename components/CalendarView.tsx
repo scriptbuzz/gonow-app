@@ -15,7 +15,7 @@ import {
 import { Route, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
-import { getRoutesByDateRange } from '../services/RouteService';
+import { getRoutesByDateRange, getRoutesLiteByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 
 interface CalendarViewProps {
@@ -127,7 +127,16 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           end = endOfMonth(currentDate);
         }
 
-        const fetchedRoutes = await getRoutesByDateRange(start, end);
+        let fetchedRoutes: Route[] = [];
+
+        if (viewMode === ViewMode.MONTH) {
+          // Optimize Month View: Use Lite version
+          fetchedRoutes = await getRoutesLiteByDateRange(start, end);
+        } else {
+          // Week/Day: Fetch full details
+          fetchedRoutes = await getRoutesByDateRange(start, end);
+        }
+
         setRoutes(fetchedRoutes);
 
         // Extract and fetch unique customers
@@ -335,26 +344,87 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     </div>
   );
 
+  /* --- Responsiveness: Stacked on Mobile, Kanban Grid on Desktop --- */
   const renderWeekView = () => (
-    <div className="overflow-x-auto pb-2 h-full">
-      <div className="min-w-[800px] grid grid-cols-7 gap-4 h-full min-h-[500px]">
+    <div className="h-[calc(100vh-140px)] flex flex-col lg:flex-row gap-4 overflow-hidden">
+      {/* Scrollable Container for Mobile (stack) */}
+      <div className="lg:hidden flex-1 overflow-y-auto space-y-4 pb-20">
         {calendarDays.map((day) => {
           const dayRoutes = getRoutesForDay(day);
           const isToday = isSameDay(day, new Date());
 
           return (
-            <div key={day.toString()} id={isToday ? 'calendar-today' : undefined} className="flex flex-col gap-2 h-full">
-              <div className={`p-3 rounded-xl text-center border ${isToday ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-gray-200'}`}>
-                <div className="text-xs opacity-75 uppercase tracking-wide mb-1">{format(day, 'EEE')}</div>
-                <div className="text-xl font-bold">{format(day, 'd')}</div>
+            <div key={day.toString()} className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+              {/* Mobile Header per day */}
+              <div className={`p-3 flex items-center justify-between border-b border-gray-100 ${isToday ? 'bg-indigo-50' : 'bg-gray-50'}`}>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-gray-900">{format(day, 'EEEE, d MMM')}</span>
+                  {isToday && <span className="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">TODAY</span>}
+                </div>
+                <span className="text-xs text-gray-500 font-medium">{dayRoutes.length} routes</span>
               </div>
 
-              <div className="flex-1 bg-gray-50 rounded-xl border border-gray-100 p-2 space-y-2 overflow-y-auto">
+              {/* Mobile List Content */}
+              <div className="p-2 space-y-2">
                 {dayRoutes.length === 0 && (
-                  <div className="h-full flex items-center justify-center text-gray-300 text-xs italic">
+                  <div className="text-center py-4 text-gray-400 text-xs italic">
                     No routes
                   </div>
                 )}
+                {/* Only show first 5 on mobile stack by default to save memory, or all? Let's show all for now but compact */}
+                {dayRoutes.map(route => {
+                  const primaryCustomer = getPrimaryCustomer(route);
+                  const catColor = primaryCustomer?.color;
+                  const colors = getTailwindColor(catColor);
+
+                  return (
+                    <div
+                      key={route.id}
+                      onClick={() => onRouteClick(route)}
+                      className="bg-white p-2 rounded border border-gray-100 shadow-sm flex items-center gap-3 relative overflow-hidden"
+                    >
+                      {catColor && <div className={`absolute start-0 top-0 bottom-0 w-1 ${colors.bg500}`} />}
+                      <div className="shrink-0"><StatusIcon status={route.status} size={14} /></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium text-sm truncate text-gray-900">{route.title}</div>
+                        <div className="text-xs text-gray-500 flex items-center gap-2">
+                          {primaryCustomer && <span className="truncate">{primaryCustomer.name}</span>}
+                          {users.find(u => u.id === route.createdBy)?.name && (
+                            <span className="text-[10px] bg-gray-100 px-1 rounded truncate max-w-[80px]">
+                              {users.find(u => u.id === route.createdBy)?.name}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Kanban Grid for Desktop */}
+      <div className="hidden lg:grid lg:grid-cols-7 gap-3 h-full min-w-0 flex-1">
+        {calendarDays.map((day) => {
+          const dayRoutes = getRoutesForDay(day);
+          const isToday = isSameDay(day, new Date());
+
+          return (
+            <div key={day.toString()} className="flex flex-col h-full bg-gray-50/50 rounded-xl border border-gray-200 overflow-hidden">
+              {/* Sticky Header */}
+              <div className={`p-2 text-center border-b ${isToday ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700'} shrink-0`}>
+                <div className="text-[10px] opacity-80 uppercase tracking-wider">{format(day, 'EEE')}</div>
+                <div className="text-lg font-bold leading-none mt-0.5">{format(day, 'd')}</div>
+              </div>
+
+              {/* Scrollable Column Body */}
+              <div className="flex-1 overflow-y-auto p-1.5 space-y-1.5 scrollbar-thin scrollbar-thumb-gray-300">
+                {dayRoutes.length === 0 && (
+                  <div className="h-20 flex items-center justify-center text-gray-300 text-[10px] italic">No routes</div>
+                )}
+
                 {dayRoutes.map(route => {
                   const primaryCustomer = getPrimaryCustomer(route);
                   const catColor = primaryCustomer?.color;
@@ -364,60 +434,38 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   // Simplify display: "Rt#ID Driver"
                   let displayTitle = route.title;
                   const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
-                  if (routeMatch) {
-                    const id = routeMatch[1];
-                    let driverName = '';
-                    if (assignee) {
-                      driverName = getInitials(assignee.name);
-                    }
-                    displayTitle = `Rt#${id} ${driverName}`;
-                  }
+                  if (routeMatch) displayTitle = `Rt#${routeMatch[1]}`;
 
                   return (
                     <div
                       key={route.id}
                       onClick={() => onRouteClick(route)}
-                      className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow group relative overflow-hidden"
+                      className="bg-white p-2 rounded-lg border border-gray-100 shadow-sm cursor-pointer hover:shadow-md hover:border-indigo-200 transition-all group relative overflow-hidden"
                     >
                       {catColor && (
-                        <div className={`absolute top-0 end-0 w-0 h-0 border-t-[24px] border-s-[24px] ${colors.borderT500} border-s-transparent`} />
+                        <div className={`absolute top-0 end-0 w-2 h-2 rounded-bl bg-${catColor}-500`} />
                       )}
-                      <div className="flex justify-between items-start mb-2 pe-4">
-                        <div className={`p-1 rounded-md ${getStatusColor(route.status)}`}>
-                          <StatusIcon status={route.status} size={12} />
-                        </div>
-                        {assignee && (
-                          <div className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded-full border border-gray-100">
-                            <div className="w-4 h-4 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[8px] font-bold">
-                              {getInitials(assignee.name)}
-                            </div>
-                            <span className="hidden 2xl:inline text-[9px] text-gray-600 max-w-[60px] truncate">{assignee.name.split(' ')[0]}</span>
-                          </div>
-                        )}
-                      </div>
-                      <h4 className="text-sm font-normal text-gray-800 mb-0 group-hover:text-indigo-600 transition-colors flex items-center gap-1">
-                        <span className="truncate">{displayTitle}</span>
-                        {route.destinations?.some(d => d.photos && d.photos.length > 0) && (
-                          <Image size={12} className="text-gray-400 shrink-0" />
-                        )}
-                      </h4>
+                      {catColor && (
+                        <div className={`absolute start-0 top-0 bottom-0 w-0.5 ${colors.bg500}`} />
+                      )}
 
-                      {/* Extended details for large screens (Weekly View) */}
-                      <div className="hidden xl:block mt-2 space-y-1 border-t border-gray-50 pt-1.5">
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <StatusIcon status={route.status} size={10} />
+                        <span className="text-xs font-semibold text-gray-800 truncate flex-1">{displayTitle}</span>
+                      </div>
+
+                      <div className="text-[10px] text-gray-500 truncate space-y-0.5">
                         {primaryCustomer && (
-                          <div className="text-xs text-gray-600 truncate flex items-start gap-1.5">
-                            <div className={`w-1.5 h-1.5 rounded-full ${colors.bg500} mt-1 shrink-0`}></div>
-                            <span className="truncate" title={primaryCustomer.name}>{primaryCustomer.name}</span>
+                          <div className="flex items-center gap-1 text-gray-600 font-medium">
+                            <span className="truncate">{primaryCustomer.name}</span>
+                            {route.destinations.length > 1 && <span className="text-gray-400">+{route.destinations.length - 1}</span>}
                           </div>
                         )}
-                        {route.destinations.length > 1 && (
-                          <div className="text-[10px] text-gray-400 ps-3">
-                            +{route.destinations.length - 1} more stops
-                          </div>
-                        )}
-                        {route.description && (
-                          <p className="text-[10px] text-gray-400 line-clamp-2 ps-3 mt-0.5 leading-tight">{route.description}</p>
-                        )}
+                        {/* Driver / Creator */}
+                        <div className="flex items-center justify-between mt-1 text-[9px] text-gray-400">
+                          <span>{assignee ? assignee.name.split(' ')[0] : 'Unassigned'}</span>
+                          {route.destinations?.some(d => d.photos?.length) && <Image size={8} />}
+                        </div>
                       </div>
                     </div>
                   );
@@ -511,17 +559,17 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   )}
                   {!primaryCustomer && <div className="hidden lg:block w-48 shrink-0" />}
 
-                  {/* Created By Column (Replaces Assignee) */}
+                  {/* Driver Column */}
                   <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0 md:w-60 lg:w-72 overflow-hidden">
                     <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">
-                      {users.find(u => u.id === route.createdBy)?.name ? getInitials(users.find(u => u.id === route.createdBy)!.name) : '?'}
+                      {assignee ? getInitials(assignee.name) : '?'}
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-xs font-medium text-gray-700 truncate">
-                        {users.find(u => u.id === route.createdBy)?.name || (route.createdBy === 'system' ? 'System' : t('common.unknown', 'Unknown'))}
+                        {assignee ? assignee.name : t('common.unassigned', 'Unassigned')}
                       </span>
                       <span className="text-[10px] text-gray-400 leading-none truncate">
-                        {t('routes.createdBy', 'Created By')}
+                        {t('routes.driver', 'Driver')}
                       </span>
                     </div>
                   </div>
