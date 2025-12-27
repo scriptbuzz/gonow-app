@@ -1,91 +1,69 @@
 # Data Seeding Rules (Doha, Qatar Edition)
 
-This document outlines the rules and logic used by the automated seeding script (`scripts/seedFirestore.ts`) to populate the Firestore database and Firebase Storage.
+This document outlines the rules and logic used by the **In-App Seeding Service** (`services/clientSeedingService.ts`) found in **System Settings > Maintenance**.
 
-## 1. User Accounts & Roles
-The script creates a refined set of users effectively representing a diverse delivery team in **Doha, Qatar**.
+## 1. Seeding Mechanism
+Unlike previous versions, seeding is now triggered directly from the application UI. This ensures that the environment is instantly ready for testing without requiring terminal access.
 
-### Administrator
-*   **Count**: 1
-*   **Format**: `admin@thewarehouse.com`
-*   **Name**: "System Administrator"
+### Customizable Parameters
+Users can tune the following parameters before seeding:
+*   **Target Industry**: Select between General, Auto, Pharma, or Construction.
+*   **Total Customers**: Default ~110.
+*   **Total Products**: Default ~55.
+*   **Total Employees**: Default ~10 (Generates mock profiles).
+*   **History Window**: Default 60 Days.
+*   **Routes Per Employee**: Controls density for both History and Today.
 
-### Managers
-*   **Count**: 2
-*   **Required User**: `manager@thewarehouse.com` (Name: "Manager")
-*   **Localized User**: `abdulla@thewarehouse.com` (Name: "Abdulla Al-Thani")
+## 2. Industry-Specific Contexts
+The system generates data tailored to specific business verticals:
 
-### Employees (Drivers)
-*   **Count**: 5
-*   **Required User**: `fahad@thewarehouse.com` (Name: "Fahad Al-Kuwari")
-*   **Localized Users**:
-    *   `asma@thewarehouse.com` ("Asma Al-Amri")
-    *   `yousuf@thewarehouse.com` ("Yousuf Ahmed")
-    *   `ramesh@thewarehouse.com` ("Ramesh Kumar")
-    *   `noor@thewarehouse.com` ("Noor Al-Hassan")
+| Industry | Customer Types | Sample Products |
+| :--- | :--- | :--- |
+| **General** | Supermarkets, Cafes, Boutiques | Office supplies, Groceries, Electronics |
+| **Automotive** | Service Centers, Workshops, Tire Centers | Engine Oil, Brake Pads, Batteries |
+| **Pharma** | Hospital Pharmacies, Retail Pharmacies | Meds, Supplements, PPE |
+| **Construction** | Contracting Sites, Material Yards | Cement, Steel Rebar, PVC Pipes |
 
-### UID Generation
-*   **Format**: Random 28-character alphanumeric string (e.g., `bayxYL7dQ0f24f4NYm8p39HVjvq2`).
-*   **Restriction**: UIDs must be purely random and **MUST NOT** contain user name abbreviations, readable words, or semantic references.
+## 3. User Accounts & Mock Employees
 
-### Credentials
-*   **Default Password**: All users (Admins, Managers, Employees) are created with the password `Felfel7elo`.
+### Authentic Users (Firebase Auth)
+The seeding service **does not** automatically create Firebase Auth users to avoid cluttering the primary authentication database. It relies on the users already registered in the system.
 
-## 2. Scheduling & Route Generation
+### Mock Employees (Firestore Profiles)
+To support large-scale routing simulations, the service generates **Mock Employee Profiles** directly in Firestore (`users` collection).
+*   **Format**: `employeeN@thewarehouse.com`
+*   **Role**: `EMPLOYEE`
+*   **Naming**: Managed by ID (e.g., "Employee 5").
+*   **Sync**: These mocks are used as assignment targets for route generation.
 
-### Date Range
-*   **Window**: Latest **60 days** (Today and the 59 previous days).
-*   **Exclusion**: **Fridays** are strictly skipped (No work/routes generated - Weekend in Qatar).
+## 4. Scheduling & Route Logic
 
-### Route Frequency
+### Date Range & Workdays
+*   **Window**: Configurable history window (Default: 60 days).
+*   **Exclusion**: **Fridays** are strictly skipped (Weekend in Qatar).
+
+### Route Density
 *   **Volume**:
-    *   **Current Day (Today)**: **3 Routes** per Employee.
-    *   **Historic Days**: **1 Route** per Employee.
-*   **Density**: Routes are created for *every* employee on every valid workday.
+    *   **Current Day (Today)**: Configurable (Default: 3 Routes per Employee).
+    *   **Historic Days**: Configurable (Default: 1 Route per Employee).
+*   **Assignments**: Routes are exclusively assigned to Employee roles (both real and mock).
 
-### Customer Stops
-*   **Stops per Route**: Randomly assigned between **3 and 8 stops**.
-*   **Selection**: Customers are randomly selected from a pool of approximately **110 Customers**.
-    *   **Core**: ~27 Real locations (Al Meera, Lulu, etc.).
-    *   **Generated**: ~83 Programmatically generated businesses (Supermarkets, Electronics, Cafes) geographically distributed across Doha.
-*   **Constraint**: NO controversial brands (e.g., Carrefour, Starbucks) are included.
+### Customer Geography
+*   **Distribution**: Randomized roughly around **Doha, Qatar** (Lat 25.15-25.35, Lng 51.40-51.60).
+*   **Constraint**: No controversial brands (e.g., Carrefour, Starbucks) are included in the generator.
 
-### Assignments
-*   **Role Restriction**: Managers and Administrators are **NEVER** assigned routing tasks. Routes are exclusively assigned to Employees (Drivers).
+## 5. Operational Data States
 
-### Products
-*   **Catalog**: Approximately **55-60 Products**.
-*   **Composition**:
-    *   **Base**: 15 Core items (Office, Groceries, Electronics).
-    *   **Variations**: 40+ Generated variations (e.g., "Economy A4 Paper", "Bulk Wireless Mouse") with varied pricing and stock.
+### Proof of Delivery
+*   **Attachment Rate**: ~50% of **Completed** stops in the history will have a mock image.
+*   **Storage**: Saved to Firebase Storage in `proofs/year=YYYY/month=MM/`.
 
-## 3. Operational Logic & Data States
+### Completion Rates
+*   **History**: ~95% of stops are marked **COMPLETED** to provide rich reporting data.
+*   **Today**: ~20% of stops are marked **COMPLETED** to simulate an active workday.
 
-### "Proof of Delivery" (Images)
-*   **Attachment Rate**: ~50% of **Completed** stops will have a mock image.
-*   **Source**: Images are generated dynamically using a placeholder service.
-*   **Storage**: Saved to Firebase Storage in `proofs/year=YYYY/month=MM/day=DD/`.
-
-### Task Status (Completion Rates)
-*   **Historic Days (Past 1-60 days)**:
-    *   **Completion Rate**: ~90% of stops are marked **COMPLETED**.
-    *   **Context**: Simulates a history of successfully completed work.
-*   **Current Day (Today)**:
-    *   **Completion Rate**: ~20% of stops are marked **COMPLETED**.
-    *   **Context**: Simulates work currently in progress.
-*   **Route Status**:
-    *   `COMPLETED`: All stops are done.
-    *   `PENDING`: One or more stops are pending.
-
-## 4. Data Cleanup & Synchronization
-The script performs strict destructive cleanup before running to ensure a clean state.
-
-*   **Destructive Actions**:
-    *   **Firestore**: Deletes ALL documents in `users`, `customers`, `categories`, `routes`, `app_issues`.
-    *   **Storage**: Deletes ALL files in the `proofs/` folder.
-    *   **Auth Users**: **Syncs** the Firebase Auth user list with the seeding list. Any user in Firebase Auth that is *not* in the seeding list is **DELETED**.
-
-## 5. Other Data
-*   **App Issues**: A small set of random app issues (crashes, bugs) are seeded.
-*   **Configuration**: 
-    *   **Warehouse**: Doha Industrial Area (Lat: 25.1670, Lng: 51.4390).
+## 6. Data Cleanup
+The service performs a selective wipe before seeding to ensure data integrity:
+1.  **Clear Collections**: Wipe `routes`, `customers`, `app_issues`, `products`.
+2.  **Clear Employees**: Deletes all profiles in the `users` collection that have the `EMPLOYEE` role. 
+3.  **Preservation**: **Admins** and **Managers** are **PRESERVED** to ensure the user triggering the reseed is not logged out or deleted.

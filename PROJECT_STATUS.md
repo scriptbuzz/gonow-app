@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-27 13:58 PM (Asia/Amman) | **Version:** v0.1.561
+**Last Updated:** 2025-12-27 16:30 PM (Asia/Doha) | **Version:** v0.1.573
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,20 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.573)
+- **Data Seeding Overhaul**:
+  - **In-App Seeding**: Fully replaced the `seedFirestore.ts` script with `clientSeedingService.ts` integrated directly into **System Settings > Maintenance**.
+  - **Customizable Parameters**: Added UI controls for user-defined customer counts, product counts, and historical route density.
+  - **Industry Verticals**: Implemented specialized seeding data for **Auto (Car Parts)**, **Pharmaceuticals (Meds)**, and **Construction (Building Materials)**.
+  - **Mock Employees**: Implemented automatic creation of mock Firestore employee profiles to support large-scale routing simulations without Auth user dependencies.
+- **Reporting & Data Accuracy**:
+  - **Timestamp Precision**: Fixed `completedAt` generation for seeded historical routes, ensuring past period reports (Customer Volume, Performance) display accurate data.
+  - **Report Rendering**: Enhanced `CustomerDeliveryVolumeReport` to robustly handle both JS Date and Firestore Timestamp objects.
+- **Infrastructure & Maintenance**:
+  - **Storage Cleanup**: Added recursive storage deletion for monthly photo archives.
+  - **Build Stabilized**: Resolved `functions.predeploy` issues by using local path binary for `tsc`.
+  - **Deployment**: Successfully deployed to Firebase Hosting.
 
 ### Recent Updates (v0.1.561)
 - **Deployment**:
