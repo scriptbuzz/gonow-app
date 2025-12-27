@@ -1,8 +1,31 @@
 import { db, storage } from './firebase';
-import { collection, getDocs, writeBatch, doc, Timestamp, setDoc } from 'firebase/firestore';
+import { collection, getDocs, writeBatch, doc, Timestamp, setDoc, query, where } from 'firebase/firestore';
 import { ref, deleteObject, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Customer, Route, DeliveryDestination, Status } from '../types';
 import { addDays } from 'date-fns';
+
+// --- Data Types ---
+export type Industry = 'general' | 'auto' | 'pharma' | 'construction';
+
+export interface SeedingOptions {
+    industry: Industry;
+    numCustomers: number;
+    numProducts: number;
+    numEmployees: number;
+    daysBack: number;
+    routesPerEmployee: number;
+    routesToday: number;
+}
+
+export const DEFAULT_SEEDING_OPTIONS: SeedingOptions = {
+    industry: 'general',
+    numCustomers: 110,
+    numProducts: 55,
+    numEmployees: 10,
+    daysBack: 60,
+    routesPerEmployee: 1,
+    routesToday: 3,
+};
 
 // --- Data Constants ---
 
@@ -190,6 +213,69 @@ const BASE_PRODUCTS = [
     { name: "Standing Desk (Electric)", sku: "FUR-002", category: "Furniture", price: 599.00, unit: "pcs", inStock: false, quantity: 0 }
 ];
 
+const INDUSTRY_DATA: Record<Industry, { customers: any[], products: any[], types: string[] }> = {
+    general: {
+        customers: BASE_CUSTOMERS,
+        products: BASE_PRODUCTS,
+        types: ['Supermarket', 'Grocery', 'Restaurant', 'Cafe', 'Boutique', 'Pharmacy', 'Bakery', 'Electronics']
+    },
+    auto: {
+        customers: [
+            { name: 'Toyota Service Center', address: 'Industrial Area St 1', city: 'Doha', region: 'Industrial Area', contactName: 'Abdullah', phone1: '+97444113301', color: 'red' },
+            { name: 'Nissan Workshop', address: 'Salwa Road', city: 'Doha', region: 'Al Aziziyah', contactName: 'Khalid', phone1: '+97444113302', color: 'blue' },
+            { name: 'Bridgestone Tires', address: 'Old Airport Road', city: 'Doha', region: 'Old Airport', contactName: 'Rajesh', phone1: '+97444113303', color: 'black' },
+            { name: 'Bosch Service', address: 'Al Rayyan St', city: 'Al Rayyan', region: 'Al Rayyan', contactName: 'Samer', phone1: '+97444113304', color: 'yellow' },
+            { name: 'Woqod Sidra', address: 'Various Locations', city: 'Doha', region: 'Multiple', contactName: 'Manager', phone1: '+97444113305', color: 'teal' }
+        ],
+        products: [
+            { name: "Synthetic Engine Oil (5L)", sku: "AUT-001", category: "Engine", price: 145.00, unit: "bottle", inStock: true, quantity: 50 },
+            { name: "Brake Pad Set (Front)", sku: "AUT-002", category: "Brakes", price: 180.00, unit: "set", inStock: true, quantity: 30 },
+            { name: "Spark Plugs (Iridium)", sku: "AUT-003", category: "Ignition", price: 45.00, unit: "pcs", inStock: true, quantity: 100 },
+            { name: "Oil Filter (Premium)", sku: "AUT-004", category: "Engine", price: 35.00, unit: "pcs", inStock: true, quantity: 80 },
+            { name: "Car Battery (70Ah)", sku: "AUT-005", category: "Electrical", price: 380.00, unit: "pcs", inStock: true, quantity: 15 },
+            { name: "Air Filter", sku: "AUT-006", category: "Engine", price: 65.00, unit: "pcs", inStock: true, quantity: 40 },
+            { name: "Wiper Blades (Pair)", sku: "AUT-007", category: "Accessories", price: 90.00, unit: "set", inStock: true, quantity: 25 }
+        ],
+        types: ['Service Center', 'Workshop', 'Spare Parts Shop', 'Tire Center', 'Body Shop', 'Car Dealership']
+    },
+    pharma: {
+        customers: [
+            { name: 'Hamad Hospital Pharmacy', address: 'Al Sadd', city: 'Doha', region: 'Al Sadd', contactName: 'Dr. Fatima', phone1: '+97444114401', color: 'cyan' },
+            { name: 'Wellcare Pharmacy', address: 'City Center Mall', city: 'Doha', region: 'West Bay', contactName: 'Dr. Ahmed', phone1: '+97444114402', color: 'green' },
+            { name: 'Kulud Pharmacy', address: 'Al Markhiya', city: 'Doha', region: 'Al Markhiya', contactName: 'Dr. Sarah', phone1: '+97444114403', color: 'rose' },
+            { name: 'Boots Pharmacy', address: 'Villaggio Mall', city: 'Doha', region: 'Al Waab', contactName: 'Pharmacist', phone1: '+97444114404', color: 'blue' }
+        ],
+        products: [
+            { name: "Paracetamol (500mg)", sku: "PHA-001", category: "Pain Relief", price: 12.00, unit: "box", inStock: true, quantity: 500 },
+            { name: "Amoxicillin (250mg)", sku: "PHA-002", category: "Antibiotics", price: 45.00, unit: "box", inStock: true, quantity: 200 },
+            { name: "Vitamin C (1000mg)", sku: "PHA-003", category: "Supplements", price: 35.00, unit: "bottle", inStock: true, quantity: 150 },
+            { name: "Insulin Pen (Rapid)", sku: "PHA-004", category: "Diabetes", price: 120.00, unit: "pcs", inStock: true, quantity: 40 },
+            { name: "Gauze Bandage (Roll)", sku: "PHA-005", category: "First Aid", price: 5.50, unit: "roll", inStock: true, quantity: 300 },
+            { name: "N95 Mask (Pack 10)", sku: "PHA-006", category: "PPE", price: 85.00, unit: "pack", inStock: true, quantity: 100 },
+            { name: "Hand Sanitizer (500ml)", sku: "PHA-007", category: "Hygiene", price: 25.00, unit: "bottle", inStock: true, quantity: 200 }
+        ],
+        types: ['Hospital Pharmacy', 'Retail Pharmacy', 'Medical Clinic', 'Health Center', 'Lab Facility']
+    },
+    construction: {
+        customers: [
+            { name: 'Qatrun Construction', address: 'Lusail City', city: 'Lusail', region: 'Lusail', contactName: 'Eng. Hassan', phone1: '+97444115501', color: 'orange' },
+            { name: 'Al Jaber Engineering', address: 'Abu Hamour', city: 'Doha', region: 'Abu Hamour', contactName: 'Eng. Rajesh', phone1: '+97444115502', color: 'yellow' },
+            { name: 'Midmac Contracting', address: 'Al Rayyan', city: 'Doha', region: 'Al Rayyan', contactName: 'Project Mgr', phone1: '+97444115503', color: 'slate' },
+            { name: 'UrbaCon Trading', address: 'The Pearl', city: 'Doha', region: 'The Pearl', contactName: 'Site Mgr', phone1: '+97444115504', color: 'amber' }
+        ],
+        products: [
+            { name: "Portland Cement (50kg)", sku: "CON-001", category: "Binding", price: 14.50, unit: "bag", inStock: true, quantity: 1000 },
+            { name: "Steel Rebar (12mm)", sku: "CON-002", category: "Structural", price: 2800.00, unit: "ton", inStock: true, quantity: 50 },
+            { name: "Plywood Sheet (18mm)", sku: "CON-003", category: "Wood", price: 120.00, unit: "sheet", inStock: true, quantity: 200 },
+            { name: "Concrete Bricks (Standard)", sku: "CON-004", category: "Masonry", price: 250.00, unit: "per 100", inStock: true, quantity: 5000 },
+            { name: "Ceramic Tiles (Box)", sku: "CON-005", category: "Finishing", price: 65.00, unit: "box", inStock: true, quantity: 300 },
+            { name: "PVC Pipe (4m)", sku: "CON-006", category: "Plumbing", price: 45.00, unit: "pcs", inStock: true, quantity: 150 },
+            { name: "Paint Bucket (18L White)", sku: "CON-007", category: "Finishing", price: 320.00, unit: "bucket", inStock: true, quantity: 80 }
+        ],
+        types: ['Construction Site', 'Contracting Office', 'Building Material Store', 'Civil Engineering Yard']
+    }
+};
+
 const APP_ISSUES = [
     {
         description: "App crashes when trying to upload a photo of the delivery.",
@@ -271,15 +357,19 @@ const getMockPhotoUrl = (name: string) => {
 
 // --- Customer Generator ---
 
-function generateAllCustomers(): any[] {
-    const customers = [...BASE_CUSTOMERS];
+function generateAllCustomers(totalTarget: number, industry: Industry = 'general'): any[] {
+    const data = INDUSTRY_DATA[industry] || INDUSTRY_DATA.general;
+    const customers = [...data.customers];
 
-    // PROGRAMMATICALLY ADD 80 MORE CUSTOMERS TO REACH ~110
-    const MORE_CUSTOMER_TYPES = ['Supermarket', 'Grocery', 'Restaurant', 'Cafe', 'Boutique', 'Pharmacy', 'Bakery', 'Electronics'];
+    // Calculate how many more we need
+    const stillNeeded = Math.max(0, totalTarget - customers.length);
+
+    // PROGRAMMATICALLY ADD CUSTOMERS TO REACH TARGET
+    const MORE_CUSTOMER_TYPES = data.types;
     const MORE_REGIONS = ['West Bay', 'The Pearl', 'Lusail', 'Al Sadd', 'Bin Mahmoud', 'Madinat Khalifa', 'Al Rayyan', 'Umm Salal'];
     const COLORS = ['slate', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 
-    for (let i = 1; i <= 83; i++) {
+    for (let i = 1; i <= stillNeeded; i++) {
         const type = MORE_CUSTOMER_TYPES[Math.floor(Math.random() * MORE_CUSTOMER_TYPES.length)];
         const region = MORE_REGIONS[Math.floor(Math.random() * MORE_REGIONS.length)];
         const color = COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -303,7 +393,10 @@ function generateAllCustomers(): any[] {
     return customers;
 }
 
-export const reseedData = async (onProgress: (msg: string) => void) => {
+export const reseedData = async (
+    onProgress: (msg: string) => void,
+    options: SeedingOptions = DEFAULT_SEEDING_OPTIONS
+) => {
     try {
         onProgress('Starting Data Reseed...');
 
@@ -318,9 +411,16 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         // await clearCollection('config'); // Preserve config if needed
         onProgress('Clearing Products...');
         await clearCollection('products');
+        onProgress('Clearing Mock Employees...');
+        // We only clear players with role EMPLOYEE to avoid locking out the admin/manager
+        const usersRef = collection(db, 'users');
+        const employeesSnap = await getDocs(query(usersRef, where('role', '==', 'EMPLOYEE')));
+        const userBatch = writeBatch(db);
+        employeesSnap.docs.forEach(d => userBatch.delete(d.ref));
+        await userBatch.commit();
 
         // 2. Seed Customers
-        const allCustomers = generateAllCustomers();
+        const allCustomers = generateAllCustomers(options.numCustomers, options.industry);
         onProgress(`Seeding ${allCustomers.length} Customers...`);
         const custBatch = writeBatch(db);
 
@@ -347,17 +447,20 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         }, { merge: true });
 
         // 3.5 Seed Products with Variations
-        onProgress('Seeding Products (Expanded)...');
+        onProgress(`Seeding Products (${options.industry})...`);
         const prodBatch = writeBatch(db);
         const seededProducts: any[] = [];
 
         // Generate expanded products list (Base + Variations)
-        const generatedProducts = [];
-        BASE_PRODUCTS.forEach(p => generatedProducts.push(p));
+        const data = INDUSTRY_DATA[options.industry] || INDUSTRY_DATA.general;
+        const baseProducts = data.products;
+        const generatedProducts = [...baseProducts];
 
         const ADJECTIVES = ['Super', 'Economy', 'Bulk', 'Mini', 'XL', 'Premium', 'Basic', 'Ultra', 'Recycled', 'Smart'];
-        for (let i = 0; i < 40; i++) {
-            const base = BASE_PRODUCTS[Math.floor(Math.random() * BASE_PRODUCTS.length)];
+        const additionalProductCount = Math.max(0, options.numProducts - baseProducts.length);
+
+        for (let i = 0; i < additionalProductCount; i++) {
+            const base = baseProducts[Math.floor(Math.random() * baseProducts.length)];
             const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
             generatedProducts.push({
                 ...base,
@@ -381,15 +484,31 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         }
         await prodBatch.commit();
 
-        // 4. Seed Routes
-        onProgress('Seeding Routes (Past 60 Days)...');
+        // 3.7 Seed Employees (Firestore Profiles Only)
+        onProgress(`Seeding ${options.numEmployees} Employee Profiles...`);
+        const empBatch = writeBatch(db);
+        const seededEmployeeIds: string[] = [];
+        for (let i = 1; i <= options.numEmployees; i++) {
+            const empId = `mock-emp-${i}`;
+            const empData = {
+                id: empId,
+                uid: empId,
+                name: `Employee ${i}`,
+                email: `employee${i}@thewarehouse.com`,
+                role: 'EMPLOYEE',
+                phoneNumber: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+                createdAt: Timestamp.now()
+            };
+            empBatch.set(doc(db, 'users', empId), empData);
+            seededEmployeeIds.push(empId);
+        }
+        await empBatch.commit();
 
-        // Fetch existing users to assign routes to
-        const usersSnap = await getDocs(collection(db, 'users'));
-        const employees = usersSnap.docs
-            .map(d => d.data())
-            .filter(u => u.role === 'EMPLOYEE')
-            .map(u => u.id);
+        // 4. Seed Routes
+        onProgress(`Seeding Routes (Past ${options.daysBack} Days)...`);
+
+        // Use the newly seeded employees
+        const employees = seededEmployeeIds;
 
         if (employees.length === 0) {
             onProgress('Warning: No employees found. Skipping route generation.');
@@ -402,8 +521,8 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
             let todayDateStrForCounter = '';
             let todayFinalCount = 0;
 
-            // Generate for last 60 days
-            for (let day = -60; day <= 0; day++) {
+            // Generate for specified history
+            for (let day = -options.daysBack; day <= 0; day++) {
                 const date = addDays(startDate, day);
 
                 // Skip Fridays
@@ -417,8 +536,8 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
 
                 let dailyCount = 0;
 
-                // Routes per employee: Default 1, but 3 for today (Day 0)
-                const routesPerEmployee = (day === 0) ? 3 : 1;
+                // Routes per employee: Default from options, but special for today (Day 0)
+                const routesPerEmployee = (day === 0) ? options.routesToday : options.routesPerEmployee;
 
                 for (const empId of employees) {
                     for (let rIndex = 0; rIndex < routesPerEmployee; rIndex++) {
@@ -435,7 +554,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                         const stopCount = Math.floor(Math.random() * 6) + 3; // 3-8 stops
                         const selected = shuffledCustomers.slice(0, stopCount);
 
-                        const priorities = ['Low', 'Medium', 'High'];
+                        const priorities = ['Low', 'Medium', 'High'] as const;
                         const priority = priorities[Math.floor(Math.random() * priorities.length)];
 
                         const destinations: DeliveryDestination[] = selected.map((c, i) => {
@@ -489,12 +608,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                         else if (completedCount > 0) status = Status.PENDING; // Client doesn't have IN_PROGRESS enum yet?
 
                         // Get Employee Name
-                        const empData = usersSnap.docs.find(d => d.id === empId)?.data();
-                        let empName = empData?.name || 'Unknown';
-                        const parts = empName.trim().split(/\s+/);
-                        if (parts.length >= 2) {
-                            empName = `${parts[0]} ${parts[parts.length - 1]}`;
-                        }
+                        let empName = `Employee ${empId.split('-').pop()}`;
 
                         const newRouteRef = doc(collection(db, 'routes'));
 
@@ -505,9 +619,9 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                             assignedTo: empId,
                             dueDate: date,
                             status: status,
-                            priority: priority as any,
+                            priority: priority,
                             createdAt: new Date(),
-                            createdBy: usersSnap.docs.find(d => d.data().role === 'MANAGER')?.id || 'system',
+                            createdBy: 'system',
                             destinations: destinations
                         };
 
@@ -530,22 +644,19 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         // 5. Seed Issues
         onProgress('Seeding App Issues...');
         const issueBatch = writeBatch(db);
-        const users = usersSnap.docs.map(d => d.data());
 
         for (const [index, issue] of APP_ISSUES.entries()) {
-            const reporter = users[Math.floor(Math.random() * users.length)];
-            if (!reporter) continue;
+            const reporterId = seededEmployeeIds[Math.floor(Math.random() * seededEmployeeIds.length)] || 'system';
 
             const issueRef = doc(collection(db, 'app_issues'));
-
             const reportedAt = new Date();
             reportedAt.setDate(reportedAt.getDate() - Math.floor(Math.random() * 30));
 
             issueBatch.set(issueRef, {
                 id: issueRef.id,
                 ticketNumber: generateTicketNumber(),
-                userId: reporter.id,
-                userName: reporter.name,
+                userId: reporterId,
+                userName: `Employee ${reporterId.split('-').pop()}`,
                 reportedAt: reportedAt,
                 issueDescription: issue.description,
                 severity: issue.severity,

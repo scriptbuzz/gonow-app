@@ -31,7 +31,9 @@
     "rules": "storage.rules"
   },
   "functions": {
-    "predeploy": [],
+    "predeploy": [
+      "./functions/node_modules/.bin/tsc -p ./functions"
+    ],
     "source": "functions"
   },
   "emulators": {

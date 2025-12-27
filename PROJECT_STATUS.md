@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-27 16:30 PM (Asia/Doha) | **Version:** v0.1.573
+**Last Updated:** 2025-12-28 10:20 AM (Asia/Doha) | **Version:** v0.1.583
 
 ## UI/UX Standards & Guidelines
 
@@ -20,9 +20,48 @@
 *   **Typography**: Section titles should use `bold` weight (`font-bold`), while card titles or list items within dense views (like Calendar) should use `medium` or `normal` weight to reduce visual clutter.
 *   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
-## Project Overview
+GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
-**GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+### Recent Updates (v0.1.583)
+- **Uniform Sorting Widgets**: Standardized all sorting and filter dropdowns across the application (Customer Management, Product Management, User Management, and Reporting) to use a consistent, premium "icon-inside" design.
+- **Improved UI Consistency**: Replaced legacy buttons and inconsistent select styles with elegant, unified dropdown controls featuring `ArrowUpDown` and `ChevronDown` icons.
+
+### Recent Updates (v0.1.582)
+- **Sorting Fix**: Standardized name sorting across all reports and management screens (Customer History, Delivery Volume, Customer Management, Product Management, Warehouse View).
+- **Locale-Awareness**: Implemented `localeCompare` with the active app language (`i18n.language`) to ensure correct alphabetical ordering for mixed English and Arabic data.
+- **Robustness**: Added string trimming and null-safety to sorting logic to prevent inconsistent ordering from whitespace or missing data.
+
+### Recent Updates (v0.1.581)
+- **Removed PWA**: Completely removed Progressive Web App (PWA) functionality, including service workers, manifests, and offline caching, to revert to a standard web application model.
+- **Cleanup**: Deleted PWA-specific assets and dependencies.
+
+### Recent Updates (v0.1.580)
+- **Documentation Overhaul**: Updated "Help" and "About" sections in both English and Arabic.
+- **Localized About Page**: Fully localized the "About GoNow" page with detailed feature highlights and version tracking for all supported languages.
+- **UI & UX Polish**: Documented the shift to unified short IDs (#ID) in calendar views and emphasized High Performance/Decentralized reports in help resources.
+- **Smart Pagination**: Updated documentation to highlight the new 'Load More' buttons that display remaining record counts.
+
+### Recent Updates (v0.1.579)
+- **Product Catalog Counter**: Added a total product counter badge to the Product Management header, providing visibility into the total number of items in the catalog.
+
+### Recent Updates (v0.1.578)
+- **Fix: Incorrect Page Heading**: Fixed a bug in the main header where clicking calendar entries (opening Route Editor) would display "Reports" instead of "Delivery Routes".
+
+### Recent Updates (v0.1.577)
+- **UI Simplification**: Shortened route display titles in Month and Week views from "Rt#ID" to simply "#ID" to maximize horizontal space and reduce visual clutter.
+
+### Recent Updates (v0.1.576)
+- **Deployment**: Finalized and deployed version v0.1.576.
+
+### Recent Updates (v0.1.575)
+- **Enhanced Pagination Visibility**: Updated "Load More" buttons in Customer Management, Product Management, and Calendar views to display the exact number of remaining items (e.g., "Load More (45 remaining)").
+- **Localized Pagination**: Added `loadMore` and `remaining` translation keys to English and Arabic locales for UI consistency.
+- **Product Aggregation**: Added `getTotalCount` to `ProductService` to support remaining count calculations in the Product Catalog.
+
+### Recent Updates (v0.1.574)
+- **Fix: Blank Reports Resolved**: Resolved the issue where all reports were blank. This was due to the "Infinite Scale" strategy where global data context subscriptions were disabled.
+- **Decentralized Reporting**: `Reporting.tsx` now fetches its own data (customers and routes) on-demand based on filters.
+- **UX Polishing**: Added a loading spinner to reports and defaulted the initial view to "This Month" for immediate data visibility.
 
 ### Recent Updates (v0.1.573)
 - **Data Seeding Overhaul**:
@@ -83,7 +122,6 @@
 
 ### Recent Updates (v0.1.542)
 - **Mobile Experience**: Optimized `RouteEditor` destination layout for small screens.
-- **PWA**: Enhanced update logic for immediate activation on new deployments.
 - **Maintenance**: Fixed `CustomerModal` test pollution and bumped version to v0.1.542.
 
 ### Recent Updates (v0.1.539)
@@ -91,7 +129,6 @@
   - **Version Bump**: Incremented version to v0.1.539.
   - **Status**: Successfully deployed to Firebase Hosting.
 - **Mobile Experience**:
-  - **PWA**: Enabled Progressive Web App (Installable, Offline Caching).
   - **UI Polish**: Optimized Route Editor for mobile (compact layout, hidden labels).
   - **Gestures**: Removed complex swipe gestures for better stability.
 - **Navigation**:

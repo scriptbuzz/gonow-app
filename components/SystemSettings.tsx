@@ -13,7 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
 import BackupRestore from './BackupRestore';
 import ExportData from './ExportData';
-import { reseedData } from '../services/clientSeedingService';
+import { reseedData, SeedingOptions, DEFAULT_SEEDING_OPTIONS } from '../services/clientSeedingService';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -29,6 +29,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     const [warehouseLng, setWarehouseLng] = useState('');
     const [warehouseGeo, setWarehouseGeo] = useState('');
     const [enableCamera, setEnableCamera] = useState(false);
+
+    // Seeding State
+    const [seedingOptions, setSeedingOptions] = useState<SeedingOptions>(DEFAULT_SEEDING_OPTIONS);
 
     // Storage Management State
     const [blockUploads, setBlockUploads] = useState(false);
@@ -756,43 +759,124 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                     </h2>
                                 </div>
                                 <div className="p-6">
-                                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                                        <div>
-                                            <h3 className="font-semibold text-gray-900">Reseed With Test Data</h3>
-                                            <p className="text-sm text-gray-500 mt-1 max-w-xl">
-                                                DANGER: This will <strong>permanently delete</strong> all Routes, Customers, and Issues, and regenerate fresh sample data.
-                                                User accounts will NOT be deleted, but existing users will be assigned new random routes.
+                                    <div className="space-y-6">
+                                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                            <div>
+                                                <h3 className="font-semibold text-gray-900">Reseed With Test Data</h3>
+                                                <p className="text-sm text-gray-500 mt-1 max-w-xl">
+                                                    DANGER: This will <strong>permanently delete</strong> all Routes, Customers, and Issues, and regenerate fresh sample data.
+                                                    User accounts will NOT be deleted, but existing users will be assigned new random routes.
+                                                </p>
+                                            </div>
+                                            <button
+                                                onClick={() => {
+                                                    setInputModal({
+                                                        isOpen: true,
+                                                        title: "Confirm Data Reseed",
+                                                        message: "Type 'RESEED' to wipe all operational data and generate fresh content based on the configuration below. This action cannot be undone.",
+                                                        expectedValue: "RESEED",
+                                                        onConfirm: async () => {
+                                                            try {
+                                                                setIsCleaning(true);
+                                                                setCleanupProgress('Initializing...');
+                                                                await reseedData(setCleanupProgress, seedingOptions);
+                                                                onShowAlert('Success', 'Data successfully reseeded.', 'success');
+                                                                fetchData();
+                                                            } catch (e) {
+                                                                console.error(e);
+                                                                onShowAlert('Error', 'Failed to reseed data.', 'danger');
+                                                            } finally {
+                                                                setIsCleaning(false);
+                                                            }
+                                                        }
+                                                    });
+                                                }}
+                                                disabled={isCleaning}
+                                                className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                                            >
+                                                <RefreshCw size={18} />
+                                                Re-seed Data
+                                            </button>
+                                        </div>
+
+                                        <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4">
+                                            <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                                                <Database size={14} /> Seeding Configuration
+                                            </h4>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                <div className="md:col-span-2 lg:col-span-3">
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Target Industry</label>
+                                                    <select
+                                                        value={seedingOptions.industry}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, industry: e.target.value as any })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-medium"
+                                                    >
+                                                        <option value="general">General Logistics (Mix)</option>
+                                                        <option value="auto">Automotive (Car Parts Distribution)</option>
+                                                        <option value="pharma">Pharmaceuticals (Meds Distribution)</option>
+                                                        <option value="construction">Construction (Building Materials)</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Total Customers</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.numCustomers}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, numCustomers: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Total Products</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.numProducts}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, numProducts: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Total Employees</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.numEmployees}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, numEmployees: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">History Window (Days)</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.daysBack}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, daysBack: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Routes Per Employee/Day</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.routesPerEmployee}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, routesPerEmployee: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Routes Per Employee (Today)</label>
+                                                    <input
+                                                        type="number"
+                                                        value={seedingOptions.routesToday}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, routesToday: parseInt(e.target.value) || 0 })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <p className="text-[10px] text-gray-400 italic">
+                                                * Seeding will use existing EMPLOYEE accounts. If no employees exist, route generation will be skipped.
                                             </p>
                                         </div>
-                                        <button
-                                            onClick={() => {
-                                                setInputModal({
-                                                    isOpen: true,
-                                                    title: "Confirm Data Reseed",
-                                                    message: "Type 'RESEED' to wipe all operational data and generate fresh content. This action cannot be undone.",
-                                                    expectedValue: "RESEED",
-                                                    onConfirm: async () => {
-                                                        try {
-                                                            setIsCleaning(true);
-                                                            setCleanupProgress('Initializing...');
-                                                            await reseedData(setCleanupProgress);
-                                                            onShowAlert('Success', 'Data successfully reseeded.', 'success');
-                                                            fetchData();
-                                                        } catch (e) {
-                                                            console.error(e);
-                                                            onShowAlert('Error', 'Failed to reseed data.', 'danger');
-                                                        } finally {
-                                                            setIsCleaning(false);
-                                                        }
-                                                    }
-                                                });
-                                            }}
-                                            disabled={isCleaning}
-                                            className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
-                                        >
-                                            <RefreshCw size={18} />
-                                            Re-seed Data
-                                        </button>
                                     </div>
                                 </div>
                             </div>

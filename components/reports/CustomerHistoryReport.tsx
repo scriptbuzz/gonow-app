@@ -3,6 +3,7 @@ import { isAfter, format } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
+import { ArrowUpDown, ChevronDown } from 'lucide-react';
 
 type Props = {
     customers: Customer[];
@@ -52,7 +53,9 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
         data.sort((a, b) => {
             let res = 0;
             if (sortBy === 'name') {
-                res = (a.name || '').localeCompare(b.name || '');
+                const nameA = (a.name || '').trim();
+                const nameB = (b.name || '').trim();
+                res = nameA.localeCompare(nameB, i18n.language);
             } else {
                 if (!a.lastVisit && !b.lastVisit) res = 0;
                 else if (!a.lastVisit) res = -1;
@@ -68,35 +71,25 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
 
     return (
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <div className="flex flex-col md:flex-row md:items-center justify-end gap-4 mb-6">
-
-                <div className="flex flex-wrap gap-2 md:gap-3 no-print">
-                    {/* Sort Controls */}
-                    <div className="flex items-center gap-1 md:gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200 flex-wrap">
-                        <span className="text-[10px] md:text-xs text-gray-500 px-1 md:px-2">{t('reporting.sortBy')}</span>
-                        <button
-                            onClick={() => setSortBy('name')}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${sortBy === 'name' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
-                        >
-                            {t('reporting.name')}
-                        </button>
-                        <button
-                            onClick={() => setSortBy('date')}
-                            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${sortBy === 'date' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
-                        >
-                            {t('reporting.date')}
-                        </button>
-                        <div className="w-px h-4 bg-gray-200 mx-1"></div>
-                        <button
-                            onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
-                            className="px-2 py-1 text-gray-600 hover:bg-gray-100 rounded-md"
-                            title={sortOrder === 'asc' ? t('reporting.ascending') : t('reporting.descending')}
-                        >
-                            {sortOrder === 'asc' ? '↑' : '↓'}
-                        </button>
-                    </div>
-
-
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-gray-50 gap-4">
+                <h3 className="text-lg font-bold text-gray-900">{t('reporting.customerHistoryTitle')}</h3>
+                <div className="relative no-print">
+                    <select
+                        value={`${sortBy}-${sortOrder}`}
+                        onChange={(e) => {
+                            const [field, order] = e.target.value.split('-');
+                            setSortBy(field as any);
+                            setSortOrder(order as any);
+                        }}
+                        className="appearance-none pl-10 pr-10 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
+                    >
+                        <option value="date-desc">{t('reporting.date')} ({t('reporting.descending')})</option>
+                        <option value="date-asc">{t('reporting.date')} ({t('reporting.ascending')})</option>
+                        <option value="name-asc">{t('reporting.name')} (A-Z)</option>
+                        <option value="name-desc">{t('reporting.name')} (Z-A)</option>
+                    </select>
+                    <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
                 </div>
             </div>
 

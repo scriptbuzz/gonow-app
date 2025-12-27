@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock, Users } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock, Users, ChevronDown } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -181,32 +181,38 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 </div>
 
                 {/* Filters */}
-                <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-                    <div className="space-y-1 w-full md:w-auto">
-                        <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.status')}</label>
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value as any)}
-                            className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
-                        >
-                            <option value="ALL">{t('filters.allStatuses')}</option>
-                            <option value={Status.PENDING}>{t('filters.pending')}</option>
-                            <option value={Status.COMPLETED}>{t('filters.completed')}</option>
-                        </select>
+                <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-2xl border border-gray-200 shadow-sm transition-all">
+                    <div className="space-y-1 w-full md:w-auto overflow-visible">
+                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">{t('filters.status')}</label>
+                        <div className="relative">
+                            <select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value as any)}
+                                className="appearance-none block w-full md:w-44 pl-4 pr-10 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-200 bg-white cursor-pointer hover:border-indigo-300 transition-all font-medium text-gray-700"
+                            >
+                                <option value="ALL">{t('filters.allStatuses')}</option>
+                                <option value={Status.PENDING}>{t('filters.pending')}</option>
+                                <option value={Status.COMPLETED}>{t('filters.completed')}</option>
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        </div>
                     </div>
 
-                    <div className="space-y-1 w-full md:w-auto">
-                        <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.timeframe')}</label>
-                        <select
-                            value={daysFilter}
-                            onChange={(e) => setDaysFilter(e.target.value as any)}
-                            className="block w-full md:w-40 p-2 text-sm border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100"
-                        >
-                            <option value="ALL">{t('filters.allTime')}</option>
-                            <option value="TODAY">{t('filters.dueToday')}</option>
-                            <option value="WEEK">{t('filters.dueThisWeek')}</option>
-                            <option value="OVERDUE">{t('filters.overdue')}</option>
-                        </select>
+                    <div className="space-y-1 w-full md:w-auto overflow-visible">
+                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">{t('filters.timeframe')}</label>
+                        <div className="relative">
+                            <select
+                                value={daysFilter}
+                                onChange={(e) => setDaysFilter(e.target.value as any)}
+                                className="appearance-none block w-full md:w-44 pl-4 pr-10 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-200 bg-white cursor-pointer hover:border-indigo-300 transition-all font-medium text-gray-700"
+                            >
+                                <option value="ALL">{t('filters.allTime')}</option>
+                                <option value="TODAY">{t('filters.dueToday')}</option>
+                                <option value="WEEK">{t('filters.dueThisWeek')}</option>
+                                <option value="OVERDUE">{t('filters.overdue')}</option>
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        </div>
                     </div>
                 </div>
 

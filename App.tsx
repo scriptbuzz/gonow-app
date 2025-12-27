@@ -777,7 +777,8 @@ const App = () => {
                         : currentView === 'SETTINGS' ? (t('nav.settings') || 'System Settings')
                           : currentView === 'PRODUCTS' ? t('products.title')
                             : currentView === 'WAREHOUSE' ? t('warehouse.title')
-                              : t('nav.reports')}
+                              : currentView === 'ROUTE_EDITOR' ? t('nav.routes')
+                                : t('nav.reports')}
               </h1>
             </div>
 

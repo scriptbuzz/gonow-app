@@ -8,7 +8,7 @@ import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 
 export function ProductManagement() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [products, setProducts] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -20,6 +20,7 @@ export function ProductManagement() {
     const [lastVisible, setLastVisible] = useState<any>(null);
     const [hasMore, setHasMore] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [totalCount, setTotalCount] = useState(0);
 
     // Filter & Sort State
     const [searchTerm, setSearchTerm] = useState('');
@@ -50,10 +51,14 @@ export function ProductManagement() {
         onConfirm: () => void;
     }>({ isOpen: false, title: '', message: '', variant: 'warning', onConfirm: () => { } });
 
-    // Initial Load - removed because the Search Effect triggers on mount (searchTerm='')
-    // useEffect(() => {
-    //     loadProducts();
-    // }, []);
+    useEffect(() => {
+        fetchTotalCount();
+    }, []);
+
+    const fetchTotalCount = async () => {
+        const count = await ProductService.getTotalCount();
+        setTotalCount(count);
+    };
 
     const loadProducts = async (isLoadMore = false) => {
         try {
@@ -241,7 +246,7 @@ export function ProductManagement() {
         })
         .sort((a, b) => {
             let comparison = 0;
-            if (sortBy === 'name') comparison = (a.name || '').localeCompare(b.name || '');
+            if (sortBy === 'name') comparison = (a.name || '').trim().localeCompare((b.name || '').trim(), i18n.language);
             if (sortBy === 'price') comparison = a.price - b.price;
             if (sortBy === 'quantity') comparison = (a.quantity || 0) - (b.quantity || 0);
             return sortOrder === 'asc' ? comparison : -comparison;
@@ -275,6 +280,11 @@ export function ProductManagement() {
                         <span className="bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
                             {t('products.title')}
                         </span>
+                        {totalCount > 0 && (
+                            <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">
+                                {t('products.totalProducts')}: {totalCount}
+                            </span>
+                        )}
                     </div>
                 }
                 subtitle={t('products.subtitle')}
@@ -339,27 +349,30 @@ export function ProductManagement() {
                         <option value="OUT_OF_STOCK">{t('products.form.outOfStock')}</option>
                     </select>
 
-                    <div className="flex items-center gap-2 px-3 border-l border-r border-gray-100 mx-2">
-                        <ArrowUpDown className="w-4 h-4 text-gray-400" />
-                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('products.sort.label')}</span>
+                    <div className="flex items-center gap-2 px-3 border-l border-gray-100 mx-2 hidden md:flex">
+                        <Filter className="w-4 h-4 text-gray-400" />
                     </div>
 
-                    <select
-                        value={`${sortBy}-${sortOrder}`}
-                        onChange={(e) => {
-                            const [field, order] = e.target.value.split('-');
-                            setSortBy(field as any);
-                            setSortOrder(order as any);
-                        }}
-                        className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[180px]"
-                    >
-                        <option value="name-asc">{t('products.sort.nameAsc')}</option>
-                        <option value="name-desc">{t('products.sort.nameDesc')}</option>
-                        <option value="price-asc">{t('products.sort.priceAsc')}</option>
-                        <option value="price-desc">{t('products.sort.priceDesc')}</option>
-                        <option value="quantity-asc">{t('products.sort.qtyAsc')}</option>
-                        <option value="quantity-desc">{t('products.sort.qtyDesc')}</option>
-                    </select>
+                    <div className="relative">
+                        <select
+                            value={`${sortBy}-${sortOrder}`}
+                            onChange={(e) => {
+                                const [field, order] = e.target.value.split('-');
+                                setSortBy(field as any);
+                                setSortOrder(order as any);
+                            }}
+                            className="appearance-none pl-10 pr-8 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[180px]"
+                        >
+                            <option value="name-asc">{t('products.sort.nameAsc')}</option>
+                            <option value="name-desc">{t('products.sort.nameDesc')}</option>
+                            <option value="price-asc">{t('products.sort.priceAsc')}</option>
+                            <option value="price-desc">{t('products.sort.priceDesc')}</option>
+                            <option value="quantity-asc">{t('products.sort.qtyAsc')}</option>
+                            <option value="quantity-desc">{t('products.sort.qtyDesc')}</option>
+                        </select>
+                        <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                        <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
+                    </div>
                 </div>
             </div>
 
@@ -458,6 +471,9 @@ export function ProductManagement() {
                             <>
                                 <ChevronDown className="w-4 h-4" />
                                 {t('common.loadMore', 'Load More')}
+                                <span className="text-xs font-normal opacity-70 ml-1">
+                                    ({totalCount - products.length} {t('common.remaining', 'remaining')})
+                                </span>
                             </>
                         )}
                     </button>

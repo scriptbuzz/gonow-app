@@ -283,7 +283,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(route.assignedTo);
 
-                  // Simplify display: "Rt#ID Driver"
+                  // Simplify display: "#ID Driver"
                   let displayTitle = route.title;
                   const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
                   if (routeMatch) {
@@ -297,7 +297,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                         driverName = assignee.name;
                       }
                     }
-                    displayTitle = `Rt#${id} ${driverName}`;
+                    displayTitle = `#${id} ${driverName}`;
                   }
 
                   return (
@@ -431,10 +431,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({
                   const colors = getTailwindColor(catColor);
                   const assignee = getAssignee(route.assignedTo);
 
-                  // Simplify display: "Rt#ID Driver"
+                  // Simplify display: "#ID"
                   let displayTitle = route.title;
                   const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
-                  if (routeMatch) displayTitle = `Rt#${routeMatch[1]}`;
+                  if (routeMatch) displayTitle = `#${routeMatch[1]}`;
 
                   return (
                     <div
@@ -582,7 +582,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               onClick={() => setDayViewLimit(prev => prev + 20)}
               className="w-full py-4 text-sm font-medium text-indigo-600 hover:bg-gray-50 transition-colors border-t border-gray-100 flex items-center justify-center gap-2"
             >
-              <span>Load More ({dayRoutes.length - dayViewLimit} remaining)</span>
+              <span>{t('common.loadMore', 'Load More')} ({dayRoutes.length - dayViewLimit} {t('common.remaining', 'remaining')})</span>
               <CircleDashed size={14} className="animate-spin" /> {/* Just an icon reuse */}
             </button>
           )}

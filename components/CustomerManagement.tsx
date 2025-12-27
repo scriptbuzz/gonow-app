@@ -196,8 +196,10 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   const displayedCustomers = useMemo(() => {
     let result = [...customers];
     result.sort((a, b) => {
-      if (sortOption === 'nameAsc') return a.name.localeCompare(b.name);
-      if (sortOption === 'nameDesc') return b.name.localeCompare(a.name);
+      const nameA = (a.name || '').trim();
+      const nameB = (b.name || '').trim();
+      if (sortOption === 'nameAsc') return nameA.localeCompare(nameB, i18n.language);
+      if (sortOption === 'nameDesc') return nameB.localeCompare(nameA, i18n.language);
       return 0;
     });
     return result;
@@ -264,12 +266,13 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as SortOption)}
-              className="appearance-none pl-10 pr-8 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all cursor-pointer text-sm font-medium text-gray-700"
+              className="appearance-none pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all cursor-pointer text-sm font-medium text-gray-700 w-full md:w-auto"
             >
               <option value="nameAsc">{t('customerManagement.sort.nameAsc')}</option>
               <option value="nameDesc">{t('customerManagement.sort.nameDesc')}</option>
             </select>
             <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
           </div>
         </div>
       </div>
@@ -396,6 +399,9 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
               <>
                 <ChevronDown className="w-4 h-4" />
                 {t('common.loadMore', 'Load More')}
+                <span className="text-xs font-normal opacity-70 ml-1">
+                  ({totalCount - customers.length} {t('common.remaining', 'remaining')})
+                </span>
               </>
             )}
           </button>

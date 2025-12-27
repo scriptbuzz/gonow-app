@@ -56,7 +56,9 @@
         "unsavedChanges": "Unsaved Changes",
         "confirmDiscard": "You have unsaved changes. Are you sure you want to discard them?",
         "discard": "Discard",
-        "processing": "Processing..."
+        "processing": "Processing...",
+        "loadMore": "Load More",
+        "remaining": "remaining"
     },
     "routes": {
         "newRoute": "New Delivery Route",
@@ -204,6 +206,7 @@
                 "Use the view switcher (Month/Week/Day) in the top right to change your calendar perspective.",
                 "Click the 'Today' button to quickly return to the current date.",
                 "Use the arrow keys (< >) to navigate to previous or next periods.",
+                "**Unified IDs**: Routes are displayed using short IDs (e.g., #250101.1) in Month and Week views to maximize space.",
                 "Click on any task card to open the detailed view where you can edit, delete, or mark stops as complete.",
                 "Status colors indicate task progress: Grey (Pending), Green (Completed)."
             ]
@@ -241,6 +244,7 @@
                 "Search for customers by name, city, or region.",
                 "Click 'Add Customer' to create a new profile with location and contact info.",
                 "**Quick Route Creation**: Select multiple checkboxes next to customer names, then click 'Create Delivery Task' to instantly build a route with those stops.",
+                "**Smart Pagination**: Use 'Load More' to browse large datasets; the button displays the exact number of remaining records.",
                 "Sort the list by Name or Date Added for easier management.",
                 "Click the map pin icon to open the customer's location in Google Maps.",
                 "**Unsaved Changes**: Confirmation is required before discarding any edits to customer details."
@@ -251,6 +255,7 @@
             "desc": "Get insights into performance and delivery stats.",
             "instructions": [
                 "Navigate with ease: Select a report card from the dashboard to view details.",
+                "**High Performance**: Reports now fetch data on-demand (decentralized), ensuring fast loading even with large datasets.",
                 "Choose a predefined date range (This Month, Last Month) or set custom dates.",
                 "View interactive charts (Pie Charts) for visual status breakdown.",
                 "**Download PDF**: Click the 'Download PDF' button to generate a clean, printable version of your report with charts and summaries.",
@@ -286,10 +291,11 @@
             "desc": "Manage your inventory, prices, and stock levels.",
             "instructions": [
                 "View and search your entire product list with real-time filtering.",
+                "**Product Counter**: The header displays the total number of products currently in your catalog.",
                 "**Unsaved Changes**: The form diligently protects your input. If you try to exit while creating or editing a product, a confirmation prompt will appear.",
                 "**Stock Management**: Toggling 'In Stock' status provides immediate visual feedback.",
-                "**Sorting**: Organize products by Name, Price, or Quantity for better visibility.",
-                "**Filtering**: Filter products by 'In Stock' or 'Out of Stock' status to quickly identify replenishment needs."
+                "**Smart Pagination**: The 'Load More' button indicates exactly how many products remain to be loaded.",
+                "**Sorting**: Organize products by Name, Price, or Quantity for better visibility."
             ]
         },
         "warehouse": {
@@ -576,6 +582,7 @@
     "products": {
         "title": "Product Catalog",
         "subtitle": "Manage inventory items and pricing.",
+        "totalProducts": "Total Products",
         "add": "Add Product",
         "edit": "Edit Product",
         "search": "Search products...",
@@ -648,7 +655,7 @@
         "title": "About GoNow",
         "subtitle": "A secure task management application built for modern delivery teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.545",
+        "footer": "GoNow v0.1.579",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",

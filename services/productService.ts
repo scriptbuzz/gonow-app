@@ -30,7 +30,20 @@ const convertDoc = (doc: any): Product => {
     } as Product;
 };
 
+import { getCountFromServer } from 'firebase/firestore';
+
 export const ProductService = {
+    // Get Total Count (Aggregation)
+    getTotalCount: async (): Promise<number> => {
+        try {
+            const coll = collection(db, COLLECTION_NAME);
+            const snapshot = await getCountFromServer(coll);
+            return snapshot.data().count;
+        } catch (error) {
+            console.error('Error fetching product count:', error);
+            return 0;
+        }
+    },
     // Get products with pagination
     getPaginated: async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ products: Product[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
         try {

@@ -23,7 +23,7 @@ type Tab = 'PICKING' | 'LOADING' | 'INVENTORY';
 import { useTranslation } from 'react-i18next';
 
 export function WarehouseView({ users }: { users?: User[] }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
     const [isLoading, setIsLoading] = useState(false);
     const [aggregatedItems, setAggregatedItems] = useState<AggregatedItem[]>([]);
@@ -102,7 +102,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                 });
             });
 
-            setAggregatedItems(Array.from(itemMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
+            setAggregatedItems(Array.from(itemMap.values()).sort((a, b) => (a.name || '').trim().localeCompare((b.name || '').trim(), i18n.language)));
             setStats({
                 totalRoutes: fetchedRoutes.length,
                 totalStops: stopCount,

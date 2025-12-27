@@ -1,6 +1,6 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight, Printer } from 'lucide-react'; // Import Printer icon
+import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight, Printer, ChevronDown } from 'lucide-react'; // Import Printer icon
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route, User } from '../types';
@@ -10,6 +10,9 @@ import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
 import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
 import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths } from 'date-fns';
 import { PageHeader } from './PageHeader';
+import { useEffect } from 'react';
+import { getRoutesByDateRange } from '../services/RouteService';
+import { CustomerService } from '../services/customerService';
 
 interface ReportingProps {
   customers: Customer[];
@@ -19,15 +22,46 @@ interface ReportingProps {
 
 type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
 
-const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { // Destructure users
+const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users }) => { // Destructure users
   const { t, i18n } = useTranslation();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
+
+  // Internal Data State (Infinite Scale Strategy)
+  const [localCustomers, setLocalCustomers] = useState<Customer[]>([]);
+  const [localRoutes, setLocalRoutes] = useState<Route[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
-    start: new Date(),
-    end: new Date(),
+    start: startOfMonth(new Date()),
+    end: endOfMonth(new Date()),
   });
-  const [selectedPreset, setSelectedPreset] = useState<string>(''); // Track selected preset to keep it visible
+  const [selectedPreset, setSelectedPreset] = useState<string>('thisMonth'); // Default to this month
   const [isExporting, setIsExporting] = useState(false);
+
+  // Fetch Data on Change
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      try {
+        const [fetchedCustomers, fetchedRoutes] = await Promise.all([
+          CustomerService.getAll(),
+          getRoutesByDateRange(dateRange.start, dateRange.end)
+        ]);
+        setLocalCustomers(fetchedCustomers);
+        setLocalRoutes(fetchedRoutes);
+      } catch (error) {
+        console.error("Failed to load report data", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [dateRange.start, dateRange.end]);
+
+  // Derived Data
+  const customers = localCustomers.length > 0 ? localCustomers : propCustomers;
+  const routes = localRoutes.length > 0 ? localRoutes : propRoutes;
 
   const reportContentRef = useRef<HTMLDivElement>(null);
 
@@ -305,7 +339,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 relative">
                   <select
                     value={selectedPreset}
                     onChange={(e) => {
@@ -348,7 +382,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
                       }
                       setDateRange({ start, end });
                     }}
-                    className="px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-gray-50 text-gray-700 font-medium cursor-pointer hover:bg-gray-100 transition-colors"
+                    className="appearance-none pr-10 pl-4 py-2 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white text-gray-700 font-medium cursor-pointer hover:bg-gray-50 transition-all min-w-[140px]"
                   >
                     <option value="" disabled>{t('filters.dateRange')}...</option>
                     <option value="today">{t('filters.today')}</option>
@@ -358,13 +392,20 @@ const Reporting: React.FC<ReportingProps> = ({ customers, routes, users }) => { 
                     <option value="thisMonth">{t('filters.thisMonth')}</option>
                     <option value="lastMonth">{t('filters.lastMonth')}</option>
                   </select>
+                  <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
                 </div>
               </div>
             </>
           )}
 
           {/* Report Content */}
-          <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24 animate-fade-in">
+          <div ref={reportContentRef} className="min-h-[400px] scroll-mt-24 animate-fade-in relative transition-all">
+            {isLoading && (
+              <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center rounded-xl">
+                <Loader2 className="w-10 h-10 animate-spin text-indigo-600 mb-2" />
+                <p className="text-sm font-semibold text-gray-500">{t('common.loading', 'Updating Report...')}</p>
+              </div>
+            )}
             {currentReport === 'VISIT_STATUS' && (
               <VisitStatusReport
                 customers={customers}

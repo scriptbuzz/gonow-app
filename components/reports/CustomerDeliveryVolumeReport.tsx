@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route } from '../../types';
-import { ArrowUpDown, ArrowUp, ArrowDown, Package, BarChart2 } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Package, BarChart2, ChevronDown } from 'lucide-react';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import {
     BarChart,
@@ -30,7 +30,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
     startDate,
     endDate,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [sortField, setSortField] = useState<SortField>('count');
     const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
@@ -80,7 +80,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
         return [...customerStats].sort((a, b) => {
             let comparison = 0;
             if (sortField === 'name') {
-                comparison = a.name.localeCompare(b.name);
+                comparison = (a.name || '').trim().localeCompare((b.name || '').trim(), i18n.language);
             } else if (sortField === 'count') {
                 comparison = a.count - b.count;
             }
@@ -149,6 +149,28 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
+                </div>
+            </div>
+
+            <div className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between border-b border-gray-100 gap-4">
+                <h3 className="text-lg font-semibold text-gray-900">{t('reporting.customerDeliveryVolumeTitle')}</h3>
+                <div className="relative no-print">
+                    <select
+                        value={`${sortField}-${sortDirection}`}
+                        onChange={(e) => {
+                            const [field, direction] = e.target.value.split('-');
+                            setSortField(field as any);
+                            setSortDirection(direction as any);
+                        }}
+                        className="appearance-none pl-10 pr-10 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
+                    >
+                        <option value="count-desc">{t('reporting.totalDeliveries')} ({t('reporting.descending')})</option>
+                        <option value="count-asc">{t('reporting.totalDeliveries')} ({t('reporting.ascending')})</option>
+                        <option value="name-asc">{t('reporting.name')} (A-Z)</option>
+                        <option value="name-desc">{t('reporting.name')} (Z-A)</option>
+                    </select>
+                    <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
                 </div>
             </div>
 

@@ -86,6 +86,7 @@ export interface Route {
   // We should prefer looking up customer details via destinations[0].customerId now for "main" customer.
   dueDate: Date;
   status: Status;
+  priority?: 'Low' | 'Medium' | 'High';
   createdAt: Date;
   destinations: DeliveryDestination[];
 }
