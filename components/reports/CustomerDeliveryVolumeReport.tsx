@@ -47,7 +47,8 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
             route.destinations.forEach(dest => {
                 // Check if completed and within range
                 if (dest.isCompleted && dest.completedAt) {
-                    const completedDate = new Date(dest.completedAt);
+                    const val = dest.completedAt as any;
+                    const completedDate = (val && typeof val.toDate === 'function') ? val.toDate() : new Date(val);
                     // Ensure we compare cleanly with start/end of days if needed, 
                     // but checking interval directly is usually safest.
                     if (isWithinInterval(completedDate, { start: startOfDay(startDate), end: endOfDay(endDate) })) {

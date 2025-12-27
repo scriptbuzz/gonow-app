@@ -449,6 +449,9 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                             const isDone = isHistoric ? (Math.random() < 0.9) : (Math.random() < 0.2); // 90% done in past, 20% done today
                             const photos = (isDone && Math.random() < 0.5) ? [getMockPhotoUrl(c.name)] : [];
 
+                            const completionTime = new Date(date);
+                            completionTime.setHours(8 + Math.floor(Math.random() * 9)); // 8:00 AM - 5:00 PM
+
                             // Add Items
                             const items = [];
                             const numItems = Math.floor(Math.random() * 3) + 1;
@@ -471,7 +474,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
                                 id: crypto.randomUUID(),
                                 customerId: c.id,
                                 isCompleted: isDone,
-                                completedAt: isDone ? new Date() : null,
+                                completedAt: isDone ? completionTime : null,
                                 photos: photos,
                                 signature: null,
                                 scannedCodes: [],
