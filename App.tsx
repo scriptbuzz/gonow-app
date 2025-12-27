@@ -858,24 +858,30 @@ const App = () => {
 
                         <div className="space-y-1">
                           <label className="text-xs font-medium text-gray-500 uppercase">{t('filters.dateRange')}</label>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">{t('filters.from')}</span>
-                              <input
-                                type="date"
-                                value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
-                                onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
-                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
-                              />
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">{t('filters.from')}</span>
+                              <div className="relative">
+                                <input
+                                  type="date"
+                                  value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
+                                  onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
+                                  className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer bg-white"
+                                />
+                                <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                              </div>
                             </div>
-                            <div className="space-y-0.5">
-                              <span className="text-[10px] text-gray-400">{t('filters.to')}</span>
-                              <input
-                                type="date"
-                                value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
-                                onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
-                                className="w-full text-sm px-2 py-1.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100"
-                              />
+                            <div className="space-y-1">
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">{t('filters.to')}</span>
+                              <div className="relative">
+                                <input
+                                  type="date"
+                                  value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
+                                  onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
+                                  className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer bg-white"
+                                />
+                                <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                              </div>
                             </div>
                           </div>
                         </div>

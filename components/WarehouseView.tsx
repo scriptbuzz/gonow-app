@@ -313,7 +313,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/50">
+                                    <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50/50">
                                         <th className="px-4 md:px-6 py-4">{t('warehouse.productName')}</th>
                                         <th className="px-4 md:px-6 py-4 text-center">{t('warehouse.totalQty')}</th>
                                         <th className="px-4 md:px-6 py-4 text-center">{t('warehouse.unit')}</th>

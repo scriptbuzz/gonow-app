@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-28 10:20 AM (Asia/Doha) | **Version:** v0.1.583
+**Last Updated:** 2025-12-28 10:30 AM (Asia/Doha) | **Version:** v0.1.584
 
 ## UI/UX Standards & Guidelines
 
@@ -21,6 +21,14 @@
 *   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.584)
+- **Universal UI Unification**: Implemented 5 Core UI Patterns across the entire application to ensure a premium, state-of-the-art feel:
+    - **Control Bar Standard**: Centralized search and filter widgets into white shadow-cards in `CustomerManagement` and `UserManagement`.
+    - **Unified Modal Architecture**: Standardized headers (gray background + subtitles) and footer actions (premium gradients) in `UserModal` and `CustomerModal`.
+    - **"Glass" Badge System**: Modernized status indicators in `CalendarView`, `ProductManagement`, and `VisitStatusReport` with soft, translucent color scales (Emerald, Amber, Rose).
+    - **Consistent Table Typography**: Standardized `<thead>` elements with ultra-small bold caps and wide tracking for a professional, data-dense look.
+    - **Universal Date Input**: Upgraded basic HTML date pickers to a custom icon-driven design in `App.tsx` filters.
 
 ### Recent Updates (v0.1.583)
 - **Uniform Sorting Widgets**: Standardized all sorting and filter dropdowns across the application (Customer Management, Product Management, User Management, and Reporting) to use a consistent, premium "icon-inside" design.

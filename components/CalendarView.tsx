@@ -35,8 +35,8 @@ interface CalendarViewProps {
 
 const getStatusColor = (status: Status) => {
   switch (status) {
-    case Status.COMPLETED: return 'bg-green-100 text-green-700 border-green-200';
-    case Status.PENDING: return 'bg-amber-100 text-amber-700 border-amber-200';
+    case Status.COMPLETED: return 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+    case Status.PENDING: return 'bg-amber-50 text-amber-700 border border-amber-100';
   }
 };
 

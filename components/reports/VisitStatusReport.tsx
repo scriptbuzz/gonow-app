@@ -91,19 +91,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
 
       <div className="space-y-8">
         {/* Visited Section */}
-        <section className="bg-white rounded-xl border border-green-200 shadow-sm overflow-hidden">
-          <div className="bg-green-50/50 px-6 py-4 border-b border-green-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
+          <div className="bg-emerald-50/50 px-6 py-4 border-b border-emerald-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg text-green-600">
+              <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
                 <CheckCircle size={20} />
               </div>
               <div>
                 <h3 className="font-bold text-gray-900">{t('reporting.visitedTitle')}</h3>
-                <p className="text-sm text-gray-500">{t('reporting.visitedSubtitle')}</p>
+                <p className="text-xs text-gray-500">{t('reporting.visitedSubtitle')}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-bold">
+              <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
                 {visited.length}
               </span>
             </div>
@@ -136,19 +136,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
         </section>
 
         {/* Not Visited Section */}
-        <section className="bg-white rounded-xl border border-red-200 shadow-sm overflow-hidden">
-          <div className="bg-red-50/50 px-6 py-4 border-b border-red-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-rose-100 shadow-sm overflow-hidden">
+          <div className="bg-rose-50/50 px-6 py-4 border-b border-rose-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-red-100 rounded-lg text-red-600">
+              <div className="p-2 bg-rose-100 text-rose-600 rounded-xl">
                 <XCircle size={20} />
               </div>
               <div>
                 <h3 className="font-bold text-gray-900">{t('reporting.notVisitedTitle')}</h3>
-                <p className="text-sm text-gray-500">{t('reporting.notVisitedSubtitle')}</p>
+                <p className="text-xs text-gray-500">{t('reporting.notVisitedSubtitle')}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-bold">
+              <span className="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold border border-rose-200">
                 {notVisited.length}
               </span>
             </div>
@@ -181,19 +181,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
         </section>
 
         {/* No Assignments Section */}
-        <section className="bg-white rounded-xl border border-yellow-200 shadow-sm overflow-hidden">
-          <div className="bg-yellow-50/50 px-6 py-4 border-b border-yellow-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
+          <div className="bg-amber-50/50 px-6 py-4 border-b border-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-yellow-100 rounded-lg text-yellow-600">
+              <div className="p-2 bg-amber-100 text-amber-600 rounded-xl">
                 <Archive size={20} />
               </div>
               <div>
                 <h3 className="font-bold text-gray-900">{t('reporting.noAssignmentsTitle')}</h3>
-                <p className="text-sm text-gray-500">{t('reporting.noAssignmentsSubtitle')}</p>
+                <p className="text-xs text-gray-500">{t('reporting.noAssignmentsSubtitle')}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-bold">
+              <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold border border-amber-200">
                 {noAssignments.length}
               </span>
             </div>

@@ -181,7 +181,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 </div>
 
                 {/* Filters */}
-                <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-2xl border border-gray-200 shadow-sm transition-all">
+                <div className="flex flex-col md:flex-row gap-4 mb-6 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm transition-all">
                     <div className="space-y-1 w-full md:w-auto overflow-visible">
                         <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">{t('filters.status')}</label>
                         <div className="relative">

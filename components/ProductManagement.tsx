@@ -392,14 +392,14 @@ export function ProductManagement() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase tracking-wider">
-                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.name')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.sku')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold">{t('products.form.category')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold text-right">{t('products.form.price')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold text-center">{t('products.form.quantity', 'Qty')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold text-center">{t('products.form.inStock')}</th>
-                                    <th className="px-4 md:px-6 py-4 font-semibold text-right">{t('common.actions', 'Actions')}</th>
+                                <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                    <th className="px-4 md:px-6 py-4">{t('products.form.name')}</th>
+                                    <th className="px-4 md:px-6 py-4">{t('products.form.sku')}</th>
+                                    <th className="px-4 md:px-6 py-4">{t('products.form.category')}</th>
+                                    <th className="px-4 md:px-6 py-4 text-right">{t('products.form.price')}</th>
+                                    <th className="px-4 md:px-6 py-4 text-center">{t('products.form.quantity', 'Qty')}</th>
+                                    <th className="px-4 md:px-6 py-4 text-center">{t('products.form.inStock')}</th>
+                                    <th className="px-4 md:px-6 py-4 text-right">{t('common.actions', 'Actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -424,7 +424,7 @@ export function ProductManagement() {
                                             {product.quantity || 0}
                                         </td>
                                         <td className="px-4 md:px-6 py-3 text-center">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-bold inline-block ${product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-block border ${product.inStock ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}>
                                                 {product.inStock ? t('products.inStock', 'In Stock') : t('products.outOfStock', 'Out of Stock')}
                                             </span>
                                         </td>
