@@ -7,6 +7,7 @@ import {
   Plus,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Users,
   LogOut,
   Building2,
@@ -74,6 +75,7 @@ const App = () => {
   // Navigation state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
+  const [isReportsMenuOpen, setIsReportsMenuOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
   const [currentDate, setCurrentDate] = useState(new Date());
 
@@ -83,6 +85,13 @@ const App = () => {
       setViewMode(ViewMode.DAY);
     }
   }, []);
+
+  // Auto-expand reports menu if active
+  useEffect(() => {
+    if (currentView === 'REPORTS' || currentView === 'WAREHOUSE') {
+      setIsReportsMenuOpen(true);
+    }
+  }, [currentView]);
 
   // --- Filters ---
   const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
@@ -630,16 +639,6 @@ const App = () => {
 
           {isManager && (
             <button
-              onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <ClipboardList size={18} />
-              {t('nav.warehouse')}
-            </button>
-          )}
-
-          {isManager && (
-            <button
               onClick={() => { setCurrentView('PRODUCTS'); setIsMobileMenuOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
             >
@@ -649,13 +648,35 @@ const App = () => {
           )}
 
           {isManager && (
-            <button
-              onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <BarChart size={18} />
-              <span>{t('nav.reports')}</span>
-            </button>
+            <div className="space-y-1">
+              <button
+                onClick={() => setIsReportsMenuOpen(!isReportsMenuOpen)}
+                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' || currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+              >
+                <div className="flex items-center gap-3">
+                  <BarChart size={18} />
+                  <span>{t('nav.reports')}</span>
+                </div>
+                <ChevronDown size={16} className={`transition-transform duration-200 ${isReportsMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isReportsMenuOpen && (
+                <div className="pl-9 space-y-1 animate-fadeIn">
+                  <button
+                    onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-100/50 text-indigo-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                  >
+                    <span>{t('nav.reportsDelivery')}</span>
+                  </button>
+                  <button
+                    onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-100/50 text-indigo-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                  >
+                    <span>{t('nav.reportsWarehouse')}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           )}
           {/* App Status (Issues, Health) - Available to all approved users */}
           <button

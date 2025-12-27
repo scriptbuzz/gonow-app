@@ -406,12 +406,7 @@ export function ProductManagement() {
                                 {filteredProducts.map((product) => (
                                     <tr key={product.id} className="hover:bg-gray-50/50 transition-colors group">
                                         <td className="px-4 md:px-6 py-3">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-xl shrink-0">
-                                                    📦
-                                                </div>
-                                                <div className="font-medium text-gray-900">{product.name}</div>
-                                            </div>
+                                            <div className="font-medium text-gray-900">{product.name}</div>
                                         </td>
                                         <td className="px-4 md:px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
                                         <td className="px-4 md:px-6 py-3 text-sm text-gray-600">

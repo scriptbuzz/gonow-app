@@ -22,12 +22,27 @@
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
-### Recent Updates (v0.1.584)
-- **Universal UI Unification**: Implemented 5 Core UI Patterns across the entire application to ensure a premium, state-of-the-art feel:
-    - **Control Bar Standard**: Centralized search and filter widgets into white shadow-cards in `CustomerManagement` and `UserManagement`.
-    - **Unified Modal Architecture**: Standardized headers (gray background + subtitles) and footer actions (premium gradients) in `UserModal` and `CustomerModal`.
-    - **"Glass" Badge System**: Modernized status indicators in `CalendarView`, `ProductManagement`, and `VisitStatusReport` with soft, translucent color scales (Emerald, Amber, Rose).
-    - **Consistent Table Typography**: Standardized `<thead>` elements with ultra-small bold caps and wide tracking for a professional, data-dense look.
+### Recent Updates (v0.1.594)
+- **Warehouse Loading Plan Improvements**:
+    - **PDF Pagination**: Fixed a critical issue where long loading plans were cut off. The system now supports multi-page PDF generation for large manifests.
+    - **Clean Print Layout**: Removed UI "widget" styling (shadows, card borders) from the PDF export to provide a clean, document-style loading slip while retaining all data.
+    - **Route Numbering Fix**: Standardized Route ID display in the list view and PDF filename to match the Calendar view format (e.g., `Route-123.pdf`), replacing internal IDs.
+    - **Deployment**: Successfully deployed version v0.1.594.
+
+### Recent Updates (v0.1.586)
+- **UI & Navigation Refinements**:
+    - **Reports Menu**: Consolidated "Delivery" and "Warehouse" reports into a nested "Reports" dropdown menu in the sidebar for better organization.
+    - **Product Catalog**: Cleaned up the list view by removing generic icons.
+    - **Warehouse View**: Simplified the interface by removing the redundant "Refresh" button.
+    - **Manage Delivery**: Fixed mobile responsive issues where long titles were truncated.
+    - **Auto-Version**: Enforced automatic version incrementing on deployment.
+
+### Recent Updates (v0.1.585)
+- **Comprehensive Audit Remediation & Mobile-First Polish**:
+    - **Security Hardening**: Restored strict Firestore/Storage rules and deployed missing composite indexes.
+    - **Mobile-First Layouts**: Implemented responsive stacked layouts for Report lists (`CustomerDeliveryVolume`) and Summary Cards (`VisitStatus`), fixing overflow issues on small screens.
+    - **UI Unification**: Applied "Glass" design system to `Reporting` and `AppStatus` dashboards; standardized `WarehouseView` typography and mobile touch targets.
+    - **Environment**: Synced Firebase CLI and project configuration.
     - **Universal Date Input**: Upgraded basic HTML date pickers to a custom icon-driven design in `App.tsx` filters.
 
 ### Recent Updates (v0.1.583)

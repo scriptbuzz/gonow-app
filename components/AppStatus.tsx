@@ -96,15 +96,15 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
                         <button
                             key={view.id}
                             onClick={() => setSelectedView(view.id as AppStatusView)}
-                            className="flex flex-col text-left bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group"
+                            className="flex flex-col text-left bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-indigo-100 transition-all group relative overflow-hidden"
                         >
-                            <div className={`p-3 rounded-lg w-fit mb-4 ${view.color} group-hover:scale-110 transition-transform`}>
-                                <view.icon size={24} />
+                            <div className={`p-4 rounded-2xl w-fit mb-4 ${view.color} bg-opacity-50 ring-1 ring-inset ring-black/5 group-hover:scale-110 transition-transform duration-300`}>
+                                <view.icon size={28} />
                             </div>
                             <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
                                 {view.title}
                             </h3>
-                            <p className="text-gray-500 text-sm">
+                            <p className="text-sm text-gray-500 leading-relaxed">
                                 {view.description}
                             </p>
                         </button>

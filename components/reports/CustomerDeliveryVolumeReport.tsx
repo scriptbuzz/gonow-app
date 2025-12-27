@@ -154,7 +154,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
 
             <div className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between border-b border-gray-100 gap-4">
                 <h3 className="text-lg font-semibold text-gray-900">{t('reporting.customerDeliveryVolumeTitle')}</h3>
-                <div className="relative no-print">
+                <div className="relative no-print w-full md:w-auto">
                     <select
                         value={`${sortField}-${sortDirection}`}
                         onChange={(e) => {
@@ -162,7 +162,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             setSortField(field as any);
                             setSortDirection(direction as any);
                         }}
-                        className="appearance-none pl-10 pr-10 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
+                        className="w-full md:w-auto appearance-none pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
                     >
                         <option value="count-desc">{t('reporting.totalDeliveries')} ({t('reporting.descending')})</option>
                         <option value="count-asc">{t('reporting.totalDeliveries')} ({t('reporting.ascending')})</option>
@@ -174,7 +174,8 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                 </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50/50">
@@ -226,6 +227,40 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Mobile Card List */}
+            <div className="md:hidden">
+                {sortedStats.length > 0 ? (
+                    <div className="divide-y divide-gray-100">
+                        {sortedStats.map((stat) => (
+                            <div key={stat.id} className="p-4 flex flex-col gap-3 hover:bg-gray-50/50 transition-colors">
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <div className="font-bold text-gray-900">{stat.name}</div>
+                                        <div className="text-sm text-gray-500 flex items-center gap-2 mt-1">
+                                            <span>{stat.city}</span>
+                                            <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                                            <span className="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                                                {stat.region}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
+                                        <span className={`font-bold text-lg ${stat.count > 0 ? 'text-indigo-600' : 'text-gray-400'}`}>
+                                            {stat.count}
+                                        </span>
+                                        <Package size={16} className="text-indigo-400" />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="p-12 text-center text-gray-500 bg-gray-50/50 rounded-lg border border-dashed border-gray-200 m-4">
+                        {t('reporting.noVisited')}
+                    </div>
+                )}
             </div>
         </div>
     );

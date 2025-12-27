@@ -73,7 +73,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-gray-50 gap-4">
                 <h3 className="text-lg font-bold text-gray-900">{t('reporting.customerHistoryTitle')}</h3>
-                <div className="relative no-print">
+                <div className="relative no-print w-full md:w-auto">
                     <select
                         value={`${sortBy}-${sortOrder}`}
                         onChange={(e) => {
@@ -81,7 +81,7 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
                             setSortBy(field as any);
                             setSortOrder(order as any);
                         }}
-                        className="appearance-none pl-10 pr-10 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
+                        className="w-full md:w-auto appearance-none pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
                     >
                         <option value="date-desc">{t('reporting.date')} ({t('reporting.descending')})</option>
                         <option value="date-asc">{t('reporting.date')} ({t('reporting.ascending')})</option>

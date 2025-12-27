@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Calendar, Loader2, RefreshCw, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box, Download } from 'lucide-react';
+import { Package, Calendar, Loader2, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box, Download, ChevronRight, ArrowLeft } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { format } from 'date-fns';
@@ -29,12 +29,38 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const [aggregatedItems, setAggregatedItems] = useState<AggregatedItem[]>([]);
     const [routes, setRoutes] = useState<Route[]>([]);
     const [products, setProducts] = useState<Product[]>([]);
-    const [activeTab, setActiveTab] = useState<Tab>('PICKING');
+    const [activeTab, setActiveTab] = useState<Tab | null>(null);
+    const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
     const [stats, setStats] = useState({ totalRoutes: 0, totalStops: 0, totalItems: 0 });
 
     useEffect(() => {
         loadData();
     }, [selectedDate]);
+
+    // Define warehouse reports configuration
+    const warehouseReports = [
+        {
+            id: 'PICKING',
+            title: t('warehouse.pickingManifest'),
+            description: t('warehouse.pickingManifestDesc'),
+            icon: ClipboardList,
+            color: 'bg-indigo-50 text-indigo-600'
+        },
+        {
+            id: 'LOADING',
+            title: t('warehouse.loadingPlan'),
+            description: t('warehouse.loadingPlanDesc'),
+            icon: Truck,
+            color: 'bg-indigo-50 text-indigo-600'
+        },
+        {
+            id: 'INVENTORY',
+            title: t('warehouse.inventory'),
+            description: t('warehouse.inventoryDesc'),
+            icon: Box,
+            color: 'bg-indigo-50 text-indigo-600'
+        }
+    ];
 
     const loadData = async () => {
         setIsLoading(true);
@@ -135,6 +161,27 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     elementsToHide.forEach((el) => {
                         (el as HTMLElement).style.display = 'none';
                     });
+
+                    // Remove widget styling for print (Shadows, Borders, Backgrounds)
+                    const rootEl = document.getElementById(`loading-slip-${routeId}`);
+                    if (rootEl) {
+                        rootEl.classList.remove('shadow-sm', 'hover:shadow-lg', 'border', 'rounded-2xl', 'bg-white');
+                        rootEl.classList.add('bg-white'); // Ensure white bg
+                    }
+
+                    // Flatten Stats Widget
+                    const statsWidget = document.querySelector('.print-stats-widget');
+                    if (statsWidget) {
+                        statsWidget.classList.remove('bg-white', 'rounded-xl', 'border', 'border-gray-100', 'shadow-sm', 'p-4');
+                        statsWidget.classList.add('py-4', 'border-b', 'border-gray-200');
+                    }
+
+                    // Flatten Header
+                    const header = document.querySelector('.print-header');
+                    if (header) {
+                        header.classList.remove('bg-gray-50/50', 'border-b', 'p-8');
+                        header.classList.add('bg-white', 'pb-4', 'mb-4');
+                    }
                 }
             });
 
@@ -143,9 +190,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
             const pdfHeight = pdf.internal.pageSize.getHeight();
             const margin = 10;
             const imgHeight = (canvas.height * (pdfWidth - 2 * margin)) / canvas.width;
-
-            let heightLeft = imgHeight;
-            let position = margin;
 
             // Add Header
             pdf.setFontSize(14);
@@ -158,8 +202,29 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
             const imgData = canvas.toDataURL('image/png');
 
-            //Ideally slips are small enough for one page.
-            pdf.addImage(imgData, 'PNG', margin, position + 10, pdfWidth - 2 * margin, imgHeight);
+            // Multi-page logic
+            let heightLeft = imgHeight;
+            let position = margin + 10; // Start below header on Page 1
+
+            // Page 1
+            pdf.addImage(imgData, 'PNG', margin, position, pdfWidth - 2 * margin, imgHeight);
+
+            // Calculate how much was printed on P1
+            const page1VisibleHeight = pdfHeight - position - margin;
+            heightLeft -= page1VisibleHeight;
+            let printedHeight = page1VisibleHeight;
+
+            // Subsequent pages
+            while (heightLeft > 0) {
+                pdf.addPage();
+                // Position image higher so the next chunk aligns with top margin
+                const nextPosition = margin - printedHeight;
+                pdf.addImage(imgData, 'PNG', margin, nextPosition, pdfWidth - 2 * margin, imgHeight);
+
+                const pageVisibleHeight = pdfHeight - 2 * margin;
+                heightLeft -= pageVisibleHeight;
+                printedHeight += pageVisibleHeight;
+            }
 
             // Generate filename from title (e.g. "Route #251223.1" -> "loading-slip-Route-251223-1.pdf")
             const filenameSafe = title.split('|')[0].trim()
@@ -167,7 +232,11 @@ export function WarehouseView({ users }: { users?: User[] }) {
                 .replace(/\s+/g, '-') // Replace spaces with dashes
                 .replace(/-+/g, '-');
 
-            pdf.save(`loading-slip-${filenameSafe || routeId}.pdf`);
+            // Extract route number for clearer filename if possible
+            const routeMatch = title.match(/(?:Route|Rt) ?#(\d+)/i);
+            const routeNum = routeMatch ? `Route-${routeMatch[1]}` : filenameSafe;
+
+            pdf.save(`loading-slip-${routeNum}.pdf`);
         } catch (error) {
             console.error('Error generating PDF:', error);
             alert(t('common.error'));
@@ -183,110 +252,115 @@ export function WarehouseView({ users }: { users?: User[] }) {
             {/* Header */}
             <PageHeader
                 title={
-                    <div className="flex items-center gap-3">
-                        <Package className="w-8 h-8 text-indigo-600" />
-                        {t('warehouse.title')}
-                    </div>
-                }
-                subtitle={t('warehouse.subtitle')}
-                actions={
-                    <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                        <div className="relative">
-                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
-                                className="pl-9 pr-4 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600"
-                            />
-                        </div>
-                        <div className="h-6 w-px bg-gray-200" />
-                        <button
-                            onClick={loadDailyManifest}
-                            className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                            title="Refresh"
-                        >
-                            <RefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
-                        </button>
-                        <button
-                            onClick={handlePrint}
-                            className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-                            title="Print Manifest"
-                        >
-                            <Printer size={18} />
-                        </button>
-                    </div>
-                }
-                mobileActions={
-                    // Reusing desktop actions for mobile as it fits well here (just date picker and buttons)
-                    <div className="no-print w-full flex items-center justify-between gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                        <div className="relative flex-1">
-                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
-                                className="w-full pl-9 pr-2 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600 min-w-0"
-                            />
-                        </div>
-                        <div className="flex shrink-0">
+                    activeTab ? (
+                        <div className="flex items-center gap-2 overflow-hidden text-base md:text-2xl min-w-0 flex-1">
                             <button
-                                onClick={loadDailyManifest}
-                                className="p-2 text-gray-500 hover:text-indigo-600"
+                                onClick={() => setActiveTab(null)}
+                                className="text-gray-500 hover:text-gray-900 transition-colors shrink-0 whitespace-nowrap"
                             >
-                                <RefreshCw size={18} />
+                                {t('warehouse.title')}
                             </button>
+                            <ChevronRight size={18} className="text-gray-400 shrink-0" />
+                            <span className="truncate text-gray-900 font-semibold min-w-0">
+                                {warehouseReports.find(r => r.id === activeTab)?.title}
+                            </span>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-3">
+                            <Package className="w-8 h-8 text-indigo-600" />
+                            {t('warehouse.title')}
+                        </div>
+                    )
+                }
+                subtitle={!activeTab ? t('warehouse.subtitle') : undefined}
+                actions={
+                    activeTab && (
+                        <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                            <div className="relative">
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="pl-9 pr-4 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600"
+                                />
+                            </div>
                             <button
                                 onClick={handlePrint}
-                                className="p-2 text-indigo-600"
+                                className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+                                title="Print Manifest"
                             >
                                 <Printer size={18} />
                             </button>
                         </div>
-                    </div>
+                    )
+                }
+                mobileActions={
+                    activeTab && (
+                        // Reusing desktop actions for mobile as it fits well here (just date picker and buttons)
+                        <div className="no-print w-full flex items-center justify-between gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                            <div className="relative flex-1">
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <input
+                                    type="date"
+                                    value={selectedDate}
+                                    onChange={(e) => setSelectedDate(e.target.value)}
+                                    className="w-full pl-9 pr-2 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600 min-w-0"
+                                />
+                            </div>
+                            <div className="flex shrink-0">
+                                <button
+                                    onClick={handlePrint}
+                                    className="p-2 text-indigo-600"
+                                >
+                                    <Printer size={18} />
+                                </button>
+                            </div>
+                        </div>
+                    )
                 }
             />
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.pendingRoutes')}</p>
-                    <p className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{stats.totalRoutes}</p>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalStops')}</p>
-                    <p className="text-3xl md:text-4xl font-bold text-indigo-600 mt-2">{stats.totalStops}</p>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalItems')}</p>
-                    <p className="text-3xl md:text-4xl font-bold text-green-600 mt-2">{stats.totalItems}</p>
-                </div>
-            </div>
+            {/* Selection Grid (When no tab selected) */}
+            {!activeTab && (
+                <div>
+                    {/* Stats Summary - Kept visible on dashboard */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.pendingRoutes')}</p>
+                            <p className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{stats.totalRoutes}</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalStops')}</p>
+                            <p className="text-3xl md:text-4xl font-bold text-indigo-600 mt-2">{stats.totalStops}</p>
+                        </div>
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalItems')}</p>
+                            <p className="text-3xl md:text-4xl font-bold text-green-600 mt-2">{stats.totalItems}</p>
+                        </div>
+                    </div>
 
-            {/* Tabs */}
-            <div className="flex p-1 bg-gray-100 rounded-xl mb-6 border border-gray-200">
-                <button
-                    onClick={() => setActiveTab('PICKING')}
-                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${activeTab === 'PICKING' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                    <ClipboardList size={18} />
-                    {t('warehouse.pickingManifest') || "Picking Manifest"}
-                </button>
-                <button
-                    onClick={() => setActiveTab('LOADING')}
-                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${activeTab === 'LOADING' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                    <Truck size={18} />
-                    {t('warehouse.loadingPlan') || "Loading Plan"}
-                </button>
-                <button
-                    onClick={() => setActiveTab('INVENTORY')}
-                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${activeTab === 'INVENTORY' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                >
-                    <Box size={18} />
-                    {t('warehouse.inventory') || "Inventory"}
-                </button>
-            </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {warehouseReports.map((report) => (
+                            <button
+                                key={report.id}
+                                onClick={() => setActiveTab(report.id as Tab)}
+                                className="flex flex-col text-left bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-indigo-100 transition-all group relative overflow-hidden"
+                            >
+                                <div className={`p-4 rounded-2xl w-fit mb-4 ${report.color} bg-opacity-50 ring-1 ring-inset ring-black/5 group-hover:scale-110 transition-transform duration-300`}>
+                                    <report.icon size={28} />
+                                </div>
+                                <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
+                                    {report.title}
+                                </h3>
+                                <p className="text-sm text-gray-500 leading-relaxed">
+                                    {report.description}
+                                </p>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* TAB CONTENT */}
 
@@ -355,69 +429,197 @@ export function WarehouseView({ users }: { users?: User[] }) {
                             <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
                         </div>
                     ) : routes.length === 0 ? (
-                        <div className="bg-white p-12 rounded-2xl border border-gray-200 text-center">
-                            <Truck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                            <p className="text-gray-500">{t('warehouse.noRoutes') || "No active routes found for this date."}</p>
+                        <div className="bg-white p-16 rounded-2xl border border-dashed border-gray-200 text-center">
+                            <Truck className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+                            <h3 className="text-lg font-semibold text-gray-900 mb-1">{t('warehouse.noRoutes')}</h3>
+                            <p className="text-gray-500">{t('warehouse.noRoutesDesc') || "No routes scheduled for this date."}</p>
                         </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {routes.map(route => {
-                                // Consolidate items for THIS route
-                                const routeItems: Record<string, { name: string, qty: number, unit: string }> = {};
-                                route.destinations?.forEach(d => {
-                                    d.items?.forEach(i => {
-                                        if (!routeItems[i.productId]) {
-                                            routeItems[i.productId] = { name: i.name, qty: 0, unit: i.unit };
-                                        }
-                                        routeItems[i.productId].qty += i.quantity;
-                                    });
-                                });
-                                const itemsArray = Object.values(routeItems);
+                    ) : selectedRouteId ? (
+                        /* DETAILED VIEW */
+                        (() => {
+                            const route = routes.find(r => r.id === selectedRouteId);
+                            if (!route) {
+                                setSelectedRouteId(null);
+                                return null;
+                            }
 
-                                return (
-                                    <div key={route.id} id={`loading-slip-${route.id}`} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
-                                        <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-start">
-                                            <div>
-                                                <div className="font-bold text-gray-900 line-clamp-1">{route.title}</div>
-                                                <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
-                                                    <Truck size={12} />
-                                                    {users?.find(u => u.id === route.assignedTo)?.name || route.assignedTo || 'Unassigned'}
-                                                    <span>•</span>
-                                                    <span>{route.destinations?.length || 0} Stops</span>
+                            const routeItems: Record<string, { name: string, qty: number, unit: string }> = {};
+                            let totalQty = 0;
+                            route.destinations?.forEach(d => {
+                                d.items?.forEach(i => {
+                                    if (!routeItems[i.productId]) {
+                                        routeItems[i.productId] = { name: i.name, qty: 0, unit: i.unit };
+                                    }
+                                    routeItems[i.productId].qty += i.quantity;
+                                    totalQty += i.quantity;
+                                });
+                            });
+                            const itemsArray = Object.values(routeItems);
+                            const assignedUser = users?.find(u => u.id === route.assignedTo);
+
+                            return (
+                                <div className="space-y-4">
+                                    <button
+                                        onClick={() => setSelectedRouteId(null)}
+                                        className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-200 w-fit"
+                                    >
+                                        <ArrowLeft size={18} />
+                                        <span className="font-medium text-sm">Back to List</span>
+                                    </button>
+
+                                    <div id={`loading-slip-${route.id}`} className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 overflow-hidden max-w-2xl mx-auto">
+                                        {/* Detailed Header */}
+                                        <div className="p-8 border-b border-gray-100 bg-gray-50/50 print-header">
+                                            <div className="flex justify-between items-start mb-6">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold shrink-0 shadow-lg shadow-indigo-200">
+                                                        {getInitials(assignedUser?.name || 'Unassigned')}
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-1">
+                                                            Route #{(() => {
+                                                                const match = route.title.match(/(?:Route|Rt) ?#(\d+)/);
+                                                                return match ? match[1] : route.id.slice(-6).toUpperCase();
+                                                            })()}
+                                                        </div>
+                                                        <h3 className="font-bold text-gray-900 text-2xl leading-tight">
+                                                            {assignedUser?.name || route.assignedTo || 'Unassigned'}
+                                                        </h3>
+                                                        <p className="text-gray-500 text-sm mt-1">{format(new Date(), 'EEEE, MMMM do, yyyy')}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <div className="text-3xl font-bold text-gray-900">{route.destinations?.length || 0}</div>
+                                                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Stops</div>
                                                 </div>
                                             </div>
-                                            <div className="text-right">
+
+                                            <div className="flex items-center gap-6 p-4 bg-white rounded-xl border border-gray-100 shadow-sm print-stats-widget">
+                                                <div className="flex-1">
+                                                    <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Total Items</div>
+                                                    <div className="text-xl font-bold text-indigo-600 flex items-center gap-2">
+                                                        <Box size={20} />
+                                                        {totalQty}
+                                                    </div>
+                                                </div>
+                                                <div className="w-px h-10 bg-gray-100" />
+                                                <div className="flex-1">
+                                                    <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Vehicle</div>
+                                                    <div className="text-sm font-bold text-gray-700 flex items-center gap-2">
+                                                        <Truck size={16} />
+                                                        Standard Van
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div className="p-0 flex-1">
-                                            {itemsArray.length === 0 ? (
-                                                <div className="p-4 text-sm text-gray-400 italic text-center">No items to load</div>
-                                            ) : (
-                                                <table className="w-full text-sm">
-                                                    <tbody className="divide-y divide-gray-50">
-                                                        {itemsArray.map((item, idx) => (
-                                                            <tr key={idx} className="hover:bg-gray-50">
-                                                                <td className="px-4 py-2 text-gray-700">{item.name}</td>
-                                                                <td className="px-4 py-2 text-right font-medium text-gray-900 w-20">
-                                                                    {item.qty} <span className="text-[10px] text-gray-400 font-normal">{item.unit}</span>
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            )}
+
+                                        {/* Detailed List */}
+                                        <div className="p-0">
+                                            <table className="w-full text-sm">
+                                                <thead className="bg-gray-50 border-b border-gray-100">
+                                                    <tr className="text-xs text-gray-500 font-bold text-left">
+                                                        <th className="px-8 py-4 font-bold uppercase tracking-wider">Item Details</th>
+                                                        <th className="px-8 py-4 text-center font-bold uppercase tracking-wider w-32">Unit</th>
+                                                        <th className="px-8 py-4 text-right font-bold uppercase tracking-wider w-32">Quantity</th>
+                                                        <th className="px-8 py-4 text-center font-bold uppercase tracking-wider w-24">Check</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-gray-50">
+                                                    {itemsArray.map((item, idx) => (
+                                                        <tr key={idx} className="hover:bg-indigo-50/10 transition-colors">
+                                                            <td className="px-8 py-4 font-semibold text-gray-900 text-base">
+                                                                {item.name}
+                                                            </td>
+                                                            <td className="px-8 py-4 text-center">
+                                                                <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded inline-block">
+                                                                    {item.unit}
+                                                                </span>
+                                                            </td>
+                                                            <td className="px-8 py-4 text-right">
+                                                                <span className="text-lg font-bold text-gray-900 block">{item.qty}</span>
+                                                            </td>
+                                                            <td className="px-8 py-4 text-center">
+                                                                <div className="w-6 h-6 rounded border-2 border-gray-200 mx-auto" />
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
                                         </div>
-                                        <div className="p-3 bg-gray-50 border-t border-gray-100 text-center no-print">
+
+                                        {/* Actions */}
+                                        <div className="p-6 bg-gray-50 border-t border-gray-100 no-print flex gap-4">
                                             <button
-                                                onClick={() => handleDownloadSlip(route.id, route.title)}
-                                                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 flex items-center justify-center gap-1 w-full"
+                                                onClick={() => handleDownloadSlip(route.id, `${assignedUser?.name || 'Route'} - ${route.title}`)}
+                                                className="flex-1 py-3 px-6 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                                             >
-                                                <Download size={12} /> {t('warehouse.printSlip', 'Download Loading Slip')}
+                                                <Download size={18} />
+                                                <span>{t('warehouse.printSlip', 'Download Loading Slip')}</span>
                                             </button>
                                         </div>
                                     </div>
-                                );
-                            })}
+                                </div>
+                            );
+                        })()
+                    ) : (
+                        /* LIST VIEW */
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                                <h3 className="font-semibold text-gray-900">{t('warehouse.routesList', 'Route Manifests')}</h3>
+                                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
+                                    {routes.length} {t('warehouse.routes', 'Routes')}
+                                </span>
+                            </div>
+                            <div className="divide-y divide-gray-100">
+                                {routes.map(route => {
+                                    const assignedUser = users?.find(u => u.id === route.assignedTo);
+                                    let totalQty = 0;
+                                    route.destinations?.forEach(d => {
+                                        d.items?.forEach(i => totalQty += i.quantity);
+                                    });
+
+                                    return (
+                                        <button
+                                            key={route.id}
+                                            onClick={() => setSelectedRouteId(route.id)}
+                                            className="w-full flex items-center gap-4 px-6 py-5 text-left hover:bg-gray-50 transition-colors group"
+                                        >
+                                            <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors">
+                                                {getInitials(assignedUser?.name || 'Unassigned')}
+                                            </div>
+
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <h4 className="font-bold text-gray-900 truncate">
+                                                        {assignedUser?.name || route.assignedTo || 'Unassigned'}
+                                                    </h4>
+                                                    <span className="text-[10px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
+                                                        #{(() => {
+                                                            const match = route.title.match(/(?:Route|Rt) ?#(\d+)/);
+                                                            return match ? match[1] : route.id.slice(-4);
+                                                        })()}
+                                                    </span>
+                                                </div>
+                                                <p className="text-sm text-gray-500 truncate">
+                                                    {route.title || 'Untitled Route'}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex items-center gap-6 shrink-0">
+                                                <div className="text-center w-16 hidden md:block">
+                                                    <div className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">Stops</div>
+                                                    <div className="font-bold text-gray-900">{route.destinations?.length || 0}</div>
+                                                </div>
+                                                <div className="text-center w-16 hidden md:block">
+                                                    <div className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">Items</div>
+                                                    <div className="font-bold text-indigo-600">{totalQty}</div>
+                                                </div>
+                                                <ChevronRight size={18} className="text-gray-300 group-hover:text-indigo-600 transition-colors" />
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -429,11 +631,11 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
                         <h3 className="font-semibold text-gray-900">{t('warehouse.inventoryStatus') || "Inventory Status"}</h3>
                         <div className="flex gap-2">
-                            <span className="text-xs font-medium px-2 py-1 rounded bg-green-100 text-green-700 flex items-center gap-1">
-                                <CheckCircle2 size={12} /> {products.filter(p => p.inStock).length} In Stock
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center gap-1.5 uppercase tracking-wider">
+                                <CheckCircle2 size={12} /> {products.filter(p => p.inStock).length} {t('products.inStock', 'In Stock')}
                             </span>
-                            <span className="text-xs font-medium px-2 py-1 rounded bg-red-100 text-red-700 flex items-center gap-1">
-                                <AlertCircle size={12} /> {products.filter(p => !p.inStock).length} Low/Out
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-100 flex items-center gap-1.5 uppercase tracking-wider">
+                                <AlertCircle size={12} /> {products.filter(p => !p.inStock).length} {t('warehouse.lowOutStock', 'Low/Out')}
                             </span>
                         </div>
                     </div>
@@ -441,12 +643,12 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/50">
-                                    <th className="px-6 py-4">Product Name</th>
-                                    <th className="px-6 py-4">Category</th>
-                                    <th className="px-6 py-4 text-center">Qty</th>
-                                    <th className="px-6 py-4 text-right">Price</th>
-                                    <th className="px-6 py-4 text-center">Status</th>
+                                <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-50/50">
+                                    <th className="px-6 py-4">{t('products.form.name', 'Product Name')}</th>
+                                    <th className="px-6 py-4">{t('products.form.category', 'Category')}</th>
+                                    <th className="px-6 py-4 text-center">{t('products.form.quantity', 'Qty')}</th>
+                                    <th className="px-6 py-4 text-right">{t('products.form.price', 'Price')}</th>
+                                    <th className="px-6 py-4 text-center">{t('products.form.inStock', 'Status')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">

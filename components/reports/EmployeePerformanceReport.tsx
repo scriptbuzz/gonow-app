@@ -103,57 +103,59 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
     return (
         <div className="space-y-6 animate-fade-in">
             {/* Employee Filter */}
-            <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3 no-print">
-                <div className="flex items-center gap-2 text-gray-700 font-medium shrink-0">
-                    <Filter size={20} className="text-gray-400" />
-                    <span>{t('reporting.selectEmployee')}:</span>
+            <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 no-print transition-all hover:shadow-md">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest shrink-0">
+                    <Filter size={16} />
+                    <span>{t('reporting.selectEmployee', 'EMPLOYEE')}:</span>
                 </div>
-                <select
-                    value={selectedEmployeeId}
-                    onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                    className="flex-1 max-w-xs px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none"
-                >
-                    <option value="all">{t('reporting.allEmployees')}</option>
-                    {users.map(user => (
-                        <option key={user.id} value={user.id}>
-                            {user.name || user.email}
-                        </option>
-                    ))}
-                </select>
+                <div className="relative flex-1 max-w-xs">
+                    <select
+                        value={selectedEmployeeId}
+                        onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                        className="w-full appearance-none px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none bg-white text-sm font-medium text-gray-700 cursor-pointer hover:border-indigo-300 transition-all"
+                    >
+                        <option value="all">{t('reporting.allEmployees')}</option>
+                        {users.map(user => (
+                            <option key={user.id} value={user.id}>
+                                {user.name || user.email}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-                            <UserIcon size={20} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                    <div className="flex items-center gap-4 mb-3">
+                        <div className="p-3 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-2xl group-hover:scale-110 transition-transform">
+                            <UserIcon size={24} />
                         </div>
-                        <h3 className="font-medium text-gray-700">{t('reporting.employees')}</h3>
+                        <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.employees')}</h3>
                     </div>
-                    <p className="text-xl md:text-2xl font-bold text-gray-900">{stats.length}</p>
+                    <p className="text-3xl font-bold text-gray-900 ml-1">{stats.length}</p>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-                            <CheckCircle size={20} />
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                    <div className="flex items-center gap-4 mb-3">
+                        <div className="p-3 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-2xl group-hover:scale-110 transition-transform">
+                            <CheckCircle size={24} />
                         </div>
-                        <h3 className="font-medium text-gray-700">{t('reporting.completedDeliveries')}</h3>
+                        <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.completedDeliveries')}</h3>
                     </div>
-                    <p className="text-xl md:text-2xl font-bold text-gray-900">
+                    <p className="text-3xl font-bold text-gray-900 ml-1">
                         {stats.reduce((acc, curr) => acc + curr.completed, 0)}
                     </p>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
-                            <Clock size={20} />
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all group">
+                    <div className="flex items-center gap-4 mb-3">
+                        <div className="p-3 bg-amber-50 text-amber-600 border border-amber-100 rounded-2xl group-hover:scale-110 transition-transform">
+                            <Clock size={24} />
                         </div>
-                        <h3 className="font-medium text-gray-700">{t('reporting.pendingDeliveries')}</h3>
+                        <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.pendingDeliveries')}</h3>
                     </div>
-                    <p className="text-xl md:text-2xl font-bold text-gray-900">
+                    <p className="text-3xl font-bold text-gray-900 ml-1">
                         {stats.reduce((acc, curr) => acc + curr.pending, 0)}
                     </p>
                 </div>

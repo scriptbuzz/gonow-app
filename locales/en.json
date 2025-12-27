@@ -26,12 +26,13 @@
         "customers": "Manage Delivery",
         "team": "Team",
         "reports": "Reports",
+        "reportsDelivery": "Delivery",
+        "reportsWarehouse": "Warehouse",
         "analytics": "Analytics",
         "about": "About App",
         "appStatus": "App Status",
         "settings": "System Settings",
         "products": "Product Catalog",
-        "warehouse": "Warehouse",
         "inventory": "Inventory"
     },
     "common": {
@@ -305,7 +306,7 @@
                 "**Manifest**: View a consolidated list of all products required for today's routes.",
                 "**Loading Plan**: See exactly which products go to which route (truck).",
                 "**Inventory Status**: Monitor real-time stock levels vs. required quantities.",
-                "**Download Slip**: Generate a PDF loading slip for warehouse staff."
+                "**Download Slip**: Generate a clean, multi-page PDF loading slip for warehouse staff."
             ]
         }
     },
@@ -641,8 +642,11 @@
         "unit": "Unit",
         "routeCount": "Route Count",
         "pickingManifest": "Picking Manifest",
+        "pickingManifestDesc": "View consolidated list of items to pick for today's routes.",
         "loadingPlan": "Loading Plan",
+        "loadingPlanDesc": "View detailed loading instructions and sequence for each truck.",
         "inventory": "Inventory",
+        "inventoryDesc": "Track current stock levels and product details.",
         "inventoryStatus": "Inventory Status",
         "noRoutes": "No active delivery routes found for this date.",
         "routeId": "Route #{{id}}",
@@ -673,7 +677,7 @@
         "inventory": {
             "title": "Inventory Control",
             "catalog": "Full Product Catalog with Metadata",
-            "manifest": "Daily Warehouse Picking Manifests",
+            "manifest": "Daily Warehouse Picking Manifests & Loading Plans",
             "tracking": "Real-time Stock Level Monitoring"
         },
         "customers": {

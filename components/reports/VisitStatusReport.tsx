@@ -102,7 +102,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
                 <p className="text-xs text-gray-500">{t('reporting.visitedSubtitle')}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 self-end md:self-auto">
               <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
                 {visited.length}
               </span>
@@ -147,7 +147,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
                 <p className="text-xs text-gray-500">{t('reporting.notVisitedSubtitle')}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 self-end md:self-auto">
               <span className="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold border border-rose-200">
                 {notVisited.length}
               </span>
