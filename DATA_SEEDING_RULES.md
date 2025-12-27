@@ -34,36 +34,48 @@ The script creates a refined set of users effectively representing a diverse del
 ## 2. Scheduling & Route Generation
 
 ### Date Range
-*   **Window**: Latest 4 days (Today and the 3 previous days).
+*   **Window**: Latest **60 days** (Today and the 59 previous days).
 *   **Exclusion**: **Fridays** are strictly skipped (No work/routes generated - Weekend in Qatar).
 
 ### Route Frequency
-*   **Volume**: **1 Route per Employee per Workday**.
+*   **Volume**:
+    *   **Current Day (Today)**: **3 Routes** per Employee.
+    *   **Historic Days**: **1 Route** per Employee.
 *   **Density**: Routes are created for *every* employee on every valid workday.
 
 ### Customer Stops
 *   **Stops per Route**: Randomly assigned between **3 and 8 stops**.
-*   **Selection**: Customers are randomly selected from a real pool of supermarkets in **Doha** (Al Meera, Lulu, Family Food Centre, etc.).
+*   **Selection**: Customers are randomly selected from a pool of approximately **110 Customers**.
+    *   **Core**: ~27 Real locations (Al Meera, Lulu, etc.).
+    *   **Generated**: ~83 Programmatically generated businesses (Supermarkets, Electronics, Cafes) geographically distributed across Doha.
 *   **Constraint**: NO controversial brands (e.g., Carrefour, Starbucks) are included.
 
 ### Assignments
 *   **Role Restriction**: Managers and Administrators are **NEVER** assigned routing tasks. Routes are exclusively assigned to Employees (Drivers).
 
+### Products
+*   **Catalog**: Approximately **55-60 Products**.
+*   **Composition**:
+    *   **Base**: 15 Core items (Office, Groceries, Electronics).
+    *   **Variations**: 40+ Generated variations (e.g., "Economy A4 Paper", "Bulk Wireless Mouse") with varied pricing and stock.
+
 ## 3. Operational Logic & Data States
 
 ### "Proof of Delivery" (Images)
-*   **Attachment Rate**: Approximately **40%** of delivery stops will have a "mock" proof-of-delivery image attached.
+*   **Attachment Rate**: ~50% of **Completed** stops will have a mock image.
 *   **Source**: Images are generated dynamically using a placeholder service.
 *   **Storage**: Saved to Firebase Storage in `proofs/year=YYYY/month=MM/day=DD/`.
 
-### Task Status
-*   **Completion Criteria**:
- **COMPLETED** (`isCompleted: true`) and a completion timestamp is set (random time after 8:00 AM).
-    *   **No Image**: The stop remains **PENDING** (or `isCompleted: false`).
+### Task Status (Completion Rates)
+*   **Historic Days (Past 1-60 days)**:
+    *   **Completion Rate**: ~90% of stops are marked **COMPLETED**.
+    *   **Context**: Simulates a history of successfully completed work.
+*   **Current Day (Today)**:
+    *   **Completion Rate**: ~20% of stops are marked **COMPLETED**.
+    *   **Context**: Simulates work currently in progress.
 *   **Route Status**:
     *   `COMPLETED`: All stops are done.
-    *   `IN_PROGRESS`: Some stops are done.
-    *   `PENDING`: No stops are done.
+    *   `PENDING`: One or more stops are pending.
 
 ## 4. Data Cleanup & Synchronization
 The script performs strict destructive cleanup before running to ensure a clean state.

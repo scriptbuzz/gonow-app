@@ -4,9 +4,9 @@ import { ref, deleteObject, uploadBytes, getDownloadURL } from 'firebase/storage
 import { Customer, Route, DeliveryDestination, Status } from '../types';
 import { addDays } from 'date-fns';
 
-// --- Data Constants (Mirrored from seedFirestore.ts) ---
+// --- Data Constants ---
 
-const CUSTOMERS = [
+const BASE_CUSTOMERS = [
     {
         name: 'Al Meera',
         address: 'Al Mansoura Street',
@@ -138,10 +138,25 @@ const CUSTOMERS = [
         geoLocation: 'https://maps.google.com/?q=25.1700,51.5800',
         coordinates: { lat: 25.1700, lng: 51.5800 },
         color: 'blue'
-    }
-].filter(c => c.name !== 'Monoprix (Excluded)');
+    },
+    // Expanded Customer Base (15 new customers)
+    { name: 'Monoprix Pearl', address: 'The Pearl', city: 'Doha', region: 'The Pearl', contactName: 'Jean Pierre', phone1: '+97444111222', color: 'red' },
+    // Carrefour entries removed due to policy
+    { name: 'Spar Supermarket', address: 'Tawar Mall', city: 'Doha', region: 'Al Markhiya', contactName: 'Spar Manager', phone1: '+97444111555', color: 'green' },
+    { name: 'Quality Hypermarket', address: 'Salwa Road', city: 'Doha', region: 'Ain Khaled', contactName: 'Quality Manager', phone1: '+97444111666', color: 'orange' },
+    { name: 'Masskar Hypermarket', address: 'Muaither', city: 'Al Rayyan', region: 'Muaither', contactName: 'Masskar Manager', phone1: '+97444111777', color: 'purple' },
+    { name: 'Ansar Gallery', address: 'Barwa Commercial', city: 'Doha', region: 'Abu Hamour', contactName: 'Ansar Manager', phone1: '+97444111888', color: 'yellow' },
+    { name: 'Paris Hypermarket', address: 'Industrial Area', city: 'Doha', region: 'Industrial Area', contactName: 'Paris Manager', phone1: '+97444111999', color: 'teal' },
+    { name: 'Sidra Medical Supply', address: 'Education City', city: 'Doha', region: 'Al Rayyan', contactName: 'Sidra Supply', phone1: '+97444112000', color: 'cyan' },
+    { name: 'Qatar Foundation HO', address: 'Education City', city: 'Doha', region: 'Al Rayyan', contactName: 'Facilities', phone1: '+97444112111', color: 'indigo' },
+    { name: 'Doha Exhibition Center', address: 'West Bay', city: 'Doha', region: 'West Bay', contactName: 'Events Log', phone1: '+97444112222', color: 'violet' },
+    { name: 'Hamad Hospital', address: 'Al Sadd', city: 'Doha', region: 'Al Sadd', contactName: 'Procurement', phone1: '+97444112333', color: 'rose' },
+    { name: 'Mall of Qatar', address: 'Al Riffa', city: 'Al Rayyan', region: 'Al Riffa', contactName: 'Mall Mgmt', phone1: '+97444112444', color: 'fuchsia' },
+    { name: 'Vendome Place', address: 'Lusail', city: 'Lusail', region: 'Lusail', contactName: 'Vendome Ops', phone1: '+97444112555', color: 'emerald' },
+    { name: 'Ezdan Oasis', address: 'Al Wukair', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Compound Mgr', phone1: '+97444112666', color: 'lime' }
+];
 
-const PRODUCTS = [
+const BASE_PRODUCTS = [
     // Office
     { name: "Premium A4 Paper", sku: "OFF-001", category: "Office", price: 12.50, unit: "box", inStock: true, quantity: 150 },
     { name: "Ballpoint Pens (Blue)", sku: "OFF-002", category: "Office", price: 4.99, unit: "pack", inStock: true, quantity: 200 },
@@ -249,13 +264,44 @@ function generateTicketNumber() {
     return `TKT-${timestamp}${random}`;
 }
 
-// Helper to mocked upload - Client Side we can't fetch external URLs easily due to CORS 
-// unless we use a proxy or just use placeholders. 
-// For this client version, we will just use a placeholder string as URL or a simple placeholder image blob if needed.
-// To keep it simple and fast, we'll use a direct placeholder URL string.
+// Mock Photo URL Helper
 const getMockPhotoUrl = (name: string) => {
     return `https://placehold.co/600x400/png?text=${encodeURIComponent(name)}+Verified`;
 };
+
+// --- Customer Generator ---
+
+function generateAllCustomers(): any[] {
+    const customers = [...BASE_CUSTOMERS];
+
+    // PROGRAMMATICALLY ADD 80 MORE CUSTOMERS TO REACH ~110
+    const MORE_CUSTOMER_TYPES = ['Supermarket', 'Grocery', 'Restaurant', 'Cafe', 'Boutique', 'Pharmacy', 'Bakery', 'Electronics'];
+    const MORE_REGIONS = ['West Bay', 'The Pearl', 'Lusail', 'Al Sadd', 'Bin Mahmoud', 'Madinat Khalifa', 'Al Rayyan', 'Umm Salal'];
+    const COLORS = ['slate', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
+
+    for (let i = 1; i <= 83; i++) {
+        const type = MORE_CUSTOMER_TYPES[Math.floor(Math.random() * MORE_CUSTOMER_TYPES.length)];
+        const region = MORE_REGIONS[Math.floor(Math.random() * MORE_REGIONS.length)];
+        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+        // Random roughly around Doha
+        const lat = 25.15 + (Math.random() * 0.2);
+        const lng = 51.40 + (Math.random() * 0.2);
+
+        customers.push({
+            name: `${type} ${Math.floor(Math.random() * 900) + 100} - ${region}`,
+            address: `Street ${Math.floor(Math.random() * 100)}, Bldg ${Math.floor(Math.random() * 50)}`,
+            city: 'Doha',
+            region: region,
+            contactName: `Manager ${i}`,
+            phone1: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+            geoLocation: `https://maps.google.com/?q=${lat.toFixed(4)},${lng.toFixed(4)}`,
+            coordinates: { lat, lng },
+            color: color
+        });
+    }
+    return customers;
+}
 
 export const reseedData = async (onProgress: (msg: string) => void) => {
     try {
@@ -269,20 +315,19 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         onProgress('Clearing Issues...');
         await clearCollection('app_issues');
         onProgress('Clearing Config...');
-        // await clearCollection('config'); // Maybe keep config? Let's refresh it.
+        // await clearCollection('config'); // Preserve config if needed
         onProgress('Clearing Products...');
         await clearCollection('products');
 
         // 2. Seed Customers
-        onProgress('Seeding Customers...');
+        const allCustomers = generateAllCustomers();
+        onProgress(`Seeding ${allCustomers.length} Customers...`);
         const custBatch = writeBatch(db);
-        const customerIds: string[] = [];
 
-        // We need to keep track of IDs to use in routes
-        // For client side, we generate IDs
+        // We need to keep track of seeded customers with their new IDs for route generation
         const seededCustomers: (Customer & { id: string })[] = [];
 
-        for (const cust of CUSTOMERS) {
+        for (const cust of allCustomers) {
             const ref = doc(collection(db, 'customers'));
             const custId = ref.id;
             const customerData = { ...cust, id: custId };
@@ -301,15 +346,34 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
             }
         }, { merge: true });
 
-        // 3.5 Seed Products
-        onProgress('Seeding Products...');
+        // 3.5 Seed Products with Variations
+        onProgress('Seeding Products (Expanded)...');
         const prodBatch = writeBatch(db);
         const seededProducts: any[] = [];
-        for (const prod of PRODUCTS) {
+
+        // Generate expanded products list (Base + Variations)
+        const generatedProducts = [];
+        BASE_PRODUCTS.forEach(p => generatedProducts.push(p));
+
+        const ADJECTIVES = ['Super', 'Economy', 'Bulk', 'Mini', 'XL', 'Premium', 'Basic', 'Ultra', 'Recycled', 'Smart'];
+        for (let i = 0; i < 40; i++) {
+            const base = BASE_PRODUCTS[Math.floor(Math.random() * BASE_PRODUCTS.length)];
+            const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
+            generatedProducts.push({
+                ...base,
+                name: `${adj} ${base.name}`,
+                price: Number((base.price * (0.8 + Math.random() * 0.5)).toFixed(2)),
+                sku: `${base.sku}-${Math.floor(Math.random() * 1000)}`,
+                quantity: Math.floor(Math.random() * 500)
+            });
+        }
+
+        for (const prod of generatedProducts) {
             const ref = doc(collection(db, 'products'));
             const pData = {
                 ...prod,
                 id: ref.id,
+                searchKey: prod.name.toLowerCase(),
                 createdAt: Timestamp.now()
             };
             seededProducts.push(pData);
@@ -318,7 +382,8 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
         await prodBatch.commit();
 
         // 4. Seed Routes
-        onProgress('Seeding Routes (Past 4 Days)...');
+        onProgress('Seeding Routes (Past 60 Days)...');
+
         // Fetch existing users to assign routes to
         const usersSnap = await getDocs(collection(db, 'users'));
         const employees = usersSnap.docs
@@ -327,7 +392,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
             .map(u => u.id);
 
         if (employees.length === 0) {
-            onProgress('Warning: No employees found to assign routes. Skipping route generation.');
+            onProgress('Warning: No employees found. Skipping route generation.');
         } else {
             const routeBatch = writeBatch(db);
             const startDate = new Date();
@@ -337,6 +402,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
             let todayDateStrForCounter = '';
             let todayFinalCount = 0;
 
+            // Generate for last 60 days
             for (let day = -60; day <= 0; day++) {
                 const date = addDays(startDate, day);
 
@@ -351,83 +417,100 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
 
                 let dailyCount = 0;
 
+                // Routes per employee: Default 1, but 3 for today (Day 0)
+                const routesPerEmployee = (day === 0) ? 3 : 1;
+
                 for (const empId of employees) {
-                    dailyCount++;
-                    const routeId = `${idDatePart}.${dailyCount}`;
+                    for (let rIndex = 0; rIndex < routesPerEmployee; rIndex++) {
+                        dailyCount++;
+                        const routeId = `${idDatePart}.${dailyCount}`;
 
-                    if (day === 0) {
-                        todayDateStrForCounter = idDatePart;
-                        todayFinalCount = dailyCount;
-                    }
-
-                    // Select Random Customers
-                    const shuffledCustomers = [...seededCustomers].sort(() => 0.5 - Math.random());
-                    const stopCount = Math.floor(Math.random() * 6) + 3; // 3-8 stops
-                    const selected = shuffledCustomers.slice(0, stopCount);
-
-                    const destinations: DeliveryDestination[] = selected.map((c, i) => {
-                        const isDone = Math.random() < 0.40; // 40% completed
-                        const photos = isDone ? [getMockPhotoUrl(c.name)] : [];
-
-                        // Add Items
-                        const items = [];
-                        const numItems = Math.floor(Math.random() * 3) + 1;
-                        const shuffledProds = [...seededProducts].sort(() => 0.5 - Math.random());
-
-                        for (let k = 0; k < numItems; k++) {
-                            const p = shuffledProds[k];
-                            if (p) {
-                                items.push({
-                                    productId: p.id,
-                                    name: p.name,
-                                    quantity: Math.floor(Math.random() * 5) + 1,
-                                    unit: p.unit,
-                                    isVerified: isDone
-                                });
-                            }
+                        if (day === 0 && rIndex === routesPerEmployee - 1) {
+                            todayDateStrForCounter = idDatePart;
+                            todayFinalCount = dailyCount;
                         }
 
-                        return {
-                            id: crypto.randomUUID(),
-                            customerId: c.id,
-                            isCompleted: isDone,
-                            completedAt: isDone ? new Date() : null, // Firestore does not support undefined
-                            photos: photos,
-                            signature: null,
-                            scannedCodes: [],
-                            items: items
+                        // Select Random Customers
+                        const shuffledCustomers = [...seededCustomers].sort(() => 0.5 - Math.random());
+                        const stopCount = Math.floor(Math.random() * 6) + 3; // 3-8 stops
+                        const selected = shuffledCustomers.slice(0, stopCount);
+
+                        const priorities = ['Low', 'Medium', 'High'];
+                        const priority = priorities[Math.floor(Math.random() * priorities.length)];
+
+                        const destinations: DeliveryDestination[] = selected.map((c, i) => {
+                            // 5% chance to have 'photos' / completed logic per stop?
+                            // Script says: "5% chance to attach image... ELSE pending"
+                            // But also: "Route Status: If all destinations completed -> COMPLETED"
+                            // Let's mimic the script logic:
+                            const shouldAttachImage = Math.random() < 0.05;
+
+                            const isHistoric = day < 0;
+                            const isDone = isHistoric ? (Math.random() < 0.9) : (Math.random() < 0.2); // 90% done in past, 20% done today
+                            const photos = (isDone && Math.random() < 0.5) ? [getMockPhotoUrl(c.name)] : [];
+
+                            // Add Items
+                            const items = [];
+                            const numItems = Math.floor(Math.random() * 3) + 1;
+                            const shuffledProds = [...seededProducts].sort(() => 0.5 - Math.random());
+
+                            for (let k = 0; k < numItems; k++) {
+                                const p = shuffledProds[k];
+                                if (p) {
+                                    items.push({
+                                        productId: p.id,
+                                        name: p.name,
+                                        quantity: Math.floor(Math.random() * 5) + 1,
+                                        unit: p.unit,
+                                        isVerified: isDone
+                                    });
+                                }
+                            }
+
+                            return {
+                                id: crypto.randomUUID(),
+                                customerId: c.id,
+                                isCompleted: isDone,
+                                completedAt: isDone ? new Date() : null,
+                                photos: photos,
+                                signature: null,
+                                scannedCodes: [],
+                                items: items
+                            };
+                        });
+
+                        // Determine Status
+                        const completedCount = destinations.filter(d => d.isCompleted).length;
+                        let status: Status = Status.PENDING;
+                        if (completedCount === destinations.length) status = Status.COMPLETED;
+                        else if (completedCount > 0) status = Status.PENDING; // Client doesn't have IN_PROGRESS enum yet?
+
+                        // Get Employee Name
+                        const empData = usersSnap.docs.find(d => d.id === empId)?.data();
+                        let empName = empData?.name || 'Unknown';
+                        const parts = empName.trim().split(/\s+/);
+                        if (parts.length >= 2) {
+                            empName = `${parts[0]} ${parts[parts.length - 1]}`;
+                        }
+
+                        const newRouteRef = doc(collection(db, 'routes'));
+
+                        const newRouteData: Route = {
+                            id: newRouteRef.id,
+                            title: `Route #${routeId} | ${dateStr} | ${selected.length} Stops | ${empName}`,
+                            description: `Daily manifest.\nRoute:\n${selected.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
+                            assignedTo: empId,
+                            dueDate: date,
+                            status: status,
+                            priority: priority as any,
+                            createdAt: new Date(),
+                            createdBy: usersSnap.docs.find(d => d.data().role === 'MANAGER')?.id || 'system',
+                            destinations: destinations
                         };
-                    });
 
-                    // Determine Status
-                    const completedCount = destinations.filter(d => d.isCompleted).length;
-                    let status: Status = Status.PENDING;
-                    if (completedCount === destinations.length) status = Status.COMPLETED;
-                    // Note: 'IN_PROGRESS' is not in Status enum, defaulting to PENDING for partial completion.
-
-                    // Get Employee Name
-                    const empData = usersSnap.docs.find(d => d.id === empId)?.data();
-                    let empName = empData?.name || 'Unknown';
-                    const parts = empName.trim().split(/\s+/);
-                    if (parts.length >= 2) {
-                        empName = `${parts[0]} ${parts[parts.length - 1]}`;
+                        routeBatch.set(newRouteRef, newRouteData);
+                        taskCount++;
                     }
-
-                    const newRouteRef = doc(collection(db, 'routes'));
-                    const newRouteData: Route = {
-                        id: newRouteRef.id,
-                        title: `Route #${routeId} | ${dateStr} | ${selected.length} Stops | ${empName}`,
-                        description: `Daily manifest.\nRoute:\n${selected.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
-                        assignedTo: empId,
-                        dueDate: date,
-                        status: status,
-                        createdAt: new Date(),
-                        createdBy: usersSnap.docs.find(d => d.data().role === 'MANAGER')?.id || 'system',
-                        destinations: destinations
-                    };
-
-                    routeBatch.set(newRouteRef, newRouteData);
-                    taskCount++;
                 }
             }
             await routeBatch.commit();

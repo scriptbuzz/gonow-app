@@ -221,7 +221,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           <div className="flex items-center gap-3">
             <Building2 className="w-8 h-8 text-indigo-600" />
             {t('customerManagement.title')}
-            {totalCount > 0 && <span className="text-sm bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">{totalCount}</span>}
+            {totalCount > 0 && <span className="text-sm bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">{t('appStatus.totalCustomers')}: {totalCount}</span>}
           </div>
         }
         subtitle={t('customerManagement.subtitle')}

@@ -322,8 +322,7 @@ const CUSTOMERS = [
     },
     // Expanded Customer Base (15 New Customers)
     { name: 'Monoprix Pearl', address: 'The Pearl', city: 'Doha', region: 'The Pearl', contactName: 'Jean Pierre', phone1: '+97444111222', color: 'red' },
-    { name: 'Carrefour City Center', address: 'West Bay', city: 'Doha', region: 'West Bay', contactName: 'Manager CCC', phone1: '+97444111333', color: 'blue' },
-    { name: 'Carrefour Villaggio', address: 'Al Waab', city: 'Doha', region: 'Al Waab', contactName: 'Manager Villaggio', phone1: '+97444111444', color: 'blue' },
+    // Carrefour entries removed due to policy
     { name: 'Spar Supermarket', address: 'Tawar Mall', city: 'Doha', region: 'Al Markhiya', contactName: 'Spar Manager', phone1: '+97444111555', color: 'green' },
     { name: 'Quality Hypermarket', address: 'Salwa Road', city: 'Doha', region: 'Ain Khaled', contactName: 'Quality Manager', phone1: '+97444111666', color: 'orange' },
     { name: 'Masskar Hypermarket', address: 'Muaither', city: 'Al Rayyan', region: 'Muaither', contactName: 'Masskar Manager', phone1: '+97444111777', color: 'purple' },
@@ -364,6 +363,8 @@ for (let i = 1; i <= 83; i++) {
         color: color
     } as any);
 }
+
+
 
 
 // Dynamically filter employees to exclude Administrators from business tasks
