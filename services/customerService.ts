@@ -13,7 +13,8 @@ import {
     where,
     documentId,
     QueryDocumentSnapshot,
-    DocumentData
+    DocumentData,
+    getCountFromServer
 } from 'firebase/firestore';
 
 import { db } from './firebase';
@@ -47,6 +48,18 @@ export const CustomerService = {
         } catch (error) {
             console.error('Error fetching paginated customers:', error);
             throw error;
+        }
+    },
+
+    // Get Total Count (Aggregation)
+    getTotalCount: async (): Promise<number> => {
+        try {
+            const coll = collection(db, COLLECTION_NAME);
+            const snapshot = await getCountFromServer(coll);
+            return snapshot.data().count;
+        } catch (error) {
+            console.error('Error fetching customer count:', error);
+            return 0;
         }
     },
 

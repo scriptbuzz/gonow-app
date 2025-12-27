@@ -116,3 +116,28 @@ To ensure the development environment states are aligned on each laptop:
 ### Troubleshooting OS Differences
 *   **Line Endings**: Git usually handles this, but if you see weird diffs, ensure `core.autocrlf` is set appropriately (usually `true` on Windows, `input` on Mac).
 *   **Port Conflicts**: Mac AirPlay Receiver uses port 5000, and sometimes 3000 is taken. If `npm run dev` fails, try specifying a port: `npm run dev -- --port 3001`.
+
+---
+
+## 6. Daily Workflow: Picking Up Development
+When switching from your Windows Desktop to your Mac Laptop (or vice versa), follow this strict checklist to ensure a smooth transition:
+
+1.  **Pull Latest Changes**:
+    Before writing a single line of code, get the latest work:
+    ```bash
+    git pull origin main
+    ```
+2.  **Update Dependencies**:
+    Packages often change. Always run this after pulling to ensure your `node_modules` matches the new `package-lock.json`.
+    ```bash
+    npm install
+    ```
+3.  **Check Local Config**:
+    Ensure your `.env` file is present and has the latest keys (if any new ones were added recently).
+4.  **Start the Server**:
+    ```bash
+    npm run dev
+    ```
+5.  **Run a Smoke Test**:
+    Quickly verify the app loads and key pages (Calendar, Products) work before diving deep.
+

@@ -34,7 +34,8 @@ vi.mock('../services/customerService', () => ({
         searchCustomers: vi.fn(),
         add: vi.fn(),
         update: vi.fn(),
-        delete: vi.fn()
+        delete: vi.fn(),
+        getTotalCount: vi.fn().mockResolvedValue(100)
     }
 }));
 

@@ -49,6 +49,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
   // Data State
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
@@ -76,6 +77,15 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
+  const fetchTotalCount = async () => {
+    const count = await CustomerService.getTotalCount();
+    setTotalCount(count);
+  };
+
+  useEffect(() => {
+    fetchTotalCount();
+  }, []);
 
   const loadCustomers = async (isLoadMore = false) => {
     try {
@@ -146,6 +156,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       }
       setIsModalOpen(false);
       loadCustomers(); // Reload to refresh list
+      fetchTotalCount(); // Refresh count
     } catch (error) {
       console.error("Save failed", error);
       showToast(t('common.error'), 'error');
@@ -158,6 +169,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       await CustomerService.delete(id);
       showToast(t('common.deleteSuccess', 'Customer deleted'), 'success');
       loadCustomers(); // Reload
+      fetchTotalCount(); // Refresh count
     } catch (error) {
       console.error("Delete failed", error);
       showToast(t('common.error'), 'error');
@@ -209,6 +221,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           <div className="flex items-center gap-3">
             <Building2 className="w-8 h-8 text-indigo-600" />
             {t('customerManagement.title')}
+            {totalCount > 0 && <span className="text-sm bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">{totalCount}</span>}
           </div>
         }
         subtitle={t('customerManagement.subtitle')}

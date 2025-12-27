@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-26 16:30 PM (Asia/Amman) | **Version:** v0.1.546
+**Last Updated:** 2025-12-27 13:58 PM (Asia/Amman) | **Version:** v0.1.561
 
 ## UI/UX Standards & Guidelines
 
@@ -23,6 +23,21 @@
 ## Project Overview
 
 **GoNow** is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.561)
+- **Deployment**:
+  - **Version Bump**: Incremented version to v0.1.561.
+  - **Status**: Successfully deployed to Firebase Hosting.
+- **Calendar Performance**:
+  - **Lite Mode**: Implemented `getRoutesLiteByDateRange` to optimize Month View performance by fetching only essential route data.
+  - **Day View**: Updated to display the associated "Driver" (Assignee) instead of the "Created By" user for better operational clarity.
+  - **Responsiveness**: Enhanced Week View with a Kanban-style layout for desktop and stacked list for mobile.
+- **Data Management**:
+  - **Seeding**: Expanded generator to create ~110 realistic customers and 800+ routes, while reducing storage usage by limiting proof images to 5% of routes.
+  - **Customer Count**: Added real-time total customer count to the "Manage Delivery" header.
+- **Quality Assurance**:
+  - **Unit Tests**: Updated `CustomerManagement` tests to mock new aggregation methods (`getTotalCount`).
+  - **Seeding Fixes**: Resolved issues with undefined phone numbers causing user sync failures.
 
 ### Recent Updates (v0.1.546)
 - **Bug Fixes**:
