@@ -138,7 +138,19 @@ const usersToSeed = [
         name: 'Noor Al-Hassan',
         password: 'Felfel7elo',
         phoneNumber: '+97477000007',
-    }
+        role: 'EMPLOYEE'
+    },
+    // Broadening the workforce (10 New Employees)
+    { uid: generateUID(), email: 'ali.m@thewarehouse.com', name: 'Ali Mahdi', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'sara.k@thewarehouse.com', name: 'Sara Khalil', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'omar.j@thewarehouse.com', name: 'Omar Jamal', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'layla.r@thewarehouse.com', name: 'Layla Rashidi', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'hassan.b@thewarehouse.com', name: 'Hassan Bakr', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'zainab.a@thewarehouse.com', name: 'Zainab Abbas', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'khalid.s@thewarehouse.com', name: 'Khalid Salem', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'fatima.n@thewarehouse.com', name: 'Fatima Nasser', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'ibrahim.y@thewarehouse.com', name: 'Ibrahim Yassin', password: 'Felfel7elo', role: 'EMPLOYEE' },
+    { uid: generateUID(), email: 'muna.f@thewarehouse.com', name: 'Muna Faris', password: 'Felfel7elo', role: 'EMPLOYEE' }
 ];
 
 const BASE_PRODUCTS = [
@@ -307,7 +319,23 @@ const CUSTOMERS = [
         geoLocation: 'https://maps.google.com/?q=25.1700,51.5800',
         coordinates: { lat: 25.1700, lng: 51.5800 },
         color: 'blue'
-    }
+    },
+    // Expanded Customer Base (15 New Customers)
+    { name: 'Monoprix Pearl', address: 'The Pearl', city: 'Doha', region: 'The Pearl', contactName: 'Jean Pierre', phone1: '+97444111222', color: 'red' },
+    { name: 'Carrefour City Center', address: 'West Bay', city: 'Doha', region: 'West Bay', contactName: 'Manager CCC', phone1: '+97444111333', color: 'blue' },
+    { name: 'Carrefour Villaggio', address: 'Al Waab', city: 'Doha', region: 'Al Waab', contactName: 'Manager Villaggio', phone1: '+97444111444', color: 'blue' },
+    { name: 'Spar Supermarket', address: 'Tawar Mall', city: 'Doha', region: 'Al Markhiya', contactName: 'Spar Manager', phone1: '+97444111555', color: 'green' },
+    { name: 'Quality Hypermarket', address: 'Salwa Road', city: 'Doha', region: 'Ain Khaled', contactName: 'Quality Manager', phone1: '+97444111666', color: 'orange' },
+    { name: 'Masskar Hypermarket', address: 'Muaither', city: 'Al Rayyan', region: 'Muaither', contactName: 'Masskar Manager', phone1: '+97444111777', color: 'purple' },
+    { name: 'Ansar Gallery', address: 'Barwa Commercial', city: 'Doha', region: 'Abu Hamour', contactName: 'Ansar Manager', phone1: '+97444111888', color: 'yellow' },
+    { name: 'Paris Hypermarket', address: 'Industrial Area', city: 'Doha', region: 'Industrial Area', contactName: 'Paris Manager', phone1: '+97444111999', color: 'teal' },
+    { name: 'Sidra Medical Supply', address: 'Education City', city: 'Doha', region: 'Al Rayyan', contactName: 'Sidra Supply', phone1: '+97444112000', color: 'cyan' },
+    { name: 'Qatar Foundation HO', address: 'Education City', city: 'Doha', region: 'Al Rayyan', contactName: 'Facilities', phone1: '+97444112111', color: 'indigo' },
+    { name: 'Doha Exhibition Center', address: 'West Bay', city: 'Doha', region: 'West Bay', contactName: 'Events Log', phone1: '+97444112222', color: 'violet' },
+    { name: 'Hamad Hospital', address: 'Al Sadd', city: 'Doha', region: 'Al Sadd', contactName: 'Procurement', phone1: '+97444112333', color: 'rose' },
+    { name: 'Mall of Qatar', address: 'Al Riffa', city: 'Al Rayyan', region: 'Al Riffa', contactName: 'Mall Mgmt', phone1: '+97444112444', color: 'fuchsia' },
+    { name: 'Vendome Place', address: 'Lusail', city: 'Lusail', region: 'Lusail', contactName: 'Vendome Ops', phone1: '+97444112555', color: 'emerald' },
+    { name: 'Ezdan Oasis', address: 'Al Wukair', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Compound Mgr', phone1: '+97444112666', color: 'lime' }
 ];
 
 // Dynamically filter employees to exclude Administrators from business tasks
@@ -560,10 +588,10 @@ async function seedFirestore() {
     console.log(`   ✨ Seeded ${generatedProducts.length} products with SearchKeys.\n`);
 
     // 3. SEED ROUTES (Last 4 Days)
-    console.log('📋  Seeding Routes (One per Employee/Day, 4 Days Window)...');
+    console.log('📋  Seeding Routes (One per Employee/Day, 60 Days Window)...');
     console.log('---------------------------------------------');
 
-    const routeBatch = db.batch();
+    let routeBatch = db.batch();
     const startDate = new Date();
     startDate.setHours(0, 0, 0, 0);
 
@@ -573,8 +601,8 @@ async function seedFirestore() {
     let todayDateStrForCounter = '';
     let todayFinalCount = 0;
 
-    // RANGE: -3 days to 0 days (4 days total)
-    for (let day = -3; day <= 0; day++) {
+    // RANGE: -60 days to 0 days (Approx 2 months of data for pagination)
+    for (let day = -60; day <= 0; day++) {
         const date = addDays(startDate, day);
 
         // SKIP FRIDAYS (Weekend)
@@ -590,129 +618,160 @@ async function seedFirestore() {
 
         let dailyCount = 0; // Reset count for this day
 
+        // Pagination & Performance: Generate MORE routes for 'Today' (Day 0)
+        // Multiplier: 1 for history, 3 for today.
+        const routesPerEmployee = (day === 0) ? 3 : 1;
+
         for (const empId of EMPLOYEES) {
-            // ALWAYS CREATE A ROUTE FOR EACH EMPLOYEE ON WORKDAYS
-            dailyCount++;
-            const routeId = `${idDatePart}.${dailyCount}`;
+            for (let rIndex = 0; rIndex < routesPerEmployee; rIndex++) {
 
-            if (day === 0) {
-                todayDateStrForCounter = idDatePart;
-                todayFinalCount = dailyCount;
-            }
+                // ALWAYS CREATE A ROUTE FOR EACH EMPLOYEE ON WORKDAYS
+                dailyCount++;
+                const routeId = `${idDatePart}.${dailyCount}`;
 
-            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
+                if (day === 0 && rIndex === routesPerEmployee - 1) {
+                    // Update counter at end of batch
+                    todayDateStrForCounter = idDatePart;
+                    todayFinalCount = dailyCount;
+                }
 
-            const shuffledCustomers = [...CUSTOMERS].sort(() => 0.5 - Math.random());
-            const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
-            const selectedCustomers = shuffledCustomers.slice(0, stopCount);
+                const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' }).replace(/ /g, '.').replace(/,/g, '');
 
-            let destinations = [];
-            const priorities = ['Low', 'Medium', 'High'];
-            const priority = priorities[Math.floor(Math.random() * priorities.length)];
+                const shuffledCustomers = [...CUSTOMERS].sort(() => 0.5 - Math.random());
+                const stopCount = Math.floor(Math.random() * 6) + 3; // 3 to 8 stops
+                const selectedCustomers = shuffledCustomers.slice(0, stopCount);
 
-            const taskId = `route-${empId}-${day}-${Math.random().toString(36).substr(2, 5)}`;
+                let destinations = [];
+                const priorities = ['Low', 'Medium', 'High'];
+                const priority = priorities[Math.floor(Math.random() * priorities.length)];
 
-            const buildDestinations = async () => {
-                const dests = [];
-                for (const customer of selectedCustomers) {
-                    const destId = Math.random().toString(36).substr(2, 9);
+                const taskId = `route-${empId}-${day}-${rIndex}-${Math.random().toString(36).substr(2, 5)}`;
 
-                    // Logic: 40% chance to attach image -> Marked as Completed
-                    const shouldAttachImage = Math.random() < 0.40;
+                const buildDestinations = async () => {
+                    const dests = [];
+                    for (const customer of selectedCustomers) {
+                        const destId = Math.random().toString(36).substr(2, 9);
 
-                    let isDone = false;
-                    let completionTime = null;
-                    let photos: string[] = [];
+                        // Logic: 40% chance to attach image -> Marked as Completed
+                        const shouldAttachImage = Math.random() < 0.40;
 
-                    if (shouldAttachImage) {
-                        isDone = true;
-                        // Time: 8AM + Random
-                        const d = new Date(date);
-                        d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
-                        completionTime = admin.firestore.Timestamp.fromDate(d);
-                    }
-                    // ELSE pending.
+                        let isDone = false;
+                        let completionTime = null;
+                        let photos: string[] = [];
 
-                    if (shouldAttachImage) {
-                        try {
-                            const d = completionTime ? completionTime.toDate() : new Date();
-                            const url = await uploadMockProof(taskId, destId, customer.name, dateStr, d);
-                            photos.push(url);
-                            imageCount++;
-                            console.log(`      📸 Generated proof for ${customer.name} on route ${routeId}`);
-                        } catch (err) {
-                            console.error('Error generating image:', err);
+                        if (shouldAttachImage) {
+                            isDone = true;
+                            // Time: 8AM + Random
+                            const d = new Date(date);
+                            d.setHours(8 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60));
+                            completionTime = admin.firestore.Timestamp.fromDate(d);
                         }
-                    }
+                        // ELSE pending.
 
-                    let items = [];
-                    // Add 1-3 random products to the delivery
-                    const numItems = Math.floor(Math.random() * 3) + 1;
-                    const shuffledProducts = [...seededProducts].sort(() => 0.5 - Math.random());
-
-                    for (let k = 0; k < numItems; k++) {
-                        const prod = shuffledProducts[k];
-                        if (prod) {
-                            items.push({
-                                productId: prod.id,
-                                name: prod.name,
-                                quantity: Math.floor(Math.random() * 5) + 1,
-                                unit: prod.unit,
-                                isVerified: isDone // If the route is done, assume items were verified
-                            });
+                        if (shouldAttachImage) {
+                            try {
+                                const d = completionTime ? completionTime.toDate() : new Date();
+                                const url = await uploadMockProof(taskId, destId, customer.name, dateStr, d);
+                                photos.push(url);
+                                imageCount++;
+                                console.log(`      📸 Generated proof for ${customer.name} on route ${routeId}`);
+                            } catch (err) {
+                                console.error('Error generating image:', err);
+                            }
                         }
-                    }
 
-                    dests.push({
-                        id: destId,
-                        customerId: (customer as any).id,
-                        isCompleted: isDone,
-                        completedAt: completionTime,
-                        photos: photos,
-                        items: items
+                        let items = [];
+                        // Add 1-3 random products to the delivery
+                        const numItems = Math.floor(Math.random() * 3) + 1;
+                        const shuffledProducts = [...seededProducts].sort(() => 0.5 - Math.random());
+
+                        for (let k = 0; k < numItems; k++) {
+                            const prod = shuffledProducts[k];
+                            if (prod) {
+                                items.push({
+                                    productId: prod.id,
+                                    name: prod.name,
+                                    quantity: Math.floor(Math.random() * 5) + 1,
+                                    unit: prod.unit,
+                                    isVerified: isDone // If the route is done, assume items were verified
+                                });
+                            }
+                        }
+
+                        dests.push({
+                            id: destId,
+                            customerId: (customer as any).id,
+                            isCompleted: isDone,
+                            completedAt: completionTime,
+                            photos: photos,
+                            items: items
+                        });
+                    }
+                    return dests;
+                };
+
+                destinations = await buildDestinations();
+
+                // Route Status: If all destinations completed -> COMPLETED, else if some -> IN_PROGRESS, else PENDING.
+                const completedCount = destinations.filter((d: any) => d.isCompleted).length;
+                let status = 'PENDING';
+                if (completedCount === destinations.length) status = 'COMPLETED';
+                else if (completedCount > 0) status = 'IN_PROGRESS';
+
+                const empUser = usersToSeed.find(u => u.uid === empId);
+                const empName = empUser ? empUser.name : 'Unknown';
+                let formattedName = empName;
+                // Short name formatting
+                if (empName !== 'Unknown') {
+                    const parts = empName.trim().split(/\s+/);
+                    if (parts.length >= 2) {
+                        formattedName = `${parts[0]} ${parts[parts.length - 1]}`;
+                    }
+                }
+
+                const taskRef = db.collection('routes').doc(taskId);
+
+                try {
+                    // Sanitize destinations: Firestore doesn't like undefined
+                    const sanitizedDestinations = destinations.map(d => ({
+                        ...d,
+                        completedAt: d.completedAt || null, // Ensure null if falsy/undefined
+                        items: d.items.map(i => ({
+                            ...i,
+                            productId: i.productId || 'UNKNOWN',
+                            name: i.name || 'Unknown Product',
+                            unit: i.unit || 'pcs'
+                        }))
+                    }));
+
+                    routeBatch.set(taskRef, {
+                        id: taskId,
+                        title: `Route #${routeId} | ${dateStr} | ${selectedCustomers.length} Stops | ${formattedName}`,
+                        description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
+                        assignedTo: empId,
+                        dueDate: admin.firestore.Timestamp.fromDate(date),
+                        status: status || 'PENDING',
+                        priority: priority || 'Medium',
+                        createdAt: admin.firestore.Timestamp.now(),
+                        createdBy: usersToSeed.find(u => u.role === 'MANAGER')?.uid || 'system',
+                        destinations: sanitizedDestinations
                     });
+                } catch (err) {
+                    console.error(`Skipping invalid route ${taskId}:`, err);
                 }
-                return dests;
-            };
 
-            destinations = await buildDestinations();
-
-            // Route Status: If all destinations completed -> COMPLETED, else if some -> IN_PROGRESS, else PENDING.
-            const completedCount = destinations.filter((d: any) => d.isCompleted).length;
-            let status = 'PENDING';
-            if (completedCount === destinations.length) status = 'COMPLETED';
-            else if (completedCount > 0) status = 'IN_PROGRESS';
-
-            const empUser = usersToSeed.find(u => u.uid === empId);
-            const empName = empUser ? empUser.name : 'Unknown';
-            let formattedName = empName;
-            // Short name formatting
-            if (empName !== 'Unknown') {
-                const parts = empName.trim().split(/\s+/);
-                if (parts.length >= 2) {
-                    formattedName = `${parts[0]} ${parts[parts.length - 1]}`;
+                taskCount++;
+                if (taskCount % 400 === 0) {
+                    await routeBatch.commit();
+                    routeBatch = db.batch(); // Re-initialize
                 }
             }
-
-            const taskRef = db.collection('routes').doc(taskId);
-
-            routeBatch.set(taskRef, {
-                id: taskId,
-                title: `Route #${routeId} | ${dateStr} | ${selectedCustomers.length} Stops | ${formattedName}`,
-                description: `Daily manifest.\nRoute:\n${selectedCustomers.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`,
-                assignedTo: empId,
-                dueDate: admin.firestore.Timestamp.fromDate(date),
-                status: status,
-                priority: priority,
-                createdAt: admin.firestore.Timestamp.now(),
-                createdBy: usersToSeed.find(u => u.role === 'MANAGER')?.uid || 'system',
-                destinations: destinations
-            });
-            taskCount++;
         }
     }
 
+    // Commit remaining
     await routeBatch.commit();
+
     console.log(`   ✨ Seeded ${taskCount} routes for ${EMPLOYEES.length} employees.`);
     console.log(`   ✨ Generated & Uploaded ${imageCount} mock proof images.`);
 

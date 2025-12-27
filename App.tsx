@@ -912,11 +912,17 @@ const App = () => {
             {currentView === 'CALENDAR' && (
               <CalendarView
                 currentDate={currentDate}
-                routes={visibleRoutes}
+                // routes={visibleRoutes} // Local fetch is used now
+                filterStatus={statusFilter}
+                filterStartDate={filterStartDate}
+                filterEndDate={filterEndDate}
+                currentUser={currentUser}
                 customers={customers}
                 users={users}
                 viewMode={viewMode}
                 onRouteClick={handleRouteClick}
+                onViewChange={setViewMode}
+                onDateChange={setCurrentDate}
               />
             )}
             {currentView === 'TEAM' && (

@@ -24,6 +24,13 @@ interface CalendarViewProps {
   users: User[];
   viewMode: ViewMode;
   onRouteClick: (route: Route) => void;
+  // Filters
+  filterStatus?: 'ALL' | Status;
+  filterStartDate?: Date | null;
+  filterEndDate?: Date | null;
+  currentUser?: User | null;
+  onViewChange?: (view: ViewMode) => void;
+  onDateChange?: (date: Date) => void;
 }
 
 const getStatusColor = (status: Status) => {
@@ -40,11 +47,29 @@ const StatusIcon = ({ status, size = 14 }: { status: Status; size?: number }) =>
   }
 };
 
-const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMode, onRouteClick }) => {
+const CalendarView: React.FC<CalendarViewProps> = ({
+  currentDate,
+  users,
+  viewMode,
+  onRouteClick,
+  filterStatus = 'ALL',
+  filterStartDate,
+  filterEndDate,
+  currentUser,
+  onViewChange,
+  onDateChange
+}) => {
   const { t } = useTranslation();
   const [routes, setRoutes] = useState<Route[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]); // internal state
   const [isLoading, setIsLoading] = useState(false);
+  const [dayViewLimit, setDayViewLimit] = useState(20); // Pagination for Day View
+  const MAX_MONTH_ITEMS = 3; // Max items per day in Month View
+
+  // Reset pagination when date changes
+  useEffect(() => {
+    setDayViewLimit(20);
+  }, [currentDate, viewMode]);
 
   // Generate calendar days based on view mode
   const calendarDays = useMemo(() => {
@@ -132,9 +157,41 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMod
     fetchRoutes();
   }, [currentDate, viewMode]);
 
-  // Get routes for a specific day, sorted by most recent first
+  // Apply filters to routes
+  const filteredRoutes = useMemo(() => {
+    let result = routes;
+
+    // 1. Role-based filter (Employee sees only their own routes)
+    if (currentUser?.role === 'EMPLOYEE') {
+      result = result.filter(r => r.assignedTo === currentUser.id);
+    }
+
+    // 2. Status filter
+    if (filterStatus !== 'ALL') {
+      result = result.filter(r => r.status === filterStatus);
+    }
+
+    // 3. Date Range filter (Optional: Refine visibility within the fetched view)
+    // Note: routes are already fetched for the current view (Month/Week).
+    // This filter allows user to "drill down" to a specific sub-range.
+    if (filterStartDate) {
+      const start = startOfDay(filterStartDate);
+      result = result.filter(r => r.dueDate >= start); // Firestore Date or JS Date?
+      // RouteService converts to JS Date, so safe comparison
+    }
+    if (filterEndDate) {
+      const end = startOfDay(filterEndDate);
+      // to include the end date fully, we might want endOfDay or just check date part
+      // Simple compare:
+      result = result.filter(r => r.dueDate <= end || isSameDay(r.dueDate, end));
+    }
+
+    return result;
+  }, [routes, currentUser, filterStatus, filterStartDate, filterEndDate]);
+
+  // Get routes for a specific day using FILTERED routes
   const getRoutesForDay = (date: Date) => {
-    return routes
+    return filteredRoutes
       .filter(route => isSameDay(route.dueDate, date))
       .sort((a, b) => {
         const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
@@ -211,7 +268,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMod
               </div>
 
               <div className="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar min-h-0">
-                {dayRoutes.map(route => {
+                {dayRoutes.slice(0, MAX_MONTH_ITEMS).map(route => {
                   const primaryCustomer = getPrimaryCustomer(route);
                   const catColor = primaryCustomer?.color;
                   const colors = getTailwindColor(catColor);
@@ -257,6 +314,19 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMod
                     </button>
                   );
                 })}
+                {dayRoutes.length > MAX_MONTH_ITEMS && (
+                  <button
+                    className="text-[10px] text-indigo-600 font-medium hover:underline text-left px-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      // Switch to Day View on this day
+                      if (onDateChange) onDateChange(day);
+                      if (onViewChange) onViewChange(ViewMode.DAY);
+                    }}
+                  >
+                    +{dayRoutes.length - MAX_MONTH_ITEMS} more
+                  </button>
+                )}
               </div>
             </div>
           );
@@ -385,7 +455,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMod
               <p>No routes scheduled for this day.</p>
             </div>
           ) : (
-            dayRoutes.map(route => {
+            dayRoutes.slice(0, dayViewLimit).map(route => {
               const primaryCustomer = getPrimaryCustomer(route);
               const catColor = primaryCustomer?.color;
               const colors = getTailwindColor(catColor);
@@ -458,6 +528,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentDate, users, viewMod
                 </div>
               );
             })
+          )}
+          {dayRoutes.length > dayViewLimit && (
+            <button
+              onClick={() => setDayViewLimit(prev => prev + 20)}
+              className="w-full py-4 text-sm font-medium text-indigo-600 hover:bg-gray-50 transition-colors border-t border-gray-100 flex items-center justify-center gap-2"
+            >
+              <span>Load More ({dayRoutes.length - dayViewLimit} remaining)</span>
+              <CircleDashed size={14} className="animate-spin" /> {/* Just an icon reuse */}
+            </button>
           )}
         </div>
       </div>

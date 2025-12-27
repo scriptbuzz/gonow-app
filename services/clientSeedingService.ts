@@ -337,7 +337,7 @@ export const reseedData = async (onProgress: (msg: string) => void) => {
             let todayDateStrForCounter = '';
             let todayFinalCount = 0;
 
-            for (let day = -3; day <= 0; day++) {
+            for (let day = -60; day <= 0; day++) {
                 const date = addDays(startDate, day);
 
                 // Skip Fridays
