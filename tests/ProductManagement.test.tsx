@@ -12,14 +12,16 @@ vi.mock('../services/productService', () => ({
         add: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
-        getAll: vi.fn() // Keeping for legacy if rendered in other contexts
+        getAll: vi.fn(),
+        getTotalCount: vi.fn().mockResolvedValue(10)
     }
 }));
 
 // Mock Translations
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key: string, defaultVal: string) => defaultVal || key
+        t: (key: string, defaultVal: string) => defaultVal || key,
+        i18n: { language: 'en' }
     })
 }));
 

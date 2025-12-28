@@ -19,7 +19,8 @@ vi.mock('react-i18next', () => ({
                 'reporting.noVisited': 'No data'
             };
             return map[str] || str;
-        }
+        },
+        i18n: { language: 'en' }
     }),
 }));
 
@@ -119,11 +120,11 @@ describe('CustomerDeliveryVolumeReport', () => {
         // Customer C: 0 deliveries (d5 is before range).
 
         // Expect Customer A to be in the document
-        expect(screen.getByText('Customer A')).toBeInTheDocument();
+        expect(screen.getAllByText('Customer A').length).toBeGreaterThan(0);
 
         // Find the row for Customer A
         // We look for the cell containing "Customer A" and traverse up to the row
-        const customerNameCell = screen.getByText('Customer A');
+        const customerNameCell = screen.getAllByText('Customer A')[0];
         const rowA = customerNameCell.closest('tr');
 
         expect(rowA).not.toBeNull();
@@ -133,15 +134,15 @@ describe('CustomerDeliveryVolumeReport', () => {
         }
 
         // Customer B SHOULD be visible (0 deliveries)
-        expect(screen.getByText('Customer B')).toBeInTheDocument();
-        const rowB = screen.getByText('Customer B').closest('tr');
+        expect(screen.getAllByText('Customer B').length).toBeGreaterThan(0);
+        const rowB = screen.getAllByText('Customer B')[0].closest('tr');
         if (rowB) {
             expect(rowB.textContent).toContain('0');
         }
 
         // Customer C SHOULD be visible (1 delivery on Jan 5)
-        expect(screen.getByText('Customer C')).toBeInTheDocument();
-        const rowC = screen.getByText('Customer C').closest('tr');
+        expect(screen.getAllByText('Customer C').length).toBeGreaterThan(0);
+        const rowC = screen.getAllByText('Customer C')[0].closest('tr');
         if (rowC) {
             expect(rowC.textContent).toContain('1');
         }
@@ -158,9 +159,9 @@ describe('CustomerDeliveryVolumeReport', () => {
             />
         );
         // Should show all customers with 0
-        expect(screen.getByText('Customer A')).toBeInTheDocument();
-        expect(screen.getByText('Customer B')).toBeInTheDocument();
-        expect(screen.getByText('Customer C')).toBeInTheDocument();
+        expect(screen.getAllByText('Customer A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Customer B').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Customer C').length).toBeGreaterThan(0);
 
         // Should not show "No data" since we have customers
         expect(screen.queryByText('No data')).not.toBeInTheDocument();

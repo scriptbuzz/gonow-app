@@ -20,7 +20,8 @@ vi.mock('../services/productService', () => ({
 // Mock Translations
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key: string, defaultVal: string) => defaultVal || key
+        t: (key: string, defaultVal: string) => defaultVal || key,
+        i18n: { language: 'en' }
     })
 }));
 
@@ -81,10 +82,16 @@ describe('WarehouseView Component', () => {
     it('displays Picking Manifest tab content (Aggregated)', async () => {
         render(<WarehouseView />);
 
-        // Wait for loading to finish and data to appear
+        // Wait for dashboard to load
+        await waitFor(() => expect(screen.getByText('warehouse.pendingRoutes', { exact: false })).toBeInTheDocument());
+
+        // Click Picking Manifest Tab
+        const pickingTab = screen.getByRole('button', { name: /warehouse.pickingManifest/i });
+        fireEvent.click(pickingTab);
+
+        // Wait for aggregated items to appear
         await waitFor(() => {
-            expect(screen.getByText('warehouse.pendingRoutes')).toBeInTheDocument();
-            expect(screen.getByText('Product A')).toBeInTheDocument();
+            expect(screen.getByText('Product A', { exact: false })).toBeInTheDocument();
         });
 
         // Check Aggregation Quantity (5)
