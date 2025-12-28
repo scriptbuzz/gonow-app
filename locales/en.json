@@ -24,7 +24,7 @@
         "calendar": "Delivery Calendar",
         "routes": "Delivery Routes",
         "customers": "Manage Delivery",
-        "team": "Team",
+        "team": "Manage Team",
         "reports": "Reports",
         "reportsDelivery": "Delivery",
         "reportsWarehouse": "Warehouse",
@@ -104,7 +104,7 @@
         "day": "Day"
     },
     "team": {
-        "title": "Team Members",
+        "title": "Manage Team",
         "subtitle": "Manage team permissions and roles",
         "addMember": "Add Member",
         "viewRoutes": "View Delivery Routes",
