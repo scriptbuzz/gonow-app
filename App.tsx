@@ -68,7 +68,7 @@ const App = () => {
   // --- State ---
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const { currentUser: firebaseUser, loading: authLoading } = useAuth();
-  const { users, customers, routes, loading: dataLoading } = useData();
+  const { users, customers, routes, loading: dataLoading, refreshUsers } = useData();
 
   // Navigation state
 
@@ -496,6 +496,7 @@ const App = () => {
         // setUsers(prev => [...prev, newUser]);
       }
       setSelectedUser(null);
+      await refreshUsers();
     } catch (error: any) {
       console.error("Error saving user:", error);
       showAlert("Error", getFriendlyErrorMessage(error), 'danger');
@@ -516,6 +517,7 @@ const App = () => {
         await deleteDoc(doc(db, 'users', userToDelete.id));
         // Optimistic update
         // setUsers(prev => prev.filter(u => u.id !== userToDelete.id));
+        await refreshUsers();
         showAlert('Success', 'Team member deleted successfully', 'success');
       } catch (error) {
         console.error("Error deleting user:", error);

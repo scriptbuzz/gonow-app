@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { collection, onSnapshot, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, orderBy, Timestamp, getDocs } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { User, Customer, Route } from '../types';
 import { useAuth } from './AuthContext';
@@ -11,6 +11,7 @@ interface DataContextType {
     routes: Route[];
     loading: boolean;
     error: string | null;
+    refreshUsers: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType>({
@@ -18,7 +19,8 @@ const DataContext = createContext<DataContextType>({
     customers: [],
     routes: [],
     loading: true,
-    error: null
+    error: null,
+    refreshUsers: async () => { }
 });
 
 export const useData = () => useContext(DataContext);
@@ -31,29 +33,31 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // Subscribe to Users
-    useEffect(() => {
+    // Fetch Users (One-time fetch for performance/cost, instead of global listener)
+    const fetchUsers = async () => {
         if (!currentUser) {
             setUsers([]);
             return;
         }
 
-        const unsubscribe = onSnapshot(collection(db, 'users'),
-            (snapshot) => {
-                const fetchedUsers: User[] = [];
-                snapshot.forEach((doc) => {
-                    fetchedUsers.push(doc.data() as User);
-                });
-                setUsers(fetchedUsers);
-            },
-            (err) => {
-                console.error("Error fetching users:", err);
-                setError("Failed to load team data");
-            }
-        );
+        try {
+            const querySnapshot = await getDocs(collection(db, 'users'));
+            const fetchedUsers: User[] = [];
+            querySnapshot.forEach((doc) => {
+                fetchedUsers.push(doc.data() as User);
+            });
+            setUsers(fetchedUsers);
+        } catch (err) {
+            console.error("Error fetching users:", err);
+            setError("Failed to load team data");
+        }
+    };
 
-        return () => unsubscribe();
+    useEffect(() => {
+        fetchUsers();
     }, [currentUser]);
+
+    const refreshUsers = () => fetchUsers();
 
     // Subscribe to Customers - DISABLED FOR INFINITE SCALE (Stage 3)
     /*
@@ -125,7 +129,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
     return (
-        <DataContext.Provider value={{ users, customers, routes, loading, error }}>
+        <DataContext.Provider value={{ users, customers, routes, loading, error, refreshUsers }}>
             {children}
         </DataContext.Provider>
     );

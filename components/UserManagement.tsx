@@ -1,15 +1,17 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, Clock, CircleDashed, ListTodo, Lock, Users, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, CircleDashed, ListTodo, Lock, Users, ChevronDown, Search, Filter, Loader2 } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
 import { enUS, ar } from 'date-fns/locale';
 import { PageHeader } from './PageHeader';
+import { UserService } from '../services/userService';
+import { Toast } from './Toast';
 
 interface UserManagementProps {
-    users: User[];
+    users: User[]; // Kept for interface compatibility or fallback
     currentUser: User;
     routes: Route[];
     customers: Customer[];
@@ -98,7 +100,7 @@ const TAILWIND_COLORS: Record<string, { bg100: string, text700: string }> = {
 };
 
 const UserManagement: React.FC<UserManagementProps> = ({
-    users,
+    users: initialUsers,
     currentUser,
     routes,
     customers,
@@ -110,13 +112,126 @@ const UserManagement: React.FC<UserManagementProps> = ({
 }) => {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === 'ar' ? ar : enUS;
+
+    // Internal Data State
+    const [userList, setUserList] = useState<User[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [totalCount, setTotalCount] = useState(0);
+
+    // Pagination State
+    const [lastVisible, setLastVisible] = useState<any>(null);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    // Detail View State
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [statusFilter, setStatusFilter] = useState<'ALL' | Status>('ALL');
     const [daysFilter, setDaysFilter] = useState<'ALL' | 'TODAY' | 'WEEK' | 'OVERDUE'>('ALL');
 
+    // List View Filters
+    const [searchTerm, setSearchTerm] = useState('');
+    const [roleFilter, setRoleFilter] = useState<string>('ALL');
+
     const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
 
-    // Filter tasks for the selected user
+    // --- Data Fetching Logic ---
+    useEffect(() => {
+        const init = async () => {
+            await fetchTotalCount();
+            await loadUsers();
+        };
+        init();
+    }, []);
+
+    // If props update (e.g. from App.tsx via refreshUsers), reload.
+    // However, App.tsx updates 'users' prop. If we rely on internal fetch, we should maybe
+    // expose a way to refresh OR just watch the prop?
+    // Since App.tsx has `refreshUsers` now which refetches mainly for ITSELF,
+    // if we want THIS component to update when a user is added/deleted, we need to know.
+    // The simplest way is to also trigger a reload here if the parent list changes, or simply rely on parent?
+    // User requested "pagination like Products". Products controls its own data.
+    // If App.tsx passes `users`, that's the "Full List".
+    // If we want pagination, we ignore the full list prop effectively, EXCEPT maybe for updates?
+    // Let's reload when `initialUsers` length changes as a hint?
+    // Or better: `UserManagement` should be self-contained for the LIST view.
+
+    useEffect(() => {
+        // Reload when parent list likely changed (addition/deletion)
+        // This is a heuristics to sync with App.tsx actions without full props drilling
+        if (initialUsers) {
+            // We can just rely on the parent IF the parent was managing everything.
+            // But here we want server pagination.
+            // So we re-fetch.
+            loadUsers();
+            fetchTotalCount();
+        }
+    }, [initialUsers.length]);
+
+    const fetchTotalCount = async () => {
+        const count = await UserService.getTotalCount();
+        setTotalCount(count);
+    };
+
+    const loadUsers = async (isLoadMore = false) => {
+        try {
+            if (isLoadMore) setIsLoadingMore(true);
+            else setIsLoading(true);
+
+            // Search Mode
+            if (searchTerm.trim().length > 0) {
+                if (isLoadMore) {
+                    setIsLoadingMore(false);
+                    return;
+                }
+                const results = await UserService.searchUsers(searchTerm);
+                setUserList(results);
+                setHasMore(false);
+            }
+            // Standard Pagination Mode
+            else {
+                const cursor = isLoadMore ? lastVisible : null;
+                const { users: newUsers, lastVisible: newLast } = await UserService.getPaginated(cursor);
+
+                if (isLoadMore) {
+                    setUserList(prev => [...prev, ...newUsers]);
+                } else {
+                    setUserList(newUsers);
+                }
+
+                setLastVisible(newLast);
+                setHasMore(newUsers.length === 20); // standard page size
+            }
+        } catch (err) {
+            console.error("Failed to load users", err);
+        } finally {
+            setIsLoading(false);
+            setIsLoadingMore(false);
+        }
+    };
+
+    // Debounce Search
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            loadUsers();
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    const handleLoadMore = () => {
+        if (!isLoadingMore && hasMore) {
+            loadUsers(true);
+        }
+    };
+
+    // Filter Users for "List View" (Client-side role filter on fetched results)
+    const filteredUsers = useMemo(() => {
+        return userList.filter(user => {
+            if (roleFilter !== 'ALL' && user.role !== roleFilter) return false;
+            return true;
+        }).sort((a, b) => a.name.localeCompare(b.name));
+    }, [userList, roleFilter]);
+
+    // Filter tasks for the selected user (Detail View)
     const filteredTodos = useMemo(() => {
         if (!selectedUser) return [];
 
@@ -284,6 +399,11 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     <div className="flex items-center gap-3">
                         <Users className="w-8 h-8 text-indigo-600" />
                         {t('team.title')}
+                        {totalCount > 0 && (
+                            <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">
+                                {t('products.totalProducts').replace('Products', 'Users')}: {totalCount}
+                            </span>
+                        )}
                     </div>
                 }
                 subtitle={t('team.subtitle')}
@@ -311,99 +431,158 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 }
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {users.map((user) => (
-                    <div
-                        key={user.id}
-                        className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group relative flex flex-col"
-                    >
-                        {/* Decorative Header Background */}
-                        <div className="h-24 bg-gradient-to-br from-indigo-50 to-purple-50 w-full relative">
-                            {/* Role Badge Positioned Top Right */}
-                            <div className="absolute top-4 right-4">
-                                <RoleBadge role={user.role} />
-                            </div>
-                        </div>
+            <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm mb-6">
+                <div className="flex-1 relative min-w-[200px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                        type="text"
+                        placeholder={t('team.searchPlaceholder', 'Search members...')}
+                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
 
-                        <div className="px-6 pb-6 flex-1 flex flex-col items-center -mt-12 text-center relative z-10">
-                            {/* Avatar with Ring */}
-                            <div className="ring-4 ring-white rounded-full shadow-sm mb-4 bg-white">
-                                <UserAvatar name={user.name} size="xl" />
-                            </div>
-
-                            <h3 className="text-lg font-bold text-gray-900 mb-1">{formatName(user.name)}</h3>
-
-                            {/* Contact Info */}
-                            <div className="w-full space-y-3 mt-4 mb-2">
-                                <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 py-2 px-3 rounded-lg border border-gray-100">
-                                    <Mail size={14} className="text-indigo-400 shrink-0" />
-                                    <span className="truncate">{user.email}</span>
-                                </div>
-                                {user.phoneNumber && (
-                                    <div className="flex items-center justify-center gap-2 text-sm text-gray-600 bg-gray-50 py-2 px-3 rounded-lg border border-gray-100">
-                                        <Phone size={14} className="text-green-500 shrink-0" />
-                                        <span>{user.phoneNumber}</span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Actions Footer */}
-                        {isManager && (
-                            <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex justify-center gap-2">
-                                <button
-                                    onClick={() => setSelectedUser(user)}
-                                    className="flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-                                >
-                                    <ListTodo size={16} />
-                                    {t('team.viewRoutes')}
-                                </button>
-                                <button
-                                    onClick={() => onEditUser(user)}
-                                    // Allow editing if target is NOT Admin OR if current user IS Admin
-                                    disabled={user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR}
-                                    className={`p-2 rounded-lg transition-all border border-transparent ${(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm hover:border-gray-200'
-                                        }`}
-                                    title={(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.edit')}
-                                >
-                                    {(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? <Lock size={16} /> : <Edit2 size={16} />}
-                                </button>
-                                <button
-                                    onClick={() => onDeleteUser(user.id)}
-                                    // Prevent self-delete. Prevent Admin delete if not Admin.
-                                    disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)}
-                                    className={`p-2 rounded-lg transition-all border border-transparent ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR))
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-600 hover:bg-white hover:text-red-600 hover:shadow-sm hover:border-gray-200'
-                                        }`}
-                                    title={
-                                        user.id === currentUser.id
-                                            ? t('team.current')
-                                            : ((user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.delete'))
-                                    }
-                                >
-                                    <Trash2 size={16} />
-                                </button>
-                            </div>
-                        )}
+                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2">
+                        <Filter className="w-4 h-4 text-gray-400" />
+                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('filters.title', 'Filter')}</span>
                     </div>
-                ))}
 
-                {/* Add New Member Card Placeholder (Optional Visual Cue) */}
-                {isManager && (
-                    <button
-                        onClick={onAddUser}
-                        className="rounded-2xl border-2 border-dashed border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/30 flex flex-col items-center justify-center p-6 text-gray-400 hover:text-indigo-600 transition-all min-h-[300px] group"
+                    <select
+                        value={roleFilter}
+                        onChange={(e) => setRoleFilter(e.target.value)}
+                        className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors"
                     >
-                        <div className="w-16 h-16 rounded-full bg-gray-50 group-hover:bg-indigo-100 flex items-center justify-center mb-4 transition-colors">
-                            <Plus size={32} />
-                        </div>
-                        <span className="font-medium text-lg">{t('team.addMember')}</span>
-                    </button>
-                )}
+                        <option value="ALL">{t('team.allRoles', 'All Roles')}</option>
+                        <option value={Role.ADMINISTRATOR}>{t('team.administrator')}</option>
+                        <option value={Role.MANAGER}>{t('team.manager')}</option>
+                        <option value={Role.EMPLOYEE}>{t('team.employee')}</option>
+                        <option value={Role.VIEWER}>{t('team.viewer')}</option>
+                    </select>
+                </div>
             </div>
+
+            {isLoading ? (
+                <div className="flex justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                </div>
+            ) : userList.length === 0 ? (
+                <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
+                    <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 font-medium">{t('team.noUsers', 'No users found')}</p>
+                </div>
+            ) : (
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                    <th className="px-4 md:px-6 py-4">{t('team.form.name')}</th>
+                                    <th className="px-4 md:px-6 py-4">{t('team.form.role')}</th>
+                                    <th className="px-4 md:px-6 py-4">{t('team.form.email')}</th>
+                                    <th className="px-4 md:px-6 py-4">{t('team.form.phone')}</th>
+                                    <th className="px-4 md:px-6 py-4 text-right">{t('common.actions')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {filteredUsers.map((user) => (
+                                    <tr key={user.id} className="hover:bg-gray-50/50 transition-colors group">
+                                        <td className="px-4 md:px-6 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <UserAvatar name={user.name} size="sm" />
+                                                <div className="font-medium text-gray-900">{formatName(user.name)}</div>
+                                            </div>
+                                        </td>
+                                        <td className="px-4 md:px-6 py-3">
+                                            <RoleBadge role={user.role} />
+                                        </td>
+                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600">
+                                            <div className="flex items-center gap-2">
+                                                <Mail size={14} className="text-gray-400" />
+                                                {user.email}
+                                            </div>
+                                        </td>
+                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600">
+                                            {user.phoneNumber ? (
+                                                <div className="flex items-center gap-2">
+                                                    <Phone size={14} className="text-gray-400" />
+                                                    {user.phoneNumber}
+                                                </div>
+                                            ) : (
+                                                <span className="text-gray-400">-</span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 md:px-6 py-3 text-right">
+                                            <div className="flex items-center justify-end gap-1">
+                                                {isManager && (
+                                                    <>
+                                                        <button
+                                                            onClick={() => setSelectedUser(user)}
+                                                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                            title={t('team.viewRoutes')}
+                                                        >
+                                                            <ListTodo size={16} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => onEditUser(user)}
+                                                            disabled={user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR}
+                                                            className={`p-2 rounded-lg transition-colors ${(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)
+                                                                    ? 'text-gray-300 cursor-not-allowed'
+                                                                    : 'text-gray-400 hover:text-indigo-600 hover:bg-indigo-50'
+                                                                }`}
+                                                            title={(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.edit')}
+                                                        >
+                                                            {(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? <Lock size={16} /> : <Edit2 size={16} />}
+                                                        </button>
+                                                        <button
+                                                            onClick={() => onDeleteUser(user.id)}
+                                                            disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)}
+                                                            className={`p-2 rounded-lg transition-colors ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR))
+                                                                    ? 'text-gray-300 cursor-not-allowed'
+                                                                    : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                                                                }`}
+                                                            title={user.id === currentUser.id ? t('team.current') : t('common.delete')}
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
+            {/* Load More Button */}
+            {hasMore && !isLoading && userList.length > 0 && (
+                <div className="flex justify-center py-4">
+                    <button
+                        onClick={handleLoadMore}
+                        disabled={isLoadingMore}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm disabled:opacity-50"
+                    >
+                        {isLoadingMore ? (
+                            <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                {t('common.loading', 'Loading...')}
+                            </>
+                        ) : (
+                            <>
+                                <ChevronDown className="w-4 h-4" />
+                                {t('common.loadMore', 'Load More')}
+                                <span className="text-xs font-normal opacity-70 ml-1">
+                                    ({totalCount - userList.length} {t('common.remaining', 'remaining')})
+                                </span>
+                            </>
+                        )}
+                    </button>
+                </div>
+            )}
         </div>
     );
 };
