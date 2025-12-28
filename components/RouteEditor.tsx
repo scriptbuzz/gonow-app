@@ -125,21 +125,39 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
       setTitle('');
       setDescription('');
       setAssigneeId(initialAssigneeId || '');
-      setDestinations(initialDestinations || []);
+      const initialDests = initialDestinations || [];
+      setDestinations(initialDests);
+      setOriginalDestinations([]);
       setDueDate(format(new Date(), 'yyyy-MM-dd'));
       setStatus(Status.PENDING);
+
+      // Fetch missing customers for initial destinations (Create from Customer page)
+      if (initialDests.length > 0) {
+        const ids = initialDests.map(d => d.customerId);
+        const knownIds = new Set(customers.map(c => c.id));
+        const missingIds = ids.filter(id => !knownIds.has(id));
+        if (missingIds.length > 0) {
+          CustomerService.getByIds(missingIds).then(found => setLocalCustomers(prev => [...prev, ...found]));
+        }
+      }
     }
   }, [existingRoute, initialAssigneeId, initialDestinations, customers]);
 
   // Handlers
-  const handleAddDestination = (customerId: string) => {
-    if (destinations.find(d => d.customerId === customerId)) {
+  const handleAddDestination = (customer: Customer) => {
+    if (destinations.find(d => d.customerId === customer.id)) {
       onAlert?.('Duplicate Stop', 'This customer is already in the route.', 'warning');
       return;
     }
+
+    // Add to local cache if not already there
+    if (!allKnownCustomers.find(c => c.id === customer.id)) {
+      setLocalCustomers(prev => [...prev, customer]);
+    }
+
     const newDest: DeliveryDestination = {
       id: Math.random().toString(36).substr(2, 9),
-      customerId,
+      customerId: customer.id,
       isCompleted: false,
       items: [],
       photos: [],
