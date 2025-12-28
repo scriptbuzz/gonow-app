@@ -10,7 +10,8 @@ import {
   endOfMonth,
   isSameMonth,
   isSameDay,
-  startOfDay
+  startOfDay,
+  subDays
 } from 'date-fns';
 import { Route, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
@@ -80,8 +81,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       const end = endOfWeek(monthEnd);
       return eachDayOfInterval({ start, end });
     } else if (viewMode === ViewMode.WEEK) {
-      const start = startOfWeek(currentDate);
-      const end = endOfWeek(currentDate);
+      // Show rolling 7 days ending today (favors latest data over blank future)
+      const end = startOfDay(currentDate);
+      const start = subDays(end, 6);
       return eachDayOfInterval({ start, end });
     } else {
       // Day view - return single day explicitly
