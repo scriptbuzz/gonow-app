@@ -37,15 +37,19 @@ const getBucketName = () => {
     const bucketName = process.env.BACKUP_BUCKET;
     if (bucketName)
         return bucketName;
-    // Try to get project ID from multiple sources
+    // Standard Firebase project ID is available via admin.app().options.projectId
     const projectId = process.env.GCLOUD_PROJECT ||
-        (process.env.FIREBASE_CONFIG ? JSON.parse(process.env.FIREBASE_CONFIG).projectId : null) ||
-        admin.instanceId().app.options.projectId;
+        process.env.PROJECT_ID ||
+        admin.app().options.projectId;
     if (!projectId) {
+        console.error("CRITICAL: Project ID could not be determined from environment or admin app.");
         throw new Error("Could not determine Project ID.");
     }
-    // Default to appspot.com which is standard for Firebase projects
-    return `${projectId}.appspot.com`;
+    // Default to appspot.com which is standard for most Firebase projects.
+    // If this fails, we might need projectId.firebasestorage.app or just projectId.
+    const defaultBucket = `${projectId}.appspot.com`;
+    console.log(`Using bucket name: ${defaultBucket} (derived from projectId: ${projectId})`);
+    return defaultBucket;
 };
 /**
  * Scheduled export of Firestore database.
@@ -116,49 +120,75 @@ exports.manualFirestoreExport = functions.https.onCall(async (data, context) => 
  */
 exports.getBackupList = functions.https.onCall(async (data, context) => {
     var _a;
+    console.log("getBackupList called");
     // 1. Auth Check
-    if (!context.auth)
+    if (!context.auth) {
+        console.warn("Auth check failed: no context.auth");
         throw new functions.https.HttpsError("unauthenticated", "Auth required.");
-    // 2. Role Check
-    const userRef = admin.firestore().collection("users").doc(context.auth.uid);
-    const userDoc = await userRef.get();
-    if (!userDoc.exists || ((_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.role) !== "ADMINISTRATOR") {
-        throw new functions.https.HttpsError("permission-denied", "Admin only.");
     }
     try {
+        // 2. Role Check
+        const uid = context.auth.uid;
+        console.log(`Verifying role for UID: ${uid}`);
+        const userRef = admin.firestore().collection("users").doc(uid);
+        const userDoc = await userRef.get().catch(err => {
+            console.error(`Firestore get userDoc failed for ${uid}:`, err);
+            throw err;
+        });
+        if (!userDoc.exists) {
+            console.warn(`User profile not found in Firestore for UID: ${uid}`);
+            throw new functions.https.HttpsError("permission-denied", "User profile not found.");
+        }
+        const userRole = (_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.role;
+        console.log(`User ${uid} has role: [${userRole}]`);
+        if (userRole !== "ADMINISTRATOR" && userRole !== "MANAGER") {
+            console.warn(`Access denied: User ${uid} has role ${userRole}, expected ADMINISTRATOR or MANAGER`);
+            throw new functions.https.HttpsError("permission-denied", "Admin/Manager only.");
+        }
         const bucketName = getBucketName();
+        console.log(`Target bucket: ${bucketName}`);
         const bucket = storage.bucket(bucketName);
         // List objects with prefix 'backups/' and delimiter '/' to get "folders"
         const [, , apiResponse] = await bucket.getFiles({
             prefix: "backups/",
             delimiter: "/",
-            autoPaginate: false // We just want the top-level folders
+            autoPaginate: false
+        }).catch(err => {
+            console.error(`GCS getFiles failed for bucket ${bucketName}:`, err);
+            throw err;
         });
-        // The 'prefixes' array in apiResponse contains the "subdirectories"
-        // @ts-ignore - Google Cloud types can be tricky with delimiters
         const folderPrefixes = (apiResponse.prefixes || []);
+        console.log(`Found ${folderPrefixes.length} backup folders.`);
+        console.log(`Found ${folderPrefixes.length} backup prefixes.`);
         const folders = await Promise.all(folderPrefixes.map(async (prefix) => {
-            const parts = prefix.split("/");
-            const timePart = parts[1];
-            // Calculate size for this folder
-            const [files] = await bucket.getFiles({ prefix: prefix });
-            const totalSize = files.reduce((acc, file) => {
-                const sizeStr = file.metadata.size;
-                const size = sizeStr ? parseInt(sizeStr.toString()) : 0;
-                return acc + size;
-            }, 0);
-            return {
-                id: timePart,
-                path: prefix,
-                date: timePart,
-                size: totalSize
-            };
+            try {
+                const parts = prefix.split("/");
+                const timePart = parts[1];
+                // Calculate size for this folder
+                const [files] = await bucket.getFiles({ prefix: prefix });
+                const totalSize = files.reduce((acc, file) => {
+                    const sizeStr = file.metadata.size;
+                    const size = sizeStr ? parseInt(sizeStr.toString()) : 0;
+                    return acc + size;
+                }, 0);
+                return {
+                    id: timePart,
+                    path: prefix,
+                    date: timePart,
+                    size: totalSize
+                };
+            }
+            catch (prefixErr) {
+                console.error(`Failed to process prefix ${prefix}:`, prefixErr);
+                return null;
+            }
         }));
+        const result = folders.filter(f => f !== null);
         // Sort newest first
-        return folders.sort((a, b) => b.id.localeCompare(a.id));
+        return result.sort((a, b) => b.id.localeCompare(a.id));
     }
     catch (err) {
-        console.error("List backups failed:", err);
+        console.error("List backups failed top-level:", err);
         throw new functions.https.HttpsError("internal", `Failed to list backups: ${err.message}`);
     }
 });
@@ -174,8 +204,9 @@ exports.deleteNativeBackup = functions.https.onCall(async (data, context) => {
     // 2. Role Check
     const userRef = admin.firestore().collection("users").doc(context.auth.uid);
     const userDoc = await userRef.get();
-    if (!userDoc.exists || ((_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.role) !== "ADMINISTRATOR") {
-        throw new functions.https.HttpsError("permission-denied", "Admin only.");
+    const role = (_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.role;
+    if (!userDoc.exists || (role !== "ADMINISTRATOR" && role !== "MANAGER")) {
+        throw new functions.https.HttpsError("permission-denied", "Admin/Manager only.");
     }
     const { path } = data;
     if (!path || !path.startsWith("backups/")) {
