@@ -8,10 +8,10 @@ Unlike previous versions, seeding is now triggered directly from the application
 ### Customizable Parameters
 Users can tune the following parameters before seeding:
 *   **Target Industry**: Select between General, Auto, Pharma, or Construction.
-*   **Total Customers**: Default ~110.
+*   **Total Customers**: Default ~45.
 *   **Total Products**: Default ~55.
-*   **Total Employees**: Default ~10 (Generates mock profiles).
-*   **History Window**: Default 60 Days.
+*   **Total Employees**: Default ~25 (Generates mock profiles).
+*   **History Window**: Default 10 Days.
 *   **Routes Per Employee**: Controls density for both History and Today.
 
 ## 2. Industry-Specific Contexts
@@ -39,7 +39,7 @@ To support large-scale routing simulations, the service generates **Mock Employe
 ## 4. Scheduling & Route Logic
 
 ### Date Range & Workdays
-*   **Window**: Configurable history window (Default: 60 days).
+*   **Window**: Configurable history window (Default: 10 days).
 *   **Exclusion**: **Fridays** are strictly skipped (Weekend in Qatar).
 
 ### Route Density

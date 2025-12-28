@@ -19,10 +19,10 @@ export interface SeedingOptions {
 
 export const DEFAULT_SEEDING_OPTIONS: SeedingOptions = {
     industry: 'general',
-    numCustomers: 110,
+    numCustomers: 45,
     numProducts: 55,
-    numEmployees: 10,
-    daysBack: 60,
+    numEmployees: 25,
+    daysBack: 10,
     routesPerEmployee: 1,
     routesToday: 3,
 };
