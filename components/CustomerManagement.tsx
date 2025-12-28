@@ -304,6 +304,21 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
+          {/* Table Header (Desktop) */}
+          <div className="hidden md:flex items-center gap-3 px-3 py-2 bg-gray-50/80 border-b border-gray-200 rounded-t-lg text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+            <div className="w-4 shrink-0"></div> {/* Checkbox spacer */}
+            <div className="w-8 shrink-0"></div> {/* Icon spacer */}
+
+            <div className="flex-1 flex items-center gap-4">
+              <div className="flex-1">{t('customerManagement.headers.name')}</div>
+              <div className="w-32 lg:w-48">{t('customerManagement.headers.contact')}</div>
+              <div className="w-32 lg:w-48">{t('customerManagement.headers.location')}</div>
+              <div className="w-28 lg:w-40">{t('customerManagement.headers.phone')}</div>
+            </div>
+
+            {isManager && <div className="w-16 text-center">{t('customerManagement.headers.actions')}</div>}
+          </div>
+
           {displayedCustomers.map((customer) => (
             <div
               key={customer.id}

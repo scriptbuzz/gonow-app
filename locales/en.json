@@ -353,6 +353,13 @@
         "onlyManagers": "Only Managers can manage customers.",
         "noCustomers": "No customers defined yet.",
         "addFirst": "Add your first customer above.",
+        "headers": {
+            "name": "Customer Name",
+            "contact": "Contact",
+            "location": "Location",
+            "phone": "Phone",
+            "actions": "Actions"
+        },
         "form": {
             "name": "Customer Name *",
             "namePlaceholder": "e.g., Global Logistics",
