@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, CircleDashed, ListTodo, Lock, Users, ChevronDown, Search, Filter, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, CircleDashed, ListTodo, Lock, Users, ChevronDown, Search, Filter, Loader2, X } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -437,14 +437,22 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     <input
                         type="text"
                         placeholder={t('team.searchPlaceholder', 'Search members...')}
-                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                        className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
+                    {searchTerm && (
+                        <button
+                            onClick={() => setSearchTerm('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                        >
+                            <X size={14} />
+                        </button>
+                    )}
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2">
+                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide items-center">
+                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2 h-full">
                         <Filter className="w-4 h-4 text-gray-400" />
                         <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('filters.title', 'Filter')}</span>
                     </div>
@@ -460,6 +468,18 @@ const UserManagement: React.FC<UserManagementProps> = ({
                         <option value={Role.EMPLOYEE}>{t('team.employee')}</option>
                         <option value={Role.VIEWER}>{t('team.viewer')}</option>
                     </select>
+
+                    {(roleFilter !== 'ALL' || searchTerm !== '') && (
+                        <button
+                            onClick={() => {
+                                setRoleFilter('ALL');
+                                setSearchTerm('');
+                            }}
+                            className="text-xs text-gray-500 hover:text-red-600 font-medium px-2 py-1 rounded bg-gray-50 hover:bg-red-50 transition-colors whitespace-nowrap ml-2"
+                        >
+                            {t('common.clearFilters', 'Clear')}
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -528,8 +548,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                                             onClick={() => onEditUser(user)}
                                                             disabled={user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR}
                                                             className={`p-2 rounded-lg transition-colors ${(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)
-                                                                    ? 'text-gray-300 cursor-not-allowed'
-                                                                    : 'text-gray-400 hover:text-indigo-600 hover:bg-indigo-50'
+                                                                ? 'text-gray-300 cursor-not-allowed'
+                                                                : 'text-gray-400 hover:text-indigo-600 hover:bg-indigo-50'
                                                                 }`}
                                                             title={(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.edit')}
                                                         >
@@ -539,8 +559,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                                             onClick={() => onDeleteUser(user.id)}
                                                             disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)}
                                                             className={`p-2 rounded-lg transition-colors ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR))
-                                                                    ? 'text-gray-300 cursor-not-allowed'
-                                                                    : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                                                                ? 'text-gray-300 cursor-not-allowed'
+                                                                : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
                                                                 }`}
                                                             title={user.id === currentUser.id ? t('team.current') : t('common.delete')}
                                                         >

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown, ChevronDown } from 'lucide-react';
+import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown, ChevronDown, X } from 'lucide-react';
 import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
@@ -316,14 +316,22 @@ export function ProductManagement() {
                         type="text"
                         data-testid="search-input"
                         placeholder={t('products.search')}
-                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                        className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
+                    {searchTerm && (
+                        <button
+                            onClick={() => setSearchTerm('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                        >
+                            <X size={14} />
+                        </button>
+                    )}
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
-                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2">
+                <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide items-center">
+                    <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2 h-full">
                         <Filter className="w-4 h-4 text-gray-400" />
                         <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:inline">{t('filters.title', 'Filter')}</span>
                     </div>
@@ -349,7 +357,7 @@ export function ProductManagement() {
                         <option value="OUT_OF_STOCK">{t('products.form.outOfStock')}</option>
                     </select>
 
-                    <div className="flex items-center gap-2 px-3 border-l border-gray-100 mx-2 hidden md:flex">
+                    <div className="flex items-center gap-2 px-3 border-l border-gray-100 mx-2 hidden md:flex h-full">
                         <Filter className="w-4 h-4 text-gray-400" />
                     </div>
 
@@ -373,6 +381,21 @@ export function ProductManagement() {
                         <ArrowUpDown className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                         <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={14} />
                     </div>
+
+                    {(categoryFilter !== 'ALL' || stockFilter !== 'ALL' || searchTerm !== '') && (
+                        <button
+                            onClick={() => {
+                                setSearchTerm('');
+                                setCategoryFilter('ALL');
+                                setStockFilter('ALL');
+                                setSortBy('name');
+                                setSortOrder('asc');
+                            }}
+                            className="text-xs text-gray-500 hover:text-red-600 font-medium px-2 py-1 rounded bg-gray-50 hover:bg-red-50 transition-colors whitespace-nowrap ml-2"
+                        >
+                            {t('common.clearFilters', 'Clear')}
+                        </button>
+                    )}
                 </div>
             </div>
 
