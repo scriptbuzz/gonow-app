@@ -44,8 +44,8 @@ const getBucketName = () => {
     if (!projectId) {
         throw new Error("Could not determine Project ID.");
     }
-    // Default to firebasestorage.app which is standard for Firebase projects
-    return `${projectId}.firebasestorage.app`;
+    // Default to appspot.com which is standard for Firebase projects
+    return `${projectId}.appspot.com`;
 };
 /**
  * Scheduled export of Firestore database.
