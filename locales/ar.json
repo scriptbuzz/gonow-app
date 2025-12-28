@@ -116,7 +116,17 @@
         "employee": "موظف",
         "viewer": "مشاهد",
         "pending": "بانتظار الموافقة",
-        "adminProtected": "حساب مسؤول محمي"
+        "adminProtected": "حساب مسؤول محمي",
+        "totalUsers": "إجمالي المستخدمين",
+        "searchPlaceholder": "بحث عن أعضاء...",
+        "allRoles": "كل الأدوار",
+        "noUsers": "لم يتم العثور على مستخدمين",
+        "form": {
+            "name": "الاسم",
+            "role": "الدور",
+            "email": "البريد الإلكتروني",
+            "phone": "الهاتف"
+        }
     },
     "filters": {
         "title": "تصفية",

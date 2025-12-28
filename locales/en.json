@@ -116,7 +116,17 @@
         "employee": "Employee",
         "viewer": "Viewer",
         "pending": "Pending Approval",
-        "adminProtected": "Protected Administrator Account"
+        "adminProtected": "Protected Administrator Account",
+        "totalUsers": "Total Users",
+        "searchPlaceholder": "Search members...",
+        "allRoles": "All Roles",
+        "noUsers": "No users found",
+        "form": {
+            "name": "Name",
+            "role": "Role",
+            "email": "Email",
+            "phone": "Phone"
+        }
     },
     "filters": {
         "title": "Filter",
