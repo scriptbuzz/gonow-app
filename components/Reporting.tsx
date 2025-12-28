@@ -13,6 +13,7 @@ import { PageHeader } from './PageHeader';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
+import { UserService } from '../services/userService';
 
 interface ReportingProps {
   customers: Customer[];
@@ -22,13 +23,14 @@ interface ReportingProps {
 
 type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
 
-const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users }) => { // Destructure users
+const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users: propUsers }) => { // Destructure users as propUsers
   const { t, i18n } = useTranslation();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
 
   // Internal Data State (Infinite Scale Strategy)
   const [localCustomers, setLocalCustomers] = useState<Customer[]>([]);
   const [localRoutes, setLocalRoutes] = useState<Route[]>([]);
+  const [localUsers, setLocalUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
@@ -43,12 +45,14 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [fetchedCustomers, fetchedRoutes] = await Promise.all([
+        const [fetchedCustomers, fetchedRoutes, fetchedUsers] = await Promise.all([
           CustomerService.getAll(),
-          getRoutesByDateRange(dateRange.start, dateRange.end)
+          getRoutesByDateRange(dateRange.start, dateRange.end),
+          UserService.getAll()
         ]);
         setLocalCustomers(fetchedCustomers);
         setLocalRoutes(fetchedRoutes);
+        setLocalUsers(fetchedUsers);
       } catch (error) {
         console.error("Failed to load report data", error);
       } finally {
@@ -62,6 +66,9 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   // Derived Data
   const customers = localCustomers.length > 0 ? localCustomers : propCustomers;
   const routes = localRoutes.length > 0 ? localRoutes : propRoutes;
+  const users = localUsers.length > 0
+    ? localUsers.filter(u => u.role !== 'ADMINISTRATOR')
+    : propUsers;
 
   const reportContentRef = useRef<HTMLDivElement>(null);
 

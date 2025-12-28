@@ -5,8 +5,9 @@ import jsPDF from 'jspdf';
 import { format } from 'date-fns';
 import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
-import { Route, DeliveryDestination, Product, User } from '../types';
+import { Route, DeliveryDestination, Product, User, Role } from '../types';
 import { ProductService } from '../services/productService';
+import { UserService } from '../services/userService';
 import { getInitials } from '../utils';
 import { PageHeader } from './PageHeader';
 
@@ -31,6 +32,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const [products, setProducts] = useState<Product[]>([]);
     const [activeTab, setActiveTab] = useState<Tab | null>(null);
     const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+    const [localUsers, setLocalUsers] = useState<User[]>([]);
     const [stats, setStats] = useState({ totalRoutes: 0, totalStops: 0, totalItems: 0 });
 
     useEffect(() => {
@@ -65,7 +67,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const loadData = async () => {
         setIsLoading(true);
         try {
-            await Promise.all([loadDailyManifest(), loadInventory()]);
+            await Promise.all([loadDailyManifest(), loadInventory(), loadUsers()]);
         } finally {
             setIsLoading(false);
         }
@@ -96,19 +98,27 @@ export function WarehouseView({ users }: { users?: User[] }) {
             );
 
             const snapshot = await getDocs(q);
-            const fetchedRoutes = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Route));
+            const fetchedRoutes = snapshot.docs.map(d => {
+                const data = d.data();
+                return {
+                    id: d.id,
+                    ...data,
+                    dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
+                    createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+                } as Route;
+            });
             setRoutes(fetchedRoutes);
 
             // Aggregate Items
             const itemMap = new Map<string, AggregatedItem>();
             let stopCount = 0;
-            let itemCount = 0;
+            let totalUnitCount = 0;
 
             fetchedRoutes.forEach(route => {
                 route.destinations?.forEach(dest => {
                     stopCount++;
                     dest.items?.forEach(item => {
-                        itemCount++;
+                        totalUnitCount += item.quantity;
                         const current = itemMap.get(item.productId);
                         if (current) {
                             current.totalQuantity += item.quantity;
@@ -132,11 +142,20 @@ export function WarehouseView({ users }: { users?: User[] }) {
             setStats({
                 totalRoutes: fetchedRoutes.length,
                 totalStops: stopCount,
-                totalItems: itemCount
+                totalItems: totalUnitCount
             });
 
         } catch (error) {
             console.error("Failed to load warehouse manifest", error);
+        }
+    };
+
+    const loadUsers = async () => {
+        try {
+            const allUsers = await UserService.getAll();
+            setLocalUsers(allUsers);
+        } catch (e) {
+            console.error("Failed to load users", e);
         }
     };
 
@@ -455,7 +474,8 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                 });
                             });
                             const itemsArray = Object.values(routeItems);
-                            const assignedUser = users?.find(u => u.id === route.assignedTo);
+                            const currentUsersForLookup = localUsers.length > 0 ? localUsers : (users || []);
+                            const assignedUser = currentUsersForLookup.find(u => u.id === route.assignedTo);
 
                             return (
                                 <div className="space-y-4">
@@ -572,7 +592,8 @@ export function WarehouseView({ users }: { users?: User[] }) {
                             </div>
                             <div className="divide-y divide-gray-100">
                                 {routes.map(route => {
-                                    const assignedUser = users?.find(u => u.id === route.assignedTo);
+                                    const currentUsersForLookup = localUsers.length > 0 ? localUsers : (users || []);
+                                    const assignedUser = currentUsersForLookup.find(u => u.id === route.assignedTo);
                                     let totalQty = 0;
                                     route.destinations?.forEach(d => {
                                         d.items?.forEach(i => totalQty += i.quantity);

@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-28 01:54 PM (Asia/Doha) | **Version:** v0.1.622
+**Last Updated:** 2025-12-29 12:45 AM (Asia/Doha) | **Version:** v0.1.634
 
 ## UI/UX Standards & Guidelines
 
@@ -21,6 +21,18 @@
 *   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.634)
+- **UI & UX Refinements**:
+    - **Renamed Primary Actions**: Updated the main calendar action button from "+ New Task" to "+ Delivery Route" for better clarity and alignment with the app's business domain.
+    - **Localized Labels**: Standardized "Delivery Route" across both English and Arabic translations.
+    - **Help & About Updates**: Updated the documentation and "About" page to reflect current versioning and latest feature sets.
+
+- **Warehouse & Data Seeding Enhancements**:
+    - **Accurate Volume Reporting**: Updated `WarehouseView` to calculate "Total Units" (sum of all item quantities) instead of just distinct line items, providing better visibility for picking operations.
+    - **Realistic Data Seeding**: Enhanced the server-side reseed logic to generate random product quantities (2-4 items per stop) and randomized stock availability (15% out-of-stock probability).
+    - **Mandatory User Continuity**: Guaranteed the creation of "Khalil Adel" (`khalil@thewarehouse.com`) during data reseeds to maintain test script consistency.
+    - **Bug Fix: Unassigned Routes**: Resolved a synchronization issue where newly reseeded routes appeared as "Unassigned" by forcing a team-list refresh immediately following data generation.
 
 ### Recent Updates (v0.1.622)
 - **Bug Fixes & Refinement**:

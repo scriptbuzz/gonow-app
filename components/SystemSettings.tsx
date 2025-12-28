@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
 import ExportData from './ExportData';
 import { reseedData, SeedingOptions, DEFAULT_SEEDING_OPTIONS } from '../services/clientSeedingService';
+import { useData } from '../contexts/DataContext';
 
 interface SystemSettingsProps {
     onShowAlert: (title: string, message: string, variant?: 'success' | 'danger' | 'warning' | 'info') => void;
@@ -56,6 +57,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     const backupRef = useRef<HTMLDivElement>(null);
 
     const { userProfile } = useAuth();
+    const { refreshUsers } = useData();
 
     // Modal State
     const [confirmModal, setConfirmModal] = useState<{
@@ -763,8 +765,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                             <div>
                                                 <h3 className="font-semibold text-gray-900">Reseed With Test Data</h3>
                                                 <p className="text-sm text-gray-500 mt-1 max-w-xl">
-                                                    DANGER: This will <strong>permanently delete</strong> all Routes, Customers, and Issues, and regenerate fresh sample data.
-                                                    User accounts will NOT be deleted, but existing users will be assigned new random routes.
+                                                    DANGER: This will <strong>permanently delete</strong> all Routes, Customers, Products, and Issues.
+                                                    Except for your admin account, ALL users will be deleted and recreated with new credentials.
+                                                    Your session will remain active, but you may need to refresh to see new data.
                                                 </p>
                                             </div>
                                             <button
@@ -779,11 +782,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                                 setIsCleaning(true);
                                                                 setCleanupProgress('Initializing...');
                                                                 await reseedData(setCleanupProgress, seedingOptions);
+                                                                await refreshUsers();
                                                                 onShowAlert('Success', 'Data successfully reseeded.', 'success');
                                                                 fetchData();
-                                                            } catch (e) {
+                                                            } catch (e: any) {
                                                                 console.error(e);
-                                                                onShowAlert('Error', 'Failed to reseed data.', 'danger');
+                                                                const errorMessage = e.message || 'Unknown error occurred';
+                                                                onShowAlert('Error', `Failed to reseed data: ${errorMessage}`, 'danger');
                                                             } finally {
                                                                 setIsCleaning(false);
                                                             }

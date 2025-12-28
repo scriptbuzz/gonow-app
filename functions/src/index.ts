@@ -1,6 +1,5 @@
-import * as admin from "firebase-admin";
-
-admin.initializeApp();
+import './init'; // Ensure initialization runs
 
 // Cloud Functions for GoNow
-// Currently no active functions. Backup functionality has been removed.
+export * from './reseed';
+

@@ -200,7 +200,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                         className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
                     >
                         <Plus size={18} />
-                        <span>{t('routes.createShort', 'New Task')}</span>
+                        <span>{t('routes.createShort', 'Delivery Route')}</span>
                     </button>
                 )}
             </div>

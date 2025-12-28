@@ -1,0 +1,382 @@
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import * as admin from "firebase-admin";
+import * as crypto from "crypto";
+
+// Initialize admin if not already
+if (admin.apps.length === 0) {
+    admin.initializeApp();
+}
+
+const db = admin.firestore();
+const auth = admin.auth();
+
+// --- TYPES ---
+type Industry = 'general' | 'auto' | 'pharma' | 'construction';
+
+interface SeedingOptions {
+    industry: Industry;
+    numCustomers: number;
+    numProducts: number;
+    numEmployees: number;
+    daysBack: number;
+    routesPerEmployee: number;
+    routesToday: number;
+}
+
+const DEFAULT_OPTIONS: SeedingOptions = {
+    industry: 'general',
+    numCustomers: 45,
+    numProducts: 55,
+    numEmployees: 25,
+    daysBack: 10,
+    routesPerEmployee: 1,
+    routesToday: 3,
+};
+
+// --- DATA CONSTANTS ---
+const BASE_CUSTOMERS = [
+    { name: 'Al Meera', address: 'Al Mansoura Street', city: 'Doha', region: 'Al Mansoura', contactName: 'Mohammed Ali', phone1: '+97444112233', coordinates: { lat: 25.2700, lng: 51.5400 }, color: 'green' },
+    { name: 'Lulu Hypermarket', address: 'D Ring Road', city: 'Doha', region: 'Old Airport', contactName: 'Suresh Kumar', phone1: '+97444667788', coordinates: { lat: 25.2635, lng: 51.5280 }, color: 'red' },
+    { name: 'Family Food Centre', address: 'Al Mirqab Al Jadeed St', city: 'Doha', region: 'Al Nasr', contactName: 'Abdul Rahman', phone1: '+97444422456', coordinates: { lat: 25.2854, lng: 51.5034 }, color: 'blue' },
+    { name: 'Safari Mall', address: 'Abu Hamour', city: 'Doha', region: 'Abu Hamour', contactName: 'Manager Safari', phone1: '+97444191441', coordinates: { lat: 25.2100, lng: 51.4900 }, color: 'orange' },
+    { name: 'Saudia Hypermarket', address: 'Salwa Road', city: 'Doha', region: 'Al Aziziyah', contactName: 'Ali Hassan', phone1: '+97444556677', coordinates: { lat: 25.2800, lng: 51.4200 }, color: 'purple' },
+    { name: 'Souq Al Baladi', address: 'Wholesale Market St', city: 'Doha', region: 'Abu Hamour', contactName: 'Baladi Fresh', phone1: '+97444998877', coordinates: { lat: 25.2200, lng: 51.5000 }, color: 'emerald' },
+    { name: 'Al Meera Legtaifiya', address: 'Legtaifiya', city: 'Doha', region: 'West Bay', contactName: 'Store Manager', phone1: '+97440112233', coordinates: { lat: 25.3500, lng: 51.5200 }, color: 'teal' },
+    { name: 'Mega Mart', address: 'The Centre', city: 'Doha', region: 'Salwa Road', contactName: 'Mega Manager', phone1: '+97444440000', coordinates: { lat: 25.2600, lng: 51.5000 }, color: 'indigo' },
+    { name: 'Spinneys', address: 'The Pearl', city: 'Doha', region: 'Porto Arabia', contactName: 'Spinneys Manager', phone1: '+97444111222', coordinates: { lat: 25.3600, lng: 51.5500 }, color: 'rose' },
+    { name: 'Lulu Express', address: 'Education City', city: 'Al Rayyan', region: 'Qatar Foundation', contactName: 'QF Branch Manager', phone1: '+97444559988', coordinates: { lat: 25.3200, lng: 51.4400 }, color: 'amber' },
+    { name: 'Rawabi Hypermarket', address: 'Al Rayyan', city: 'Al Rayyan', region: 'Al Rayyan', contactName: 'Rawabi Manager', phone1: '+97444880000', coordinates: { lat: 25.2900, lng: 51.4300 }, color: 'yellow' },
+    { name: 'Grand Hypermarket', address: 'Ezdan Mall', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Grand Manager', phone1: '+97444778899', coordinates: { lat: 25.1700, lng: 51.5800 }, color: 'blue' }
+];
+
+const REALISTIC_NAMES = [
+    'Khalid Al-Thani', 'Mohammed Al-Kaabi', 'Ahmed Al-Kuwari', 'Jassim Al-Sulaiti', 'Abdullah Al-Marri',
+    'Fahad Al-Hajri', 'Nasser Al-Attiyah', 'Omar Al-Jaber', 'Saeed Al-Naimi', 'Hassan Al-Sada',
+    'Yousef Al-Emadi', 'Ali Al-Ansari', 'Ibrahim Al-Binali', 'Hamad Al-Mannai', 'Saleh Al-Yafei'
+];
+
+// --- HELPER FUNCTIONS ---
+
+function addDays(date: Date, days: number): Date {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+function chunkArray<T>(array: T[], size: number): T[][] {
+    const result = [];
+    for (let i = 0; i < array.length; i += size) {
+        result.push(array.slice(i, i + size));
+    }
+    return result;
+}
+
+async function ensureUser(email: string, role: string, name: string) {
+    const password = "Password123!";
+    let uid = "";
+
+    try {
+        const userRecord = await auth.getUserByEmail(email);
+        uid = userRecord.uid;
+        if (userRecord.displayName !== name) {
+            await auth.updateUser(uid, { displayName: name });
+        }
+    } catch (e: any) {
+        if (e.code === 'auth/user-not-found') {
+            const userRecord = await auth.createUser({ email, password, displayName: name, emailVerified: true });
+            uid = userRecord.uid;
+        } else {
+            console.error(`EnsureUser Error for ${email}:`, e);
+            throw e;
+        }
+    }
+
+    const userRef = db.collection('users').doc(uid);
+    await userRef.set({
+        id: uid,
+        uid: uid,
+        name: name,
+        email: email,
+        role: role,
+        phoneNumber: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    return { uid, name };
+}
+
+async function clearAllUsersExcept(adminEmail: string) {
+    console.log(`Clearing all users except: ${adminEmail}`);
+
+    // 1. Clear Auth Users
+    let nextPageToken;
+    do {
+        const listUsersResult: admin.auth.ListUsersResult = await auth.listUsers(1000, nextPageToken);
+        const usersToDelete = listUsersResult.users.filter(u => u.email !== adminEmail);
+
+        if (usersToDelete.length > 0) {
+            const deleteResults = await auth.deleteUsers(usersToDelete.map(u => u.uid));
+            console.log(`Deleted ${deleteResults.successCount} Auth users. Failures: ${deleteResults.failureCount}`);
+        }
+
+        nextPageToken = listUsersResult.pageToken;
+    } while (nextPageToken);
+
+    // 2. Clear Firestore Users
+    const snapshot = await db.collection('users').get();
+    const BATCH_SIZE = 400;
+    let batch = db.batch();
+    let count = 0;
+
+    for (const doc of snapshot.docs) {
+        if (doc.data().email !== adminEmail) {
+            batch.delete(doc.ref);
+            count++;
+
+            if (count % BATCH_SIZE === 0) {
+                await batch.commit();
+                batch = db.batch();
+            }
+        }
+    }
+
+    if (count % BATCH_SIZE !== 0) {
+        await batch.commit();
+    }
+    console.log(`Deleted ${count} Firestore user profiles.`);
+}
+
+async function clearCollection(collectionName: string) {
+    console.log(`Clearing collection: ${collectionName}`);
+    const snapshot = await db.collection(collectionName).get();
+    if (snapshot.empty) return;
+
+    const BATCH_SIZE = 400;
+    const batches = [];
+    let currentBatch = db.batch();
+    let count = 0;
+
+    snapshot.docs.forEach((doc) => {
+        currentBatch.delete(doc.ref);
+        count++;
+        if (count % BATCH_SIZE === 0) {
+            batches.push(currentBatch.commit());
+            currentBatch = db.batch();
+        }
+    });
+
+    if (count % BATCH_SIZE !== 0) {
+        batches.push(currentBatch.commit());
+    }
+
+    await Promise.all(batches);
+    console.log(`Cleared ${count} docs from ${collectionName}`);
+}
+
+// --- MAIN FUNCTION ---
+
+export const reseedData = onCall({
+    timeoutSeconds: 540,
+    memory: "1GiB",
+    cors: true,
+    region: "us-central1"
+}, async (request) => {
+
+    console.log("FUNCTION START: reseedData invoked.");
+    const options = { ...DEFAULT_OPTIONS, ...(request.data || {}) } as SeedingOptions;
+    console.log("INVOCATION OPTIONS:", JSON.stringify(options));
+
+    try {
+        // --- STEP 0: CLEANUP USERS (EXCEPT ADMIN) ---
+        console.log("STEP 0: Cleaning up existing users...");
+        await clearAllUsersExcept('admin@thewarehouse.com');
+
+        // --- STEP 1: AUTH & USER SYNC ---
+        console.log("STEP 1: Recreating users...");
+        const employees: { id: string, name: string }[] = [];
+
+        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', 'System Admin');
+        await ensureUser('manager@thewarehouse.com', 'MANAGER', 'Operations Manager');
+        const khalil = await ensureUser('khalil@thewarehouse.com', 'EMPLOYEE', 'Khalil Adel');
+        employees.push({ id: khalil.uid, name: khalil.name });
+
+        const employeeConfigs = [];
+        for (let i = 1; i <= options.numEmployees; i++) {
+            const nameIndex = (i - 1) % REALISTIC_NAMES.length;
+            const empName = REALISTIC_NAMES[nameIndex] + (i > REALISTIC_NAMES.length ? ` ${Math.ceil(i / REALISTIC_NAMES.length)}` : '');
+            employeeConfigs.push({ email: `employee${i}@thewarehouse.com`, role: 'EMPLOYEE', name: empName });
+        }
+
+        const chunks = chunkArray(employeeConfigs, 5);
+        for (const chunk of chunks) {
+            const results = await Promise.all(chunk.map(c => ensureUser(c.email, c.role, c.name)));
+            employees.push(...results.map(r => ({ id: r.uid, name: r.name })));
+        }
+        console.log("STEP 1 COMPLETE: Users recreated.");
+
+        // --- STEP 2: CLEAR DATA ---
+        console.log("STEP 2: Clearing data collections...");
+        await clearCollection('routes');
+        await clearCollection('customers');
+        await clearCollection('app_issues');
+        await clearCollection('products');
+        console.log("STEP 2 COMPLETE: Data collections cleared.");
+
+        // --- STEP 3: CUSTOMERS ---
+        console.log("STEP 3: Seeding customers...");
+        const customers = [];
+        let custBatch = db.batch();
+        for (const c of BASE_CUSTOMERS) {
+            const ref = db.collection('customers').doc();
+            const data = { ...c, id: ref.id, geoLocation: `https://maps.google.com/?q=${c.coordinates.lat},${c.coordinates.lng}` };
+            custBatch.set(ref, data);
+            customers.push(data);
+        }
+        const diff = options.numCustomers - BASE_CUSTOMERS.length;
+        for (let i = 0; i < diff; i++) {
+            const ref = db.collection('customers').doc();
+            const lat = 25.15 + (Math.random() * 0.2);
+            const lng = 51.40 + (Math.random() * 0.2);
+            const data = {
+                id: ref.id,
+                name: `Customer ${i + 1300}`,
+                address: `Street ${i}, Doha`,
+                city: 'Doha',
+                region: 'Generated',
+                contactName: `Manager ${i}`,
+                phone1: '+97400000000',
+                coordinates: { lat, lng },
+                geoLocation: `https://maps.google.com/?q=${lat},${lng}`,
+                color: 'blue'
+            };
+            custBatch.set(ref, data);
+            customers.push(data);
+        }
+        await custBatch.commit();
+        console.log("STEP 3 COMPLETE: Customers seeded.");
+
+        // --- STEP 4: PRODUCTS ---
+        console.log("STEP 4: Seeding products...");
+        const prodBatch = db.batch();
+        const baseProds = [
+            { name: "Premium A4 Paper", sku: "OFF-001", price: 12.50, unit: "box" },
+            { name: "Ballpoint Pens", sku: "OFF-002", price: 5.00, unit: "pack" },
+            { name: "Desk Chair", sku: "FUR-001", price: 150.00, unit: "pcs" },
+            { name: "Coffee Beans", sku: "GRO-001", price: 20.00, unit: "bag" }
+        ];
+        const seededProducts: any[] = [];
+        for (let i = 0; i < options.numProducts; i++) {
+            const base = baseProds[i % baseProds.length];
+            const ref = db.collection('products').doc();
+            const inStock = Math.random() > 0.15;
+            const productData = {
+                ...base,
+                id: ref.id,
+                name: i < baseProds.length ? base.name : `${base.name} ${i}`,
+                quantity: inStock ? Math.floor(Math.random() * 500) : 0,
+                inStock: inStock,
+                category: 'General',
+                searchKey: base.name.toLowerCase(),
+                createdAt: admin.firestore.FieldValue.serverTimestamp()
+            };
+            prodBatch.set(ref, productData);
+            seededProducts.push(productData);
+        }
+        await prodBatch.commit();
+        console.log("STEP 4 COMPLETE: Products seeded.");
+
+        // --- STEP 5: ROUTES ---
+        console.log("STEP 5: Seeding routes...");
+        let routeCount = 0;
+        let routeBatch = db.batch();
+        let batchOpCount = 0;
+        const BATCH_LIMIT = 400;
+        const startDate = new Date();
+        startDate.setHours(0, 0, 0, 0);
+
+        for (let day = -options.daysBack; day <= 0; day++) {
+            const date = addDays(startDate, day);
+            if (date.getDay() === 5) continue;
+            const routesLimit = (day === 0) ? options.routesToday : options.routesPerEmployee;
+            for (const emp of employees) {
+                for (let r = 0; r < routesLimit; r++) {
+                    const ref = db.collection('routes').doc();
+                    const stops = Math.floor(Math.random() * 4) + 3;
+                    const selectedCusts = customers.sort(() => 0.5 - Math.random()).slice(0, stops);
+
+                    const destinations = selectedCusts.map(c => {
+                        const isDone = (day < 0) ? (Math.random() < 0.95) : (Math.random() < 0.2);
+
+                        // Pick 2-4 random items
+                        const numItems = Math.floor(Math.random() * 3) + 2;
+                        const items = [];
+                        const availableProds = [...seededProducts].sort(() => 0.5 - Math.random());
+                        for (let i = 0; i < numItems; i++) {
+                            const p = availableProds[i];
+                            items.push({
+                                productId: p.id,
+                                name: p.name,
+                                quantity: Math.floor(Math.random() * 10) + 1,
+                                unit: p.unit,
+                                isVerified: isDone
+                            });
+                        }
+
+                        return {
+                            id: crypto.randomUUID(),
+                            customerId: c.id,
+                            isCompleted: isDone,
+                            completedAt: isDone ? new Date().toISOString() : null,
+                            photos: isDone && Math.random() < 0.5 ? [`https://placehold.co/600x400/png?text=${encodeURIComponent(c.name)}+Verified`] : [],
+                            items: items,
+                            isPacked: isDone || Math.random() < 0.5
+                        };
+                    });
+                    const allDone = destinations.every(d => d.isCompleted);
+                    const parts = emp.name.split(' ');
+                    const shortName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+
+                    routeBatch.set(ref, {
+                        id: ref.id,
+                        title: `Route #${routeCount++} | ${date.toLocaleDateString('en-US')} | ${shortName}`,
+                        status: allDone ? 'COMPLETED' : 'PENDING',
+                        assignedTo: emp.id,
+                        dueDate: admin.firestore.Timestamp.fromDate(date),
+                        destinations: destinations,
+                        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                        createdBy: 'system'
+                    });
+                    batchOpCount++;
+                    if (batchOpCount >= BATCH_LIMIT) {
+                        await routeBatch.commit();
+                        routeBatch = db.batch();
+                        batchOpCount = 0;
+                    }
+                }
+            }
+        }
+        if (batchOpCount > 0) await routeBatch.commit();
+        console.log("STEP 5 COMPLETE: Routes seeded.");
+
+        // --- STEP 6: ISSUES ---
+        console.log("STEP 6: Seeding issues...");
+        const issueBatch = db.batch();
+        const ISSUES = [
+            { description: "App crashes when trying to upload a photo.", severity: "HIGH", status: "PENDING" },
+            { description: "Map pin off for Rex Bakery.", severity: "LOW", status: "CLOSED" }
+        ];
+        for (const issue of ISSUES) {
+            const ref = db.collection('app_issues').doc();
+            issueBatch.set(ref, { ...issue, id: ref.id, reportedAt: admin.firestore.Timestamp.now() });
+        }
+        await issueBatch.commit();
+        console.log("STEP 6 COMPLETE: Issues seeded.");
+
+        console.log("FUNCTION SUCCESS: Reseed complete.");
+        return { success: true, message: `Reseeded: ${employees.length} Users, ${routeCount} Routes.` };
+
+    } catch (e: any) {
+        console.error("FATAL ERROR in reseedData:", e);
+        throw new HttpsError('internal', `Cloud Function Error: ${e.message || String(e)}`);
+    }
+});
