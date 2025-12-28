@@ -158,13 +158,7 @@ const App = () => {
         }
       }
 
-      let finalDescription = routeData.description;
-      if (!finalDescription && sanitizedDestinations.length > 0) {
-        finalDescription = `Stops:\n` + sanitizedDestinations.map((d, i) => {
-          const c = customers.find(cust => cust.id === d.customerId);
-          return `${i + 1}. ${c?.name || 'Unknown'}`;
-        }).join('\n');
-      }
+      const finalDescription = routeData.description;
 
       const payload = { ...routeData, title: finalTitle, description: finalDescription || '', destinations: sanitizedDestinations };
 
