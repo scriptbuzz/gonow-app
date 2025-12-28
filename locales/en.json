@@ -674,9 +674,9 @@
     },
     "aboutPage": {
         "title": "About GoNow",
-        "subtitle": "A secure task management application built for modern delivery teams. Developed with the latest web technologies.",
+        "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.579",
+        "footer": "GoNow v0.1.610",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
@@ -688,8 +688,8 @@
             "create": "Create Multi-Stop Delivery Routes",
             "routes": "AI-Assisted Route Descriptions",
             "track": "Real-time Status Tracking",
-            "calendar": "Interactive Calendar Views",
-            "media": "Photo Proof of Delivery with Metadata"
+            "calendar": "Rolling 7-Day & Calendar Views",
+            "media": "Watermarked Photo Proof (GPS/Time)"
         },
         "inventory": {
             "title": "Inventory Control",
@@ -701,7 +701,8 @@
             "title": "Customer Management",
             "database": "Centralized Customer Database",
             "search": "Fast Search & Filtering",
-            "mapping": "One-click Google Maps Integration"
+            "mapping": "One-click Google Maps Integration",
+            "bulk": "Bulk Route Creation from List"
         },
         "reports": {
             "title": "Reporting & Analytics",
@@ -720,7 +721,8 @@
             "title": "System Health",
             "health": "Real-time Connectivity Monitoring",
             "issues": "In-app Issue Reporting",
-            "loginHistory": "Detailed Access Logs"
+            "loginHistory": "Detailed Access Logs",
+            "recovery": "Disaster Recovery & Cloud Backups"
         },
         "testing": {
             "title": "Quality Assurance",
