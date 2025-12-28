@@ -11,7 +11,6 @@ import { subDays, subMonths } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
-import BackupRestore from './BackupRestore';
 import ExportData from './ExportData';
 import { reseedData, SeedingOptions, DEFAULT_SEEDING_OPTIONS } from '../services/clientSeedingService';
 
@@ -1047,7 +1046,6 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                         {(userProfile?.role === Role.ADMINISTRATOR || userProfile?.role === Role.MANAGER) && (
                             <div ref={backupRef} className="scroll-mt-24 space-y-6">
                                 <ExportData onShowAlert={onShowAlert} />
-                                <BackupRestore onShowAlert={onShowAlert} />
                             </div>
                         )}
                     </div>
