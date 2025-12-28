@@ -106,7 +106,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     }, 100);
 
     return () => clearTimeout(timer);
-    return () => clearTimeout(timer);
   }, [viewMode, currentDate]);
 
   // Fetch Routes when date or view mode changes
@@ -118,15 +117,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         let end = endOfMonth(currentDate);
 
         if (viewMode === ViewMode.WEEK) {
-          start = startOfWeek(currentDate);
-          end = endOfWeek(currentDate);
+          // Rolling 7 days window to match calendarDays
+          end = startOfDay(currentDate);
+          start = subDays(end, 6);
         } else if (viewMode === ViewMode.DAY) {
           start = startOfDay(currentDate);
-          end = format(currentDate, 'yyyy-MM-dd') + 'T23:59:59' as any; // Firestore date handling might be tricky
-          // Easier: just fetch the month logic to be safe or week
-          // Let's settle on fetching the month's data to ensure smooth transitions
-          start = startOfMonth(currentDate);
-          end = endOfMonth(currentDate);
+          // Get full day
+          const d = new Date(currentDate);
+          d.setHours(23, 59, 59, 999);
+          end = d;
         }
 
         let fetchedRoutes: Route[] = [];
@@ -356,7 +355,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           const isToday = isSameDay(day, new Date());
 
           return (
-            <div key={day.toString()} className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+            <div
+              key={day.toString()}
+              id={isToday ? 'calendar-today' : undefined}
+              className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden"
+            >
               {/* Mobile Header per day */}
               <div className={`p-3 flex items-center justify-between border-b border-gray-100 ${isToday ? 'bg-indigo-50' : 'bg-gray-50'}`}>
                 <div className="flex items-center gap-2">
@@ -414,7 +417,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           const isToday = isSameDay(day, new Date());
 
           return (
-            <div key={day.toString()} className="flex flex-col h-full bg-gray-50/50 rounded-xl border border-gray-200 overflow-hidden">
+            <div
+              key={day.toString()}
+              id={isToday ? 'calendar-today' : undefined}
+              className="flex flex-col h-full bg-gray-50/50 rounded-xl border border-gray-200 overflow-hidden"
+            >
               {/* Sticky Header */}
               <div className={`p-2 text-center border-b ${isToday ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700'} shrink-0`}>
                 <div className="text-[10px] opacity-80 uppercase tracking-wider">{format(day, 'EEE')}</div>

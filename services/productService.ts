@@ -101,8 +101,11 @@ export const ProductService = {
     add: async (product: Omit<Product, 'id' | 'createdAt'>): Promise<string> => {
         try {
             const docRef = doc(collection(db, COLLECTION_NAME));
+            const quantity = product.quantity !== undefined ? product.quantity : 0;
             await setDoc(docRef, {
                 ...product,
+                quantity: quantity,
+                inStock: quantity > 0,
                 searchKey: product.name.toLowerCase(),
                 id: docRef.id,
                 createdAt: Timestamp.now(),
@@ -121,6 +124,9 @@ export const ProductService = {
             const finalUpdates = { ...updates };
             if (updates.name) {
                 finalUpdates.searchKey = updates.name.toLowerCase();
+            }
+            if (updates.quantity !== undefined) {
+                finalUpdates.inStock = updates.quantity > 0;
             }
             await updateDoc(docRef, finalUpdates);
         } catch (error) {

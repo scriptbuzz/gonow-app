@@ -473,9 +473,12 @@ export const reseedData = async (
 
         for (const prod of generatedProducts) {
             const ref = doc(collection(db, 'products'));
+            const quantity = prod.quantity !== undefined ? prod.quantity : 0;
             const pData = {
                 ...prod,
                 id: ref.id,
+                quantity: quantity,
+                inStock: quantity > 0,
                 searchKey: prod.name.toLowerCase(),
                 createdAt: Timestamp.now()
             };
@@ -520,6 +523,7 @@ export const reseedData = async (
             let taskCount = 0;
             let todayDateStrForCounter = '';
             let todayFinalCount = 0;
+            const customerQueue: (Customer & { id: string })[] = [];
 
             // Generate for specified history
             for (let day = -options.daysBack; day <= 0; day++) {
@@ -549,10 +553,20 @@ export const reseedData = async (
                             todayFinalCount = dailyCount;
                         }
 
-                        // Select Random Customers
-                        const shuffledCustomers = [...seededCustomers].sort(() => 0.5 - Math.random());
-                        const stopCount = Math.floor(Math.random() * 6) + 3; // 3-8 stops
-                        const selected = shuffledCustomers.slice(0, stopCount);
+                        // Select Customers using a Round-Robin approach to ensure full coverage
+                        const selected: (Customer & { id: string })[] = [];
+                        const stopCount = Math.floor(Math.random() * 4) + 4; // 4-7 stops for consistency
+
+                        for (let s = 0; s < stopCount; s++) {
+                            if (customerQueue.length === 0) {
+                                // Refill and reshuffle
+                                customerQueue.push(...[...seededCustomers].sort(() => 0.5 - Math.random()));
+                            }
+                            const nextCust = customerQueue.shift();
+                            if (nextCust && !selected.find(c => c.id === nextCust.id)) {
+                                selected.push(nextCust);
+                            }
+                        }
 
                         const priorities = ['Low', 'Medium', 'High'] as const;
                         const priority = priorities[Math.floor(Math.random() * priorities.length)];
@@ -565,7 +579,7 @@ export const reseedData = async (
                             const shouldAttachImage = Math.random() < 0.05;
 
                             const isHistoric = day < 0;
-                            const isDone = isHistoric ? (Math.random() < 0.9) : (Math.random() < 0.2); // 90% done in past, 20% done today
+                            const isDone = isHistoric ? (Math.random() < 0.95) : (Math.random() < 0.2); // 95% done in past, 20% done today
                             const photos = (isDone && Math.random() < 0.5) ? [getMockPhotoUrl(c.name)] : [];
 
                             const completionTime = new Date(date);
