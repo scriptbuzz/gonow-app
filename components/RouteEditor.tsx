@@ -489,6 +489,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     });
 
     setDestinations(finalOrder);
+    setShowMap(true);
   };
 
   const handleDestinationCommentChange = (id: string, comment: string) => {
@@ -818,32 +819,34 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                   </button>
                 </div>
               </div>
-              <div className={`flex-1 overflow-y-auto p-4 bg-gray-50 ${isMapExpanded ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}`}>
-                {/* Optimized View */}
+              <div className={`flex-1 overflow-y-auto p-4 bg-gray-50 ${(isMapExpanded && originalDestinations.length > 0 && JSON.stringify(destinations.map(d => d.customerId)) !== JSON.stringify(originalDestinations.map(d => d.customerId))) ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}`}>
+                {/* Optimized / Current View */}
                 <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
                   <div className="flex justify-between items-center mb-2 px-1 shrink-0">
-                    <span className="text-sm font-medium text-green-700 flex items-center gap-1">
-                      <div className="w-2 h-2 rounded-full bg-green-500" /> Optimized Route
+                    <span className="text-sm font-medium text-indigo-700 flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-indigo-500" /> {originalDestinations.length > 0 && JSON.stringify(destinations.map(d => d.customerId)) !== JSON.stringify(originalDestinations.map(d => d.customerId)) ? "Optimized Route" : "Current Route"}
                     </span>
-                    <span className="text-xs text-gray-400">Current</span>
+                    <span className="text-xs text-gray-400">{destinations.length} Stops</span>
                   </div>
                   <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
-                    <RouteMap destinations={destinations} customers={customers} warehouseLocation={warehouseLocation} variant="optimized" />
+                    <RouteMap destinations={destinations} customers={allKnownCustomers} warehouseLocation={warehouseLocation} variant="optimized" />
                   </div>
                 </div>
 
-                {/* Original View */}
-                <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
-                  <div className="flex justify-between items-center mb-2 px-1 shrink-0">
-                    <span className="text-sm font-medium text-red-700 flex items-center gap-1">
-                      <div className="w-2 h-2 rounded-full bg-red-500" /> Original Order
-                    </span>
-                    <span className="text-xs text-gray-400">Before Optimization</span>
+                {/* Original View - Only show if different and not empty */}
+                {originalDestinations.length > 0 && JSON.stringify(destinations.map(d => d.customerId)) !== JSON.stringify(originalDestinations.map(d => d.customerId)) && (
+                  <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
+                    <div className="flex justify-between items-center mb-2 px-1 shrink-0">
+                      <span className="text-sm font-medium text-red-700 flex items-center gap-1">
+                        <div className="w-2 h-2 rounded-full bg-red-500" /> Original Order
+                      </span>
+                      <span className="text-xs text-gray-400">Before Optimization</span>
+                    </div>
+                    <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
+                      <RouteMap destinations={originalDestinations} customers={allKnownCustomers} warehouseLocation={warehouseLocation} variant="original" />
+                    </div>
                   </div>
-                  <div className="flex-1 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-100 relative z-0">
-                    <RouteMap destinations={originalDestinations} customers={customers} warehouseLocation={warehouseLocation} variant="original" />
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           )}
