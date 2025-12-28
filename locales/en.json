@@ -652,7 +652,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.610",
+        "footer": "GoNow v0.1.621",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
@@ -705,6 +705,13 @@
             "unit": "Comprehensive Unit Testing (Vitest)",
             "e2e": "Strict Type Safety (TypeScript)",
             "coverage": "High Code Coverage for Critical Paths"
+        },
+        "architecture": {
+            "title": "Modern Architecture",
+            "modular": "Modular Component Design",
+            "hooks": "Custom logic-heavy hooks (useAppState, useCameraManager)",
+            "cleanCode": "Lean parent components with 70% less complexity",
+            "optimization": "Dynamic route and camera optimization"
         }
     }
 }

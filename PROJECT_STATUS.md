@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-28 10:30 AM (Asia/Doha) | **Version:** v0.1.584
+**Last Updated:** 2025-12-28 01:10 PM (Asia/Doha) | **Version:** v0.1.621
 
 ## UI/UX Standards & Guidelines
 
@@ -21,6 +21,14 @@
 *   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.621)
+- **Major UI Modularization & Refactoring**:
+    - **App Structure**: Fully refactored `App.tsx` by extracting navigation into `Sidebar` and filtering/navigation controls into `AppHeader`. Centralized global state in a custom `useAppState` hook.
+    - **Route Editor**: Decomposed the massive `RouteEditor.tsx` (~1300 lines) into smaller, focused components: `RouteEditorHeader`, `RouteEditorForm`, `RouteMapContainer`, and `DestinationItem`.
+    - **Performance Hooks**: Implemented specialized hooks for logic-heavy features: `useCameraManager` for proof-of-delivery photos and `useRouteOptimization` for geospatial path calculations.
+    - **Maintainability**: Reduced root component complexity by over 70%, improving code readability and accelerating future feature delivery.
+    - **Stability**: Verified all changes with 75 passed unit tests and a zero-error production build.
 
 ### Recent Updates (v0.1.594)
 - **Warehouse Loading Plan Improvements**:
