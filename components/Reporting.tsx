@@ -378,55 +378,41 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
 
                 {/* Date Display / Picker */}
                 <div className="flex-1 w-full sm:w-auto bg-gray-50 rounded-xl px-4 py-2 border border-dashed border-gray-200 flex items-center justify-between sm:justify-start gap-4">
-                  {selectedPreset === 'custom' ? (
-                    <>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.start')}</span>
-                        <input
-                          type="date"
-                          className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer"
-                          value={dateRange.start.toISOString().split('T')[0]}
-                          onChange={(e) => {
-                            const d = new Date(e.target.value);
-                            if (!isNaN(d.getTime())) {
-                              // When manual changing start, set it to start of that day
-                              const newStart = startOfDay(d);
-                              setDateRange(prev => ({ ...prev, start: newStart }));
-                            }
-                          }}
-                        />
-                      </div>
-                      <div className="h-8 w-px bg-gray-200"></div>
-                      <div className="flex flex-col text-right sm:text-left">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.end')}</span>
-                        <input
-                          type="date"
-                          className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer text-right sm:text-left"
-                          value={dateRange.end.toISOString().split('T')[0]}
-                          onChange={(e) => {
-                            const d = new Date(e.target.value);
-                            if (!isNaN(d.getTime())) {
-                              // When manual changing end, set it to end of that day
-                              const newEnd = endOfDay(d);
-                              setDateRange(prev => ({ ...prev, end: newEnd }));
-                            }
-                          }}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.start')}</span>
-                        <span className="text-sm font-semibold text-gray-700">{dateRange.start.toLocaleDateString()}</span>
-                      </div>
-                      <div className="h-8 w-px bg-gray-200"></div>
-                      <div className="flex flex-col text-right sm:text-left">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.end')}</span>
-                        <span className="text-sm font-semibold text-gray-700">{dateRange.end.toLocaleDateString()}</span>
-                      </div>
-                    </>
-                  )}
+                  <>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.start')}</span>
+                      <input
+                        type="date"
+                        className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer"
+                        value={dateRange.start.toISOString().split('T')[0]} // Changed to toISOString format for date input
+                        onChange={(e) => {
+                          const d = new Date(e.target.value);
+                          if (!isNaN(d.getTime())) {
+                            const newStart = startOfDay(d);
+                            setDateRange(prev => ({ ...prev, start: newStart }));
+                            setSelectedPreset('custom'); // Switch to custom on manual edit
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="h-8 w-px bg-gray-200"></div>
+                    <div className="flex flex-col text-right sm:text-left">
+                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.end')}</span>
+                      <input
+                        type="date"
+                        className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer text-right sm:text-left"
+                        value={dateRange.end.toISOString().split('T')[0]} // Changed to toISOString format for date input
+                        onChange={(e) => {
+                          const d = new Date(e.target.value);
+                          if (!isNaN(d.getTime())) {
+                            const newEnd = endOfDay(d);
+                            setDateRange(prev => ({ ...prev, end: newEnd }));
+                            setSelectedPreset('custom'); // Switch to custom on manual edit
+                          }
+                        }}
+                      />
+                    </div>
+                  </>
                 </div>
               </div>
             </>
