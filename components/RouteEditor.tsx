@@ -3,7 +3,7 @@ import { ArrowLeft, X, Calendar as CalendarIcon, User as UserIcon, Lock, MapPin,
 import { storage } from '../services/firebase';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import CameraCapture from './CameraCapture';
-import { Route, User, Status, Role, Customer, DeliveryDestination } from '../types';
+import { Route, User, Status, Role, Customer, DeliveryDestination, Product } from '../types';
 import { format } from 'date-fns';
 import { formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +14,10 @@ import { ProductService } from '../services/productService';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 import AsyncCustomerSelect from './AsyncCustomerSelect';
-import { Product } from '../types';
 import { motion, PanInfo } from 'framer-motion';
+import { TAILWIND_COLORS } from '../constants';
+import { useRouteOptimization } from '../hooks/useRouteOptimization';
+import { useCameraManager } from '../hooks/useCameraManager';
 
 interface RouteEditorProps {
   onClose: () => void;
@@ -32,27 +34,7 @@ interface RouteEditorProps {
   onAlert: (title: string, message: string, variant?: ModalVariant) => void;
 }
 
-const TAILWIND_COLORS: Record<string, { bg500: string }> = {
-  // ... (unchanged)
-  slate: { bg500: 'bg-slate-500' },
-  red: { bg500: 'bg-red-500' },
-  orange: { bg500: 'bg-orange-500' },
-  amber: { bg500: 'bg-amber-500' },
-  yellow: { bg500: 'bg-yellow-500' },
-  lime: { bg500: 'bg-lime-500' },
-  green: { bg500: 'bg-green-500' },
-  emerald: { bg500: 'bg-emerald-500' },
-  teal: { bg500: 'bg-teal-500' },
-  cyan: { bg500: 'bg-cyan-500' },
-  sky: { bg500: 'bg-sky-500' },
-  blue: { bg500: 'bg-blue-500' },
-  indigo: { bg500: 'bg-indigo-500' },
-  violet: { bg500: 'bg-violet-500' },
-  purple: { bg500: 'bg-purple-500' },
-  fuchsia: { bg500: 'bg-fuchsia-500' },
-  pink: { bg500: 'bg-pink-500' },
-  rose: { bg500: 'bg-rose-500' },
-};
+
 
 export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDelete, users, allUsers, customers, currentUser, existingRoute, initialAssigneeId, initialDestinations, onConfirm, onAlert }) => {
   // ... (rest of component state)
@@ -83,13 +65,43 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
   const [warehouseLocation, setWarehouseLocation] = useState<{ lat: number, lng: number } | null>(null);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
 
-  // Camera & Photo State
+  // Use Custom Hooks
+  const {
+    showCamera,
+    setShowCamera,
+    activeDestinationId,
+    setActiveDestinationId,
+    pendingUploads,
+    setPendingUploads,
+    isUploading,
+    setIsUploading,
+    handleCameraOpen,
+    handleCameraCapture,
+    handleRemovePendingPhoto,
+    handleRemoveExistingPhoto
+  } = useCameraManager({
+    destinations,
+    setDestinations,
+    onAlert,
+    onConfirm,
+    t
+  });
+
+  const {
+    optimizeRoute,
+    originalDestinations: optimizedOriginalDestinations,
+    setOriginalDestinations: setOptimizedOriginalDestinations
+  } = useRouteOptimization({
+    destinations,
+    setDestinations,
+    allKnownCustomers,
+    warehouseLocation,
+    setShowMap
+  });
+
+  // State
   const [enableCamera, setEnableCamera] = useState(false);
   const [blockUploads, setBlockUploads] = useState(false);
-  const [showCamera, setShowCamera] = useState(false);
-  const [activeDestinationId, setActiveDestinationId] = useState<string | null>(null);
-  const [pendingUploads, setPendingUploads] = useState<Record<string, { blob: Blob, previewUrl: string }[]>>({});
-  const [isUploading, setIsUploading] = useState(false);
 
   // ... (useEffect hooks unchanged)
   useEffect(() => {
@@ -119,7 +131,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
       setDueDate(format(existingRoute.dueDate, 'yyyy-MM-dd'));
       setStatus(existingRoute.status);
       setDestinations(existingRoute.destinations || []);
-      setOriginalDestinations(existingRoute.destinations || []);
+      setOptimizedOriginalDestinations(existingRoute.destinations || []);
 
       // Fetch missing customers
       const ids = existingRoute.destinations?.map(d => d.customerId) || [];
@@ -138,7 +150,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
       setDueDate(format(new Date(), 'yyyy-MM-dd'));
       setStatus(Status.PENDING);
       setDestinations(initialDestinations || []);
-      setOriginalDestinations(initialDestinations || []);
+      setOptimizedOriginalDestinations(initialDestinations || []);
 
       // Fetch missing customers for initialDestinations
       const ids = initialDestinations?.map(d => d.customerId) || [];
@@ -154,6 +166,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     // setSelectedCustomerToAdd(''); // Removed
     setShowMap(false);
     setIsMapExpanded(false);
+    setActiveDestinationId(null);
     setPendingUploads({});
     setIsUploading(false);
   }, [existingRoute, initialAssigneeId, initialDestinations, currentUser.id, customers]); // Added customers dependency to ensure we check against loaded props
@@ -340,240 +353,12 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
     }));
   };
 
-  // ... (distance calc functions unchanged)
-  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-    const R = 6371; // Radius of the earth in km
-    const dLat = (lat2 - lat1) * (Math.PI / 180);
-    const dLon = (lng2 - lng1) * (Math.PI / 180);
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Distance in km
-  };
-
-  const calculateTotalDistance = (points: { lat: number, lng: number }[]) => {
-    let total = 0;
-    for (let i = 0; i < points.length - 1; i++) {
-      total += calculateDistance(points[i].lat, points[i].lng, points[i + 1].lat, points[i + 1].lng);
-    }
-    return total;
-  };
-
-  // ... (2opt unchanged)
-  const twoOptOptimize = (route: any[], startLocation: { lat: number, lng: number } | null) => {
-    let bestRoute = [...route];
-    let improved = true;
-    let count = 0;
-    const MAX_ITERATIONS = 50; // Prevent infinite loops
-
-    while (improved && count < MAX_ITERATIONS) {
-      improved = false;
-      count++;
-
-      for (let i = 0; i < bestRoute.length - 1; i++) {
-        for (let k = i + 1; k < bestRoute.length; k++) {
-          const newRoute = [...bestRoute];
-          // Reverse segment from i to k
-          const segment = newRoute.slice(i, k + 1).reverse();
-          newRoute.splice(i, segment.length, ...segment);
-
-          // Calculate distances
-          const currentPath = startLocation ? [startLocation, ...bestRoute.map(r => r.coordinates)] : bestRoute.map(r => r.coordinates);
-          const candidatePath = startLocation ? [startLocation, ...newRoute.map(r => r.coordinates)] : newRoute.map(r => r.coordinates);
-
-          const currentDist = calculateTotalDistance(currentPath);
-          const candidateDist = calculateTotalDistance(candidatePath);
-
-          if (candidateDist < currentDist) {
-            bestRoute = newRoute;
-            improved = true;
-          }
-        }
-      }
-    }
-    return bestRoute;
-  };
-
-  // ... (optimizeRoute unchanged)
-  const optimizeRoute = async () => {
-    if (destinations.length < 2) return;
-
-    setOriginalDestinations([...destinations]);
-
-    // 1. Prepare Data
-    // 1. Prepare Data
-    const validDestinations = destinations.map(d => {
-      const cat = allKnownCustomers.find(c => c.id === d.customerId);
-      return {
-        ...d,
-        coordinates: cat?.coordinates
-      };
-    });
-
-    const withCoords = validDestinations.filter(d => d.coordinates);
-    const withoutCoords = validDestinations.filter(d => !d.coordinates);
-
-    if (withCoords.length === 0) return;
-
-    // 2. Initial Solution (Greedy Nearest Neighbor)
-    let greedySorted: typeof withCoords = [];
-    let remaining = [...withCoords];
-    let currentPos = warehouseLocation;
-
-    if (currentPos) {
-      // Find closest to warehouse
-      let nearestIndex = -1;
-      let minDist = Infinity;
-      for (let i = 0; i < remaining.length; i++) {
-        const dist = calculateDistance(currentPos.lat, currentPos.lng, remaining[i].coordinates!.lat, remaining[i].coordinates!.lng);
-        if (dist < minDist) {
-          minDist = dist;
-          nearestIndex = i;
-        }
-      }
-      if (nearestIndex !== -1) {
-        greedySorted.push(remaining[nearestIndex]);
-        remaining.splice(nearestIndex, 1);
-      }
-    } else {
-      // Fallback: Start with the first item in the list if no warehouse
-      greedySorted.push(remaining[0]);
-      remaining.splice(0, 1);
-    }
-
-    // Connect the rest via Nearest Neighbor
-    while (remaining.length > 0) {
-      const last = greedySorted[greedySorted.length - 1];
-      let nearestIndex = -1;
-      let minDist = Infinity;
-      for (let i = 0; i < remaining.length; i++) {
-        const dist = calculateDistance(last.coordinates!.lat, last.coordinates!.lng, remaining[i].coordinates!.lat, remaining[i].coordinates!.lng);
-        if (dist < minDist) {
-          minDist = dist;
-          nearestIndex = i;
-        }
-      }
-      if (nearestIndex !== -1) {
-        greedySorted.push(remaining[nearestIndex]);
-        remaining.splice(nearestIndex, 1);
-      } else {
-        greedySorted.push(...remaining);
-        break;
-      }
-    }
-
-    // 3. Refine with 2-Opt (Swapping crossed lines)
-    let optimizedRoute: typeof withCoords;
-
-    if (warehouseLocation) {
-      // Optimize the WHOLE list relative to Warehouse
-      optimizedRoute = twoOptOptimize(greedySorted, warehouseLocation);
-    } else {
-      // Optimize greedySorted[1...N] relative to greedySorted[0] (Head is fixed start)
-      const head = greedySorted[0];
-      const tail = greedySorted.slice(1);
-      if (tail.length > 0) {
-        const optimizedTail = twoOptOptimize(tail, head.coordinates!);
-        optimizedRoute = [head, ...optimizedTail];
-      } else {
-        optimizedRoute = greedySorted;
-      }
-    }
-
-    // Recombine
-    const finalOrder = [...optimizedRoute, ...withoutCoords].map(d => {
-      const { coordinates, ...rest } = d;
-      return rest;
-    });
-
-    setDestinations(finalOrder);
-    setShowMap(true);
-  };
-
   const handleDestinationCommentChange = (id: string, comment: string) => {
     setDestinations(destinations.map(d =>
       d.id === id ? { ...d, comments: comment } : d
     ));
   };
 
-  // Camera Handlers
-  const handleCameraOpen = (destId: string) => {
-    setActiveDestinationId(destId);
-    if (blockUploads) {
-      onAlert?.('Uploads Disabled', 'Storage Limit Reached. Uploads are currently disabled by Administrator.', 'warning');
-      return;
-    }
-
-    // NEW: Check per-destination limit (Max 3)
-    const dest = destinations.find(d => d.id === destId);
-    const currentCount = (dest?.photos?.length || 0) + (pendingUploads[destId]?.length || 0);
-    if (currentCount >= 3) {
-      onAlert?.('Limit Reached', 'Maximum 3 photos per stop.', 'warning');
-      return;
-    }
-    setShowCamera(true);
-  };
-
-  // ... (handleCameraCapture unchanged)
-  const handleCameraCapture = (blobs: Blob[]) => {
-    if (!activeDestinationId) return;
-    const newUploads = blobs.map(b => ({
-      blob: b,
-      previewUrl: URL.createObjectURL(b)
-    }));
-    setPendingUploads(prev => ({
-      ...prev,
-      [activeDestinationId]: [...(prev[activeDestinationId] || []), ...newUploads]
-    }));
-  };
-
-  // ... (handleRemovePendingPhoto unchanged)
-  const handleRemovePendingPhoto = (destId: string, index: number) => {
-    onConfirm(
-      t('routes.discardPhoto', 'Discard Photo'),
-      t('routes.discardPhotoConfirm', 'Are you sure you want to discard this unsaved photo?'),
-      () => {
-        setPendingUploads(prev => {
-          const newPhotos = [...(prev[destId] || [])];
-          URL.revokeObjectURL(newPhotos[index].previewUrl);
-          newPhotos.splice(index, 1);
-          return { ...prev, [destId]: newPhotos };
-        });
-      },
-      'warning',
-      t('common.discard', 'Discard')
-    );
-  };
-
-  const handleRemoveExistingPhoto = (destId: string, photoUrl: string) => {
-    onConfirm(
-      'Delete Photo',
-      'Are you sure you want to permanently delete this photo?',
-      async () => {
-        try {
-          const fileRef = ref(storage, photoUrl);
-          await deleteObject(fileRef);
-        } catch (error: any) {
-          if (error.code !== 'storage/object-not-found') {
-            console.error("Error deleting photo:", error);
-            onAlert?.('Error', "Failed to delete photo from server.", 'danger');
-            return;
-          }
-        }
-
-        setDestinations(prev => prev.map(d => {
-          if (d.id === destId && d.photos) {
-            return { ...d, photos: d.photos.filter(p => p !== photoUrl) };
-          }
-          return d;
-        }));
-      },
-      'danger',
-      'Delete'
-    );
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1307,7 +1092,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({ onClose, onSave, onDel
                       <span>{existingRoute ? t('common.saving', 'Updating...') : t('common.creating', 'Creating...')}</span>
                     </>
                   ) : (
-                    existingRoute ? t('routes.update') : t('routes.create')
+                    existingRoute ? t('routes.update', 'Update Route') : t('routes.create', 'Create Route')
                   )}
                 </button>
               )}
