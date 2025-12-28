@@ -959,7 +959,7 @@ const App = () => {
               <UserManagement
                 users={users}
                 currentUser={currentUser}
-                routes={visibleRoutes}
+                routes={routes}
                 customers={customers}
                 onAddUser={handleAddUserClick}
                 onEditUser={handleEditUser}
