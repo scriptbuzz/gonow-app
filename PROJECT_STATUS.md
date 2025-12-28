@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-28 01:20 PM (Asia/Doha) | **Version:** v0.1.622
+**Last Updated:** 2025-12-28 01:54 PM (Asia/Doha) | **Version:** v0.1.622
 
 ## UI/UX Standards & Guidelines
 
@@ -26,6 +26,8 @@ GoNow is a React-based task management application with Firebase backend integra
 - **Bug Fixes & Refinement**:
     - **RouteEditor Customer Resolution**: Fixed a critical "Unknown Customer" issue when creating new routes from the customer list. The editor now correctly resolves and caches missing customer data upon initialization.
     - **Stop Addition Logic**: Corrected the manual stop addition handler to support full customer objects, ensuring immediate name resolution without redundant network calls.
+    - **Content Logic**: Removed auto-generation of route descriptions to prevent unwanted overwriting of user input.
+    - **Documentation**: Updated Help and About sections to accurately reflect current features (removed AI Assist references).
 
 ### Recent Updates (v0.1.621)
 - **Major UI Modularization & Refactoring**:

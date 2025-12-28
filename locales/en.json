@@ -661,7 +661,7 @@
         "routes": {
             "title": "Route Management",
             "create": "Create Multi-Stop Delivery Routes",
-            "routes": "AI-Assisted Route Descriptions",
+            "routes": "Smart Route Optimization",
             "track": "Real-time Status Tracking",
             "calendar": "Rolling 7-Day & Calendar Views",
             "media": "Watermarked Photo Proof (GPS/Time)"
