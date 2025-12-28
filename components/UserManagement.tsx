@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { enUS, ar } from 'date-fns/locale';
 import { PageHeader } from './PageHeader';
 import { UserService } from '../services/userService';
+import { getRoutesByAssignee } from '../services/RouteService';
 import { Toast } from './Toast';
 
 interface UserManagementProps {
@@ -118,6 +119,10 @@ const UserManagement: React.FC<UserManagementProps> = ({
     const [isLoading, setIsLoading] = useState(true);
     const [totalCount, setTotalCount] = useState(0);
 
+    // Routes State (Detail View)
+    const [userRoutes, setUserRoutes] = useState<Route[]>([]);
+    const [isRoutesLoading, setIsRoutesLoading] = useState(false);
+
     // Pagination State
     const [lastVisible, setLastVisible] = useState<any>(null);
     const [hasMore, setHasMore] = useState(true);
@@ -194,6 +199,26 @@ const UserManagement: React.FC<UserManagementProps> = ({
         }
     };
 
+    // Load Routes for Selected User
+    useEffect(() => {
+        if (selectedUser) {
+            const loadUserRoutes = async () => {
+                setIsRoutesLoading(true);
+                try {
+                    const r = await getRoutesByAssignee(selectedUser.id);
+                    setUserRoutes(r);
+                } catch (error) {
+                    console.error("Failed to load user routes", error);
+                } finally {
+                    setIsRoutesLoading(false);
+                }
+            };
+            loadUserRoutes();
+        } else {
+            setUserRoutes([]);
+        }
+    }, [selectedUser]);
+
     // Filter Users for "List View" (Client-side role filter on fetched results)
     const filteredUsers = useMemo(() => {
         return userList.filter(user => {
@@ -209,7 +234,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
         const now = new Date();
         const todayStart = startOfDay(now);
 
-        return routes.filter(todo => {
+        return userRoutes.filter(todo => {
             if (todo.assignedTo !== selectedUser.id) return false;
 
             // Status Filter
@@ -228,7 +253,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
             return true;
         }).sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-    }, [selectedUser, routes, statusFilter, daysFilter]);
+    }, [selectedUser, userRoutes, statusFilter, daysFilter]);
 
     // --- Render Task List View for Selected User ---
     if (selectedUser) {
@@ -304,7 +329,11 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
                 {/* Task List */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                    {filteredTodos.length === 0 ? (
+                    {isRoutesLoading ? (
+                        <div className="flex justify-center py-12">
+                            <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                        </div>
+                    ) : filteredTodos.length === 0 ? (
                         <div className="p-8 md:p-12 text-center text-gray-400 flex flex-col items-center">
                             <ListTodo size={48} className="mb-4 opacity-20" />
                             <p className="font-medium">{t('filters.noRoutes')}</p>

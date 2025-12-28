@@ -212,3 +212,26 @@ export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): 
         return [];
     }
 };
+
+export const getRoutesByAssignee = async (userId: string, limitCount: number = 100): Promise<Route[]> => {
+    try {
+        // Query routes assigned to the user
+        // Note: Ordering usually requires a composite index: assignedTo ASC, dueDate DESC or ASC
+        // If index is missing, this might fail unless we remove orderBy.
+        // For safety, we fetch then sort in memory since limit is small.
+        const q = query(
+            collection(db, COLLECTION_NAME),
+            where('assignedTo', '==', userId),
+            limit(limitCount)
+        );
+
+        const snapshot = await getDocs(q);
+        const routes = snapshot.docs.map(convertRouteDoc);
+
+        // Client-side sort to avoid missing index errors
+        return routes.sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime());
+    } catch (error) {
+        console.error('Error fetching routes by assignee:', error);
+        return [];
+    }
+};
