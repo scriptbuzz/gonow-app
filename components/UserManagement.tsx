@@ -135,37 +135,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
 
     // --- Data Fetching Logic ---
-    useEffect(() => {
-        const init = async () => {
-            await fetchTotalCount();
-            await loadUsers();
-        };
-        init();
-    }, []);
-
-    // If props update (e.g. from App.tsx via refreshUsers), reload.
-    // However, App.tsx updates 'users' prop. If we rely on internal fetch, we should maybe
-    // expose a way to refresh OR just watch the prop?
-    // Since App.tsx has `refreshUsers` now which refetches mainly for ITSELF,
-    // if we want THIS component to update when a user is added/deleted, we need to know.
-    // The simplest way is to also trigger a reload here if the parent list changes, or simply rely on parent?
-    // User requested "pagination like Products". Products controls its own data.
-    // If App.tsx passes `users`, that's the "Full List".
-    // If we want pagination, we ignore the full list prop effectively, EXCEPT maybe for updates?
-    // Let's reload when `initialUsers` length changes as a hint?
-    // Or better: `UserManagement` should be self-contained for the LIST view.
-
-    useEffect(() => {
-        // Reload when parent list likely changed (addition/deletion)
-        // This is a heuristics to sync with App.tsx actions without full props drilling
-        if (initialUsers) {
-            // We can just rely on the parent IF the parent was managing everything.
-            // But here we want server pagination.
-            // So we re-fetch.
-            loadUsers();
-            fetchTotalCount();
-        }
-    }, [initialUsers.length]);
+    // Combined with Search Debounce below to avoid double-fetching on mount
 
     const fetchTotalCount = async () => {
         const count = await UserService.getTotalCount();
@@ -213,6 +183,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     useEffect(() => {
         const timer = setTimeout(() => {
             loadUsers();
+            if (!searchTerm) fetchTotalCount();
         }, 500);
         return () => clearTimeout(timer);
     }, [searchTerm]);
