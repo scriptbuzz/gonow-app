@@ -200,6 +200,13 @@ exports.reseedData = (0, https_1.onCall)({
     region: "us-central1"
 }, async (request) => {
     console.log("FUNCTION START: reseedData invoked.");
+    // --- SECURITY CHECK ---
+    if (!request.auth) {
+        throw new https_1.HttpsError('unauthenticated', 'The function must be called while authenticated.');
+    }
+    // Optional: Check for admin credentials if custom claims are set, 
+    // or rely on the frontend to only expose this to admins.
+    // For now, requiring a valid login prevents public anonymous abuse.
     const options = Object.assign(Object.assign({}, DEFAULT_OPTIONS), (request.data || {}));
     console.log("INVOCATION OPTIONS:", JSON.stringify(options));
     try {
@@ -209,17 +216,13 @@ exports.reseedData = (0, https_1.onCall)({
         // --- STEP 1: AUTH & USER SYNC ---
         console.log("STEP 1: Recreating users...");
         const employees = [];
-        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', 'System Admin');
-        await ensureUser('manager@thewarehouse.com', 'MANAGER', 'Operations Manager');
-        const khalil = await ensureUser('khalil@thewarehouse.com', 'EMPLOYEE', 'Khalil Adel');
-        employees.push({ id: khalil.uid, name: khalil.name });
-        const employeeConfigs = [];
         const shuffledNames = [...REALISTIC_NAMES].sort(() => 0.5 - Math.random());
+        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0]);
+        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1]);
+        const employeeConfigs = [];
         for (let i = 1; i <= options.numEmployees; i++) {
-            // Use unique names from the pool. If we run out, we just repeat but without suffixes (as requested).
-            // However, with 60+ names and default 25 employees, we should be fine for uniqueness.
-            // If the user requests 100 employees, they will get repeats, but NO suffixes like "Name 2".
-            const empName = shuffledNames[(i - 1) % shuffledNames.length];
+            // Start from index 2 to avoid duplicate with Admin/Manager
+            const empName = shuffledNames[(i + 1) % shuffledNames.length];
             employeeConfigs.push({ email: `employee${i}@thewarehouse.com`, role: 'EMPLOYEE', name: empName });
         }
         const chunks = chunkArray(employeeConfigs, 5);

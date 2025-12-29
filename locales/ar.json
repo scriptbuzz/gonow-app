@@ -449,7 +449,7 @@
         "title": "حول GoNow",
         "subtitle": "حل شامل لإدارة الخدمات اللوجستية والتوصيل مصمم للفرق الحديثة. تم تطويره بأحدث تقنيات الويب.",
         "copyright": "© 2026 Hazim Bitar. جميع الحقوق محفوظة.",
-        "footer": "GoNow v0.1.675",
+        "footer": "GoNow v0.1.677",
         "auth": {
             "title": "المصادقة والمستخدمين",
             "secureLogin": "تسجيل دخول آمن عبر Firebase Authentication",
