@@ -820,6 +820,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                         <option value="auto">Automotive (Car Parts Distribution)</option>
                                                         <option value="pharma">Pharmaceuticals (Meds Distribution)</option>
                                                         <option value="construction">Construction (Building Materials)</option>
+                                                        <option value="qameh">Qameh AlBarakeh (Local Grains & Flour)</option>
                                                     </select>
                                                 </div>
                                                 <div>

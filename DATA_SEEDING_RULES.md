@@ -23,6 +23,7 @@ The system generates data tailored to specific business verticals:
 | **Automotive** | Service Centers, Workshops, Tire Centers | Engine Oil, Brake Pads, Batteries |
 | **Pharma** | Hospital Pharmacies, Retail Pharmacies | Meds, Supplements, PPE |
 | **Construction** | Contracting Sites, Material Yards | Cement, Steel Rebar, PVC Pipes |
+| **Qameh AlBarakeh** | Local Bakeries, Health Shops, Grains | Local Durum, Jareesh, Wheat Bars |
 
 ## 3. User Accounts & Seeding Strategy (Updated)
 

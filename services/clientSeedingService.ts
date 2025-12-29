@@ -2,7 +2,7 @@ import { functions } from './firebase';
 import { httpsCallable } from 'firebase/functions';
 
 // --- DATA TYPES (Shared with UI) ---
-export type Industry = 'general' | 'auto' | 'pharma' | 'construction';
+export type Industry = 'general' | 'auto' | 'pharma' | 'construction' | 'qameh';
 
 export interface SeedingOptions {
     industry: Industry;

@@ -11,7 +11,7 @@ const db = admin.firestore();
 const auth = admin.auth();
 
 // --- TYPES ---
-type Industry = 'general' | 'auto' | 'pharma' | 'construction';
+type Industry = 'general' | 'auto' | 'pharma' | 'construction' | 'qameh';
 
 interface SeedingOptions {
     industry: Industry;
@@ -258,12 +258,47 @@ export const reseedData = onCall({
         // --- STEP 4: PRODUCTS ---
         console.log("STEP 4: Seeding products...");
         const prodBatch = db.batch();
-        const baseProds = [
-            { name: "Premium A4 Paper", sku: "OFF-001", price: 12.50, unit: "box" },
-            { name: "Ballpoint Pens", sku: "OFF-002", price: 5.00, unit: "pack" },
-            { name: "Desk Chair", sku: "FUR-001", price: 150.00, unit: "pcs" },
-            { name: "Coffee Beans", sku: "GRO-001", price: 20.00, unit: "bag" }
+
+        let baseProds: any[] = [
+            { name: "Premium A4 Paper", sku: "OFF-001", price: 12.50, unit: "box", category: 'General' },
+            { name: "Ballpoint Pens", sku: "OFF-002", price: 5.00, unit: "pack", category: 'General' },
+            { name: "Desk Chair", sku: "FUR-001", price: 150.00, unit: "pcs", category: 'Furniture' },
+            { name: "Coffee Beans", sku: "GRO-001", price: 20.00, unit: "bag", category: 'Groceries' }
         ];
+
+        if (options.industry === 'auto') {
+            baseProds = [
+                { name: "Synthetic Engine Oil 5W-30", sku: "OIL-001", price: 35.00, unit: "liter", category: 'Lubricants' },
+                { name: "Brake Pad Set - Front", sku: "BRK-001", price: 120.00, unit: "set", category: 'Braking' },
+                { name: "12V Car Battery", sku: "BAT-001", price: 250.00, unit: "pcs", category: 'Electrical' },
+                { name: "Air Filter", sku: "FLT-001", price: 45.00, unit: "pcs", category: 'Filters' }
+            ];
+        } else if (options.industry === 'pharma') {
+            baseProds = [
+                { name: "Paracetamol 500mg", sku: "MED-001", price: 15.00, unit: "pack", category: 'Meds' },
+                { name: "Surgical Masks", sku: "PPE-001", price: 25.00, unit: "box", category: 'PPE' },
+                { name: "Hand Sanitizer 500ml", sku: "SNT-001", price: 12.00, unit: "bottle", category: 'Hygiene' },
+                { name: "Vitamin C Supplements", sku: "VIT-001", price: 40.00, unit: "bottle", category: 'Supplements' }
+            ];
+        } else if (options.industry === 'construction') {
+            baseProds = [
+                { name: "Portland Cement 50kg", sku: "CON-001", price: 14.00, unit: "bag", category: 'Materials' },
+                { name: "Steel Rebar 12mm", sku: "CON-002", price: 2200.00, unit: "ton", category: 'Metal' },
+                { name: "PVC Pipe 4 inch", sku: "CON-003", price: 30.00, unit: "pcs", category: 'Plumbing' },
+                { name: "Safety Helmet", sku: "PPE-002", price: 55.00, unit: "pcs", category: 'Safety' }
+            ];
+        } else if (options.industry === 'qameh') {
+            baseProds = [
+                { name: "Cracked Wheat (Jareesh)", sku: "GRN-001", price: 18.00, unit: "bag", category: 'Grains' },
+                { name: "Local Red Soft Wheat Flour", sku: "FLR-001", price: 22.00, unit: "bag", category: 'Flour' },
+                { name: "Local Durum Kernels", sku: "GRN-002", price: 25.00, unit: "bag", category: 'Grains' },
+                { name: "Local Whole Durum Wheat Flour", sku: "FLR-002", price: 24.00, unit: "bag", category: 'Flour' },
+                { name: "Local Barley Flour", sku: "FLR-003", price: 20.00, unit: "bag", category: 'Flour' },
+                { name: "Local Durum Semolina", sku: "FLR-004", price: 28.00, unit: "bag", category: 'Flour' },
+                { name: "Cocoa Flavor Local Wheat Energy Bars", sku: "SNK-001", price: 5.00, unit: "pcs", category: 'Snacks' }
+            ];
+        }
+
         const seededProducts: any[] = [];
         for (let i = 0; i < options.numProducts; i++) {
             const base = baseProds[i % baseProds.length];
@@ -275,7 +310,6 @@ export const reseedData = onCall({
                 name: i < baseProds.length ? base.name : `${base.name} ${i}`,
                 quantity: inStock ? Math.floor(Math.random() * 500) : 0,
                 inStock: inStock,
-                category: 'General',
                 searchKey: base.name.toLowerCase(),
                 createdAt: admin.firestore.FieldValue.serverTimestamp()
             };
