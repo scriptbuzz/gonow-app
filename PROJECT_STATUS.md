@@ -463,35 +463,45 @@ GoNow is a React-based task management application with Firebase backend integra
 - **Design System:** Centralized tokens in `index.css` via CSS Variables
 
 - **State Management:** React hooks (useState, useEffect, etc.)
-- **Date Handling:** Native JavaScript Date objects
+- **Date Handling:** `date-fns` v4+
+- **Icons:** `lucide-react`
+- **Charts:** `recharts`
+- **Animations:** `framer-motion`
+- **Localization:** `i18next` with `react-i18next`
+- **PDF Generation:** `jspdf` & `html2canvas`
+
 
 ## Project Structure
 
 ```
 GoNow/
-├── components/
-│   ├── CalendarView.tsx         # Calendar view for tasks
-│   ├── CategoryManagement.tsx   # Category CRUD operations
-│   ├── ConfirmationModal.tsx    # Reusable confirmation dialog
-│   ├── LoginPage.tsx           # Firebase authentication UI
-│   ├── Reporting.tsx           # Task reports and analytics
-│   ├── TaskModal.tsx           # Task create/edit modal
-│   ├── Toast.tsx               # Toast notification system
-│   ├── UserManagement.tsx      # User CRUD (Admin only)
-│   └── UserModal.tsx           # User create/edit modal
-├── services/
-│   ├── firebase.ts             # Firebase configuration & initialization
-│   └── imageUtils.ts           # Image handling utilities
-├── scripts/
-│   └── createTestUser.js       # Firebase test user creation script
-├── tests/
-│   ├── e2e/                    # Playwright E2E tests
-│   └── *.test.ts               # Vitest Unit tests
-├── App.tsx                     # Main application component
-├── index.tsx                   # Application entry point
-├── types.ts                    # TypeScript type definitions
-├── vite.config.ts              # Vite configuration
-├── tsconfig.json               # TypeScript configuration
-├── playwright.config.ts        # Playwright configuration
-└── package.json                # Dependencies and scripts
+├── components/          # React Components
+│   ├── App/             # Core Layout (Sidebar, AppHeader)
+│   ├── RouteEditor/     # Delivery Route Builder components
+│   ├── reports/         # Analysis & Performance Reports
+│   ├── app-status/      # System Monitoring components
+│   ├── CalendarView.tsx # Main Routing Calendar
+│   ├── WarehouseView.tsx # Picking & Loading Manifests
+│   ├── Reporting.tsx    # Reports Dashboard
+│   ├── Auth.tsx         # Unified Login/Signup
+│   └── ...              # Focused UI components
+├── services/            # Firebase & Business Logic
+│   ├── firebase.ts      # Client SDK Init
+│   ├── RouteService.ts  # Route CRUD & Counters
+│   ├── ProductService.ts # Inventory Logic
+│   └── ...              # Service Layer
+├── hooks/               # Custom React Hooks
+│   ├── useAppState.ts   # Global UI State
+│   ├── useAuth.ts       # Authentication state
+│   └── ...
+├── contexts/            # React Context Providers
+│   ├── AuthContext.tsx  # User Session
+│   └── DataContext.tsx  # Real-time Data Sync
+├── locales/             # i18n Translations (EN, AR)
+├── tests/               # Vitest Unit & Cypress E2E
+├── scripts/             # Data Seeding & Maintenance
+├── App.tsx              # Main Router & View Orchestrator
+├── types.ts             # Global TS Definitions
+└── tailwind.config.js   # Design Token Configuration
+
 ```
