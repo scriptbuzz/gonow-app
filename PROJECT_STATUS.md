@@ -4,21 +4,30 @@
 
 ## UI/UX Standards & Guidelines
 
-### 1. Mobile Responsiveness
-*   **Grid Layouts**: All main dashboard views (Team, Customers, Reporting) MUST use responsive grid layouts that default to a single column on mobile (`grid-cols-1`) and expand to 2 or 3 columns on larger screens (`md:grid-cols-2`, `lg:grid-cols-3`).
-*   **Touch Targets**: All interactive elements (buttons, inputs) must have a minimum touch target size of 44x44px to ensure usability on touch devices.
-*   **Text Wrapping**: Use `min-w-0` and `truncate` on text containers within flex rows to prevent horizontal overflow. Avoid `whitespace-nowrap` on long labels unless absolutely necessary and contained within a scroll view.
-*   **Action Footers**: Modal footers containing multiple actions (Save, Cancel, Delete) must use `flex-wrap` to allow buttons to stack vertically on very small screens (e.g., iPhone SE).
+### 1. Design System & Tokens
+*   **Brand Identity**: Use semantic `brand` tokens for all primary UI elements.
+    *   `bg-brand` / `text-brand`: Primary action color (Indigo-600 baseline).
+    *   `hover:bg-brand-hover`: Darker shade for interaction.
+    *   `focus:ring-brand/20` / `focus:border-brand-hover`: Standardized focus states.
+*   **Responsive Typography**: Font sizes `text-xl`, `text-2xl`, `text-3xl`, and `text-4xl` are automatically scaled using CSS variables. Always use these instead of hardcoded sizes for headings.
+*   **Semantic Classes**:
+    *   `.display-title`: For main application titles (Login, About).
+    *   `.section-title`: For page and section headers.
+    *   `.stat-value`: For large numerical displays and dashboard KPIs.
+*   **Global Layout**: Every main page wrapper MUST use the `.page-container` class. It manages `max-width` and responsive padding (`p-section`) automatically.
 
-### 2. Navigation Patterns
-*   **Card-Based Dashboard**: For modules with multiple sub-features (Reporting, App Status), use a "Dashboard" landing page with large, clickable cards.
-*   **Breadcrumb Headers**: When navigating deep into a feature (e.g., Reporting > Visit Status), display a breadcrumb header (`Parent > Child`) that allows one-click navigation back to the main dashboard.
-*   **Context Preservation**: On mobile, deep navigation should hide the parent dashboard to focus strictly on the content, maximizing screen real estate.
+### 2. Mobile Responsiveness
+*   **Grid Layouts**: All main dashboard views (Team, Customers, Reporting) MUST use responsive grid layouts (`grid-cols-1` on mobile, `md:grid-cols-2+` on desktop).
+*   **Touch Targets**: Minimum touch target size: **44x44px**. 
+*   **Text Wrapping**: Use `min-w-0` and `truncate` in flex containers to prevent overflow. Avoid `whitespace-nowrap` on dynamic labels.
+*   **Spacing**: Use the `p-section` utility (mapped to `--spacing-section`) for consistent vertical and horizontal padding around main content blocks.
 
-### 3. Visual Language
-*   **Primary Actions**: Use the "Premium Gradient" for primary calls-to-action (Login, Create, Save): `bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800`.
-*   **Typography**: Section titles should use `bold` weight (`font-bold`), while card titles or list items within dense views (like Calendar) should use `medium` or `normal` weight to reduce visual clutter.
-*   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
+### 3. Navigation & Actions
+*   **Card-Based Dashboard**: For modules with multiple items (Reporting, App Status), use card-based navigation patterns.
+*   **Action Buttons**: 
+    *   Primary: `bg-brand hover:bg-brand-hover text-white`.
+    *   Secondary: `border border-gray-200 bg-white text-gray-700 hover:bg-gray-50`.
+*   **Icons**: Use `lucide-react` icons. Hide labels on mobile to save space if the icon is universally understood (e.g., Edit, Delete).
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
@@ -450,7 +459,9 @@ GoNow is a React-based task management application with Firebase backend integra
 - **Build Tool:** Vite
 - **Backend:** Firebase (Authentication & Firestore)
 - **UI Components:** Custom React components
-- **Styling:** Tailwind CSS (loaded via CDN)
+- **Styling:** Tailwind CSS (v3 with PostCSS)
+- **Design System:** Centralized tokens in `index.css` via CSS Variables
+
 - **State Management:** React hooks (useState, useEffect, etc.)
 - **Date Handling:** Native JavaScript Date objects
 
