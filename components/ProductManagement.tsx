@@ -161,20 +161,6 @@ export function ProductManagement() {
         }
     };
 
-    const handleSeed = async () => {
-        if (!confirm(t('products.confirmSeed', 'This will add 5 demo products. Continue?'))) return;
-        try {
-            setIsLoading(true);
-            await ProductService.seedDemoProducts();
-            await loadProducts();
-            showToast(t('products.seedSuccess', 'Demo products added!'), 'success');
-        } catch (err) {
-            console.error(err);
-            showToast(t('products.seedError', 'Seeding failed'), 'error');
-        } finally {
-            setIsLoading(false);
-        }
-    }
 
     const resetForm = () => {
         setEditingProduct(null);
@@ -408,7 +394,6 @@ export function ProductManagement() {
                 <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
                     <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                     <p className="text-gray-500 font-medium">{t('products.noProducts')}</p>
-                    <button onClick={handleSeed} className="text-indigo-600 hover:underline mt-2">{t('products.generateDemo')}</button>
                 </div>
             ) : (
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">

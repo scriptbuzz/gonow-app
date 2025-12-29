@@ -58,9 +58,38 @@ const BASE_CUSTOMERS = [
     { name: 'Grand Hypermarket', address: 'Ezdan Mall', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Grand Manager', phone1: '+97444778899', coordinates: { lat: 25.1700, lng: 51.5800 }, color: 'blue' }
 ];
 const REALISTIC_NAMES = [
+    // Qatari / Arabic Names
     'Khalid Al-Thani', 'Mohammed Al-Kaabi', 'Ahmed Al-Kuwari', 'Jassim Al-Sulaiti', 'Abdullah Al-Marri',
     'Fahad Al-Hajri', 'Nasser Al-Attiyah', 'Omar Al-Jaber', 'Saeed Al-Naimi', 'Hassan Al-Sada',
-    'Yousef Al-Emadi', 'Ali Al-Ansari', 'Ibrahim Al-Binali', 'Hamad Al-Mannai', 'Saleh Al-Yafei'
+    'Yousef Al-Emadi', 'Ali Al-Ansari', 'Ibrahim Al-Binali', 'Hamad Al-Mannai', 'Saleh Al-Yafei',
+    'Mansour Al-Mahmoud', 'Rashid Al-Khalifi', 'Faisal Al-Hanzab', 'Sultan Al-Dosari', 'Mubarak Al-Khulaifi',
+    'Ghanim Al-Muftah', 'Saoud Al-Mohannadi', 'Khalifa Al-Misnad', 'Talal Al-Darwish', 'Abdulaziz Al-Subaie',
+    // Indian Names
+    'Rajesh Pillai', 'Suresh Kumar', 'Amit Sharma', 'Vijay Singh', 'Deepak Nair',
+    'Rahul Verma', 'Anand Kulkarni', 'Sanjay Reddy', 'Karthik Raja', 'Balaji Vishwanathan',
+    'Ramesh Iyer', 'Vikram Sethi', 'Arjun Kapur', 'Nitin Bose', 'Pankaj Mishra',
+    'Sunil Shetty', 'Ravi Teja', 'Manish Pandey', 'Aditya Gokhale', 'Sandeep Warrier',
+    'Praveen Kumar', 'Ashok Gehlot', 'Kishore Kumar', 'Mohan Lal', 'Prabhu Deva'
+];
+const GENERIC_BUSINESS_NAMES = [
+    'Golden Star', 'Desert Rose', 'Blue Ocean', 'Skyline', 'Pearl Harbor',
+    'Zayani', 'Modern Vision', 'Elite', 'Prime', 'Superior',
+    'Global', 'Universal', 'Fast Track', 'Reliable', 'Quick Stop',
+    'Falcon', 'Arabian', 'Oasis', 'Sands', 'Dunes',
+    'Metro', 'City Center', 'Town Square', 'Village', 'Corner Shop',
+    'Fresh Market', 'Daily Needs', 'Quick Buy', 'Value Store', 'Super Saver',
+    'The Warehouse', 'Logistics Pro', 'Supply Chain', 'Trade Hub', 'Export Gate'
+];
+const BUSINESS_TYPES = ['Trading', 'Trading & Contracting', 'Services', 'Commercial', 'General Store', 'Market', 'Hypermarket', 'Wholesale', 'Retail', 'Group'];
+const CONTACT_NAMES = [
+    'Mohammed', 'Ahmed', 'Ali', 'Hassan', 'Ibrahim', 'Yousef', 'Saeed', 'Omar', 'Khalid', 'Jassim',
+    'Rajesh', 'Suresh', 'Amit', 'Vijay', 'Deepak', 'Rahul', 'Anand', 'Sanjay', 'Karthik', 'Balaji',
+    'John', 'Robert', 'Michael', 'David', 'William', 'Richard', 'Joseph', 'Thomas', 'Charles', 'Christopher'
+];
+const PRODUCT_ADJECTIVES = [
+    'Premium', 'Ultra', 'Super', 'Pro', 'Classic', 'Elite', 'Luxury', 'Essential', 'Advanced', 'Pure',
+    'Organic', 'Natural', 'Heavy Duty', 'Eco-Friendly', 'High Performance', 'Industrial', 'Commercial', 'Domestic', 'Custom', 'Signature',
+    'Genuine', 'Authentic', 'Certified', 'Standard', 'Deluxe'
 ];
 // --- HELPER FUNCTIONS ---
 function addDays(date, days) {
@@ -76,7 +105,7 @@ function chunkArray(array, size) {
     return result;
 }
 async function ensureUser(email, role, name) {
-    const password = "Password123!";
+    const password = "Felfel7elo";
     let uid = "";
     try {
         const userRecord = await auth.getUserByEmail(email);
@@ -185,9 +214,12 @@ exports.reseedData = (0, https_1.onCall)({
         const khalil = await ensureUser('khalil@thewarehouse.com', 'EMPLOYEE', 'Khalil Adel');
         employees.push({ id: khalil.uid, name: khalil.name });
         const employeeConfigs = [];
+        const shuffledNames = [...REALISTIC_NAMES].sort(() => 0.5 - Math.random());
         for (let i = 1; i <= options.numEmployees; i++) {
-            const nameIndex = (i - 1) % REALISTIC_NAMES.length;
-            const empName = REALISTIC_NAMES[nameIndex] + (i > REALISTIC_NAMES.length ? ` ${Math.ceil(i / REALISTIC_NAMES.length)}` : '');
+            // Use unique names from the pool. If we run out, we just repeat but without suffixes (as requested).
+            // However, with 60+ names and default 25 employees, we should be fine for uniqueness.
+            // If the user requests 100 employees, they will get repeats, but NO suffixes like "Name 2".
+            const empName = shuffledNames[(i - 1) % shuffledNames.length];
             employeeConfigs.push({ email: `employee${i}@thewarehouse.com`, role: 'EMPLOYEE', name: empName });
         }
         const chunks = chunkArray(employeeConfigs, 5);
@@ -214,21 +246,36 @@ exports.reseedData = (0, https_1.onCall)({
             customers.push(data);
         }
         const diff = options.numCustomers - BASE_CUSTOMERS.length;
+        const usedBusinessNames = new Set(BASE_CUSTOMERS.map(c => c.name));
         for (let i = 0; i < diff; i++) {
             const ref = db.collection('customers').doc();
             const lat = 25.15 + (Math.random() * 0.2);
             const lng = 51.40 + (Math.random() * 0.2);
+            // Generate Unique Business Name
+            let businessName = '';
+            let attempts = 0;
+            do {
+                const prefix = GENERIC_BUSINESS_NAMES[Math.floor(Math.random() * GENERIC_BUSINESS_NAMES.length)];
+                const type = BUSINESS_TYPES[Math.floor(Math.random() * BUSINESS_TYPES.length)];
+                businessName = `${prefix} ${type}`;
+                attempts++;
+            } while (usedBusinessNames.has(businessName) && attempts < 100);
+            usedBusinessNames.add(businessName);
+            // Generate Unique Contact Name
+            const firstName = CONTACT_NAMES[Math.floor(Math.random() * CONTACT_NAMES.length)];
+            const lastName = REALISTIC_NAMES[Math.floor(Math.random() * REALISTIC_NAMES.length)].split(' ').pop();
+            const contactName = `${firstName} ${lastName}`;
             const data = {
                 id: ref.id,
-                name: `Customer ${i + 1300}`,
-                address: `Street ${i}, Doha`,
+                name: businessName,
+                address: `Building ${Math.floor(Math.random() * 500)}, Street ${Math.floor(Math.random() * 999)}, Doha`,
                 city: 'Doha',
-                region: 'Generated',
-                contactName: `Manager ${i}`,
-                phone1: '+97400000000',
+                region: ['Al Mansoura', 'West Bay', 'Lusail', 'Al Waab', 'Abu Hamour'][Math.floor(Math.random() * 5)],
+                contactName: contactName,
+                phone1: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
                 coordinates: { lat, lng },
                 geoLocation: `https://maps.google.com/?q=${lat},${lng}`,
-                color: 'blue'
+                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)]
             };
             custBatch.set(ref, data);
             customers.push(data);
@@ -280,11 +327,18 @@ exports.reseedData = (0, https_1.onCall)({
             ];
         }
         const seededProducts = [];
+        const shuffledAdjectives = [...PRODUCT_ADJECTIVES].sort(() => 0.5 - Math.random());
         for (let i = 0; i < options.numProducts; i++) {
-            const base = baseProds[i % baseProds.length];
+            const baseIndex = i % baseProds.length;
+            const adjIndex = Math.floor(i / baseProds.length);
+            const base = baseProds[baseIndex];
             const ref = db.collection('products').doc();
             const inStock = Math.random() > 0.15;
-            const productData = Object.assign(Object.assign({}, base), { id: ref.id, name: i < baseProds.length ? base.name : `${base.name} ${i}`, quantity: inStock ? Math.floor(Math.random() * 500) : 0, inStock: inStock, searchKey: base.name.toLowerCase(), createdAt: admin.firestore.FieldValue.serverTimestamp() });
+            // If we run out of base products, add an adjective to the name
+            const variantName = adjIndex > 0 && adjIndex <= shuffledAdjectives.length
+                ? `${shuffledAdjectives[adjIndex - 1]} ${base.name}`
+                : base.name;
+            const productData = Object.assign(Object.assign({}, base), { id: ref.id, name: variantName, quantity: inStock ? Math.floor(Math.random() * 500) : 0, inStock: inStock, searchKey: variantName.toLowerCase(), createdAt: admin.firestore.FieldValue.serverTimestamp() });
             prodBatch.set(ref, productData);
             seededProducts.push(productData);
         }
@@ -298,18 +352,38 @@ exports.reseedData = (0, https_1.onCall)({
         const BATCH_LIMIT = 400;
         const startDate = new Date();
         startDate.setHours(0, 0, 0, 0);
+        // Partition customers for specific reporting ratios:
+        // Bucket A (75%): Delivered (at least one 'Done' stop in history)
+        // Bucket B (10%): Not Delivered (Assigned but NEVER marked 'Done')
+        // Bucket C (15%): No Assignment (Never assigned to any route)
+        const shuffledCustomers = [...customers].sort(() => 0.5 - Math.random());
+        const noAssignmentCount = Math.floor(options.numCustomers * 0.15);
+        const notDeliveredCount = Math.floor(options.numCustomers * 0.10);
+        const failedPool = shuffledCustomers.slice(noAssignmentCount, noAssignmentCount + notDeliveredCount);
+        const failedIds = new Set(failedPool.map(c => c.id));
+        const deliveredPool = shuffledCustomers.slice(noAssignmentCount + notDeliveredCount);
+        const deliveredIds = new Set(deliveredPool.map(c => c.id));
+        // Only Bucket A and B customers get assigned to routes
+        const assignablePool = [...failedPool, ...deliveredPool];
         for (let day = -options.daysBack; day <= 0; day++) {
             const date = addDays(startDate, day);
-            if (date.getDay() === 5)
-                continue;
             const routesLimit = (day === 0) ? options.routesToday : options.routesPerEmployee;
             for (const emp of employees) {
                 for (let r = 0; r < routesLimit; r++) {
                     const ref = db.collection('routes').doc();
-                    const stops = Math.floor(Math.random() * 4) + 3;
-                    const selectedCusts = customers.sort(() => 0.5 - Math.random()).slice(0, stops);
+                    const stops = Math.floor(Math.random() * 2) + 3; // 3 to 4 stops
+                    // Pick stops ONLY from the assignable pool (Bucket A & B)
+                    const selectedCusts = assignablePool.sort(() => 0.5 - Math.random()).slice(0, stops);
                     const destinations = selectedCusts.map(c => {
-                        const isDone = (day < 0) ? (Math.random() < 0.95) : (Math.random() < 0.2);
+                        let isDone = false;
+                        if (deliveredIds.has(c.id)) {
+                            // Bucket A: 80% completion rate for history
+                            isDone = (day < 0) ? (Math.random() < 0.80) : (Math.random() < 0.2);
+                        }
+                        else if (failedIds.has(c.id)) {
+                            // Bucket B: Assigned but ALWAYS incomplete
+                            isDone = false;
+                        }
                         // Pick 2-4 random items
                         const numItems = Math.floor(Math.random() * 3) + 2;
                         const items = [];

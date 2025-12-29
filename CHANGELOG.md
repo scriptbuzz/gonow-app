@@ -2,11 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
-### v0.1.670 (2025-12-29)
-- **Feature**: Added "Qameh AlBarakeh" (Local Grains & Flour) target industry to the data seeding service.
-- **Backend**: Implemented industry-specific product seeding for 'qameh' in Cloud Functions.
-- **UI**: Added "Qameh AlBarakeh" option to System Settings seeding configuration.
-- **Docs**: Updated `DATA_SEEDING_RULES.md` with new context and samples.
+### v0.1.672 (2025-12-29)
+- **Seeding Consolidation**: The System Settings > Maintenance widget is now the exclusive and authoritative method for database reseeding. Removed all redundant seeding buttons from the Product Management UI.
+- **Reporting Ratios**: Implemented authoritative reporting ratios for seeded data: 75% Delivered, 10% Not Delivered, and 15% No Assignment.
+- **Unique Naming**: Enhanced the employee name pool with 50+ unique Qatari, Arabic, and Indian names. Removed number suffixes (e.g., "Name 2") to ensure realistic naming.
+- **UI/UX**: Updated the Primary Reseed widget with clearer labeling and authoritative context.
+- **Maintenance**: Enhanced the `increment-version` script to automatically sync versions across `package.json`, `locales/*.json`, and `PROJECT_STATUS.md`.
 
 ### v0.1.660 (2025-12-29)
 - **Centralized UI Branding & Design System**:

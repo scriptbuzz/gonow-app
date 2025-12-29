@@ -763,11 +763,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                     <div className="space-y-6">
                                         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                                             <div>
-                                                <h3 className="font-semibold text-gray-900">Reseed With Test Data</h3>
+                                                <h3 className="font-semibold text-gray-900">Primary Database Reseed</h3>
                                                 <p className="text-sm text-gray-500 mt-1 max-w-xl">
-                                                    DANGER: This will <strong>permanently delete</strong> all Routes, Customers, Products, and Issues.
-                                                    Except for your admin account, ALL users will be deleted and recreated with new credentials.
-                                                    Your session will remain active, but you may need to refresh to see new data.
+                                                    This is the **Primary Seeding Function** for GoNow. It adheres to the authoritative seeding rules (ratios, industries, and history).
+                                                    DANGER: This will <strong>permanently delete</strong> all operational data (Routes, Customers, Products, Issues) and recreate the environment.
                                                 </p>
                                             </div>
                                             <button
@@ -799,7 +798,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                 className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
                                             >
                                                 <RefreshCw size={18} />
-                                                Re-seed Data
+                                                Primary Reseed
                                             </button>
                                         </div>
 
