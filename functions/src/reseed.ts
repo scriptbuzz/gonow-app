@@ -217,6 +217,15 @@ export const reseedData = onCall({
 }, async (request) => {
 
     console.log("FUNCTION START: reseedData invoked.");
+
+    // --- SECURITY CHECK ---
+    if (!request.auth) {
+        throw new HttpsError('unauthenticated', 'The function must be called while authenticated.');
+    }
+    // Optional: Check for admin credentials if custom claims are set, 
+    // or rely on the frontend to only expose this to admins.
+    // For now, requiring a valid login prevents public anonymous abuse.
+
     const options = { ...DEFAULT_OPTIONS, ...(request.data || {}) } as SeedingOptions;
     console.log("INVOCATION OPTIONS:", JSON.stringify(options));
 
