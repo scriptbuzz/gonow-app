@@ -255,7 +255,7 @@ const App = () => {
       <div className="flex flex-col items-center justify-center h-screen bg-gray-50 p-4 text-center">
         <div className="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full border border-gray-100">
           <Activity className="text-amber-600 mx-auto mb-6" size={48} />
-          <h1 className="text-2xl font-bold mb-3">{t('login.pendingTitle', 'Approval Pending')}</h1>
+          <h1 className="text-xl md:text-2xl font-bold mb-3">{t('login.pendingTitle', 'Approval Pending')}</h1>
           <p className="text-gray-500 mb-8">{t('login.pendingMessage', { name: currentUser.name })}</p>
           <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50">
             <LogOut size={18} /> <span>{t('login.signOut')}</span>

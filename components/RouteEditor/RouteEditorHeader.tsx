@@ -73,7 +73,7 @@ export const RouteEditorHeader: React.FC<RouteEditorHeaderProps> = ({
                     <button
                         onClick={onSubmit}
                         disabled={isUploading}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white px-5 md:px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-200 active:scale-95 disabled:active:scale-100"
+                        className="flex items-center gap-2 bg-brand hover:bg-brand-hover disabled:bg-indigo-300 text-white px-5 md:px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-100 active:scale-95 disabled:active:scale-100"
                     >
                         {isUploading ? (
                             <span className="flex items-center gap-2">

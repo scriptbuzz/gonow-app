@@ -2,10 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Scrollbar for "no-scrollbar" utility if needed, though Tailwind has plugins for this, we can add it here */
+@layer base {
+  :root {
+    /* Color Tokens */
+    --color-primary: 79 70 229;
+    /* indigo-600 */
+    --color-primary-hover: 67 56 202;
+    /* indigo-700 */
+
+    /* Spacing Tokens */
+    --spacing-section: 1.5rem;
+    /* 24px */
+
+    /* Responsive Font Scale Tokens */
+    --font-size-xl: 1.125rem;
+    /* 18px */
+    --font-size-2xl: 1.25rem;
+    /* 20px */
+    --font-size-3xl: 1.5rem;
+    /* 24px */
+    --font-size-4xl: 1.875rem;
+    /* 30px */
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --spacing-section: 2.5rem;
+      /* 40px */
+
+      --font-size-xl: 1.25rem;
+      /* 20px */
+      --font-size-2xl: 1.5rem;
+      /* 24px */
+      --font-size-3xl: 1.875rem;
+      /* 30px */
+      --font-size-4xl: 2.25rem;
+      /* 36px */
+    }
+  }
+}
+
+@layer components {
+  /* Centralized Typography System */
+
+  /* Large page titles (e.g., Login, About, Page Headers) */
+  .display-title {
+    @apply text-3xl font-bold text-gray-900 leading-tight;
+  }
+
+  /* Statistics and Large Numbers */
+  .stat-value {
+    @apply text-3xl font-bold tracking-tight;
+  }
+
+  /* Section headers / Page Headers */
+  .section-title {
+    @apply text-xl font-bold text-gray-900;
+  }
+
+  /* Global Page Layout */
+  .page-container {
+    @apply max-w-7xl mx-auto p-section;
+  }
+}
+
+/* Custom Scrollbar for "no-scrollbar" utility */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -15,7 +80,8 @@
 [dir="rtl"] input,
 [dir="rtl"] textarea {
   text-align: right;
-  direction: rtl; /* Ensure the caret and text flow start from the right */
+  direction: rtl;
+  /* Ensure the caret and text flow start from the right */
 }
 
 /* 
@@ -31,6 +97,7 @@
 */
 
 @media print {
+
   /* Reset Layout */
   @page {
     margin: 10mm;
@@ -43,29 +110,35 @@
 
   /* Only show the element being printed if a specific area is targeted, 
      otherwise we rely on classes to hide non-print stuff */
-  
+
   /* DEFAULT: Show everything inside #root, but hide specific UI widgets */
-  #root, #root * {
+  #root,
+  #root * {
     visibility: visible;
   }
-  
+
   /* Reset Layout Containers to be static/block for printing */
-  html, body, #root, main, .overflow-hidden, .overflow-y-auto {
+  html,
+  body,
+  #root,
+  main,
+  .overflow-hidden,
+  .overflow-y-auto {
     height: auto !important;
     width: 100% !important;
     overflow: visible !important;
     position: static !important;
     display: block !important;
   }
-  
+
   /* Hide typical UI Navigation & Controls */
   .no-print,
-  aside, 
-  nav, 
-  header, 
-  footer, 
-  button, 
-  .fixed, 
+  aside,
+  nav,
+  header,
+  footer,
+  button,
+  .fixed,
   [role="dialog"],
   .toast-container {
     display: none !important;
@@ -75,8 +148,8 @@
   .grid {
     display: block !important;
   }
-  
-  .grid > * {
+
+  .grid>* {
     margin-bottom: 20px;
     page-break-inside: avoid;
   }
@@ -89,7 +162,9 @@
     background: white !important;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     page-break-after: avoid;
     break-after: avoid;
   }
@@ -99,8 +174,9 @@
     width: 100% !important;
     border-collapse: collapse !important;
   }
-  
-  th, td {
+
+  th,
+  td {
     border: 1px solid #ddd !important;
     padding: 8px !important;
   }
@@ -111,10 +187,9 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  
+
   /* Hide scrollbars */
   ::-webkit-scrollbar {
     display: none;
   }
 }
-

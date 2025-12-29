@@ -267,7 +267,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
     };
 
     return (
-        <div className="space-y-4 md:space-y-6 animate-fadeIn p-4 md:p-6 max-w-7xl mx-auto">
+        <div className="page-container space-y-4 md:space-y-6 animate-fadeIn">
             {/* Header */}
             <PageHeader
                 title={
@@ -286,7 +286,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                         </div>
                     ) : (
                         <div className="flex items-center gap-3">
-                            <Package className="w-8 h-8 text-indigo-600" />
+                            <Package className="w-8 h-8 text-brand" />
                             {t('warehouse.title')}
                         </div>
                     )
@@ -347,15 +347,15 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                             <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.pendingRoutes')}</p>
-                            <p className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">{stats.totalRoutes}</p>
+                            <p className="stat-value text-gray-900 mt-2">{stats.totalRoutes}</p>
                         </div>
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                             <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalStops')}</p>
-                            <p className="text-3xl md:text-4xl font-bold text-indigo-600 mt-2">{stats.totalStops}</p>
+                            <p className="stat-value text-indigo-600 mt-2">{stats.totalStops}</p>
                         </div>
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                             <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalItems')}</p>
-                            <p className="text-3xl md:text-4xl font-bold text-green-600 mt-2">{stats.totalItems}</p>
+                            <p className="stat-value text-green-600 mt-2">{stats.totalItems}</p>
                         </div>
                     </div>
 
@@ -502,14 +502,14 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                                                 return match ? match[1] : route.id.slice(-6).toUpperCase();
                                                             })()}
                                                         </div>
-                                                        <h3 className="font-bold text-gray-900 text-2xl leading-tight">
+                                                        <h3 className="font-bold text-gray-900 text-xl md:text-2xl leading-tight">
                                                             {assignedUser?.name || route.assignedTo || 'Unassigned'}
                                                         </h3>
                                                         <p className="text-gray-500 text-sm mt-1">{format(new Date(), 'EEEE, MMMM do, yyyy')}</p>
                                                     </div>
                                                 </div>
                                                 <div className="text-right">
-                                                    <div className="text-3xl font-bold text-gray-900">{route.destinations?.length || 0}</div>
+                                                    <div className="text-2xl md:text-3xl font-bold text-gray-900">{route.destinations?.length || 0}</div>
                                                     <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Stops</div>
                                                 </div>
                                             </div>
@@ -517,7 +517,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                             <div className="flex items-center gap-6 p-4 bg-white rounded-xl border border-gray-100 shadow-sm print-stats-widget">
                                                 <div className="flex-1">
                                                     <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Total Items</div>
-                                                    <div className="text-xl font-bold text-indigo-600 flex items-center gap-2">
+                                                    <div className="text-lg md:text-xl font-bold text-indigo-600 flex items-center gap-2">
                                                         <Box size={20} />
                                                         {totalQty}
                                                     </div>
@@ -571,7 +571,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                         <div className="p-6 bg-gray-50 border-t border-gray-100 no-print flex gap-4">
                                             <button
                                                 onClick={() => handleDownloadSlip(route.id, `${assignedUser?.name || 'Route'} - ${route.title}`)}
-                                                className="flex-1 py-3 px-6 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                                                className="flex-1 py-3 px-6 bg-brand text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 hover:bg-brand-hover hover:shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                                             >
                                                 <Download size={18} />
                                                 <span>{t('warehouse.printSlip', 'Download Loading Slip')}</span>

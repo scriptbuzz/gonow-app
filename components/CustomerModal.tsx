@@ -149,7 +149,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                 <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0 bg-gray-50/50">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                            <Building2 className="text-indigo-600" size={24} />
+                            <Building2 className="text-brand" size={24} />
                             {initialData ? t('customerManagement.editing') : t('customerManagement.addNew')}
                         </h2>
                         <p className="text-xs text-gray-500 mt-1">{t('customerManagement.form.fillDetails', 'Fill in the information below')}</p>
@@ -168,7 +168,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.name || ''}
                                 onChange={(e) => handleChange('name', e.target.value)}
                                 placeholder={t('customerManagement.form.namePlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                                 required
                                 autoFocus
                             />
@@ -181,7 +181,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.address || ''}
                                 onChange={(e) => handleChange('address', e.target.value)}
                                 placeholder={t('customerManagement.form.addressPlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
 
@@ -192,7 +192,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.city || ''}
                                 onChange={(e) => handleChange('city', e.target.value)}
                                 placeholder={t('customerManagement.form.cityPlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
                         <div className="md:col-span-6 space-y-1">
@@ -202,7 +202,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.region || ''}
                                 onChange={(e) => handleChange('region', e.target.value)}
                                 placeholder={t('customerManagement.form.regionPlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
 
@@ -213,7 +213,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.contactName || ''}
                                 onChange={(e) => handleChange('contactName', e.target.value)}
                                 placeholder={t('customerManagement.form.contactNamePlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
                         <div className="md:col-span-6 space-y-1">
@@ -223,7 +223,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.geoLocation || ''}
                                 onChange={(e) => handleChange('geoLocation', e.target.value)}
                                 placeholder={t('customerManagement.form.geoLocationPlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
 
@@ -234,7 +234,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.phone1 || ''}
                                 onChange={(e) => handleChange('phone1', e.target.value)}
                                 placeholder={t('customerManagement.form.phonePlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
                         <div className="md:col-span-6 space-y-1">
@@ -244,7 +244,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                                 value={form.phone2 || ''}
                                 onChange={(e) => handleChange('phone2', e.target.value)}
                                 placeholder={t('customerManagement.form.phonePlaceholder')}
-                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all"
                             />
                         </div>
 
@@ -275,7 +275,7 @@ const CustomerModal: React.FC<CustomerModalProps> = ({ isOpen, onClose, onSave, 
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-xl font-bold hover:from-indigo-700 hover:to-indigo-800 transition-all flex items-center gap-2 shadow-lg shadow-indigo-100 active:scale-95"
+                            className="px-6 py-2.5 bg-brand text-white rounded-xl font-bold hover:bg-brand-hover transition-all flex items-center gap-2 shadow-lg shadow-indigo-100 active:scale-95"
                         >
                             {initialData ? <Check size={18} /> : <Plus size={18} />}
                             {initialData ? t('common.save') : t('customerManagement.addBtn')}

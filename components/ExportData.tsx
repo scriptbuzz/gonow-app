@@ -181,7 +181,7 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <Download size={20} className="text-indigo-600" />
+                    <Download size={20} className="text-brand" />
                     {t('settings.export.title')}
                 </h2>
             </div>
@@ -205,11 +205,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => toggleExport('users')}
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 ${selectedExports.users
-                                    ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
+                                    ? 'bg-brand/10 border-brand/20 text-brand shadow-sm'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.users ? 'bg-indigo-600 border-indigo-600' : 'border-gray-300 bg-white'
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.users ? 'bg-brand border-brand' : 'border-gray-300 bg-white'
                                     }`}>
                                     {selectedExports.users && <CheckCircle size={8} className="text-white" />}
                                 </div>
@@ -219,11 +219,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => toggleExport('customers')}
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 ${selectedExports.customers
-                                    ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
+                                    ? 'bg-brand/10 border-brand/20 text-brand shadow-sm'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.customers ? 'bg-indigo-600 border-indigo-600' : 'border-gray-300 bg-white'
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.customers ? 'bg-brand border-brand' : 'border-gray-300 bg-white'
                                     }`}>
                                     {selectedExports.customers && <CheckCircle size={8} className="text-white" />}
                                 </div>
@@ -233,11 +233,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => toggleExport('routes')}
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 ${selectedExports.routes
-                                    ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
+                                    ? 'bg-brand/10 border-brand/20 text-brand shadow-sm'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.routes ? 'bg-indigo-600 border-indigo-600' : 'border-gray-300 bg-white'
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.routes ? 'bg-brand border-brand' : 'border-gray-300 bg-white'
                                     }`}>
                                     {selectedExports.routes && <CheckCircle size={8} className="text-white" />}
                                 </div>
@@ -247,11 +247,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => toggleExport('app_issues')}
                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all duration-200 ${selectedExports.app_issues
-                                    ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm'
+                                    ? 'bg-brand/10 border-brand/20 text-brand shadow-sm'
                                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.app_issues ? 'bg-indigo-600 border-indigo-600' : 'border-gray-300 bg-white'
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${selectedExports.app_issues ? 'bg-brand border-brand' : 'border-gray-300 bg-white'
                                     }`}>
                                     {selectedExports.app_issues && <CheckCircle size={8} className="text-white" />}
                                 </div>
@@ -269,12 +269,12 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => setExportFormat('json')}
                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-200 ${exportFormat === 'json'
-                                    ? 'bg-indigo-50 border-indigo-200 ring-1 ring-indigo-200'
+                                    ? 'bg-brand/10 border-brand/20 ring-1 ring-brand/20'
                                     : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${exportFormat === 'json' ? 'border-indigo-600' : 'border-gray-300'}`}>
-                                    {exportFormat === 'json' && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${exportFormat === 'json' ? 'border-brand' : 'border-gray-300'}`}>
+                                    {exportFormat === 'json' && <div className="w-2 h-2 rounded-full bg-brand" />}
                                 </div>
                                 <div className="text-sm font-medium text-gray-900">JSON</div>
                             </button>
@@ -282,12 +282,12 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                             <button
                                 onClick={() => setExportFormat('csv')}
                                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-200 ${exportFormat === 'csv'
-                                    ? 'bg-indigo-50 border-indigo-200 ring-1 ring-indigo-200'
+                                    ? 'bg-brand/10 border-brand/20 ring-1 ring-brand/20'
                                     : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                     }`}
                             >
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${exportFormat === 'csv' ? 'border-indigo-600' : 'border-gray-300'}`}>
-                                    {exportFormat === 'csv' && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
+                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${exportFormat === 'csv' ? 'border-brand' : 'border-gray-300'}`}>
+                                    {exportFormat === 'csv' && <div className="w-2 h-2 rounded-full bg-brand" />}
                                 </div>
                                 <div className="text-sm font-medium text-gray-900">CSV</div>
                             </button>
@@ -300,7 +300,7 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
                     <button
                         onClick={exportFormat === 'json' ? handleExportJSON : handleExportCSV}
                         disabled={jsonLoading || csvLoading}
-                        className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-6 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-indigo-200 w-full md:w-auto"
+                        className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white py-2.5 px-6 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-indigo-100 w-full md:w-auto"
                     >
                         {jsonLoading || csvLoading ? (
                             <>

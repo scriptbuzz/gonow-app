@@ -11,7 +11,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, actions
     return (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div className="min-w-0"> {/* Added min-w-0 for truncation to work inside */}
-                <h1 className="text-xl md:text-2xl font-bold text-gray-900 flex flex-wrap items-center gap-2">{title}</h1>
+                <h1 className="section-title flex flex-wrap items-center gap-2">{title}</h1>
                 {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}
             </div>
 

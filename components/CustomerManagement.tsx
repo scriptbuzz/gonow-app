@@ -215,13 +215,13 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in relative pb-24">
+    <div className="page-container animate-fade-in relative pb-24">
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       <PageHeader
         title={
           <div className="flex items-center gap-3">
-            <Building2 className="w-8 h-8 text-indigo-600" />
+            <Building2 className="w-8 h-8 text-brand" />
             {t('customerManagement.title')}
             {totalCount > 0 && <span className="text-sm bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">{t('appStatus.totalCustomers')}: {totalCount}</span>}
           </div>
@@ -231,7 +231,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           isManager && (
             <button
               onClick={handleAddClick}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+              className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
             >
               <Plus size={18} /> {t('customerManagement.addNew')}
             </button>
@@ -241,7 +241,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           isManager && (
             <button
               onClick={handleAddClick}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
+              className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
             >
               <Plus size={18} /> {t('customerManagement.addNew')}
             </button>
@@ -258,7 +258,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
             placeholder={t('customerManagement.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm"
+            className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm"
           />
           {searchTerm && (
             <button
@@ -300,7 +300,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       {/* List Customers */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand" />
         </div>
       ) : (
         <div className="space-y-4">
@@ -451,7 +451,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           </div>
           <button
             onClick={handleCreateRouteFromSelection}
-            className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-4 py-2 rounded-full font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
+            className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-full font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0"
           >
             <Plus size={18} />
             {t('customerManagement.createRoute')}

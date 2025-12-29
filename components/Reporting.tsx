@@ -221,7 +221,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   };
 
   return (
-    <div className="p-4 md:p-6 max-w-7xl mx-auto animate-fade-in pb-24">
+    <div className="page-container animate-fade-in pb-24">
       <PageHeader
         title={
           currentReport ? (
@@ -239,7 +239,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <BarChart2 className="text-indigo-600 shrink-0" />
+              <BarChart2 className="text-brand shrink-0" />
               {t('reporting.title')}
             </div>
           )

@@ -6,9 +6,9 @@ const About = () => {
     const { t } = useTranslation();
 
     return (
-        <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-8 md:space-y-12">
+        <div className="page-container space-y-8 md:space-y-12">
             <div className="text-center mb-12">
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{t('aboutPage.title')}</h1>
+                <h1 className="display-title mb-2">{t('aboutPage.title')}</h1>
                 <p className="text-sm text-gray-500 mb-4">{t('aboutPage.copyright')}</p>
                 <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed px-4">
                     {t('aboutPage.subtitle')}

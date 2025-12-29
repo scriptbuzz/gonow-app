@@ -487,11 +487,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     const [activeTab, setActiveTab] = useState<'config' | 'maintenance'>('config');
 
     return (
-        <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
+        <div className="page-container space-y-6">
             <PageHeader
                 title={
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
+                        <div className="p-2 bg-indigo-100 text-brand rounded-lg">
                             <Settings size={24} />
                         </div>
                         <span>{t('settings.title')}</span>
@@ -545,14 +545,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                         <div ref={routeRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                                    <RefreshCw size={20} className="text-indigo-600" />
+                                    <RefreshCw size={20} className="text-brand" />
                                     {t('settings.routeThinking')}
                                     <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">{t('settings.autoCounter')}</span>
                                 </h2>
                                 <button
                                     onClick={fetchData}
                                     disabled={refreshing}
-                                    className={`p-2 text-gray-400 hover:text-indigo-600 transition-colors ${refreshing ? 'animate-spin' : ''}`}
+                                    className={`p-2 text-gray-400 hover:text-brand transition-colors ${refreshing ? 'animate-spin' : ''}`}
                                     title={t('settings.refreshHint')}
                                 >
                                     <RefreshCw size={18} />
@@ -568,7 +568,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
                                         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
                                             <span className="text-gray-600 font-medium">{t('settings.currentLastId')}</span>
-                                            <span className="text-2xl font-mono font-bold text-gray-900">
+                                            <span className="text-xl md:text-2xl font-mono font-bold text-gray-900">
                                                 {currentId !== null ? currentId : '...'}
                                             </span>
                                         </div>
@@ -593,7 +593,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                             <button
                                                 type="submit"
                                                 disabled={loading || refreshing}
-                                                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white py-2 px-4 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 {loading ? t('settings.saving') : (
                                                     <>
@@ -611,7 +611,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                         <div ref={warehouseRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                             <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                                    <MapPin size={20} className="text-indigo-600" />
+                                    <MapPin size={20} className="text-brand" />
                                     {t('settings.deliveryConfig')}
                                 </h2>
                             </div>
@@ -733,7 +733,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                         <button
                                             type="submit"
                                             disabled={loading || refreshing}
-                                            className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white py-2 px-6 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             {loading ? t('common.loading') : (
                                                 <>
@@ -903,7 +903,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                         </div>
                                         {storageSize && (
                                             <div className="flex items-center gap-2 mt-3">
-                                                <span className="text-2xl font-bold text-gray-900">{storageSize}</span>
+                                                <span className="text-xl md:text-2xl font-bold text-gray-900">{storageSize}</span>
                                                 <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{t('settings.used')}</span>
                                             </div>
                                         )}

@@ -32,7 +32,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
         {
             key: 'dashboard',
             icon: <LayoutDashboard className="text-white" size={24} />,
-            bg: 'bg-indigo-600',
+            bg: 'bg-brand',
             title: t('help.dashboard.title'),
             description: t('help.dashboard.desc'),
             instructions: t('help.dashboard.instructions', { returnObjects: true }) as string[]
@@ -112,8 +112,8 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
             <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in overflow-hidden">
                 <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100 shrink-0 bg-gray-50/50">
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-3">
-                        <div className="p-2 bg-indigo-100 rounded-lg">
-                            <HelpCircle className="text-indigo-600" size={20} />
+                        <div className="p-2 bg-brand/10 rounded-lg">
+                            <HelpCircle className="text-brand" size={20} />
                         </div>
                         {t('help.title')}
                     </h2>
@@ -130,9 +130,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
                             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">
                                 {t('common.currentView', { defaultValue: 'Current Page Guide' })}
                             </h3>
-                            <div className="bg-gradient-to-br from-indigo-50 to-white p-4 md:p-6 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
+                            <div className="bg-gradient-to-br from-brand/5 to-white p-4 md:p-6 rounded-2xl border border-brand/10 shadow-sm relative overflow-hidden">
                                 <div className="absolute -top-6 -right-6 opacity-10 transform rotate-12 scale-150 pointer-events-none">
-                                    <div className={`text-indigo-900 ${activeFeature.bg.replace('bg-', 'text-')}`}>
+                                    <div className={`text-brand/20 ${activeFeature.bg.replace('bg-', 'text-')}`}>
                                         {React.cloneElement(activeFeature.icon as React.ReactElement<any>, { size: 160, className: 'currentColor' })}
                                     </div>
                                 </div>
@@ -150,8 +150,8 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
                                         {activeFeature.instructions && (
                                             <ul className="grid gap-3 text-sm">
                                                 {activeFeature.instructions.map((inst, i) => (
-                                                    <li key={i} className="flex items-start gap-3 bg-white/60 p-3 rounded-lg border border-indigo-50/50">
-                                                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold shrink-0 mt-0.5">
+                                                    <li key={i} className="flex items-start gap-3 bg-white/60 p-3 rounded-lg border border-brand/5">
+                                                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand/10 text-brand text-xs font-bold shrink-0 mt-0.5">
                                                             {i + 1}
                                                         </span>
                                                         <span className="text-gray-700 leading-relaxed active-instruction">{inst}</span>
@@ -172,7 +172,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
                         </h3>
                         <div className="grid md:grid-cols-2 gap-4">
                             {otherFeatures.map((feature, index) => (
-                                <div key={index} className="flex gap-4 p-4 rounded-xl border border-gray-100 bg-white hover:border-indigo-100 hover:shadow-md transition-all group">
+                                <div key={index} className="flex gap-4 p-4 rounded-xl border border-gray-100 bg-white hover:border-brand/40 hover:shadow-md transition-all group">
                                     <div className={`shrink-0 p-3 rounded-lg shadow-sm h-fit transition-colors ${feature.bg} bg-opacity-90 group-hover:bg-opacity-100`}>
                                         {feature.icon}
                                     </div>

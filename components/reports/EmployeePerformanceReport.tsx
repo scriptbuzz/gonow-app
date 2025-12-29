@@ -79,7 +79,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                 <div className="bg-white p-4 border border-gray-100 shadow-lg rounded-xl">
                     <p className="font-bold text-gray-900 mb-2">{label}</p>
                     <div className="space-y-1 text-sm">
-                        <p className="text-indigo-600">
+                        <p className="text-brand">
                             {t('reporting.totalDeliveries')}: <span className="font-semibold">{data.total}</span>
                         </p>
                         <p className="text-emerald-600">
@@ -112,7 +112,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                     <select
                         value={selectedEmployeeId}
                         onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                        className="w-full appearance-none px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none bg-white text-sm font-medium text-gray-700 cursor-pointer hover:border-indigo-300 transition-all"
+                        className="w-full appearance-none px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none bg-white text-sm font-medium text-gray-700 cursor-pointer hover:border-brand/40 transition-all"
                     >
                         <option value="all">{t('reporting.allEmployees')}</option>
                         {users.map(user => (
@@ -128,12 +128,12 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all group">
                     <div className="flex items-center gap-4 mb-3">
-                        <div className="p-3 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-2xl group-hover:scale-110 transition-transform">
+                        <div className="p-3 bg-brand/5 text-brand border border-brand/10 rounded-2xl group-hover:scale-110 transition-transform">
                             <UserIcon size={24} />
                         </div>
                         <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.employees')}</h3>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900 ml-1">{stats.length}</p>
+                    <p className="text-2xl md:text-3xl font-bold text-gray-900 ml-1">{stats.length}</p>
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all group">
@@ -143,7 +143,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         </div>
                         <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.completedDeliveries')}</h3>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900 ml-1">
+                    <p className="text-2xl md:text-3xl font-bold text-gray-900 ml-1">
                         {stats.reduce((acc, curr) => acc + curr.completed, 0)}
                     </p>
                 </div>
@@ -155,7 +155,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         </div>
                         <h3 className="font-bold text-gray-600 text-sm uppercase tracking-wider">{t('reporting.pendingDeliveries')}</h3>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900 ml-1">
+                    <p className="text-2xl md:text-3xl font-bold text-gray-900 ml-1">
                         {stats.reduce((acc, curr) => acc + curr.pending, 0)}
                     </p>
                 </div>
@@ -244,7 +244,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                                         <div className="flex items-center justify-end gap-2">
                                             <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">
                                                 <div
-                                                    className="h-full bg-indigo-500 rounded-full"
+                                                    className="h-full bg-brand rounded-full"
                                                     style={{ width: `${(stat.completed / stat.total) * 100}% ` }}
                                                 />
                                             </div>

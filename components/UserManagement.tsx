@@ -258,7 +258,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     // --- Render Task List View for Selected User ---
     if (selectedUser) {
         return (
-            <div className="p-4 md:p-6 max-w-5xl mx-auto animate-fade-in">
+            <div className="page-container animate-fade-in">
                 <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 gap-4">
                     <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
                         <div className="flex items-center gap-4 self-start md:self-auto">
@@ -283,7 +283,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     {isManager && (
                         <button
                             onClick={() => onAddRoute(selectedUser.id)}
-                            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+                            className="flex items-center gap-2 bg-brand hover:bg-brand-hover text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
                         >
                             <Plus size={18} />
                             <span className="hidden md:inline">{t('routes.createNew')}</span>
@@ -393,11 +393,11 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
     // --- Render User Grid (Premium Card Layout) ---
     return (
-        <div className="p-4 md:p-6 max-w-7xl mx-auto animate-fade-in pb-24 md:pb-6">
+        <div className="page-container animate-fade-in pb-24 md:pb-6">
             <PageHeader
                 title={
                     <div className="flex items-center gap-3">
-                        <Users className="w-8 h-8 text-indigo-600" />
+                        <Users className="w-8 h-8 text-brand" />
                         {t('team.title')}
                         {totalCount > 0 && (
                             <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">
@@ -411,7 +411,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     isManager && (
                         <button
                             onClick={onAddUser}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+                            className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
                         >
                             <Plus size={18} />
                             {t('team.addMember')}
@@ -422,7 +422,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     isManager && (
                         <button
                             onClick={onAddUser}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
+                            className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
                         >
                             <Plus size={18} />
                             {t('team.addMember')}

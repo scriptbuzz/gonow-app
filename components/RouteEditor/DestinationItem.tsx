@@ -61,7 +61,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                     type="button"
                     disabled={!canEditStatus}
                     onClick={() => handleToggleDestination(dest.id)}
-                    className={`mt-1 shrink-0 transition-colors ${canEditStatus ? 'text-indigo-600 hover:text-indigo-700' : 'text-gray-300 cursor-not-allowed'}`}
+                    className={`mt-1 shrink-0 transition-colors ${canEditStatus ? 'text-brand hover:text-brand-hover' : 'text-gray-300 cursor-not-allowed'}`}
                 >
                     {dest.isCompleted ? <CheckSquare size={24} /> : <Square size={24} />}
                 </button>
@@ -101,7 +101,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                             onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
                             placeholder={t('routes.commentPlaceholder', 'Add a comment...')}
                             disabled={!canEditStatus}
-                            className="w-full pl-8 pr-3 py-2 text-sm rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors placeholder-gray-400"
+                            className="w-full pl-8 pr-3 py-2 text-sm rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-hover outline-none transition-colors placeholder-gray-400"
                             onClick={(e) => e.stopPropagation()}
                         />
                     </div>
@@ -137,7 +137,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
 
                             {/* Pending Photos */}
                             {pendingUploads[dest.id] && pendingUploads[dest.id].map((p, pIdx) => (
-                                <div key={`pending-${pIdx}`} className="relative group w-14 h-14 rounded-lg overflow-hidden border border-indigo-200 ring-2 ring-indigo-100 bg-indigo-50">
+                                <div key={`pending-${pIdx}`} className="relative group w-14 h-14 rounded-lg overflow-hidden border border-brand/20 ring-2 ring-brand/10 bg-brand/5">
                                     <img src={p.previewUrl} alt="Pending" className="w-full h-full object-cover opacity-75" />
                                     <button
                                         type="button"
@@ -164,11 +164,11 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                                     }}
                                     className={`w-14 h-14 rounded-lg border-2 border-dashed flex flex-col items-center justify-center transition-colors shrink-0 ${blockUploads
                                         ? 'border-red-300 bg-red-50 text-red-400 cursor-not-allowed'
-                                        : 'border-indigo-200 text-indigo-500 bg-indigo-50/50 hover:bg-indigo-50 hover:border-indigo-400'
+                                        : 'border-brand/20 text-brand bg-brand/5 hover:bg-brand/10 hover:border-brand/40'
                                         }`}
                                 >
                                     {blockUploads ? <Lock size={18} /> : <Camera size={18} />}
-                                    <span className="text-[9px] font-bold mt-1 text-indigo-400">{blockUploads ? t('common.full', 'Full') : t('common.add', 'Add')}</span>
+                                    <span className="text-[9px] font-bold mt-1 text-brand/60">{blockUploads ? t('common.full', 'Full') : t('common.add', 'Add')}</span>
                                 </button>
                             )}
                         </div>
@@ -219,7 +219,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                         {canEditDetails && (
                             <div className="flex items-center gap-2 bg-gray-50 p-2 rounded-lg border border-gray-200">
                                 <select
-                                    className="flex-1 text-sm px-2 py-2 border border-gray-200 rounded-md outline-none focus:border-indigo-500 bg-white"
+                                    className="flex-1 text-sm px-2 py-2 border border-gray-200 rounded-md outline-none focus:border-brand-hover bg-white"
                                     value={productInputs[dest.id]?.productId || ''}
                                     onChange={(e) => setProductInputs(prev => ({
                                         ...prev,
@@ -234,7 +234,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                                 <input
                                     type="number"
                                     min="1"
-                                    className="w-16 text-sm px-2 py-2 border border-gray-200 rounded-md outline-none focus:border-indigo-500 bg-white text-center"
+                                    className="w-16 text-sm px-2 py-2 border border-gray-200 rounded-md outline-none focus:border-brand-hover bg-white text-center"
                                     value={productInputs[dest.id]?.quantity || 1}
                                     onChange={(e) => setProductInputs(prev => ({
                                         ...prev,
@@ -245,7 +245,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                                     type="button"
                                     onClick={() => handleAddItem(dest.id)}
                                     disabled={!productInputs[dest.id]?.productId}
-                                    className={`p-2 rounded-md transition-colors shadow-sm ${productInputs[dest.id]?.productId ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                    className={`p-2 rounded-md transition-colors shadow-sm ${productInputs[dest.id]?.productId ? 'bg-brand text-white hover:bg-brand-hover' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
                                 >
                                     <Plus size={18} />
                                 </button>

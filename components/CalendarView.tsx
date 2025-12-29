@@ -423,7 +423,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               className="flex flex-col h-full bg-gray-50/50 rounded-xl border border-gray-200 overflow-hidden"
             >
               {/* Sticky Header */}
-              <div className={`p-2 text-center border-b ${isToday ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700'} shrink-0`}>
+              <div className={`p-2 text-center border-b ${isToday ? 'bg-brand text-white' : 'bg-white text-gray-700'} shrink-0`}>
                 <div className="text-[10px] opacity-80 uppercase tracking-wider">{format(day, 'EEE')}</div>
                 <div className="text-lg font-bold leading-none mt-0.5">{format(day, 'd')}</div>
               </div>
@@ -500,7 +500,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             <p className="text-sm md:text-base text-indigo-600">{format(day, 'MMMM d, yyyy')}</p>
           </div>
           <div className="text-right">
-            <div className="text-2xl md:text-3xl font-bold text-indigo-900">{dayRoutes.length}</div>
+            <div className="text-xl md:text-3xl font-bold text-indigo-900">{dayRoutes.length}</div>
             <div className="text-[10px] md:text-xs font-medium text-indigo-600 uppercase tracking-wide">Routes</div>
           </div>
         </div>
@@ -570,7 +570,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
                   {/* Driver Column */}
                   <div className="hidden md:flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100 shrink-0 md:w-60 lg:w-72 overflow-hidden">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 text-brand flex items-center justify-center text-[10px] font-bold shrink-0">
                       {assignee ? getInitials(assignee.name) : '?'}
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -589,7 +589,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           {dayRoutes.length > dayViewLimit && (
             <button
               onClick={() => setDayViewLimit(prev => prev + 20)}
-              className="w-full py-4 text-sm font-medium text-indigo-600 hover:bg-gray-50 transition-colors border-t border-gray-100 flex items-center justify-center gap-2"
+              className="w-full py-4 text-sm font-medium text-brand hover:bg-gray-50 transition-colors border-t border-gray-100 flex items-center justify-center gap-2"
             >
               <span>{t('common.loadMore', 'Load More')} ({dayRoutes.length - dayViewLimit} {t('common.remaining', 'remaining')})</span>
               <CircleDashed size={14} className="animate-spin" /> {/* Just an icon reuse */}
@@ -601,7 +601,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   }
 
   return (
-    <div className="animate-fade-in h-full p-4 md:p-6" key={viewMode}>
+    <div className="page-container animate-fade-in h-full" key={viewMode}>
       {viewMode === ViewMode.MONTH && renderMonthView()}
       {viewMode === ViewMode.WEEK && renderWeekView()}
       {viewMode === ViewMode.DAY && renderDayView()}

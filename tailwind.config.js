@@ -11,6 +11,21 @@ export default {
     ],
     theme: {
         extend: {
+            colors: {
+                brand: {
+                    DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+                    hover: 'rgb(var(--color-primary-hover) / <alpha-value>)',
+                }
+            },
+            spacing: {
+                'section': 'var(--spacing-section)',
+            },
+            fontSize: {
+                'xl': ['var(--font-size-xl)', { lineHeight: '1.75rem' }],
+                '2xl': ['var(--font-size-2xl)', { lineHeight: '2rem' }],
+                '3xl': ['var(--font-size-3xl)', { lineHeight: '2.25rem' }],
+                '4xl': ['var(--font-size-4xl)', { lineHeight: '2.5rem' }],
+            },
             fontFamily: {
                 sans: ['Inter', 'sans-serif'],
             },

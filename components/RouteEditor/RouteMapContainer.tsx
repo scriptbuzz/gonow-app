@@ -33,7 +33,7 @@ export const RouteMapContainer: React.FC<RouteMapContainerProps> = ({
         <div className="absolute inset-0 z-50 bg-white flex flex-col animate-fade-in">
             <div className="flex justify-between items-center p-4 border-b border-gray-100 shrink-0">
                 <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <MapIcon size={20} className="text-indigo-600" /> Route Comparison
+                    <MapIcon size={20} className="text-brand" /> Route Comparison
                 </h3>
                 <div className="flex items-center gap-2">
                     <button
@@ -56,8 +56,8 @@ export const RouteMapContainer: React.FC<RouteMapContainerProps> = ({
                 {/* Optimized / Current View */}
                 <div className={`bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col transition-all duration-300 ${isMapExpanded ? 'h-full min-h-[400px]' : 'h-[300px]'}`}>
                     <div className="flex justify-between items-center mb-2 px-1 shrink-0">
-                        <span className="text-sm font-medium text-indigo-700 flex items-center gap-1">
-                            <div className="w-2 h-2 rounded-full bg-indigo-500" /> {isDifferent ? "Optimized Route" : "Current Route"}
+                        <span className="text-sm font-medium text-brand flex items-center gap-1">
+                            <div className="w-2 h-2 rounded-full bg-brand" /> {isDifferent ? "Optimized Route" : "Current Route"}
                         </span>
                         <span className="text-xs text-gray-400">{destinations.length} Stops</span>
                     </div>

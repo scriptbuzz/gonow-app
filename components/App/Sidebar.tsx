@@ -34,7 +34,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return (
         <div className="flex flex-col h-full">
             <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                <div className="flex items-center gap-3 text-indigo-600 font-bold text-xl">
+                <div className="flex items-center gap-3 text-brand font-bold text-xl">
                     <img src="/logo.png" alt="GoNow Logo" className="w-8 h-8 object-contain" />
                     <div className="flex flex-col">
                         <span>{t('appTitle', 'GoNow')}</span>
@@ -49,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex-1 p-4 space-y-8 overflow-y-auto">
                 {/* User Profile Snippet */}
                 <div className="flex items-center gap-3 px-2 py-3 bg-gray-50 rounded-xl border border-gray-100">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-200 shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-brand font-bold text-sm border border-brand/20 shrink-0">
                         {currentUser && getInitials(currentUser.name)}
                     </div>
                     <div className="overflow-hidden">
@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">{t('nav.title', 'Menu')}</p>
                     <button
                         onClick={() => { setCurrentView('CALENDAR'); setIsMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                     >
                         <CalendarIcon size={18} />
                         {t('nav.calendar', 'Calendar')}
@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isManager && (
                         <button
                             onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Users size={18} />
                             {t('nav.team', 'Team')}
@@ -82,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {(isManager || currentUser?.role === Role.EMPLOYEE) && (
                         <button
                             onClick={() => { setCurrentView('CUSTOMERS'); setIsMobileMenuOpen(false); }}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CUSTOMERS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CUSTOMERS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Building2 size={18} />
                             {t('nav.customers', 'Customers')}
@@ -92,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isManager && (
                         <button
                             onClick={() => { setCurrentView('PRODUCTS'); setIsMobileMenuOpen(false); }}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Package size={18} />
                             {t('nav.products', 'Product Catalog')}
@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <div className="space-y-1">
                             <button
                                 onClick={() => setIsReportsMenuOpen(!isReportsMenuOpen)}
-                                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' || currentView === 'WAREHOUSE' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                                className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' || currentView === 'WAREHOUSE' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                             >
                                 <div className="flex items-center gap-3">
                                     <BarChart size={18} />
@@ -116,13 +116,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 <div className="pl-9 space-y-1 animate-fadeIn">
                                     <button
                                         onClick={() => { setCurrentView('REPORTS'); setIsMobileMenuOpen(false); }}
-                                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-indigo-100/50 text-indigo-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'REPORTS' ? 'bg-brand/20 text-brand' : 'text-gray-500 hover:bg-gray-50'}`}
                                     >
                                         <span>{t('nav.reportsDelivery', 'Delivery Performance')}</span>
                                     </button>
                                     <button
                                         onClick={() => { setCurrentView('WAREHOUSE'); setIsMobileMenuOpen(false); }}
-                                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-indigo-100/50 text-indigo-700' : 'text-gray-500 hover:bg-gray-50'}`}
+                                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'WAREHOUSE' ? 'bg-brand/20 text-brand' : 'text-gray-500 hover:bg-gray-50'}`}
                                     >
                                         <span>{t('nav.reportsWarehouse', 'Inventory & Picking')}</span>
                                     </button>
@@ -133,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     <button
                         onClick={() => { setCurrentView('APP_STATUS'); setIsMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'APP_STATUS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'APP_STATUS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                     >
                         <Activity size={18} />
                         {t('nav.appStatus', 'System Status')}
@@ -142,7 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isManager && (
                         <button
                             onClick={() => { setCurrentView('SETTINGS'); setIsMobileMenuOpen(false); }}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'SETTINGS' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'SETTINGS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Settings size={18} />
                             {t('nav.settings', 'Settings')}
@@ -151,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     <button
                         onClick={() => { setCurrentView('ABOUT'); setIsMobileMenuOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'ABOUT' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                     >
                         <Info size={18} />
                         {t('nav.about', 'About')}

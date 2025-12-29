@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-29 12:45 AM (Asia/Doha) | **Version:** v0.1.634
+**Last Updated:** 2025-12-29 11:45 AM (Asia/Doha) | **Version:** v0.1.660
 
 ## UI/UX Standards & Guidelines
 
@@ -21,6 +21,16 @@
 *   **Icons**: Use `lucide-react` icons consistently. Replace text labels with icons on mobile where space is limited (e.g., Edit/Delete actions in lists), but keep text labels on desktop for clarity.
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
+
+### Recent Updates (v0.1.660)
+- **Centralized UI Branding & Design System**:
+    - **Design Tokens**: Implemented a comprehensive design token system using CSS variables in `index.css` and Tailwind configuration for colors, spacing, and typography.
+    - **Brand Identity**: Replaced all hardcoded `indigo-600` and `indigo-700` colors with semantic `brand` tokens (`bg-brand`, `text-brand`, `brand-hover`), creating a cohesive premium look.
+    - **Responsive Layouts**: Standardized page containers with a unified `.page-container` class, providing consistent margins and padding that adapt intelligently across all devices.
+    - **Component Refactoring**: Successfully refactored `RouteEditor`, `AppHeader`, `Sidebar`, and all system modals (`User`, `Customer`, `Confirmation`, `Help`) to leverage the new centralized styling.
+    - **Premium Polishing**: Enhanced component focus states (`brand/20`), shadows, and micro-animations to improve User Experience and visual quality.
+    - **Report Overhaul**: Modernized all analysis reports (Visit Status, Performance, Volume) to ensure charts and data tables align with the new brand aesthetics.
+
 
 ### Recent Updates (v0.1.634)
 - **UI & UX Refinements**:

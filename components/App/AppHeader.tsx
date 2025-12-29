@@ -79,7 +79,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 {currentView === 'CALENDAR' && (
                     <button
                         onClick={() => handleCreateRouteClick()}
-                        className="md:hidden bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white p-2 rounded-lg shadow-md hover:shadow-lg transition-all"
+                        className="md:hidden bg-brand hover:bg-brand-hover text-white p-2 rounded-lg shadow-md hover:shadow-lg transition-all"
                     >
                         <Plus size={20} />
                     </button>
@@ -89,7 +89,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-end md:justify-end overflow-x-auto md:overflow-visible pb-1 md:pb-0 [&::-webkit-scrollbar]:hidden">
                 <button
                     onClick={() => setIsHelpOpen(true)}
-                    className="p-2.5 md:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors shrink-0"
+                    className="p-2.5 md:p-2 text-gray-500 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors shrink-0"
                     title={t('help.title', 'Help')}
                 >
                     <HelpCircle size={20} className="md:w-5 md:h-5" />
@@ -99,7 +99,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     <>
                         <div className="flex items-center gap-0.5 md:gap-1 bg-gray-100 rounded-lg p-0.5 md:p-1">
                             <button onClick={handlePrev} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronLeft size={14} className="md:w-4 md:h-4" /></button>
-                            <button onClick={() => setCurrentDate(new Date())} className="text-[10px] md:text-xs font-medium px-1.5 md:px-2 text-gray-600 hover:text-indigo-600">{t('view.today', 'Today')}</button>
+                            <button onClick={() => setCurrentDate(new Date())} className="text-[10px] md:text-xs font-medium px-1.5 md:px-2 text-gray-600 hover:text-brand">{t('view.today', 'Today')}</button>
                             <button onClick={handleNext} className="p-0.5 md:p-1 hover:bg-white hover:shadow-sm rounded-md transition-all text-gray-600"><ChevronRight size={14} className="md:w-4 md:h-4" /></button>
                         </div>
 
@@ -108,7 +108,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                 <button
                                     key={mode}
                                     onClick={() => setViewMode(mode)}
-                                    className={`px-1.5 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                                    className={`px-1.5 md:px-3 py-1 md:py-1.5 text-[10px] md:text-xs font-medium rounded-md transition-all capitalize ${viewMode === mode ? 'bg-white text-brand shadow-sm' : 'text-gray-500 hover:text-gray-700'
                                         }`}
                                 >
                                     {t(`view.${mode.toLowerCase()}`)}
@@ -121,14 +121,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
                                 className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isFilterOpen || statusFilter !== 'ALL' || filterStartDate || filterEndDate
-                                    ? 'bg-indigo-50 text-indigo-600'
+                                    ? 'bg-brand/10 text-brand'
                                     : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
                                     }`}
                             >
                                 <Filter size={16} />
                                 <span>{t('filters.title', 'Filters')}</span>
                                 {(statusFilter !== 'ALL' || filterStartDate || filterEndDate) && (
-                                    <span className="flex h-2 w-2 rounded-full bg-indigo-600"></span>
+                                    <span className="flex h-2 w-2 rounded-full bg-brand"></span>
                                 )}
                             </button>
 
@@ -141,7 +141,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                             <select
                                                 value={statusFilter}
                                                 onChange={(e) => setStatusFilter(e.target.value as 'ALL' | Status)}
-                                                className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-indigo-100"
+                                                className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white outline-none focus:ring-2 focus:ring-brand/20"
                                             >
                                                 <option value="ALL">{t('filters.allStatuses', 'All Statuses')}</option>
                                                 <option value={Status.PENDING}>{t('filters.pending', 'Pending')}</option>
@@ -159,7 +159,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                                             type="date"
                                                             value={filterStartDate ? format(filterStartDate, 'yyyy-MM-dd') : ''}
                                                             onChange={(e) => setFilterStartDate(e.target.value ? new Date(e.target.value) : null)}
-                                                            className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer bg-white"
+                                                            className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-brand/20 transition-all cursor-pointer bg-white"
                                                         />
                                                         <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                                                     </div>
@@ -171,7 +171,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                                             type="date"
                                                             value={filterEndDate ? format(filterEndDate, 'yyyy-MM-dd') : ''}
                                                             onChange={(e) => setFilterEndDate(e.target.value ? new Date(e.target.value) : null)}
-                                                            className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-100 transition-all cursor-pointer bg-white"
+                                                            className="w-full text-sm pl-10 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-brand/20 transition-all cursor-pointer bg-white"
                                                         />
                                                         <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                                                     </div>
@@ -197,7 +197,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 {currentView === 'CALENDAR' && (
                     <button
                         onClick={() => handleCreateRouteClick()}
-                        className="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-200 hover:shadow-xl transform hover:-translate-y-0.5"
+                        className="hidden md:flex items-center gap-2 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-100 transform hover:-translate-y-0.5"
                     >
                         <Plus size={18} />
                         <span>{t('routes.createShort', 'Delivery Route')}</span>

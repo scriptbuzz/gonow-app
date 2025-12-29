@@ -154,7 +154,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               onChange={(e) => setName(e.target.value)}
               required
               placeholder={t('userModal.fullNamePlaceholder')}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm"
             />
           </div>
 
@@ -168,7 +168,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('userModal.emailPlaceholder')}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm"
             />
           </div>
 
@@ -182,7 +182,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder={t('userModal.phonePlaceholder')}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm"
             />
             <p className="text-[10px] text-gray-400">{t('userModal.phoneFormat')}</p>
           </div>
@@ -197,7 +197,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('userModal.passwordPlaceholder')}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all font-mono text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-hover focus:ring-2 focus:ring-brand/20 outline-none transition-all font-mono text-sm"
             />
           </div>
 
@@ -213,16 +213,16 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
                   type="button"
                   onClick={() => setRole(option.r)}
                   className={`flex items-center p-3 rounded-xl border text-left transition-all ${role === option.r
-                    ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500 shadow-md shadow-indigo-100'
+                    ? 'border-brand bg-brand/5 ring-1 ring-brand shadow-md shadow-indigo-50'
                     : 'border-gray-100 hover:bg-gray-50'
                     }`}
                 >
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center me-3 ${role === option.r ? 'border-indigo-600' : 'border-gray-200'
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center me-3 ${role === option.r ? 'border-brand' : 'border-gray-200'
                     }`}>
-                    {role === option.r && <div className="w-2.5 h-2.5 rounded-full bg-indigo-600" />}
+                    {role === option.r && <div className="w-2.5 h-2.5 rounded-full bg-brand" />}
                   </div>
                   <div>
-                    <div className={`text-sm font-bold ${role === option.r ? 'text-indigo-900' : 'text-gray-900'}`}>
+                    <div className={`text-sm font-bold ${role === option.r ? 'text-brand' : 'text-gray-900'}`}>
                       {option.label}
                     </div>
                     <div className="text-xs text-gray-500">{option.desc}</div>
@@ -243,7 +243,7 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-bold hover:from-indigo-700 hover:to-indigo-800 shadow-lg shadow-indigo-100 transition-all active:scale-95"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-brand text-white font-bold hover:bg-brand-hover shadow-lg shadow-indigo-100 transition-all active:scale-95"
             >
               {existingUser ? t('userModal.saveChanges') : t('team.addMember')}
             </button>

@@ -100,7 +100,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
 
     const getSortIcon = (field: SortField) => {
         if (sortField !== field) return <ArrowUpDown size={14} className="text-gray-400" />;
-        return sortDirection === 'asc' ? <ArrowUp size={14} className="text-indigo-600" /> : <ArrowDown size={14} className="text-indigo-600" />;
+        return sortDirection === 'asc' ? <ArrowUp size={14} className="text-brand" /> : <ArrowDown size={14} className="text-brand" />;
     };
 
 
@@ -112,7 +112,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
             {/* Top 10 Customers Chart */}
             <div className="p-6 border-b border-gray-100">
                 <div className="flex items-center gap-2 mb-6">
-                    <BarChart2 className="text-indigo-600" size={20} />
+                    <BarChart2 className="text-brand" size={20} />
                     <h3 className="text-lg font-semibold text-gray-900">{t('reporting.chartTitle')}</h3>
                 </div>
                 <div className="h-[300px] w-full">
@@ -138,13 +138,13 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             />
                             <Bar
                                 dataKey="count"
-                                fill="#4f46e5"
+                                fill="#4f46e5" // Base color for bar, overridden by Cell below
                                 radius={[0, 4, 4, 0]}
                                 barSize={20}
                                 name={t('reporting.totalDeliveries')}
                             >
                                 {customerStats.filter(s => s.count > 0).slice(0, 10).map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={index < 3 ? '#4f46e5' : '#818cf8'} />
+                                    <Cell key={`cell-${index}`} fill={index < 3 ? '#4f46e5' : '#a5b4fc'} />
                                 ))}
                             </Bar>
                         </BarChart>
@@ -162,7 +162,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             setSortField(field as any);
                             setSortDirection(direction as any);
                         }}
-                        className="w-full md:w-auto appearance-none pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer hover:border-indigo-300 transition-colors min-w-[200px]"
+                        className="w-full md:w-auto appearance-none pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 focus:ring-2 focus:ring-brand/20 outline-none cursor-pointer hover:border-brand/40 transition-colors min-w-[200px]"
                     >
                         <option value="count-desc">{t('reporting.totalDeliveries')} ({t('reporting.descending')})</option>
                         <option value="count-asc">{t('reporting.totalDeliveries')} ({t('reporting.ascending')})</option>
@@ -210,10 +210,10 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
-                                            <span className={`font-bold text-base ${stat.count > 0 ? 'text-indigo-600' : 'text-gray-400'}`}>
+                                            <span className={`font-bold text-base ${stat.count > 0 ? 'text-brand' : 'text-gray-400'}`}>
                                                 {stat.count}
                                             </span>
-                                            <Package size={16} className={`${stat.count > 0 ? 'text-indigo-200' : 'text-gray-200'}`} />
+                                            <Package size={16} className={`${stat.count > 0 ? 'text-brand/30' : 'text-gray-200'}`} />
                                         </div>
                                     </td>
                                 </tr>
@@ -246,11 +246,11 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
-                                        <span className={`font-bold text-lg ${stat.count > 0 ? 'text-indigo-600' : 'text-gray-400'}`}>
+                                    <div className="flex items-center gap-2 bg-brand/5 px-3 py-1.5 rounded-lg border border-brand/10">
+                                        <span className={`font-bold text-lg ${stat.count > 0 ? 'text-brand' : 'text-gray-400'}`}>
                                             {stat.count}
                                         </span>
-                                        <Package size={16} className="text-indigo-400" />
+                                        <Package size={16} className="text-brand/40" />
                                     </div>
                                 </div>
                             </div>

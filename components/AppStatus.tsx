@@ -62,7 +62,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
     };
 
     return (
-        <div className="max-w-4xl mx-auto p-4 md:p-6">
+        <div className="page-container p-4 md:p-6">
             <div className="mb-0">
                 <PageHeader
                     title={
@@ -81,7 +81,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
                             </div>
                         ) : (
                             <div className="flex items-center gap-3">
-                                <Activity className="text-indigo-600" />
+                                <Activity className="text-brand" />
                                 {t('appStatus.title')}
                             </div>
                         )

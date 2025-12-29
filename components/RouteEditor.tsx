@@ -316,7 +316,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
             <div className="p-4 md:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <RouteIcon size={16} className="text-indigo-600" />
+                  <RouteIcon size={16} className="text-brand" />
                   Stops ({destinations.length})
                 </h3>
                 {canEditDetails && (

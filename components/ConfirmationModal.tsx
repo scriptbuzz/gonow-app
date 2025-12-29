@@ -52,8 +52,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             default:
                 return {
                     icon: <Info size={24} />,
-                    iconBg: 'bg-indigo-100 text-indigo-600',
-                    button: 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200'
+                    iconBg: 'bg-brand/10 text-brand',
+                    button: 'bg-brand hover:bg-brand-hover shadow-indigo-100'
                 };
         }
     };
