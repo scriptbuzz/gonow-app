@@ -229,19 +229,15 @@ export const reseedData = onCall({
         console.log("STEP 1: Recreating users...");
         const employees: { id: string, name: string }[] = [];
 
-        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', 'System Admin');
-        await ensureUser('manager@thewarehouse.com', 'MANAGER', 'Operations Manager');
-        const khalil = await ensureUser('khalil@thewarehouse.com', 'EMPLOYEE', 'Khalil Adel');
-        employees.push({ id: khalil.uid, name: khalil.name });
-
-        const employeeConfigs = [];
         const shuffledNames = [...REALISTIC_NAMES].sort(() => 0.5 - Math.random());
 
+        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0]);
+        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1]);
+
+        const employeeConfigs = [];
         for (let i = 1; i <= options.numEmployees; i++) {
-            // Use unique names from the pool. If we run out, we just repeat but without suffixes (as requested).
-            // However, with 60+ names and default 25 employees, we should be fine for uniqueness.
-            // If the user requests 100 employees, they will get repeats, but NO suffixes like "Name 2".
-            const empName = shuffledNames[(i - 1) % shuffledNames.length];
+            // Start from index 2 to avoid duplicate with Admin/Manager
+            const empName = shuffledNames[(i + 1) % shuffledNames.length];
             employeeConfigs.push({ email: `employee${i}@thewarehouse.com`, role: 'EMPLOYEE', name: empName });
         }
 

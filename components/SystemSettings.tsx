@@ -763,31 +763,30 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                     <div className="space-y-6">
                                         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                                             <div>
-                                                <h3 className="font-semibold text-gray-900">Primary Database Reseed</h3>
+                                                <h3 className="font-semibold text-gray-900">{t('settings.reseed')}</h3>
                                                 <p className="text-sm text-gray-500 mt-1 max-w-xl">
-                                                    This is the **Primary Seeding Function** for GoNow. It adheres to the authoritative seeding rules (ratios, industries, and history).
-                                                    DANGER: This will <strong>permanently delete</strong> all operational data (Routes, Customers, Products, Issues) and recreate the environment.
+                                                    {t('settings.reseedDesc')}
                                                 </p>
                                             </div>
                                             <button
                                                 onClick={() => {
                                                     setInputModal({
                                                         isOpen: true,
-                                                        title: "Confirm Data Reseed",
-                                                        message: "Type 'RESEED' to wipe all operational data and generate fresh content based on the configuration below. This action cannot be undone.",
+                                                        title: t('settings.reseedConfirmTitle'),
+                                                        message: t('settings.reseedConfirmMsg'),
                                                         expectedValue: "RESEED",
                                                         onConfirm: async () => {
                                                             try {
                                                                 setIsCleaning(true);
-                                                                setCleanupProgress('Initializing...');
+                                                                setCleanupProgress(t('common.processing'));
                                                                 await reseedData(setCleanupProgress, seedingOptions);
                                                                 await refreshUsers();
-                                                                onShowAlert('Success', 'Data successfully reseeded.', 'success');
+                                                                onShowAlert(t('appStatus.success'), t('settings.reseedSuccess'), 'success');
                                                                 fetchData();
                                                             } catch (e: any) {
                                                                 console.error(e);
-                                                                const errorMessage = e.message || 'Unknown error occurred';
-                                                                onShowAlert('Error', `Failed to reseed data: ${errorMessage}`, 'danger');
+                                                                const errorMessage = e.message || t('common.unknown');
+                                                                onShowAlert(t('appStatus.failure'), `${t('common.unknown')}: ${errorMessage}`, 'danger');
                                                             } finally {
                                                                 setIsCleaning(false);
                                                             }
@@ -797,14 +796,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                 disabled={isCleaning}
                                                 className="whitespace-nowrap flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50"
                                             >
-                                                <RefreshCw size={18} />
-                                                Primary Reseed
+                                                <RefreshCw className={isCleaning ? "animate-spin" : ""} size={18} />
+                                                {t('settings.primaryReseed')}
                                             </button>
                                         </div>
 
                                         <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4">
                                             <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                                                <Database size={14} /> Seeding Configuration
+                                                <Database size={14} /> {t('settings.seedingConfig')}
                                             </h4>
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
