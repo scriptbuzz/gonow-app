@@ -606,7 +606,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   }
 
   return (
-    <div className="page-container animate-fade-in h-full" key={viewMode}>
+    <div className="page-container animate-fade-in h-full relative" key={viewMode}>
+      {isLoading && (
+        <div className="absolute inset-0 bg-white/60 z-50 flex items-center justify-center backdrop-blur-[1px] transition-all duration-200">
+          <div className="flex flex-col items-center gap-3">
+            <CircleDashed className="animate-spin text-indigo-600" size={40} />
+            <span className="text-sm font-medium text-indigo-600 animate-pulse">{t('common.loading', 'Loading scheduled routes...')}</span>
+          </div>
+        </div>
+      )}
       {viewMode === ViewMode.MONTH && renderMonthView()}
       {viewMode === ViewMode.WEEK && renderWeekView()}
       {viewMode === ViewMode.DAY && renderDayView()}
