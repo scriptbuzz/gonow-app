@@ -138,8 +138,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({
           fetchedRoutes = await getRoutesByDateRange(start, end);
         }
 
-        setRoutes(fetchedRoutes);
-
         // Extract and fetch unique customers
         const customerIds = new Set<string>();
         fetchedRoutes.forEach(r => {
@@ -157,6 +155,9 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         } else {
           setCustomers([]);
         }
+
+        // Update routes AFTER customers are loaded to ensure formatting is available immediately
+        setRoutes(fetchedRoutes);
       } catch (error) {
         console.error("Failed to load routes", error);
       } finally {
@@ -506,7 +507,11 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
 
         <div className="divide-y divide-gray-100 bg-white min-h-[400px]">
-          {dayRoutes.length === 0 ? (
+          {isLoading ? (
+            <div className="flex justify-center items-center h-full pt-24 pb-24 text-indigo-600">
+              <CircleDashed className="animate-spin" size={32} />
+            </div>
+          ) : dayRoutes.length === 0 ? (
             <div className="p-12 text-center text-gray-400 flex flex-col items-center justify-center h-full pt-24">
               <Clock className="mb-3 opacity-20" size={48} />
               <p>No routes scheduled for this day.</p>
@@ -586,7 +591,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               );
             })
           )}
-          {dayRoutes.length > dayViewLimit && (
+          {!isLoading && dayRoutes.length > dayViewLimit && (
             <button
               onClick={() => setDayViewLimit(prev => prev + 20)}
               className="w-full py-4 text-sm font-medium text-brand hover:bg-gray-50 transition-colors border-t border-gray-100 flex items-center justify-center gap-2"
