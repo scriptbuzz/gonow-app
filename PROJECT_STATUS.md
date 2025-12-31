@@ -1,6 +1,6 @@
 # GoNow App - Project Tracker
 
-**Last Updated:** 2025-12-30 01:59 PM (Asia/Doha) | **Version:** v0.1.681 UI/UX Standards & Guidelines
+**Last Updated:** 2025-12-31 10:37 AM (Asia/Doha) | **Version:** v0.1.683 UI/UX Standards & Guidelines
 
 ### 1. Design System & Tokens
 *   **Brand Identity**: Use semantic `brand` tokens for all primary UI elements.
@@ -29,8 +29,7 @@
 
 GoNow is a React-based task management application with Firebase backend integration. The app provides task tracking, calendar views, user management, and reporting capabilities with role-based access control.
 
-## Recent Updates
-See [CHANGELOG.md](./CHANGELOG.md) for a full history of project updates.
+
 
 ## Tech Stack
 
