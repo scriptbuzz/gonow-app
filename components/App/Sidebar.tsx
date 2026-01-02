@@ -95,7 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Package size={18} />
-                            {t('nav.products', 'Product Catalog')}
+                            {t('nav.products', 'Manage Products')}
                         </button>
                     )}
 

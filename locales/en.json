@@ -32,7 +32,7 @@
         "about": "About App",
         "appStatus": "App Status",
         "settings": "System Settings",
-        "products": "Product Catalog",
+        "products": "Manage Products",
         "inventory": "Inventory"
     },
     "common": {
@@ -298,7 +298,7 @@
             ]
         },
         "products": {
-            "title": "Product Catalog",
+            "title": "Manage Products",
             "desc": "Manage your inventory, prices, and stock levels.",
             "instructions": [
                 "View and search your entire product list with real-time filtering.",
@@ -576,7 +576,7 @@
         "rose": "Rose"
     },
     "products": {
-        "title": "Product Catalog",
+        "title": "Manage Products",
         "subtitle": "Manage inventory items and pricing.",
         "totalProducts": "Total Products",
         "add": "Add Product",
@@ -667,7 +667,7 @@
         },
         "inventory": {
             "title": "Inventory Control",
-            "catalog": "Full Product Catalog with Metadata",
+            "catalog": "Full Products Management with Metadata",
             "manifest": "Daily Warehouse Picking Manifests & Loading Plans",
             "tracking": "Real-time Stock Level Monitoring"
         },

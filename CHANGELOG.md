@@ -56,7 +56,7 @@ All notable changes to this project will be documented in this file.
 ### v0.1.586 (2025-12-29)
 - **UI & Navigation Refinements**:
     - **Reports Menu**: Consolidated "Delivery" and "Warehouse" reports into a nested "Reports" dropdown menu in the sidebar for better organization.
-    - **Product Catalog**: Cleaned up the list view by removing generic icons.
+    - **Manage Products**: Cleaned up the list view by removing generic icons.
     - **Warehouse View**: Simplified the interface by removing the redundant "Refresh" button.
     - **Manage Delivery**: Fixed mobile responsive issues where long titles were truncated.
     - **Auto-Version**: Enforced automatic version incrementing on deployment.
@@ -89,7 +89,7 @@ All notable changes to this project will be documented in this file.
 - **Smart Pagination**: Updated documentation to highlight the new 'Load More' buttons that display remaining record counts.
 
 ### v0.1.579 (2025-12-29)
-- **Product Catalog Counter**: Added a total product counter badge to the Product Management header, providing visibility into the total number of items in the catalog.
+- **Manage Products Counter**: Added a total product counter badge to the Product Management header, providing visibility into the total number of items in the catalog.
 
 ### v0.1.578 (2025-12-29)
 - **Fix: Incorrect Page Heading**: Fixed a bug in the main header where clicking calendar entries (opening Route Editor) would display "Reports" instead of "Delivery Routes".
@@ -103,7 +103,7 @@ All notable changes to this project will be documented in this file.
 ### v0.1.575 (2025-12-29)
 - **Enhanced Pagination Visibility**: Updated "Load More" buttons in Customer Management, Product Management, and Calendar views to display the exact number of remaining items (e.g., "Load More (45 remaining)").
 - **Localized Pagination**: Added `loadMore` and `remaining` translation keys to English and Arabic locales for UI consistency.
-- **Product Aggregation**: Added `getTotalCount` to `ProductService` to support remaining count calculations in the Product Catalog.
+- **Product Aggregation**: Added `getTotalCount` to `ProductService` to support remaining count calculations in the Manage Products.
 
 ### v0.1.574 (2025-12-29)
 - **Fix: Blank Reports Resolved**: Resolved the issue where all reports were blank. This was due to the "Infinite Scale" strategy where global data context subscriptions were disabled.
@@ -150,7 +150,7 @@ All notable changes to this project will be documented in this file.
   - **Robustness**: Enhanced test stability with better selectors, visibility checks (scrollIntoView), and handling of custom confirmation modals.
   - **Visual Verification**: Added visual delays to E2E tests for clearer headed-mode observation.
 - **Documentation**:
-  - Updated help resources to reflect new filtering capabilities in the Product Catalog.
+  - Updated help resources to reflect new filtering capabilities in the Manage Products.
 
 ### v0.1.544 (2025-12-29)
 - **Deployment**: Successful deployment to Firebase Hosting.
@@ -179,7 +179,7 @@ All notable changes to this project will be documented in this file.
   - **UI Polish**: Optimized Route Editor for mobile (compact layout, hidden labels).
   - **Gestures**: Removed complex swipe gestures for better stability.
 - **Navigation**:
-  - **Reordering**: Moved "Reports" menu item to follow "Product Catalog".
+  - **Reordering**: Moved "Reports" menu item to follow "Manage Products".
 
 ### v0.1.532 (2025-12-29)
 - **Deployment**:
@@ -216,7 +216,7 @@ All notable changes to this project will be documented in this file.
 - **Deployment**:
   - **Version Bump**: Incremented version to v0.1.529.
   - **Status**: Successfully deployed to Firebase Hosting.
-- **Product Catalog**:
+- **Manage Products**:
   - **Scalability**: Implemented Hybrid Server-Side Search + Infinite Scroll Pagination for Products.
   - **Performance**: Optimized load times for large product datasets (50+ items).
 - **Quality Assurance**:
@@ -297,7 +297,7 @@ All notable changes to this project will be documented in this file.
 - **Deployment**:
   - **Version Bump**: Incremented version to v0.1.508.
   - **Deployment**: Successfully deployed to Firebase Hosting.
-- **Product Catalog- **Inventory Management**:
+- **Manage Products- **Inventory Management**:
   - Real-time product catalog.
   - Automatic inventory deduction when products are assigned to delivery routes.
   - Smart handling of quantity changes (increment/decrement) during route editing.
@@ -313,7 +313,7 @@ All notable changes to this project will be documented in this file.
   - **Version Bump**: Incremented version to v0.1.507.
   - **Deployment**: Successfully deployed to Firebase Hosting.
 - **Navigation Restructure**:
-  - **Flattened Hierarchy**: Promoted "Product Catalog", "Warehouse", and "Reports" to top-level sidebar items for faster access.
+  - **Flattened Hierarchy**: Promoted "Manage Products", "Warehouse", and "Reports" to top-level sidebar items for faster access.
   - **Removed Grouping**: Removed the "Inventory" nested menu to simplify navigation flow.
   - **Warehouse**: Established "Warehouse" as a primary module alongside Team and Customers.
 
@@ -356,7 +356,7 @@ All notable changes to this project will be documented in this file.
     - **Seeding**: Updated seeding scripts to include random stock quantities.
   - **Localization**:
     - **Inventory Keys**: Added and translated new navigation items (`nav.inventory`).
-    - **Arabic Support**: Completed Arabic translations for the Product Catalog module.
+    - **Arabic Support**: Completed Arabic translations for the Manage Products module.
 
 ### v0.1.485 (2025-12-29)
 - **Warehouse Enhancements**:
@@ -369,9 +369,9 @@ All notable changes to this project will be documented in this file.
   - **Navigation**: Updated `App.tsx` routing to support the new `ROUTE_EDITOR` view, replacing sidebar and header logic accordingly.
   - **Architecture**: Restored and validated `RouteService.ts` to ensuring robust handling of Route IDs (Atomic Counters) and Delivery Configurations.
   - **Cleanup**: Removed deprecated `RouteModal` component and simplified App state management.
-- **Product Catalog Fixes**:
+- **Manage Products Fixes**:
   - Validated and updated Firestore Security Rules to allow product reading for all users (fixing "Permission Denied" errors).
-  - Implemented full localization for Product Catalog, Warehouse Manifest, and Packing List in both English and Arabic.
+  - Implemented full localization for Manage Products, Warehouse Manifest, and Packing List in both English and Arabic.
   - Added new sidebar navigation keys to translations.
 - **Product Management Integration**:
   - Full CRUD capabilities for products.

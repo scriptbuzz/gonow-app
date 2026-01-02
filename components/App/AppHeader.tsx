@@ -68,7 +68,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                 : currentView === 'ABOUT' ? t('nav.about', 'About')
                                     : currentView === 'APP_STATUS' ? t('nav.appStatus', 'System Status')
                                         : currentView === 'SETTINGS' ? t('nav.settings', 'Settings')
-                                            : currentView === 'PRODUCTS' ? t('products.title', 'Product Catalog')
+                                            : currentView === 'PRODUCTS' ? t('products.title', 'Manage Products')
                                                 : currentView === 'WAREHOUSE' ? t('warehouse.title', 'Warehouse')
                                                     : currentView === 'ROUTE_EDITOR' ? t('nav.routes', 'Routes')
                                                         : t('nav.reports', 'Reports')}

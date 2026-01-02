@@ -24,7 +24,7 @@ describe('Product Management Flow', () => {
 
     it('Creates, Updates, and Deletes a product', () => {
         // --- Create ---
-        cy.contains('button', 'Product Catalog').click();
+        cy.contains('button', 'Manage Products').click();
         cy.wait(1000);
 
         cy.contains('button', 'Add Product').click();
@@ -90,7 +90,7 @@ describe('Product Management Flow', () => {
     });
 
     it('Filters products by stock', () => {
-        cy.contains('button', 'Product Catalog').click();
+        cy.contains('button', 'Manage Products').click();
         cy.wait(1000);
 
         cy.get('[data-testid=stock-filter]').select('Out of Stock');
