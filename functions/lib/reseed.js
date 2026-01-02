@@ -370,6 +370,11 @@ exports.reseedData = (0, https_1.onCall)({
         const assignablePool = [...failedPool, ...deliveredPool];
         for (let day = -options.daysBack; day <= 0; day++) {
             const date = addDays(startDate, day);
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy}${mm}${dd}`;
+            let dailySequence = 1;
             const routesLimit = (day === 0) ? options.routesToday : options.routesPerEmployee;
             for (const emp of employees) {
                 for (let r = 0; r < routesLimit; r++) {
@@ -414,9 +419,10 @@ exports.reseedData = (0, https_1.onCall)({
                     const allDone = destinations.every(d => d.isCompleted);
                     const parts = emp.name.split(' ');
                     const shortName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
+                    const routeId = `${dateStr}.${dailySequence++}`;
                     routeBatch.set(ref, {
                         id: ref.id,
-                        title: `Route #${routeCount++} | ${date.toLocaleDateString('en-US')} | ${shortName}`,
+                        title: `Route #${routeId} | ${date.toLocaleDateString('en-US')} | ${shortName}`,
                         status: allDone ? 'COMPLETED' : 'PENDING',
                         assignedTo: emp.id,
                         dueDate: admin.firestore.Timestamp.fromDate(date),
@@ -424,6 +430,7 @@ exports.reseedData = (0, https_1.onCall)({
                         createdAt: admin.firestore.FieldValue.serverTimestamp(),
                         createdBy: 'system'
                     });
+                    routeCount++;
                     batchOpCount++;
                     if (batchOpCount >= BATCH_LIMIT) {
                         await routeBatch.commit();

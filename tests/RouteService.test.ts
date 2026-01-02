@@ -89,6 +89,22 @@ describe('RouteService', () => {
             const result = await routeService.getNextRouteId();
             expect(result).toBe(`${todayStr}.1`);
         });
+        it('should return an ID matching the format YYYYMMDD.Sequence', async () => {
+            mockRunTransaction.mockImplementation(async (db, updateFunction) => {
+                const transaction = {
+                    get: vi.fn().mockResolvedValue({
+                        exists: () => true,
+                        data: () => ({ lastDate: todayStr, currentCount: 41 }),
+                    }),
+                    set: vi.fn(),
+                };
+                return updateFunction(transaction);
+            });
+
+            const result = await routeService.getNextRouteId();
+            // Regex: 8 digits (YYYYMMDD) + dot + 1 or more digits
+            expect(result).toMatch(/^\d{8}\.\d+$/);
+        });
     });
 
     describe('getCurrentRouteId', () => {
