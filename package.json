@@ -7,6 +7,9 @@
     "type": "git",
     "url": "https://github.com/scriptbuzz/GoNow.git"
   },
+  "overrides": {
+    "qs": "6.14.1"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
