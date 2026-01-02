@@ -6,6 +6,7 @@ import {
     deleteDoc,
     addDoc,
     updateDoc,
+    getDoc,
     Timestamp,
     query,
     orderBy,
@@ -147,7 +148,7 @@ export const ProductService = {
             // Sequential is safer for reliability here.
             for (const adj of adjustments) {
                 const docRef = doc(db, COLLECTION_NAME, adj.productId);
-                const snap = await import('firebase/firestore').then(mod => mod.getDoc(docRef));
+                const snap = await getDoc(docRef);
 
                 if (snap.exists()) {
                     const currentQty = snap.data().quantity || 0;

@@ -15,7 +15,7 @@ import {
   DeliveryDestination, Product
 } from '../types';
 import { getNextRouteId, getDeliveryConfig } from '../services/RouteService';
-import { CustomerService } from '../services/customerService';
+import { CustomerService } from '../services/CustomerService';
 import { ProductService } from '../services/productService';
 import { useCameraManager } from '../hooks/useCameraManager';
 import { useRouteOptimization } from '../hooks/useRouteOptimization';
@@ -39,6 +39,7 @@ interface RouteEditorProps {
   existingRoute?: Route | null;
   initialAssigneeId?: string | null;
   initialDestinations?: DeliveryDestination[];
+  initialDate?: Date | null;
   onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: any, confirmLabel?: string) => void;
   onAlert?: (title: string, message: string, variant?: 'success' | 'warning' | 'danger') => void;
 }
@@ -54,6 +55,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
   existingRoute,
   initialAssigneeId,
   initialDestinations,
+  initialDate,
   onConfirm,
   onAlert,
 }) => {
@@ -128,7 +130,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
       const initialDests = initialDestinations || [];
       setDestinations(initialDests);
       setOriginalDestinations([]);
-      setDueDate(format(new Date(), 'yyyy-MM-dd'));
+      setDueDate(format(initialDate || new Date(), 'yyyy-MM-dd'));
       setStatus(Status.PENDING);
 
       // Fetch missing customers for initial destinations (Create from Customer page)

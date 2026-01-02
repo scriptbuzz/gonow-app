@@ -81,7 +81,8 @@ const App = () => {
     visibleRoutes,
     isManager,
     handleCreateRouteFromCustomers,
-    handleCreateRouteClick
+    handleCreateRouteClick,
+    initialDate
   } = useAppState(currentUser, routes);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -284,7 +285,7 @@ const App = () => {
         <AppHeader
           t={t} currentView={currentView} viewMode={viewMode} currentDate={currentDate} dateLocale={dateLocale}
           isFilterOpen={isFilterOpen} statusFilter={statusFilter} filterStartDate={filterStartDate} filterEndDate={filterEndDate}
-          setIsMobileMenuOpen={setIsMobileMenuOpen} handleCreateRouteClick={handleCreateRouteClick} setIsHelpOpen={setIsHelpOpen}
+          setIsMobileMenuOpen={setIsMobileMenuOpen} handleCreateRouteClick={() => handleCreateRouteClick(null, currentDate)} setIsHelpOpen={setIsHelpOpen}
           handlePrev={handlePrev} handleNext={handleNext} setCurrentDate={setCurrentDate} setViewMode={setViewMode}
           setStatusFilter={setStatusFilter} setFilterStartDate={setFilterStartDate} setFilterEndDate={setFilterEndDate} setIsFilterOpen={setIsFilterOpen}
         />
@@ -297,7 +298,7 @@ const App = () => {
             {currentView === 'PRODUCTS' && isManager && <ProductManagement />}
             {currentView === 'WAREHOUSE' && isManager && <WarehouseView users={users} />}
             {currentView === 'REPORTS' && <Reporting customers={customers} routes={routes} users={businessUsers} />}
-            {currentView === 'ROUTE_EDITOR' && <RouteEditor onClose={() => setCurrentView('CALENDAR')} onSave={handleSaveRoute} onDelete={handleDeleteRoute} users={businessUsers} allUsers={users} customers={customers} currentUser={currentUser} existingRoute={selectedRoute} initialAssigneeId={initialAssigneeId} initialDestinations={initialDestinations} onConfirm={showConfirm} onAlert={showAlert} />}
+            {currentView === 'ROUTE_EDITOR' && <RouteEditor onClose={() => setCurrentView('CALENDAR')} onSave={handleSaveRoute} onDelete={handleDeleteRoute} users={businessUsers} allUsers={users} customers={customers} currentUser={currentUser} existingRoute={selectedRoute} initialAssigneeId={initialAssigneeId} initialDestinations={initialDestinations} initialDate={initialDate} onConfirm={showConfirm} onAlert={showAlert} />}
             {currentView === 'ABOUT' && <About />}
             {currentView === 'APP_STATUS' && <AppStatus onConfirm={showConfirm} />}
             {currentView === 'SETTINGS' && isManager && <SystemSettings onShowAlert={showAlert} onClose={() => setCurrentView('CALENDAR')} />}

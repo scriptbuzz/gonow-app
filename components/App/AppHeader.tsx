@@ -75,15 +75,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     </h1>
                 </div>
 
-                {/* Mobile New Task Button (Icon Only) */}
-                {currentView === 'CALENDAR' && (
-                    <button
-                        onClick={() => handleCreateRouteClick()}
-                        className="md:hidden bg-brand hover:bg-brand-hover text-white p-2 rounded-lg shadow-md hover:shadow-lg transition-all"
-                    >
-                        <Plus size={20} />
-                    </button>
-                )}
+
             </div>
 
             <div className="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-end md:justify-end overflow-x-auto md:overflow-visible pb-1 md:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -194,15 +186,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     </>
                 )}
 
-                {currentView === 'CALENDAR' && (
-                    <button
-                        onClick={() => handleCreateRouteClick()}
-                        className="hidden md:flex items-center gap-2 bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-indigo-100 transform hover:-translate-y-0.5"
-                    >
-                        <Plus size={18} />
-                        <span>{t('routes.createShort', 'Delivery Route')}</span>
-                    </button>
-                )}
+
             </div>
         </header>
     );

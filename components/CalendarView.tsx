@@ -17,7 +17,7 @@ import { Route, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
 import { getRoutesByDateRange, getRoutesLiteByDateRange } from '../services/RouteService';
-import { CustomerService } from '../services/customerService';
+import { CustomerService } from '../services/CustomerService';
 
 interface CalendarViewProps {
   currentDate: Date;
@@ -287,7 +287,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
                   // Simplify display: "#ID Driver"
                   let displayTitle = route.title;
-                  const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+)/);
+                  const routeMatch = route.title.match(/(?:Route|Rt) ?#(\d+(?:\.\d+)?)/);
                   if (routeMatch) {
                     const id = routeMatch[1];
                     let driverName = '';

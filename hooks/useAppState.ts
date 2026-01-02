@@ -139,13 +139,17 @@ export const useAppState = (currentUser: User | null, routes: Route[]) => {
 
         setInitialDestinations(initialDests);
         setInitialAssigneeId(null);
+        setInitialDate(currentDate);
         setSelectedRoute(null);
         setCurrentView('ROUTE_EDITOR');
     };
 
-    const handleCreateRouteClick = (assigneeId?: string | null) => {
+    const [initialDate, setInitialDate] = useState<Date | null>(null);
+
+    const handleCreateRouteClick = (assigneeId?: string | null, date?: Date) => {
         setInitialDestinations([]);
         setInitialAssigneeId(assigneeId || null);
+        setInitialDate(date || null);
         setSelectedRoute(null);
         setCurrentView('ROUTE_EDITOR');
     };
@@ -162,6 +166,7 @@ export const useAppState = (currentUser: User | null, routes: Route[]) => {
         selectedRoute, setSelectedRoute,
         initialAssigneeId, setInitialAssigneeId,
         initialDestinations, setInitialDestinations,
+        initialDate, setInitialDate,
         isUserModalOpen, setIsUserModalOpen,
         selectedUser, setSelectedUser,
         isFilterOpen, setIsFilterOpen,

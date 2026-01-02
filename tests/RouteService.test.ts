@@ -20,10 +20,10 @@ const { mockRunTransaction, mockGetDoc, mockSetDoc, mockDoc } = vi.hoisted(() =>
 
 vi.mock('firebase/firestore', () => ({
     getFirestore: vi.fn(),
-    doc: (...args: any[]) => mockDoc(...args),
-    runTransaction: (...args: any[]) => mockRunTransaction(...args),
-    getDoc: (...args: any[]) => mockGetDoc(...args),
-    setDoc: (...args: any[]) => mockSetDoc(...args),
+    doc: (...args: any[]) => (mockDoc as any)(...args),
+    runTransaction: (...args: any[]) => (mockRunTransaction as any)(...args),
+    getDoc: (...args: any[]) => (mockGetDoc as any)(...args),
+    setDoc: (...args: any[]) => (mockSetDoc as any)(...args),
     collection: vi.fn(),
     serverTimestamp: vi.fn(),
 }));
