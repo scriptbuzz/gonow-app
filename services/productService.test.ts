@@ -24,7 +24,8 @@ vi.mock('firebase/firestore', () => ({
     orderBy: vi.fn(),
     limit: vi.fn(),
     startAfter: vi.fn(),
-    where: vi.fn()
+    where: vi.fn(),
+    runTransaction: vi.fn()
 }));
 
 describe('ProductService', () => {
@@ -127,12 +128,19 @@ describe('ProductService', () => {
     });
 
     describe('batchUpdateInventory', () => {
-        it('should update multiple products quantity', async () => {
-            // Mock getDoc to return exists=true and some data
-            const { getDoc } = await import('firebase/firestore');
-            (getDoc as any).mockResolvedValue({
-                exists: () => true,
-                data: () => ({ quantity: 10 })
+        it('should update multiple products quantity via transaction', async () => {
+            const { runTransaction } = await import('firebase/firestore');
+
+            const mockTransaction = {
+                get: vi.fn().mockResolvedValue({
+                    exists: () => true,
+                    data: () => ({ quantity: 10 })
+                }),
+                update: vi.fn(),
+            };
+
+            (runTransaction as any).mockImplementation(async (_db: any, callback: any) => {
+                await callback(mockTransaction);
             });
 
             await ProductService.batchUpdateInventory([
@@ -140,26 +148,41 @@ describe('ProductService', () => {
                 { productId: 'p2', change: 2 }
             ]);
 
+            // Expect runTransaction called
+            expect(runTransaction).toHaveBeenCalled();
+
+            // Expect 2 reads in parallel (Promise.all) -> transaction.get called twice
+            expect(mockTransaction.get).toHaveBeenCalledTimes(2);
+
             // Expect 2 updates
-            expect(updateDoc).toHaveBeenCalledTimes(2);
+            expect(mockTransaction.update).toHaveBeenCalledTimes(2);
 
             // Check first update (p1, 10 - 5 = 5)
-            expect(updateDoc).toHaveBeenCalledWith(
-                expect.anything(),
-                expect.objectContaining({ quantity: 5 })
+            // Note: mockTransaction.update signature: update(ref, data)
+            expect(mockTransaction.update).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'p1' }), // The ref mock returns {id: ...}
+                expect.objectContaining({ quantity: 5, inStock: true })
             );
         });
 
-        it('should ignore non-existent products', async () => {
-            const { getDoc } = await import('firebase/firestore');
-            (getDoc as any).mockResolvedValue({
-                exists: () => false,
-                data: () => ({})
+        it('should ignore non-existent products in transaction', async () => {
+            const { runTransaction } = await import('firebase/firestore');
+
+            const mockTransaction = {
+                get: vi.fn().mockResolvedValue({
+                    exists: () => false,
+                    data: () => ({})
+                }),
+                update: vi.fn(),
+            };
+
+            (runTransaction as any).mockImplementation(async (_db: any, callback: any) => {
+                await callback(mockTransaction);
             });
 
             await ProductService.batchUpdateInventory([{ productId: 'ghost', change: -1 }]);
 
-            expect(updateDoc).not.toHaveBeenCalled();
+            expect(mockTransaction.update).not.toHaveBeenCalled();
         });
     });
 });
