@@ -129,5 +129,10 @@ service cloud.firestore {
        // Allow write for System Settings (Managers only)
        allow write: if isAuthenticated() && isManager();
     }
+
+    match /config/seeding {
+       // Allow write for Seeding Options (Managers only)
+       allow write: if isAuthenticated() && isManager();
+    }
   }
 }

@@ -101,7 +101,7 @@ export const DestinationItem: React.FC<DestinationItemProps> = ({
                             onChange={(e) => handleDestinationCommentChange(dest.id, e.target.value)}
                             placeholder={t('routes.commentPlaceholder', 'Add a comment...')}
                             disabled={!canEditStatus}
-                            className="w-full pl-8 pr-3 py-2 text-sm rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-hover outline-none transition-colors placeholder-gray-400"
+                            className="w-full pl-8 pr-3 py-3 text-sm rounded-md border border-gray-200 bg-gray-50 focus:bg-white focus:border-brand-hover outline-none transition-colors placeholder-gray-400"
                             onClick={(e) => e.stopPropagation()}
                         />
                     </div>

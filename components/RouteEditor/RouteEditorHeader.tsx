@@ -52,10 +52,11 @@ export const RouteEditorHeader: React.FC<RouteEditorHeaderProps> = ({
                     <button
                         type="button"
                         onClick={(e) => { e.preventDefault(); optimizeRoute(); }}
-                        className="hidden md:flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl text-sm font-semibold border border-amber-200 transition-all active:scale-95 shadow-sm"
+                        className="flex items-center gap-2 px-3 md:px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl text-sm font-semibold border border-amber-200 transition-all active:scale-95 shadow-sm"
+                        title={t('routes.optimize', 'Route Optimize')}
                     >
-                        <Zap size={16} className="fill-amber-500 text-amber-500" />
-                        <span>{t('routes.optimize', 'Smart Optimize')}</span>
+                        <Zap size={18} className="fill-amber-500 text-amber-500" />
+                        <span className="hidden md:inline">{t('routes.optimize', 'Route Optimize')}</span>
                     </button>
                 )}
 

@@ -4,22 +4,32 @@ import { httpsCallable } from 'firebase/functions';
 // --- DATA TYPES (Shared with UI) ---
 export type Industry = 'general' | 'auto' | 'pharma' | 'construction' | 'qameh';
 
+export type City = 'Dubai, UAE' | 'Amman, Jordan' | 'Doha, Qatar' | 'Riyadh, KSA';
+
 export interface SeedingOptions {
     industry: Industry;
+    city: City;
     numCustomers: number;
     numProducts: number;
     numEmployees: number;
     daysBack: number;
     routesPerEmployee: number;
     routesToday: number;
+    warehouseLocation?: {
+        name: string;
+        lat: number;
+        lng: number;
+        geo: string;
+    };
 }
 
 export const DEFAULT_SEEDING_OPTIONS: SeedingOptions = {
     industry: 'general',
-    numCustomers: 45,
+    city: 'Amman, Jordan',
+    numCustomers: 10,
     numProducts: 55,
-    numEmployees: 25,
-    daysBack: 10,
+    numEmployees: 5,
+    daysBack: 510,
     routesPerEmployee: 1,
     routesToday: 3,
 };

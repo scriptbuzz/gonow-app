@@ -45,8 +45,19 @@ export const twoOptOptimize = (route: any[], startLocation: { lat: number, lng: 
                 newRoute.splice(i, segment.length, ...segment);
 
                 // Calculate distances
-                const currentPath = startLocation ? [startLocation, ...bestRoute.map(r => r.coordinates)] : bestRoute.map(r => r.coordinates);
-                const candidatePath = startLocation ? [startLocation, ...newRoute.map(r => r.coordinates)] : newRoute.map(r => r.coordinates);
+                // If startLocation is provided, we treat this as a Closed Loop Optimization (Depot -> Points -> Depot)
+                // Actually TSP usually implies returning to start.
+                // Current UI Flow: Start -> A -> B -> C -> End (if no return req).
+                // Requirement: "take the full trip into consideration" (Departure and Return).
+
+                let currentPath = bestRoute.map(r => r.coordinates);
+                let candidatePath = newRoute.map(r => r.coordinates);
+
+                if (startLocation) {
+                    // Full Trip: Start -> Nodes -> Start
+                    currentPath = [startLocation, ...currentPath, startLocation];
+                    candidatePath = [startLocation, ...candidatePath, startLocation];
+                }
 
                 const currentDist = calculateTotalDistance(currentPath);
                 const candidateDist = calculateTotalDistance(candidatePath);

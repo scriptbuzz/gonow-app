@@ -9,7 +9,7 @@ import L from 'leaflet';
 
 // Define custom icons
 const warehouseIcon = new L.Icon({
-    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-black.png',
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png',
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
     iconSize: [25, 41],
     iconAnchor: [12, 41],
@@ -93,6 +93,11 @@ const RouteMap: React.FC<RouteMapProps> = ({ destinations, customers, warehouseL
 
     // Create polyline path
     const polylinePositions: LatLngExpression[] = points.map(p => [p.lat, p.lng]);
+
+    // Close the loop: Draw line back to start (Warehouse) to visualize Round Trip
+    if (warehouseLocation && points.length > 1) {
+        polylinePositions.push([warehouseLocation.lat, warehouseLocation.lng]);
+    }
 
     // Color based on variant
     const pathColor = variant === 'optimized' ? 'green' : 'red';

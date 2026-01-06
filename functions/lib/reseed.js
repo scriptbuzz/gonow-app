@@ -35,28 +35,93 @@ const db = admin.firestore();
 const auth = admin.auth();
 const DEFAULT_OPTIONS = {
     industry: 'general',
-    numCustomers: 45,
+    city: 'Amman, Jordan',
+    numCustomers: 10,
     numProducts: 55,
-    numEmployees: 25,
-    daysBack: 10,
+    numEmployees: 5,
+    daysBack: 510,
     routesPerEmployee: 1,
     routesToday: 3,
 };
 // --- DATA CONSTANTS ---
-const BASE_CUSTOMERS = [
-    { name: 'Al Meera', address: 'Al Mansoura Street', city: 'Doha', region: 'Al Mansoura', contactName: 'Mohammed Ali', phone1: '+97444112233', coordinates: { lat: 25.2700, lng: 51.5400 }, color: 'green' },
-    { name: 'Lulu Hypermarket', address: 'D Ring Road', city: 'Doha', region: 'Old Airport', contactName: 'Suresh Kumar', phone1: '+97444667788', coordinates: { lat: 25.2635, lng: 51.5280 }, color: 'red' },
-    { name: 'Family Food Centre', address: 'Al Mirqab Al Jadeed St', city: 'Doha', region: 'Al Nasr', contactName: 'Abdul Rahman', phone1: '+97444422456', coordinates: { lat: 25.2854, lng: 51.5034 }, color: 'blue' },
-    { name: 'Safari Mall', address: 'Abu Hamour', city: 'Doha', region: 'Abu Hamour', contactName: 'Manager Safari', phone1: '+97444191441', coordinates: { lat: 25.2100, lng: 51.4900 }, color: 'orange' },
-    { name: 'Saudia Hypermarket', address: 'Salwa Road', city: 'Doha', region: 'Al Aziziyah', contactName: 'Ali Hassan', phone1: '+97444556677', coordinates: { lat: 25.2800, lng: 51.4200 }, color: 'purple' },
-    { name: 'Souq Al Baladi', address: 'Wholesale Market St', city: 'Doha', region: 'Abu Hamour', contactName: 'Baladi Fresh', phone1: '+97444998877', coordinates: { lat: 25.2200, lng: 51.5000 }, color: 'emerald' },
-    { name: 'Al Meera Legtaifiya', address: 'Legtaifiya', city: 'Doha', region: 'West Bay', contactName: 'Store Manager', phone1: '+97440112233', coordinates: { lat: 25.3500, lng: 51.5200 }, color: 'teal' },
-    { name: 'Mega Mart', address: 'The Centre', city: 'Doha', region: 'Salwa Road', contactName: 'Mega Manager', phone1: '+97444440000', coordinates: { lat: 25.2600, lng: 51.5000 }, color: 'indigo' },
-    { name: 'Spinneys', address: 'The Pearl', city: 'Doha', region: 'Porto Arabia', contactName: 'Spinneys Manager', phone1: '+97444111222', coordinates: { lat: 25.3600, lng: 51.5500 }, color: 'rose' },
-    { name: 'Lulu Express', address: 'Education City', city: 'Al Rayyan', region: 'Qatar Foundation', contactName: 'QF Branch Manager', phone1: '+97444559988', coordinates: { lat: 25.3200, lng: 51.4400 }, color: 'amber' },
-    { name: 'Rawabi Hypermarket', address: 'Al Rayyan', city: 'Al Rayyan', region: 'Al Rayyan', contactName: 'Rawabi Manager', phone1: '+97444880000', coordinates: { lat: 25.2900, lng: 51.4300 }, color: 'yellow' },
-    { name: 'Grand Hypermarket', address: 'Ezdan Mall', city: 'Al Wukair', region: 'Al Wukair', contactName: 'Grand Manager', phone1: '+97444778899', coordinates: { lat: 25.1700, lng: 51.5800 }, color: 'blue' }
-];
+const CITY_CONFIGS = {
+    'Amman, Jordan': {
+        latRange: { min: 31.90, max: 32.05 },
+        lngRange: { min: 35.85, max: 36.00 },
+        phonePrefix: '+9627',
+        cityName: 'Amman',
+        countryName: 'Jordan',
+        warehouse: {
+            name: 'Amman Distribution Hub',
+            lat: 31.9442,
+            lng: 35.8856,
+            geo: 'https://maps.google.com/?q=31.9442,35.8856'
+        },
+        baseCustomers: [
+            { name: 'Cozmo', address: 'Abdoun Circle', region: 'Abdoun', lat: 31.9442, lng: 35.8856 },
+            { name: 'Safeway', address: 'Seventh Circle', region: 'Seventh Circle', lat: 31.9515, lng: 35.8562 },
+            { name: 'Taj Mall', address: 'Abdoun St', region: 'Abdoun', lat: 31.9400, lng: 35.8900 },
+            { name: 'Habibah Sweets', address: 'Downtown', region: 'Downtown', lat: 31.9500, lng: 35.9330 }
+        ]
+    },
+    'Dubai, UAE': {
+        latRange: { min: 25.05, max: 25.30 },
+        lngRange: { min: 55.15, max: 55.45 },
+        phonePrefix: '+9715',
+        cityName: 'Dubai',
+        countryName: 'UAE',
+        warehouse: {
+            name: 'Jebel Ali Logistics Center',
+            lat: 24.9857,
+            lng: 55.0844,
+            geo: 'https://maps.google.com/?q=24.9857,55.0844'
+        },
+        baseCustomers: [
+            { name: 'Spinneys', address: 'Sheikh Zayed Rd', region: 'Al Barsha', lat: 25.1150, lng: 55.1950 },
+            { name: 'Waitrose', address: 'Dubai Mall', region: 'Downtown Dubai', lat: 25.1970, lng: 55.2790 },
+            { name: 'Choithrams', address: 'Marina Promenade', region: 'Dubai Marina', lat: 25.0680, lng: 55.1310 },
+            { name: 'Union Coop', address: 'Al Wasl Rd', region: 'Jumeirah', lat: 25.1850, lng: 55.2250 }
+        ]
+    },
+    'Doha, Qatar': {
+        latRange: { min: 25.20, max: 25.40 },
+        lngRange: { min: 51.45, max: 51.65 },
+        phonePrefix: '+974',
+        cityName: 'Doha',
+        countryName: 'Qatar',
+        warehouse: {
+            name: 'Doha Industrial Phase 1',
+            lat: 25.1956,
+            lng: 51.4423,
+            geo: 'https://maps.google.com/?q=25.1956,51.4423'
+        },
+        baseCustomers: [
+            { name: 'Al Meera', address: 'Al Mansoura St', region: 'Al Mansoura', lat: 25.2700, lng: 51.5400 },
+            { name: 'LuLu Hypermarket', address: 'D-Ring Rd', region: 'Old Airport', lat: 25.2450, lng: 51.5550 },
+            { name: 'Monoprix', address: 'Doha Festival City', region: 'Umm Salal', lat: 25.3650, lng: 51.4450 },
+            { name: 'Family Food Centre', address: 'Al Mirqab St', region: 'Al Mirqab', lat: 25.2750, lng: 51.5050 }
+        ]
+    },
+    'Riyadh, KSA': {
+        latRange: { min: 24.60, max: 24.85 },
+        lngRange: { min: 46.55, max: 46.85 },
+        phonePrefix: '+9665',
+        cityName: 'Riyadh',
+        countryName: 'KSA',
+        warehouse: {
+            name: 'Riyadh Central Distribution',
+            lat: 24.7136,
+            lng: 46.6753,
+            geo: 'https://maps.google.com/?q=24.7136,46.6753'
+        },
+        baseCustomers: [
+            { name: 'Panda', address: 'Takhassusi St', region: 'Al Maather', lat: 24.6850, lng: 46.6650 },
+            { name: 'Tamimi Markets', address: 'King Abdullah Rd', region: 'Al Wurud', lat: 24.7350, lng: 46.6850 },
+            { name: 'Danube', address: 'Panorama Mall', region: 'Al Mathar', lat: 24.7010, lng: 46.6620 },
+            { name: 'Othaim Markets', address: 'Khurais Rd', region: 'Al Rawdah', lat: 24.7450, lng: 46.7850 }
+        ]
+    }
+};
 const REALISTIC_NAMES = [
     // Qatari / Arabic Names
     'Khalid Al-Thani', 'Mohammed Al-Kaabi', 'Ahmed Al-Kuwari', 'Jassim Al-Sulaiti', 'Abdullah Al-Marri',
@@ -104,7 +169,7 @@ function chunkArray(array, size) {
     }
     return result;
 }
-async function ensureUser(email, role, name) {
+async function ensureUser(email, role, name, phonePrefix = '+9627') {
     const password = "Felfel7elo";
     let uid = "";
     try {
@@ -131,7 +196,7 @@ async function ensureUser(email, role, name) {
         name: name,
         email: email,
         role: role,
-        phoneNumber: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+        phoneNumber: `${phonePrefix}${Math.floor(Math.random() * 89999999) + 10000000}`,
         createdAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
     return { uid, name };
@@ -213,12 +278,14 @@ exports.reseedData = (0, https_1.onCall)({
         // --- STEP 0: CLEANUP USERS (EXCEPT ADMIN) ---
         console.log("STEP 0: Cleaning up existing users...");
         await clearAllUsersExcept('admin@thewarehouse.com');
+        const config = CITY_CONFIGS[options.city || 'Amman, Jordan'];
+        console.log(`Using city config for: ${options.city}`);
         // --- STEP 1: AUTH & USER SYNC ---
         console.log("STEP 1: Recreating users...");
         const employees = [];
         const shuffledNames = [...REALISTIC_NAMES].sort(() => 0.5 - Math.random());
-        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0]);
-        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1]);
+        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0], config.phonePrefix);
+        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1], config.phonePrefix);
         const employeeConfigs = [];
         for (let i = 1; i <= options.numEmployees; i++) {
             // Start from index 2 to avoid duplicate with Admin/Manager
@@ -227,33 +294,62 @@ exports.reseedData = (0, https_1.onCall)({
         }
         const chunks = chunkArray(employeeConfigs, 5);
         for (const chunk of chunks) {
-            const results = await Promise.all(chunk.map(c => ensureUser(c.email, c.role, c.name)));
+            const results = await Promise.all(chunk.map(c => ensureUser(c.email, c.role, c.name, config.phonePrefix)));
             employees.push(...results.map(r => ({ id: r.uid, name: r.name })));
         }
         console.log("STEP 1 COMPLETE: Users recreated.");
-        // --- STEP 2: CLEAR DATA ---
-        console.log("STEP 2: Clearing data collections...");
+        // --- STEP 2: CLEAR DATA AND SET WAREHOUSE ---
+        console.log("STEP 2: Clearing data collections and updating config...");
         await clearCollection('routes');
         await clearCollection('customers');
         await clearCollection('app_issues');
         await clearCollection('products');
-        console.log("STEP 2 COMPLETE: Data collections cleared.");
+        // Update Warehouse in config/settings
+        // PRIORITY: Use custom warehouse from options if provided, otherwise fallback to city default
+        const targetWarehouse = options.warehouseLocation || {
+            name: config.warehouse.name,
+            lat: config.warehouse.lat,
+            lng: config.warehouse.lng,
+            geo: config.warehouse.geo || `https://maps.google.com/?q=${config.warehouse.lat},${config.warehouse.lng}`
+        };
+        await db.collection('config').doc('settings').set({
+            warehouseLocation: {
+                name: targetWarehouse.name,
+                coordinates: { lat: targetWarehouse.lat, lng: targetWarehouse.lng },
+                geoLocation: targetWarehouse.geo
+            }
+        }, { merge: true });
+        console.log("STEP 2 COMPLETE: Data cleared and warehouse set to:", targetWarehouse.name);
         // --- STEP 3: CUSTOMERS ---
         console.log("STEP 3: Seeding customers...");
         const customers = [];
         let custBatch = db.batch();
-        for (const c of BASE_CUSTOMERS) {
+        // 3a. Seed Base Customers for the city
+        const cityBaseCustomers = config.baseCustomers || [];
+        for (const c of cityBaseCustomers) {
             const ref = db.collection('customers').doc();
-            const data = Object.assign(Object.assign({}, c), { id: ref.id, geoLocation: `https://maps.google.com/?q=${c.coordinates.lat},${c.coordinates.lng}` });
+            const data = {
+                id: ref.id,
+                name: c.name,
+                address: c.address,
+                city: config.cityName,
+                region: c.region,
+                contactName: CONTACT_NAMES[Math.floor(Math.random() * CONTACT_NAMES.length)],
+                phone1: `${config.phonePrefix}${Math.floor(Math.random() * 8999999) + 1000000}`,
+                coordinates: { lat: c.lat, lng: c.lng },
+                geoLocation: `https://maps.google.com/?q=${c.lat},${c.lng}`,
+                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)]
+            };
             custBatch.set(ref, data);
             customers.push(data);
         }
-        const diff = options.numCustomers - BASE_CUSTOMERS.length;
-        const usedBusinessNames = new Set(BASE_CUSTOMERS.map(c => c.name));
+        // 3b. Seed Random Customers
+        const diff = Math.max(0, options.numCustomers - cityBaseCustomers.length);
+        const usedBusinessNames = new Set(cityBaseCustomers.map((c) => c.name));
         for (let i = 0; i < diff; i++) {
             const ref = db.collection('customers').doc();
-            const lat = 25.15 + (Math.random() * 0.2);
-            const lng = 51.40 + (Math.random() * 0.2);
+            const lat = config.latRange.min + (Math.random() * (config.latRange.max - config.latRange.min));
+            const lng = config.lngRange.min + (Math.random() * (config.lngRange.max - config.lngRange.min));
             // Generate Unique Business Name
             let businessName = '';
             let attempts = 0;
@@ -271,11 +367,11 @@ exports.reseedData = (0, https_1.onCall)({
             const data = {
                 id: ref.id,
                 name: businessName,
-                address: `Building ${Math.floor(Math.random() * 500)}, Street ${Math.floor(Math.random() * 999)}, Doha`,
-                city: 'Doha',
-                region: ['Al Mansoura', 'West Bay', 'Lusail', 'Al Waab', 'Abu Hamour'][Math.floor(Math.random() * 5)],
+                address: `Building ${Math.floor(Math.random() * 500)}, Street ${Math.floor(Math.random() * 999)}, ${config.cityName}`,
+                city: config.cityName,
+                region: ['Abdoun', 'Shmeisani', 'Sweifieh', 'Jabal Amman', 'Khalda', 'Marina', 'Downtown', 'Airport', 'West Bay'][Math.floor(Math.random() * 9)],
                 contactName: contactName,
-                phone1: `+974${Math.floor(Math.random() * 89999999) + 10000000}`,
+                phone1: `${config.phonePrefix}${Math.floor(Math.random() * 8999999) + 1000000}`,
                 coordinates: { lat, lng },
                 geoLocation: `https://maps.google.com/?q=${lat},${lng}`,
                 color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)]

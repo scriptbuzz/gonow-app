@@ -80,6 +80,7 @@
         "assignee": "Delivery Manager",
         "createdBy": "Created By",
         "dueDate": "Due Date",
+        "optimize": "Route Optimize",
         "status": "Delivery Route Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",
         "update": "Update Delivery Route",
@@ -96,6 +97,18 @@
             "selectProduct": "Select Product...",
             "limitReached": "Limit Reached",
             "verified": "Verified"
+        },
+        "optimization": {
+            "title": "Route Comparison",
+            "original": "Original",
+            "optimized": "Optimized",
+            "saved": "SAVED",
+            "expand": "Expand View",
+            "collapse": "Collapse View",
+            "originalOrder": "Original Order",
+            "beforeOptimization": "Before Optimization",
+            "current": "Current Route",
+            "optimizedRoute": "Optimized Route"
         }
     },
     "view": {
@@ -234,7 +247,9 @@
                 "Add multiple customers to a single 'Route' for efficiency.",
                 "**Camera**: Capture proof of delivery with our enhanced camera (Max 3 photos per stop). Use pinch-to-zoom gestures or the slider for close-ups. Photos are watermarked with the Store Name and Time.",
                 "**Photos**: Uploaded photos are automatically optimized. Use the red trash icon on each photo to remove it (confirmation required).",
-                "**Unsaved Changes**: The system will warn you if you attempt to close a route with unsaved modifications."
+                "**Unsaved Changes**: The system will warn you if you attempt to close a route with unsaved modifications.",
+                "**Route Optimization**: Click 'Route Optimize' to reorder stops for the shortest path. View 'Original vs Optimized' stats including total distance saved.",
+                "**Smart Map**: The starting point is marked with a distinctive Gold icon, and the route visualizes the full round-trip journey back to the warehouse."
             ]
         },
         "team": {
@@ -650,7 +665,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.690",
+        "footer": "GoNow v0.1.700",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
@@ -663,7 +678,9 @@
             "routes": "Smart Route Optimization",
             "track": "Real-time Status Tracking",
             "calendar": "Rolling 7-Day & Calendar Views",
-            "media": "Watermarked Photo Proof (GPS/Time)"
+            "calendar": "Rolling 7-Day & Calendar Views",
+            "media": "Watermarked Photo Proof (GPS/Time)",
+            "analysis": "Distance Analysis (Original vs Optimized)"
         },
         "inventory": {
             "title": "Inventory Control",

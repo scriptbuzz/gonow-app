@@ -51,7 +51,7 @@ export const RouteEditorForm: React.FC<RouteEditorFormProps> = ({
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder={t('routes.autoIdPlaceholder', 'Auto-generated ID (if empty)')}
                         disabled={!canEditDetails}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500"
                     />
                 </div>
 
@@ -64,7 +64,7 @@ export const RouteEditorForm: React.FC<RouteEditorFormProps> = ({
                         value={assignedTo}
                         onChange={(e) => setAssigneeId(e.target.value)}
                         disabled={!canEditDetails}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 appearance-none cursor-pointer"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 appearance-none cursor-pointer"
                     >
                         <option value="">{t('routes.selectDriver', 'Select a driver...')}</option>
                         {businessUsers.map(user => (
@@ -83,7 +83,7 @@ export const RouteEditorForm: React.FC<RouteEditorFormProps> = ({
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
                         disabled={!canEditDetails}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 cursor-pointer"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 cursor-pointer"
                     />
                 </div>
 
@@ -97,7 +97,7 @@ export const RouteEditorForm: React.FC<RouteEditorFormProps> = ({
                             value={status}
                             onChange={(e) => setStatus(e.target.value as Status)}
                             disabled={!isManager}
-                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 appearance-none cursor-pointer"
+                            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm font-medium bg-white disabled:bg-gray-50 disabled:text-gray-500 appearance-none cursor-pointer"
                         >
                             <option value={Status.PENDING}>{t('status.pending', 'Pending')}</option>
                             <option value={Status.COMPLETED}>{t('status.completed', 'Completed')}</option>
@@ -117,7 +117,7 @@ export const RouteEditorForm: React.FC<RouteEditorFormProps> = ({
                     placeholder={t('routes.descPlaceholder', 'Add instructions or load details...')}
                     rows={2}
                     disabled={!canEditDetails}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm bg-white disabled:bg-gray-50 disabled:text-gray-500 resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand/20 outline-none transition-all text-sm bg-white disabled:bg-gray-50 disabled:text-gray-500 resize-none"
                 />
             </div>
         </div>

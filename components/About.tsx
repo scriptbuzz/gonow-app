@@ -71,6 +71,10 @@ const About = () => {
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span className="leading-relaxed">{t('aboutPage.routes.media')}</span>
                                 </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.routes.analysis')}</span>
+                                </li>
                             </ul>
                         </div>
                     </div>

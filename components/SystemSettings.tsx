@@ -88,9 +88,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     const fetchData = async () => {
         setRefreshing(true);
         try {
-            const [id, config] = await Promise.all([
+            const [id, config, seedSnap] = await Promise.all([
                 getCurrentRouteId(),
-                getDeliveryConfig()
+                getDeliveryConfig(),
+                getDocs(query(collection(db, 'config'), where('__name__', '==', 'seeding')))
             ]);
             setCurrentId(id);
             // newStartId logic: extract the counter part (after '.')
@@ -117,6 +118,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
             }
             if (config?.blockUploads !== undefined) {
                 setBlockUploads(config.blockUploads);
+            }
+
+            // Load Seeding Options
+            if (!seedSnap.empty) {
+                const savedOptions = seedSnap.docs[0].data() as SeedingOptions;
+                setSeedingOptions(prev => ({ ...prev, ...savedOptions }));
             }
 
             // Set Initial Config for Unsaved Changes Logic
@@ -807,7 +814,20 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                             </h4>
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                                <div className="md:col-span-2 lg:col-span-3">
+                                                <div className="md:col-span-2 lg:col-span-1">
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Target Location</label>
+                                                    <select
+                                                        value={seedingOptions.city}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, city: e.target.value as any })}
+                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-medium"
+                                                    >
+                                                        <option value="Dubai, UAE">Dubai, UAE</option>
+                                                        <option value="Amman, Jordan">Amman, Jordan</option>
+                                                        <option value="Doha, Qatar">Doha, Qatar</option>
+                                                        <option value="Riyadh, KSA">Riyadh, KSA</option>
+                                                    </select>
+                                                </div>
+                                                <div className="md:col-span-2 lg:col-span-2">
                                                     <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Target Industry</label>
                                                     <select
                                                         value={seedingOptions.industry}
@@ -876,9 +896,90 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                     />
                                                 </div>
                                             </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100">
+                                                <div className="md:col-span-2">
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase flex items-center gap-1">
+                                                        <MapPin size={12} /> Desired Central Distribution Point (Optional)
+                                                    </label>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Warehouse Name (e.g. My Hub)"
+                                                            value={seedingOptions.warehouseLocation?.name || ''}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                setSeedingOptions(prev => ({
+                                                                    ...prev,
+                                                                    warehouseLocation: val ? { ...prev.warehouseLocation!, name: val, geo: prev.warehouseLocation?.geo || '', lat: prev.warehouseLocation?.lat || 0, lng: prev.warehouseLocation?.lng || 0 } : undefined
+                                                                }));
+                                                            }}
+                                                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
+                                                        />
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Google Maps Link"
+                                                            value={seedingOptions.warehouseLocation?.geo || ''}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                if (!val) {
+                                                                    setSeedingOptions(prev => ({ ...prev, warehouseLocation: undefined }));
+                                                                    return;
+                                                                }
+                                                                const coords = extractCoordinatesFromUrl(val);
+                                                                if (coords) {
+                                                                    setSeedingOptions(prev => ({
+                                                                        ...prev,
+                                                                        warehouseLocation: {
+                                                                            name: prev.warehouseLocation?.name || 'Custom Hub',
+                                                                            geo: val,
+                                                                            lat: parseFloat(coords.lat),
+                                                                            lng: parseFloat(coords.lng)
+                                                                        }
+                                                                    }));
+                                                                } else {
+                                                                    // Keeps typing but doesn't set valid coords yet
+                                                                    setSeedingOptions(prev => ({
+                                                                        ...prev,
+                                                                        warehouseLocation: {
+                                                                            name: prev.warehouseLocation?.name || 'Custom Hub',
+                                                                            geo: val,
+                                                                            lat: 0,
+                                                                            lng: 0
+                                                                        }
+                                                                    }));
+                                                                }
+                                                            }}
+                                                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-mono text-xs"
+                                                        />
+                                                    </div>
+                                                    <p className="text-[10px] text-gray-400 mt-1">
+                                                        Leave empty to use the city's default distribution center. Map link determines coordinates.
+                                                    </p>
+                                                </div>
+                                            </div>
                                             <p className="text-[10px] text-gray-400 italic">
                                                 * Seeding will use existing EMPLOYEE accounts. If no employees exist, route generation will be skipped.
                                             </p>
+
+                                            <div className="flex justify-end pt-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        setLoading(true);
+                                                        try {
+                                                            await setDoc(doc(db, 'config', 'seeding'), seedingOptions);
+                                                            onShowAlert('Success', 'Seeding configuration saved', 'success');
+                                                        } catch (e) {
+                                                            onShowAlert('Error', 'Failed to save seeding options', 'danger');
+                                                        } finally {
+                                                            setLoading(false);
+                                                        }
+                                                    }}
+                                                    className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors uppercase tracking-wider"
+                                                >
+                                                    <Save size={14} /> Save Seeding Defaults
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
