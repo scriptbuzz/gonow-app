@@ -11,6 +11,7 @@
     *   **Live KPIs**: Scheduled Routes, Completion %, Active Drivers, and System Health.
     *   **Interactive Analytics**: Weekly Throughput (7D volume), Today's Pulse (Live Split), and Recent Activity feed.
     *   **Auto-Refresh**: Self-updating data every 5 minutes for real-time monitoring.
+    *   **Performance**: Optimized load times using 7-day rolling window and lightweight data queries.
     *   **Smart Navigation**: Direct shortcuts to "Full Team View" and "Report History".
 *   **Route Optimization**: 
     *   **Optimize Route**: State-aware optimization (Amber -> Green).
