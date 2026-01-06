@@ -665,7 +665,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.700",
+        "footer": "GoNow v0.1.702",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
