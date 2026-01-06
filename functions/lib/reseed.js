@@ -41,7 +41,7 @@ const DEFAULT_OPTIONS = {
     numEmployees: 5,
     daysBack: 510,
     routesPerEmployee: 1,
-    routesToday: 3,
+    customersPerRouteMax: 5,
 };
 // --- DATA CONSTANTS ---
 const CITY_CONFIGS = {
@@ -58,7 +58,7 @@ const CITY_CONFIGS = {
             geo: 'https://maps.google.com/?q=31.9442,35.8856'
         },
         baseCustomers: [
-            { name: 'Cozmo', address: 'Abdoun Circle', region: 'Abdoun', lat: 31.9442, lng: 35.8856 },
+            { name: 'Cozmo', address: 'Abdoun Circle', region: 'Abdoun', lat: 31.9480, lng: 35.8890 },
             { name: 'Safeway', address: 'Seventh Circle', region: 'Seventh Circle', lat: 31.9515, lng: 35.8562 },
             { name: 'Taj Mall', address: 'Abdoun St', region: 'Abdoun', lat: 31.9400, lng: 35.8900 },
             { name: 'Habibah Sweets', address: 'Downtown', region: 'Downtown', lat: 31.9500, lng: 35.9330 }
@@ -348,8 +348,25 @@ exports.reseedData = (0, https_1.onCall)({
         const usedBusinessNames = new Set(cityBaseCustomers.map((c) => c.name));
         for (let i = 0; i < diff; i++) {
             const ref = db.collection('customers').doc();
-            const lat = config.latRange.min + (Math.random() * (config.latRange.max - config.latRange.min));
-            const lng = config.lngRange.min + (Math.random() * (config.lngRange.max - config.lngRange.min));
+            // Generate Safe Coordinates (Avoid Warehouse Overlap)
+            let lat = 0, lng = 0;
+            let coordAttempts = 0;
+            const MIN_DIST_KM = 0.5; // Ensure at least 500m away from warehouse
+            const getDistanceKm = (lat1, lon1, lat2, lon2) => {
+                const R = 6371; // Radius of the earth in km
+                const dLat = (lat2 - lat1) * (Math.PI / 180);
+                const dLon = (lon2 - lon1) * (Math.PI / 180);
+                const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+                        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                return R * c;
+            };
+            do {
+                lat = config.latRange.min + (Math.random() * (config.latRange.max - config.latRange.min));
+                lng = config.lngRange.min + (Math.random() * (config.lngRange.max - config.lngRange.min));
+                coordAttempts++;
+            } while (getDistanceKm(lat, lng, targetWarehouse.lat, targetWarehouse.lng) < MIN_DIST_KM && coordAttempts < 50);
             // Generate Unique Business Name
             let businessName = '';
             let attempts = 0;
@@ -471,11 +488,14 @@ exports.reseedData = (0, https_1.onCall)({
             const dd = String(date.getDate()).padStart(2, '0');
             const dateStr = `${yyyy}${mm}${dd}`;
             let dailySequence = 1;
-            const routesLimit = (day === 0) ? options.routesToday : options.routesPerEmployee;
+            const routesLimit = options.routesPerEmployee;
             for (const emp of employees) {
                 for (let r = 0; r < routesLimit; r++) {
                     const ref = db.collection('routes').doc();
-                    const stops = Math.floor(Math.random() * 2) + 3; // 3 to 4 stops
+                    // Determine stops based on customersPerRouteMax (Default min 2, max specified)
+                    const maxStops = options.customersPerRouteMax || 5;
+                    // Formula: Random between 2 and Max
+                    const stops = Math.floor(Math.random() * (maxStops - 2 + 1)) + 2;
                     // Pick stops ONLY from the assignable pool (Bucket A & B)
                     const selectedCusts = assignablePool.sort(() => 0.5 - Math.random()).slice(0, stops);
                     const destinations = selectedCusts.map(c => {

@@ -14,7 +14,7 @@ export interface SeedingOptions {
     numEmployees: number;
     daysBack: number;
     routesPerEmployee: number;
-    routesToday: number;
+    customersPerRouteMax: number;
     warehouseLocation?: {
         name: string;
         lat: number;
@@ -22,6 +22,33 @@ export interface SeedingOptions {
         geo: string;
     };
 }
+
+export const CITY_DEFAULTS: Record<City, { name: string, geo: string, lat: number, lng: number }> = {
+    'Dubai, UAE': {
+        name: 'Jebel Ali Logistics Center',
+        geo: 'https://maps.google.com/?q=24.9857,55.0844',
+        lat: 24.9857,
+        lng: 55.0844
+    },
+    'Amman, Jordan': {
+        name: 'Amman Distribution Hub',
+        geo: 'https://maps.google.com/?q=31.9442,35.8856',
+        lat: 31.9442,
+        lng: 35.8856
+    },
+    'Doha, Qatar': {
+        name: 'Doha Industrial Phase 1',
+        geo: 'https://maps.google.com/?q=25.1956,51.4423',
+        lat: 25.1956,
+        lng: 51.4423
+    },
+    'Riyadh, KSA': {
+        name: 'Riyadh Central Distribution',
+        geo: 'https://maps.google.com/?q=24.7136,46.6753',
+        lat: 24.7136,
+        lng: 46.6753
+    }
+};
 
 export const DEFAULT_SEEDING_OPTIONS: SeedingOptions = {
     industry: 'general',
@@ -31,7 +58,8 @@ export const DEFAULT_SEEDING_OPTIONS: SeedingOptions = {
     numEmployees: 5,
     daysBack: 510,
     routesPerEmployee: 1,
-    routesToday: 3,
+    customersPerRouteMax: 5,
+    warehouseLocation: CITY_DEFAULTS['Amman, Jordan']
 };
 
 // --- CLIENT SERVICE ---

@@ -102,13 +102,14 @@
             "title": "مقارنة المسار",
             "original": "الأصلي",
             "optimized": "المحسّن",
-            "saved": "توفير",
+            "saved": "تم التوفير",
             "expand": "توسيع العرض",
             "collapse": "طي العرض",
             "originalOrder": "الترتيب الأصلي",
             "beforeOptimization": "قبل التحسين",
             "current": "المسار الحالي",
-            "optimizedRoute": "المسار المحسّن"
+            "optimizedRoute": "المسار المحسّن",
+            "optimizedButton": "المسار المحسن"
         }
     },
     "view": {
@@ -464,7 +465,7 @@
         "title": "حول GoNow",
         "subtitle": "حل شامل لإدارة الخدمات اللوجستية والتوصيل مصمم للفرق الحديثة. تم تطويره بأحدث تقنيات الويب.",
         "copyright": "© 2026 Hazim Bitar. جميع الحقوق محفوظة.",
-        "footer": "GoNow v0.1.702",
+        "footer": "GoNow v0.1.723",
         "auth": {
             "title": "المصادقة والمستخدمين",
             "secureLogin": "تسجيل دخول آمن عبر Firebase Authentication",
@@ -662,6 +663,7 @@
         "reseedSuccess": "تم إعادة تعبئة البيانات بنجاح! يرجى تسجيل الدخول مرة أخرى.",
         "deliverySettingsUpdated": "تم تحديث إعدادات التوصيل بنجاح.",
         "used": "مستخدم",
+        "customersPerRouteMax": "العملاء لكل مسار (الحد الأقصى)",
         "export": {
             "title": "تصدير بيانات التطبيق",
             "subtitle": "تحميل لقطة البيانات",

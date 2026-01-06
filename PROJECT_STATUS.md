@@ -1,14 +1,16 @@
 # GoNow App - **Version**: v0.1.700
 - **Last Updated**: 2026-01-06
-- **Status**: Production Ready (Stable) | **Version:** v0.1.702 UI/UX Standards & Guidelines
+- **Status**: Production Ready (Stable) | **Version:** v0.1.723 UI/UX Standards & Guidelines
 
 ### 1. Design System & Tokens
 *   **Brand Identity**: Use semantic `brand` tokens for all primary UI elements.
     *   `bg-brand` / `text-brand`: Primary action color (Indigo-600 baseline).
     *   `hover:bg-brand-hover`: Darker shade for interaction.
     *   `focus:ring-brand/20` / `focus:border-brand-hover`: Standardized focus states.
-*   **New**: Added "Route Optimize" support to reorder stops for shortest path (2-Opt Algorithm).
+*   **New**: Added "Route Optimize" support -> "Optimize Route" with state-aware button (Amber -> Green).
 *   **New**: "Route Comparison" view showing Original vs. Optimized distance and total savings.
+*   **New**: Optimization Algorithm Badge (Google Directions API vs. Local 2-Opt) displayed on map.
+*   **New**: Seeding Logic enhancements to prevent Warehouse/Customer overlap (0.5km buffer).
 *   **New**: Round-trip visualization (returning to warehouse) and distinct Gold Warehouse icon.
 *   **New**: Mobile-optimized Route Editor with touch-friendly controls.
 *   **Responsive Typography**: Font sizes `text-xl`, `text-2xl`, `text-3xl`, and `text-4xl` are automatically scaled using CSS variables. Always use these instead of hardcoded sizes for headings.

@@ -18,7 +18,7 @@ import { getNextRouteId, getDeliveryConfig } from '../services/RouteService';
 import { CustomerService } from '../services/CustomerService';
 import { ProductService } from '../services/productService';
 import { useCameraManager } from '../hooks/useCameraManager';
-import { useRouteOptimization } from '../hooks/useRouteOptimization';
+import { useRouteOptimization, OptimizationStats } from '../hooks/useRouteOptimization';
 
 // Components
 import { DestinationItem } from './RouteEditor/DestinationItem';
@@ -94,7 +94,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
   } = useCameraManager({ destinations, setDestinations, onAlert, onConfirm, t });
 
   const {
-    optimizeRoute, originalDestinations, setOriginalDestinations
+    optimizeRoute, originalDestinations, setOriginalDestinations, optimizationStats
   } = useRouteOptimization({ destinations, setDestinations, allKnownCustomers, warehouseLocation, setShowMap });
 
   // Lifecycle
@@ -290,6 +290,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
         isMapExpanded={isMapExpanded} setIsMapExpanded={setIsMapExpanded}
         destinations={destinations} originalDestinations={originalDestinations}
         allKnownCustomers={allKnownCustomers} warehouseLocation={warehouseLocation}
+        optimizationStats={optimizationStats}
       />
 
       <div className="flex-1 flex flex-col h-full overflow-hidden max-w-7xl mx-auto w-full md:p-6">
@@ -302,6 +303,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
             handleDeleteClick={(e) => { e.preventDefault(); if (existingRoute) onDelete?.(existingRoute.id); }}
             destinationsCount={destinations.length}
             optimizeRoute={optimizeRoute}
+            isOptimized={!!optimizationStats}
           />
 
           <div className="flex-1 overflow-y-auto">

@@ -53,11 +53,12 @@ interface RouteMapProps {
     destinations: DeliveryDestination[];
     customers: Customer[];
     warehouseLocation: { lat: number; lng: number } | null;
-    variant: 'optimized' | 'original';
+    variant?: 'default' | 'original' | 'optimized';
+    customPolyline?: { lat: number, lng: number }[];
 }
 
-const RouteMap: React.FC<RouteMapProps> = ({ destinations, customers, warehouseLocation, variant }) => {
-    // Collect all points: Start (Warehouse) -> Dest 1 -> Dest 2 ...
+const RouteMap: React.FC<RouteMapProps> = ({ destinations, customers, warehouseLocation, variant = 'default', customPolyline }) => {
+    // Determine map center based on points or default to warehouse) -> Dest 1 -> Dest 2 ...
     const points: { lat: number; lng: number; name: string; type: 'warehouse' | 'stop'; order: number }[] = [];
 
     if (warehouseLocation) {
@@ -92,11 +93,18 @@ const RouteMap: React.FC<RouteMapProps> = ({ destinations, customers, warehouseL
     const centerLng = points.reduce((sum, p) => sum + p.lng, 0) / points.length;
 
     // Create polyline path
-    const polylinePositions: LatLngExpression[] = points.map(p => [p.lat, p.lng]);
+    // If customPolyline is provided (e.g. from Google Maps), use it. Otherwise, connect points linearly.
+    let polylinePositions: LatLngExpression[] = [];
 
-    // Close the loop: Draw line back to start (Warehouse) to visualize Round Trip
-    if (warehouseLocation && points.length > 1) {
-        polylinePositions.push([warehouseLocation.lat, warehouseLocation.lng]);
+    if (customPolyline && customPolyline.length > 0) {
+        polylinePositions = customPolyline.map(p => [p.lat, p.lng]);
+    } else {
+        polylinePositions = points.map(p => [p.lat, p.lng]);
+
+        // Close the loop: Draw line back to start (Warehouse) to visualize Round Trip
+        if (warehouseLocation && points.length > 1) {
+            polylinePositions.push([warehouseLocation.lat, warehouseLocation.lng]);
+        }
     }
 
     // Color based on variant

@@ -12,7 +12,7 @@ import { PageHeader } from './PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
 import ExportData from './ExportData';
-import { reseedData, SeedingOptions, DEFAULT_SEEDING_OPTIONS } from '../services/clientSeedingService';
+import { reseedData, SeedingOptions, DEFAULT_SEEDING_OPTIONS, CITY_DEFAULTS } from '../services/clientSeedingService';
 import { useData } from '../contexts/DataContext';
 
 interface SystemSettingsProps {
@@ -123,7 +123,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
             // Load Seeding Options
             if (!seedSnap.empty) {
                 const savedOptions = seedSnap.docs[0].data() as SeedingOptions;
-                setSeedingOptions(prev => ({ ...prev, ...savedOptions }));
+                const mergedOptions = { ...seedingOptions, ...savedOptions };
+
+                // Backfill warehouse defaults if missing for the selected city
+                if (!mergedOptions.warehouseLocation && mergedOptions.city && CITY_DEFAULTS[mergedOptions.city]) {
+                    mergedOptions.warehouseLocation = CITY_DEFAULTS[mergedOptions.city];
+                }
+
+                setSeedingOptions(mergedOptions);
             }
 
             // Set Initial Config for Unsaved Changes Logic
@@ -818,7 +825,17 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                     <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Target Location</label>
                                                     <select
                                                         value={seedingOptions.city}
-                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, city: e.target.value as any })}
+                                                        onChange={(e) => {
+                                                            const newCity = e.target.value as any;
+                                                            // Auto-populate warehouse defaults based on city
+                                                            const defaultWarehouse = CITY_DEFAULTS[newCity];
+
+                                                            setSeedingOptions({
+                                                                ...seedingOptions,
+                                                                city: newCity,
+                                                                warehouseLocation: defaultWarehouse
+                                                            });
+                                                        }}
                                                         className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-medium"
                                                     >
                                                         <option value="Dubai, UAE">Dubai, UAE</option>
@@ -887,11 +904,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Routes Per Employee (Today)</label>
+                                                    <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">{t('settings.customersPerRouteMax')}</label>
                                                     <input
                                                         type="number"
-                                                        value={seedingOptions.routesToday}
-                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, routesToday: parseInt(e.target.value) || 0 })}
+                                                        value={seedingOptions.customersPerRouteMax}
+                                                        onChange={(e) => setSeedingOptions({ ...seedingOptions, customersPerRouteMax: parseInt(e.target.value) || 0 })}
                                                         className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
                                                     />
                                                 </div>
@@ -952,14 +969,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                             className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-mono text-xs"
                                                         />
                                                     </div>
-                                                    <p className="text-[10px] text-gray-400 mt-1">
-                                                        Leave empty to use the city's default distribution center. Map link determines coordinates.
-                                                    </p>
+
                                                 </div>
                                             </div>
-                                            <p className="text-[10px] text-gray-400 italic">
-                                                * Seeding will use existing EMPLOYEE accounts. If no employees exist, route generation will be skipped.
-                                            </p>
+
 
                                             <div className="flex justify-end pt-2">
                                                 <button

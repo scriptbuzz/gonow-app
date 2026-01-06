@@ -13,9 +13,9 @@ Users can tune and **save** the following parameters:
 *   **Target Location**: Select from Dubai (UAE), Amman (Jordan), Doha (Qatar), or Riyadh (KSA).
 *   **Target Industry**: Select between General, Auto, Pharma, Construction, or Qameh.
 *   **Total Customers**: Configurable (Default: 10).
-*   **Total Products**: Configurable (Default: 55).
-*   **Total Employees**: Configurable (Default: 5).
-*   **History Window**: Configurable (Default: 5 Days).
+- **Routes Per Employee/Day**: Configurable (Default: 1).
+- **Customers Per Route (Max)**: Configurable (Default: 5). Controls the density of stops per route (2 to Max).
+- **History Window**: Configurable (Default: 510 days).
 
 ## 2. Location Intelligence
 The system automatically updates the environment based on the selected **Target Location**.

@@ -1,7 +1,7 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.702",
+  "version": "0.1.723",
   "type": "module",
   "repository": {
     "type": "git",
@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
+    "@googlemaps/js-api-loader": "^1.16.8",
     "@types/file-saver": "^2.0.7",
     "ai": "^5.0.114",
     "date-fns": "^4.1.0",

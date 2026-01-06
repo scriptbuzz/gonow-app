@@ -80,7 +80,7 @@
         "assignee": "Delivery Manager",
         "createdBy": "Created By",
         "dueDate": "Due Date",
-        "optimize": "Route Optimize",
+        "optimize": "Optimize Route",
         "status": "Delivery Route Status",
         "statusNote": "* Status updates automatically when deliveries are completed.",
         "update": "Update Delivery Route",
@@ -103,8 +103,9 @@
             "original": "Original",
             "optimized": "Optimized",
             "saved": "SAVED",
-            "expand": "Expand View",
-            "collapse": "Collapse View",
+            "saved": "Saved",
+            "optimizedRoute": "Optimized Route",
+            "optimizedButton": "Optimized Route",
             "originalOrder": "Original Order",
             "beforeOptimization": "Before Optimization",
             "current": "Current Route",
@@ -558,7 +559,27 @@
         "reseeding": "Reseeding Data...",
         "reseedSuccess": "Data reseeded successfully! Please log in again.",
         "deliverySettingsUpdated": "Delivery settings updated successfully.",
-        "used": "used"
+        "used": "used",
+        "customersPerRouteMax": "Customers Per Route (Max)",
+        "export": {
+            "title": "Export App Data",
+            "subtitle": "Download Data Snapshot",
+            "description": "Select the data collections you wish to export below, then choose your preferred format. JSON is ideal for backups, while CSV is best for spreadsheet analysis.",
+            "button": "Export to JSON",
+            "buttonCSV": "Export to CSV",
+            "exportButton": "Export Data",
+            "selectFormat": "Select Format",
+            "jsonDesc": "Best for backup/restore",
+            "csvDesc": "Best for spreadsheet analysis",
+            "exporting": "Exporting...",
+            "users": "Users",
+            "customers": "Customers",
+            "routes": "Routes",
+            "issues": "Issues",
+            "success": "JSON export initiated successfully.",
+            "successCSV": "Successfully initiated {{count}} CSV download(s).",
+            "error": "Failed to export data."
+        }
     },
     "camera": {
         "starting": "Starting Camera...",
@@ -665,7 +686,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.702",
+        "footer": "GoNow v0.1.723",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
@@ -680,7 +701,7 @@
             "calendar": "Rolling 7-Day & Calendar Views",
             "calendar": "Rolling 7-Day & Calendar Views",
             "media": "Watermarked Photo Proof (GPS/Time)",
-            "analysis": "Distance Analysis (Original vs Optimized)"
+            "analysis": "Distance Analysis & Optimization Badge (Google Directions / Local 2-Opt)"
         },
         "inventory": {
             "title": "Inventory Control",

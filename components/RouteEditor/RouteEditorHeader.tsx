@@ -12,6 +12,7 @@ interface RouteEditorHeaderProps {
     handleDeleteClick: (e: React.MouseEvent) => void;
     destinationsCount: number;
     optimizeRoute: () => Promise<void>;
+    isOptimized?: boolean;
 }
 
 export const RouteEditorHeader: React.FC<RouteEditorHeaderProps> = ({
@@ -24,7 +25,8 @@ export const RouteEditorHeader: React.FC<RouteEditorHeaderProps> = ({
     onSubmit,
     handleDeleteClick,
     destinationsCount,
-    optimizeRoute
+    optimizeRoute,
+    isOptimized
 }) => {
     return (
         <div className="flex items-center justify-between p-4 md:p-6 border-b border-gray-100 shrink-0 bg-white">
@@ -52,11 +54,14 @@ export const RouteEditorHeader: React.FC<RouteEditorHeaderProps> = ({
                     <button
                         type="button"
                         onClick={(e) => { e.preventDefault(); optimizeRoute(); }}
-                        className="flex items-center gap-2 px-3 md:px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl text-sm font-semibold border border-amber-200 transition-all active:scale-95 shadow-sm"
-                        title={t('routes.optimize', 'Route Optimize')}
+                        className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-xl text-sm font-semibold border transition-all active:scale-95 shadow-sm ${isOptimized
+                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200'
+                                : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200'
+                            }`}
+                        title={isOptimized ? t('routes.optimization.optimizedButton', 'Optimized Route') : t('routes.optimize', 'Route Optimize')}
                     >
-                        <Zap size={18} className="fill-amber-500 text-amber-500" />
-                        <span className="hidden md:inline">{t('routes.optimize', 'Route Optimize')}</span>
+                        <Zap size={18} className={isOptimized ? "fill-emerald-500 text-emerald-500" : "fill-amber-500 text-amber-500"} />
+                        <span className="hidden md:inline">{isOptimized ? t('routes.optimization.optimizedButton', 'Optimized Route') : t('routes.optimize', 'Route Optimize')}</span>
                     </button>
                 )}
 
