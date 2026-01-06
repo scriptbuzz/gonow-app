@@ -58,6 +58,10 @@ The system generates data tailored to specific business verticals:
 *   **Attachment Rate**: ~50% of **Completed** stops in the history will have a mock image.
 *   **Storage**: Saved to Firebase Storage in `proofs/year=YYYY/month=MM/`.
 
+### Separation Rules (Overlap Prevention)
+*   **Warehouse Buffer**: All randomly generated customer coordinates are enforced to be at least **0.5 km (500 meters)** away from the city's central distribution point (Warehouse). This prevents map pin collisions.
+*   **Base Data**: Hardcoded base customers (e.g., Cozmo in Amman) are offset to ensure they do not overlap exactly with the warehouse.
+
 ### Reporting Ratios (History)
 The system partitions the customer base to achieve specific reporting KPIs:
 *   **Delivered**: ~75% of customers will have at least one **COMPLETED** stop.
