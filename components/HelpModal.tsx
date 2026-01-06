@@ -15,7 +15,8 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
 
     // Map AppView to help keys
     const viewMapping: Record<string, string> = {
-        'CALENDAR': 'dashboard',
+        'DASHBOARD': 'dashboard',
+        'CALENDAR': 'calendar',
         'TEAM': 'team',
         'CATEGORIES': 'customers',
         'REPORTS': 'reports',

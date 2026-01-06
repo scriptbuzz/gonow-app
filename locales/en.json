@@ -1,4 +1,38 @@
 {
+    "dashboard": {
+        "title": "Logistics Command Center",
+        "subtitle": "Real-time overview of your delivery ecosystem",
+        "liveStatus": "Live Status",
+        "updated": "Updated",
+        "scheduledRoutes": "Scheduled Routes",
+        "today": "Today",
+        "optimalLoad": "Optimal load distributed",
+        "completion": "Completion",
+        "successfulStops": "Completed Stops",
+        "onField": "On-Field",
+        "activeDrivers": "Active Drivers",
+        "driversSyncing": "Drivers currently syncing",
+        "systemHealth": "System Health",
+        "uptimeStatus": "Uptime Status",
+        "operational": "Operational & Monitoring",
+        "weeklyThroughput": "Weekly Throughput",
+        "historicalVolume": "Historical stop volume (7D)",
+        "totalStops": "Total Stops",
+        "success": "Completed",
+        "todaysPulse": "Today's Pulse",
+        "liveDeliverySplit": "Live delivery split",
+        "stopsTotal": "Stops Total",
+        "recentFinishLine": "Recent Finish Line",
+        "latestDeliveries": "Latest completed deliveries",
+        "noRecentActivity": "No recent activity detected",
+        "viewAllHistory": "View All History",
+        "activePilots": "Active Pilots",
+        "resourceAllocation": "On-field resource allocation",
+        "onRoute": "On Route",
+        "stationary": "Stationary",
+        "stops": "Stops",
+        "fullTeamView": "Full Team View"
+    },
     "appTitle": "GoNow Planner",
     "login": {
         "title": "Login",
@@ -20,7 +54,7 @@
         "invalidCredentials": "Invalid credentials. Please check your email/phone and password."
     },
     "nav": {
-        "dashboard": "Dashboard",
+        "dashboard": "Command Center",
         "calendar": "Delivery Calendar",
         "routes": "Delivery Routes",
         "customers": "Manage Delivery",
@@ -102,14 +136,12 @@
             "title": "Route Comparison",
             "original": "Original",
             "optimized": "Optimized",
-            "saved": "SAVED",
             "saved": "Saved",
             "optimizedRoute": "Optimized Route",
             "optimizedButton": "Optimized Route",
             "originalOrder": "Original Order",
             "beforeOptimization": "Before Optimization",
-            "current": "Current Route",
-            "optimizedRoute": "Optimized Route"
+            "current": "Current Route"
         }
     },
     "view": {
@@ -226,15 +258,15 @@
         "otherFeatures": "Other Features",
         "allFeatures": "All Features",
         "dashboard": {
-            "title": "Dashboard & Calendar",
-            "desc": "The main hub for managing daily operations. Use Month, Week, and Day views to visualize workload.",
+            "title": "Logistics Command Center",
+            "desc": "The real-time operational heart of your delivery ecosystem. Monitor KPIs, throughput, and field activities at a glance.",
             "instructions": [
-                "Use the view switcher (Month/Week/Day) in the top right to change your calendar perspective.",
-                "Click the 'Today' button to quickly return to the current date.",
-                "Use the arrow keys (< >) to navigate to previous or next periods.",
-                "**Unified IDs**: Routes are displayed using short IDs (e.g., #250101.1) in Month and Week views to maximize space.",
-                "Click on any task card to open the detailed view where you can edit, delete, or mark stops as complete.",
-                "Status colors indicate task progress: Grey (Pending), Green (Completed)."
+                "**Real-time Metrics**: View live stats for Scheduled Routes, Completion Rate, and Active Drivers.",
+                "**Weekly Throughput**: Track historical stop volume over the last 7 days to identify trends.",
+                "**Live Pulse**: See the current split between completed and pending deliveries in real-time.",
+                "**Recent Activity**: Monitor the 'Finish Line' for the latest successful deliveries across your entire fleet.",
+                "**Active Pilots**: Get a high-level overview of which drivers are currently on routes and their individual progress.",
+                "The Command Center auto-refreshes every 5 minutes to ensure you always have the latest data."
             ]
         },
         "calendar": {
@@ -281,7 +313,7 @@
             "title": "Analytics & Reports",
             "desc": "Get insights into performance and delivery stats.",
             "instructions": [
-                "Navigate with ease: Select a report card from the dashboard to view details.",
+                "Navigate with ease: Select a report card from the Command Center to view details.",
                 "**High Performance**: Reports now fetch data on-demand (decentralized), ensuring fast loading even with large datasets.",
                 "Choose a predefined date range (This Month, Last Month) or set custom dates.",
                 "View interactive charts (Pie Charts) for visual status breakdown.",
@@ -560,26 +592,7 @@
         "reseedSuccess": "Data reseeded successfully! Please log in again.",
         "deliverySettingsUpdated": "Delivery settings updated successfully.",
         "used": "used",
-        "customersPerRouteMax": "Customers Per Route (Max)",
-        "export": {
-            "title": "Export App Data",
-            "subtitle": "Download Data Snapshot",
-            "description": "Select the data collections you wish to export below, then choose your preferred format. JSON is ideal for backups, while CSV is best for spreadsheet analysis.",
-            "button": "Export to JSON",
-            "buttonCSV": "Export to CSV",
-            "exportButton": "Export Data",
-            "selectFormat": "Select Format",
-            "jsonDesc": "Best for backup/restore",
-            "csvDesc": "Best for spreadsheet analysis",
-            "exporting": "Exporting...",
-            "users": "Users",
-            "customers": "Customers",
-            "routes": "Routes",
-            "issues": "Issues",
-            "success": "JSON export initiated successfully.",
-            "successCSV": "Successfully initiated {{count}} CSV download(s).",
-            "error": "Failed to export data."
-        }
+        "customersPerRouteMax": "Customers Per Route (Max)"
     },
     "camera": {
         "starting": "Starting Camera...",
@@ -686,7 +699,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.724",
+        "footer": "GoNow v0.1.729",
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
@@ -698,7 +711,6 @@
             "create": "Create Multi-Stop Delivery Routes",
             "routes": "Smart Route Optimization",
             "track": "Real-time Status Tracking",
-            "calendar": "Rolling 7-Day & Calendar Views",
             "calendar": "Rolling 7-Day & Calendar Views",
             "media": "Watermarked Photo Proof (GPS/Time)",
             "analysis": "Distance Analysis & Optimization Badge (Google Directions / Local 2-Opt)"

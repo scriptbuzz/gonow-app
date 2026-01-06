@@ -62,6 +62,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="space-y-1">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">{t('nav.title', 'Menu')}</p>
                     <button
+                        onClick={() => { setCurrentView('DASHBOARD'); setIsMobileMenuOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'DASHBOARD' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                        <Activity size={18} />
+                        {t('nav.dashboard', 'Command Center')}
+                    </button>
+
+                    <button
                         onClick={() => { setCurrentView('CALENDAR'); setIsMobileMenuOpen(false); }}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CALENDAR' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                     >

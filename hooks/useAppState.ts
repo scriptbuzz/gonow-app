@@ -3,7 +3,7 @@ import { startOfDay, endOfDay, isBefore, isAfter, subMonths, subWeeks, subDays, 
 import { User, Role, Route, Status, ViewMode, DeliveryDestination } from '../types';
 import { ModalVariant } from '../components/ConfirmationModal';
 
-export type AppView = 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR';
+export type AppView = 'DASHBOARD' | 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR';
 
 interface ModalConfig {
     isOpen: boolean;
@@ -18,7 +18,7 @@ interface ModalConfig {
 export const useAppState = (currentUser: User | null, routes: Route[]) => {
     // Navigation state
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [currentView, setCurrentView] = useState<AppView>('CALENDAR');
+    const [currentView, setCurrentView] = useState<AppView>('DASHBOARD');
     const [isReportsMenuOpen, setIsReportsMenuOpen] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
     const [currentDate, setCurrentDate] = useState(new Date());
