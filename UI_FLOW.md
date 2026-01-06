@@ -26,6 +26,7 @@ graph TD
         Sidebar[Sidebar Menu]
         Header[Top Header]
         
+        Sidebar --> NavDashboard
         Sidebar --> NavCalendar
         Sidebar --> NavTeam
         Sidebar --> NavCustomers
@@ -35,7 +36,8 @@ graph TD
         Sidebar --> NavAbout
         
         %% Conditional Navigation logic
-        note1[Visible to ALL] -.-> NavCalendar
+        note1[Visible to ALL] -.-> NavDashboard
+        note1 -.-> NavCalendar
         note1 -.-> NavAbout
         note1 -.-> NavStatus
         
@@ -47,6 +49,7 @@ graph TD
     end
 
     %% Views
+    MainApp --> ViewDashboard[Command Center]
     MainApp --> ViewCalendar[Calendar View]
     MainApp --> ViewTeam[Team Management]
     MainApp --> ViewCustomers[Customer Management]
@@ -55,6 +58,7 @@ graph TD
     MainApp --> ViewSettings[System Settings]
     MainApp --> ViewAbout[About Page]
 
+    NavDashboard --> ViewDashboard
     NavCalendar --> ViewCalendar
     NavTeam --> ViewTeam
     NavCustomers --> ViewCustomers
@@ -110,6 +114,7 @@ graph TD
 
 | Feature | Administrator | Manager | Employee | Pending |
 | :--- | :---: | :---: | :---: | :---: |
+| **Command Center** | ✅ | ✅ | ✅ | ❌ |
 | **Calendar View** | ✅ | ✅ | ✅ | ❌ |
 | **Team Management** | ✅ | ✅ | ❌ | ❌ |
 | **Customer Management** | ✅ | ✅ | ✅ | ❌ |

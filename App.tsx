@@ -293,7 +293,7 @@ const App = () => {
 
         <div className="flex-1 overflow-y-auto bg-gray-50">
           <React.Suspense fallback={<LoadingScreen fullScreen={false} />}>
-            {currentView === 'DASHBOARD' && <LogisticsDashboard users={users} routes={routes} customers={customers} onRouteClick={handleRouteClick} />}
+            {currentView === 'DASHBOARD' && <LogisticsDashboard users={users} routes={routes} customers={customers} onRouteClick={handleRouteClick} onViewChange={setCurrentView} />}
             {currentView === 'CALENDAR' && <CalendarView currentDate={currentDate} filterStatus={statusFilter} filterStartDate={filterStartDate} filterEndDate={filterEndDate} currentUser={currentUser} customers={customers} users={users} viewMode={viewMode} onRouteClick={handleRouteClick} onViewChange={setViewMode} onDateChange={setCurrentDate} />}
             {currentView === 'TEAM' && <UserManagement users={users} currentUser={currentUser} routes={routes} customers={customers} onAddUser={() => { setSelectedUser(null); setIsUserModalOpen(true); }} onEditUser={(u) => { setSelectedUser(u); setIsUserModalOpen(true); }} onDeleteUser={handleDeleteUser} onRouteClick={handleRouteClick} onAddRoute={handleCreateRouteClick} />}
             {currentView === 'CUSTOMERS' && <CustomerManagement customers={customers} currentUser={currentUser} onAdd={handleAddCustomer} onUpdate={handleUpdateCustomer} onDelete={handleDeleteCustomer} onCreateRoute={handleCreateRouteFromCustomers} />}

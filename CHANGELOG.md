@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+### v0.1.731 (2026-01-06)
+- **Logistics Command Center (Operational Hub)**:
+    - **New Core View**: Implemented a comprehensive, real-time "Command Center" (replaces legacy Global Dashboard) featuring live KPIs, productivity charts, and field activity feeds.
+    - **Default Entry Point**: Set the Command Center as the primary landing page upon application login for immediate operational visibility.
+    - **Interactive Navigation**: Added deep links within the Command Center to "Report History" and "Full Team View".
+    - **Auto-Refresh**: Integrated a 5-minute background data sync to ensure operational metrics are always up-to-date.
+    - **Terminology Polish**: Replaced "Dashboard" with "Command Center" and "Success" with "Completed" across all UI labels and help resources to better align with business logic.
+- **Documentation & Localization**:
+    - **Comprehensive Translation**: Fully localized the Command Center and its operational terminology in both English and Arabic.
+    - **Help Systems**: Updated the "Help" and "About" sections to reflect the new command-driven architecture and landing page logic.
+    - **UI Flow**: Updated system diagrams and roadmap to include the Logistics Command Center as a top-tier module.
+
 ### v0.1.672 (2025-12-29)
 - **Seeding Consolidation**: The System Settings > Maintenance widget is now the exclusive and authoritative method for database reseeding. Removed all redundant seeding buttons from the Product Management UI.
 - **Reporting Ratios**: Implemented authoritative reporting ratios for seeded data: 75% Delivered, 10% Not Delivered, and 15% No Assignment.

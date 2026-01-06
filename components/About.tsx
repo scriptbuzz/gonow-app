@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle, Package, Cpu } from 'lucide-react';
+import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle, Package, Cpu, Activity } from 'lucide-react';
 
 const About = () => {
     const { t } = useTranslation();
@@ -16,6 +16,32 @@ const About = () => {
             </div>
 
             <div className="space-y-6 md:space-y-12">
+                {/* Logistics Command Center */}
+                <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100">
+                    <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">
+                        <div className="p-3 bg-brand/10 text-brand rounded-xl shrink-0">
+                            <Activity size={24} />
+                        </div>
+                        <div>
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4">{t('aboutPage.dashboard.title')}</h2>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.dashboard.hub')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.dashboard.analytics')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.dashboard.refresh')}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
                 {/* Authentication & User Management */}
                 <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100">
                     <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">

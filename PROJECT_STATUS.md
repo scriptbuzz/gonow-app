@@ -1,18 +1,22 @@
-# GoNow App - **Version**: v0.1.700
+# GoNow App - **Version**: v0.1.730
 - **Last Updated**: 2026-01-06
-- **Status**: Production Ready (Stable) | **Version:** v0.1.729 UI/UX Standards & Guidelines
+- **Status**: Production Ready (Stable) | **Version:** v0.1.730 UI/UX Standards & Guidelines
 
 ### 1. Design System & Tokens
 *   **Brand Identity**: Use semantic `brand` tokens for all primary UI elements.
     *   `bg-brand` / `text-brand`: Primary action color (Indigo-600 baseline).
     *   `hover:bg-brand-hover`: Darker shade for interaction.
     *   `focus:ring-brand/20` / `focus:border-brand-hover`: Standardized focus states.
-*   **New**: Added "Route Optimize" support -> "Optimize Route" with state-aware button (Amber -> Green).
-*   **New**: "Route Comparison" view showing Original vs. Optimized distance and total savings.
-*   **New**: Optimization Algorithm Badge (Google Directions API vs. Local 2-Opt) displayed on map.
-*   **New**: Seeding Logic enhancements to prevent Warehouse/Customer overlap (0.5km buffer).
-*   **New**: Round-trip visualization (returning to warehouse) and distinct Gold Warehouse icon.
-*   **New**: Mobile-optimized Route Editor with touch-friendly controls.
+*   **Logistics Command Center**: Real-time operational hub (Default Landing Page).
+    *   **Live KPIs**: Scheduled Routes, Completion %, Active Drivers, and System Health.
+    *   **Interactive Analytics**: Weekly Throughput (7D volume), Today's Pulse (Live Split), and Recent Activity feed.
+    *   **Auto-Refresh**: Self-updating data every 5 minutes for real-time monitoring.
+    *   **Smart Navigation**: Direct shortcuts to "Full Team View" and "Report History".
+*   **Route Optimization**: 
+    *   **Optimize Route**: State-aware optimization (Amber -> Green).
+    *   **Comparison View**: Original vs. Optimized distance and total savings.
+    *   **Algorithms**: Google Directions API vs. Local 2-Opt logic with map badges.
+*   **Mobile Responsiveness**: Fallback to Day View on mobile; optimized touch targets (44x44px).
 *   **Responsive Typography**: Font sizes `text-xl`, `text-2xl`, `text-3xl`, and `text-4xl` are automatically scaled using CSS variables. Always use these instead of hardcoded sizes for headings.
 *   **Semantic Classes**:
     *   `.display-title`: For main application titles (Login, About).

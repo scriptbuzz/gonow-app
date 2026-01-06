@@ -20,6 +20,7 @@ interface LogisticsDashboardProps {
     routes: Route[];
     customers: Customer[];
     onRouteClick: (route: Route) => void;
+    onViewChange: (view: any) => void; // Using any to avoid importing AppView here or just import it
 }
 
 const COLORS = {
@@ -41,7 +42,7 @@ const Aesthetics = {
     gradientRose: "bg-gradient-to-br from-rose-500 to-pink-600 text-white",
 };
 
-const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick }) => {
+const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick, onViewChange }) => {
     const { t } = useTranslation();
     const [localRoutes, setLocalRoutes] = useState<Route[]>(initialRoutes);
     const [isLoading, setIsLoading] = useState(false);
@@ -400,7 +401,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                             )}
                         </div>
 
-                        <button className="w-full mt-6 py-4 flex items-center justify-center gap-2 text-xs font-black text-indigo-600 bg-indigo-50 rounded-2xl hover:bg-indigo-100 transition-all group">
+                        <button
+                            onClick={() => onViewChange('REPORTS')}
+                            className="w-full mt-6 py-4 flex items-center justify-center gap-2 text-xs font-black text-indigo-600 bg-indigo-50 rounded-2xl hover:bg-indigo-100 transition-all group"
+                        >
                             {t('dashboard.viewAllHistory')}
                             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                         </button>
@@ -456,7 +460,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                             })}
                         </div>
 
-                        <button className="w-full mt-6 py-4 flex items-center justify-center gap-2 text-xs font-black text-slate-600 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-all group">
+                        <button
+                            onClick={() => onViewChange('TEAM')}
+                            className="w-full mt-6 py-4 flex items-center justify-center gap-2 text-xs font-black text-slate-600 bg-slate-50 rounded-2xl hover:bg-slate-100 transition-all group"
+                        >
                             {t('dashboard.fullTeamView')}
                             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                         </button>
