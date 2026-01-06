@@ -202,7 +202,8 @@ export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): 
                 // Keep minimal destination info for Customer ID (Color)
                 destinations: data.destinations?.map((d: any) => ({
                     customerId: d.customerId,
-                    // Strip items, photos, timestamps, etc.
+                    isCompleted: d.isCompleted,
+                    completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
                 })) || [],
                 // Omit description
             } as Route;

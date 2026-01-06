@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isSameDay } from 'date-fns';
 import { Route, Status, Customer, User, Role } from '../types';
-import { getRoutesByDateRange } from '../services/RouteService';
+import { getRoutesLiteByDateRange } from '../services/RouteService';
 import { PageHeader } from './PageHeader';
 import LoadingScreen from './LoadingScreen';
 
@@ -53,9 +53,9 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
         const fetchData = async () => {
             setIsLoading(true);
             try {
-                const start = startOfDay(subDays(new Date(), 30));
+                const start = startOfDay(subDays(new Date(), 7));
                 const end = endOfDay(new Date());
-                const fetched = await getRoutesByDateRange(start, end);
+                const fetched = await getRoutesLiteByDateRange(start, end);
                 setLocalRoutes(fetched);
                 setLastUpdated(new Date());
             } catch (error) {
