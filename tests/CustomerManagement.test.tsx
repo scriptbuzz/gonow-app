@@ -39,7 +39,7 @@ vi.mock('../services/customerService', () => ({
     }
 }));
 
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 
 const mockUser = {
     id: 'user1',

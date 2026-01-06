@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Loader2, Building2 } from 'lucide-react';
 import { Customer } from '../types';
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 import { useTranslation } from 'react-i18next';
 
 interface AsyncCustomerSelectProps {

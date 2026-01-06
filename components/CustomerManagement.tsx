@@ -5,7 +5,7 @@ import { Plus, Trash2, Edit2, X, Check, Building2, MapPin, Phone, Globe, User as
 import { useTranslation } from 'react-i18next';
 import CustomerModal from './CustomerModal';
 import { PageHeader } from './PageHeader';
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 import { Toast } from './Toast';
 
 interface CustomerManagementProps {

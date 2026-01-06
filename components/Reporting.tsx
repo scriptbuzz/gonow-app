@@ -12,7 +12,7 @@ import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths } fr
 import { PageHeader } from './PageHeader';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 import { UserService } from '../services/userService';
 
 interface ReportingProps {

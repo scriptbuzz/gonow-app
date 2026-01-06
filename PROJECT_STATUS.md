@@ -1,6 +1,7 @@
-# GoNow App - **Version**: v0.1.730
+# GoNow App - **Version**: v0.1.731
 - **Last Updated**: 2026-01-06
-- **Status**: Production Ready (Stable) | **Version:** v0.1.730 UI/UX Standards & Guidelines
+- **Status**: Production Ready (Stable)
+- **Design Standard**: UI/UX Standards & Guidelines (v0.1.731)
 
 ### 1. Design System & Tokens
 *   **Brand Identity**: Use semantic `brand` tokens for all primary UI elements.

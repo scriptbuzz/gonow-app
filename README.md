@@ -8,7 +8,7 @@ GoNow is a comprehensive delivery management and route planning application. It 
 
 ## ✨ Key Features
 
--   **Smart Delivery Planning**: Create routes, auto-assign tasks, and use AI for task descriptions.
+-   **Smart Delivery Planning**: Create routes, auto-assign tasks, and manage stop-specific details.
 -   **Interactive Calendar**: Month, Week, and Day views with drag-and-drop support.
 -   **Team Management**: Role-based access (Manager, Administrator, Employee, Viewer).
 -   **Customer Management**: Centralized database with geo-location and bulk route creation.

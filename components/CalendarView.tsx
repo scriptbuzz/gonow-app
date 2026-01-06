@@ -17,7 +17,7 @@ import { Route, Status, ViewMode, Customer, User } from '../types';
 import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
 import { getRoutesByDateRange, getRoutesLiteByDateRange } from '../services/RouteService';
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 
 interface CalendarViewProps {
   currentDate: Date;
@@ -507,11 +507,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
 
         <div className="divide-y divide-gray-100 bg-white min-h-[400px]">
-          {isLoading ? (
-            <div className="flex justify-center items-center h-full pt-24 pb-24 text-indigo-600">
-              <CircleDashed className="animate-spin" size={32} />
-            </div>
-          ) : dayRoutes.length === 0 ? (
+          {dayRoutes.length === 0 ? (
             <div className="p-12 text-center text-gray-400 flex flex-col items-center justify-center h-full pt-24">
               <Clock className="mb-3 opacity-20" size={48} />
               <p>No routes scheduled for this day.</p>

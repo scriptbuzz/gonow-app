@@ -15,7 +15,7 @@ import {
   DeliveryDestination, Product
 } from '../types';
 import { getNextRouteId, getDeliveryConfig } from '../services/RouteService';
-import { CustomerService } from '../services/CustomerService';
+import { CustomerService } from '../services/customerService';
 import { ProductService } from '../services/productService';
 import { useCameraManager } from '../hooks/useCameraManager';
 import { useRouteOptimization, OptimizationStats } from '../hooks/useRouteOptimization';
