@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
     - **Interactive Navigation**: Added deep links within the Command Center to "Report History" and "Full Team View".
     - **Auto-Refresh**: Integrated a 5-minute background data sync to ensure operational metrics are always up-to-date.
     - **Terminology Polish**: Replaced "Dashboard" with "Command Center" and "Success" with "Completed" across all UI labels and help resources to better align with business logic.
+    - **Performance Optimization**: Reduced default data fetch window to 7 days and implemented lightweight queries (stripping unused photo/item data) to significantly reduce load times.
 - **Documentation & Localization**:
     - **Comprehensive Translation**: Fully localized the Command Center and its operational terminology in both English and Arabic.
     - **Help Systems**: Updated the "Help" and "About" sections to reflect the new command-driven architecture and landing page logic.
