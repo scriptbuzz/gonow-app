@@ -17,4 +17,5 @@ Object.defineProperty(exports, "__esModule", { value: true });
 require("./init"); // Ensure initialization runs
 // Cloud Functions for GoNow
 __exportStar(require("./reseed"), exports);
+__exportStar(require("./getStorageStats"), exports);
 //# sourceMappingURL=index.js.map

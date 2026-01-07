@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert, Database } from 'lucide-react';
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/RouteService';
 import { useTranslation } from 'react-i18next';
-import { db, storage, functions } from '../services/firebase';
+import { db, storage } from '../services/firebase';
 import { collection, query, where, getDocs, writeBatch, doc, Timestamp, setDoc } from 'firebase/firestore';
 import { ref, deleteObject, listAll, StorageReference, getMetadata } from 'firebase/storage';
-import { httpsCallable } from 'firebase/functions';
 import ConfirmationModal from './ConfirmationModal';
 import InputModal from './InputModal';
 import { subDays, subMonths } from 'date-fns';
@@ -80,6 +79,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
     // Storage Size State
     const [storageSize, setStorageSize] = useState<string | null>(null);
+    const [storageDetails, setStorageDetails] = useState<string | null>(null);
     const [calculatingSize, setCalculatingSize] = useState(false);
 
     const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
@@ -1010,17 +1010,8 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                 </h2>
                             </div>
                             <div className="p-6">
-                                <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
-                                    <div className="flex-1">
-                                        <div className="text-sm text-gray-600 mb-2 leading-relaxed max-w-2xl">
-                                            {t('settings.storageAnalyzerDesc')} <span className="font-mono text-xs bg-gray-100 px-1 rounded ml-1">[{['proofs', 'backups'].join(', ')}]</span>
-                                        </div>
-                                        {storageSize && (
-                                            <div className="flex items-center gap-2 mt-3">
-                                                <span className="text-xl md:text-2xl font-bold text-gray-900">{storageSize}</span>
-                                                <span className="text-xs text-gray-500 uppercase tracking-wider font-medium">{t('settings.used')}</span>
-                                            </div>
-                                        )}
+                                <div className="flex flex-col md:flex-row gap-6 items-start justify-between">
+                                    <div className="flex-1 w-full">
                                     </div>
 
                                     <button
@@ -1030,27 +1021,49 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                             const calc = async () => {
                                                 setCalculatingSize(true);
                                                 setStorageSize(null);
+                                                setStorageDetails(null);
                                                 try {
-                                                    const getStorageUsage = httpsCallable(functions, 'getStorageUsage');
-                                                    const result = await getStorageUsage();
-                                                    const data = result.data as any;
+                                                    // Use Cloud Function for fast server-side calculation
+                                                    const { functions } = await import('../services/firebase');
+                                                    const { httpsCallable } = await import('firebase/functions');
 
-                                                    const totalBytes = data.totalBytes || 0;
-                                                    const bucketCount = data.bucketCount || 0;
+                                                    const getStatsFn = httpsCallable(functions, 'getStorageStats');
+                                                    const result = await getStatsFn();
+                                                    const data = result.data as any; // typed as StatsResponse
 
-                                                    const mb = totalBytes / (1024 * 1024);
-                                                    let sizeStr = '';
-                                                    if (mb > 1024) {
-                                                        sizeStr = `${(mb / 1024).toFixed(2)} GB`;
-                                                    } else {
-                                                        sizeStr = `${mb.toFixed(2)} MB`;
-                                                    }
+                                                    if (!data || !data.storage) throw new Error('Invalid response');
 
-                                                    setStorageSize(`${sizeStr} (Approx) • ${bucketCount} Active Buckets`);
+                                                    // Format Storage Stats
+                                                    const totalMb = data.storage.totalBytes / (1024 * 1024);
+                                                    const totalGb = totalMb / 1024;
+                                                    const sizeStr = totalGb > 1 ? `${totalGb.toFixed(2)} GB` : `${totalMb.toFixed(2)} MB`;
+
+                                                    // Build a detailed report string or component
+                                                    // Since state is string, we'll format a nice text block or we can change state type later.
+                                                    // For now, let's keep it simple string but elaborate.
+
+                                                    const summary = `${sizeStr} • ${data.storage.totalFiles} Files`;
+                                                    setStorageSize(summary);
+
+                                                    const folderDetails = Object.entries(data.storage.folders).map(([name, stats]: [string, any]) => {
+                                                        const sMb = stats.size / (1024 * 1024);
+                                                        return `${name}: ${sMb.toFixed(1)} MB (${stats.count} files)`;
+                                                    }).join('\n');
+
+                                                    const dbDetails = Object.entries(data.firestore.collections).map(([name, stats]: [string, any]) => {
+                                                        const kb = (stats.approxSize || 0) / 1024;
+                                                        const sizeStr = kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb.toFixed(2)} KB`;
+                                                        return `DB/${name}: ${stats.count} docs (~ ${sizeStr})`;
+                                                    }).join('\n');
+
+                                                    const totalFsKb = (data.firestore.totalApproxBytes || 0) / 1024;
+                                                    const totalFsStr = totalFsKb > 1024 ? `${(totalFsKb / 1024).toFixed(2)} MB` : `${totalFsKb.toFixed(2)} KB`;
+
+                                                    setStorageDetails(`-- ${t('settings.storageFolders')} --\n${folderDetails || t('common.none')}\n\n-- ${t('settings.firestoreEstimated')} --\n${t('settings.totalDocs')} ${data.firestore.totalDocuments} (${totalFsStr})\n${dbDetails}`);
 
                                                 } catch (e: any) {
                                                     console.error(e);
-                                                    onShowAlert('Error', `Failed to calculate storage size: ${e.message}`, 'danger');
+                                                    onShowAlert('Error', `Failed to calculate: ${e.message}`, 'danger');
                                                 } finally {
                                                     setCalculatingSize(false);
                                                 }
@@ -1062,7 +1075,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                         {calculatingSize ? (
                                             <>
                                                 <RefreshCw className="animate-spin" size={16} />
-                                                <span>Scanning...</span>
+                                                <span>Scanning Cloud...</span>
                                             </>
                                         ) : (
                                             <>
@@ -1072,6 +1085,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                         )}
                                     </button>
                                 </div>
+                                {storageDetails && (
+                                    <pre className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 text-xs font-mono text-gray-700 whitespace-pre-wrap leading-relaxed">
+                                        {storageDetails}
+                                    </pre>
+                                )}
                             </div>
                         </div>
 

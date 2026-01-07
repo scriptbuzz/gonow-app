@@ -1,6 +1,10 @@
-# GoNow App - **Version**: v0.1.731
-- **Last Updated**: 2026-01-06
-- **Status**: Production Ready (Stable)
+# GoNow App - **Current Version:** v0.1.740
+**Last Updated:** 2026-01-07
+**Status:** Active Development
+**Recent Changes:**
+- Optimized "Storage Analyzer" with server-side Cloud Function.
+- Added Firestore size estimation logic.
+- UI improvements for System Settings.
 - **Design Standard**: UI/UX Standards & Guidelines (v0.1.731)
 
 ### 1. Design System & Tokens
