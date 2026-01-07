@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Save, AlertTriangle, RefreshCw, MapPin, Camera, Trash2, HardDrive, ShieldAlert, Database } from 'lucide-react';
 import { getCurrentRouteId, setDailyCounter, getDeliveryConfig, saveDeliveryConfig } from '../services/RouteService';
 import { useTranslation } from 'react-i18next';
-import { db, storage } from '../services/firebase';
+import { db, storage, functions } from '../services/firebase';
 import { collection, query, where, getDocs, writeBatch, doc, Timestamp, setDoc } from 'firebase/firestore';
 import { ref, deleteObject, listAll, StorageReference, getMetadata } from 'firebase/storage';
+import { httpsCallable } from 'firebase/functions';
 import ConfirmationModal from './ConfirmationModal';
 import InputModal from './InputModal';
 import { subDays, subMonths } from 'date-fns';
@@ -1030,38 +1031,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                 setCalculatingSize(true);
                                                 setStorageSize(null);
                                                 try {
-                                                    const SCAN_FOLDERS = ['proofs', 'backups'];
-                                                    let totalBytes = 0;
-                                                    let totalFiles = 0;
+                                                    const getStorageUsage = httpsCallable(functions, 'getStorageUsage');
+                                                    const result = await getStorageUsage();
+                                                    const data = result.data as any;
 
-                                                    const sumFolder = async (folderRef: StorageReference): Promise<void> => {
-                                                        try {
-                                                            const res = await listAll(folderRef);
-                                                            const chunkSize = 10;
-                                                            for (let i = 0; i < res.items.length; i += chunkSize) {
-                                                                const chunk = res.items.slice(i, i + chunkSize);
-                                                                totalFiles += chunk.length;
-                                                                const sizes = await Promise.all(chunk.map(async (item) => {
-                                                                    try {
-                                                                        const metadata = await getMetadata(item);
-                                                                        return metadata.size;
-                                                                    } catch (err) {
-                                                                        return 0;
-                                                                    }
-                                                                }));
-                                                                totalBytes += sizes.reduce((a, b) => a + b, 0);
-                                                            }
-                                                            for (const sub of res.prefixes) {
-                                                                await sumFolder(sub);
-                                                            }
-                                                        } catch (err) {
-                                                            console.warn(`Skipping folder ${folderRef.name}:`, err);
-                                                        }
-                                                    };
-
-                                                    for (const folder of SCAN_FOLDERS) {
-                                                        await sumFolder(ref(storage, folder));
-                                                    }
+                                                    const totalBytes = data.totalBytes || 0;
+                                                    const bucketCount = data.bucketCount || 0;
 
                                                     const mb = totalBytes / (1024 * 1024);
                                                     let sizeStr = '';
@@ -1070,11 +1045,12 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                     } else {
                                                         sizeStr = `${mb.toFixed(2)} MB`;
                                                     }
-                                                    setStorageSize(`${sizeStr} • ${totalFiles} ${t('common.files')}`);
 
-                                                } catch (e) {
+                                                    setStorageSize(`${sizeStr} (Approx) • ${bucketCount} Active Buckets`);
+
+                                                } catch (e: any) {
                                                     console.error(e);
-                                                    onShowAlert('Error', 'Failed to calculate storage size', 'danger');
+                                                    onShowAlert('Error', `Failed to calculate storage size: ${e.message}`, 'danger');
                                                 } finally {
                                                     setCalculatingSize(false);
                                                 }
