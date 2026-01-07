@@ -5,121 +5,217 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-	<title>GoNow - Ultimate User Guide</title>
+	<title>GoNow | Ultimate User Guide</title>
 
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/dracula.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap">
 
 	<!-- Custom Premium Styles -->
 	<style>
 		:root {
 			--brand-primary: #3b82f6;
-			/* Modern Blue */
 			--brand-dark: #0f172a;
-			/* Slate 900 */
 			--brand-accent: #10b981;
-			/* Emerald */
+			--bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		}
+
+		body {
+			font-family: 'Inter', sans-serif !important;
+			background: var(--bg-gradient);
 		}
 
 		.reveal {
-			background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+			background: var(--bg-gradient);
+			color: #f8fafc;
+		}
+
+		/* Fix Padding and Margins */
+		.reveal .slides section {
+			padding: 40px !important;
+			box-sizing: border-box;
+			border-radius: 24px;
+			background: rgba(255, 255, 255, 0.03);
+			backdrop-filter: blur(10px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			text-align: left;
 		}
 
 		.reveal h1,
 		.reveal h2,
 		.reveal h3 {
 			text-transform: none;
-			font-weight: 800;
-			letter-spacing: -0.02em;
-			text-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+			font-weight: 900;
+			letter-spacing: -0.04em;
+			line-height: 1.1;
+			margin-bottom: 0.5em !important;
 		}
 
 		.reveal h1 {
 			color: var(--brand-primary);
+			font-size: 2.2em !important;
+			background: linear-gradient(to right, #3b82f6, #60a5fa);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
 		}
 
 		.reveal h2 {
-			color: #f8fafc;
+			color: #fff;
+			font-size: 1.6em !important;
+			border-left: 6px solid var(--brand-primary);
+			padding-left: 20px;
 		}
 
-		.reveal section img {
-			border-radius: 12px;
-			box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+		.reveal p,
+		.reveal li {
+			font-size: 0.8em;
+			line-height: 1.6;
+			color: #cbd5e1;
 		}
 
 		.reveal ul {
 			list-style-type: none;
 			padding: 0;
+			margin-top: 20px !important;
 		}
 
 		.reveal li {
-			margin-bottom: 0.5em;
+			margin-bottom: 0.8em;
+			padding-left: 2em;
 			position: relative;
-			padding-left: 1.5em;
 		}
 
 		.reveal li::before {
-			content: '→';
+			content: '●';
 			position: absolute;
-			left: 0;
+			left: 0.5em;
 			color: var(--brand-primary);
-			font-weight: bold;
-		}
-
-		.reveal blockquote {
-			background: rgba(59, 130, 246, 0.1);
-			border-left: 5px solid var(--brand-primary);
-			padding: 20px;
-			border-radius: 0 12px 12px 0;
-			font-style: normal;
-			box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-		}
-
-		.tip-callout {
-			background: rgba(16, 185, 129, 0.1) !important;
-			border-left: 5px solid var(--brand-accent) !important;
-			color: #ecfdf5 !important;
 			font-size: 0.8em;
-			margin-top: 1em;
 		}
 
-		.reveal .progress {
-			color: var(--brand-primary);
+		/* Mobile Tweaks */
+		@media (max-width: 768px) {
+			.reveal .slides section {
+				padding: 20px !important;
+				border-radius: 0;
+				background: transparent;
+				border: none;
+			}
+
+			.reveal h1 {
+				font-size: 1.8em !important;
+			}
+
+			.reveal h2 {
+				font-size: 1.3em !important;
+			}
+
+			.reveal p,
+			.reveal li {
+				font-size: 0.7em !important;
+			}
 		}
 
-		.reveal .controls {
-			color: var(--brand-primary);
+		/* Callouts */
+		.reveal blockquote {
+			background: rgba(59, 130, 246, 0.1) !important;
+			border-left: 5px solid var(--brand-primary) !important;
+			padding: 20px !important;
+			margin: 20px 0 !important;
+			border-radius: 0 12px 12px 0;
+			box-shadow: none !important;
+			width: 100% !important;
+		}
+
+		/* TOC Slide Styling */
+		.toc-grid {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 15px;
+			margin-top: 30px;
+		}
+
+		.toc-item {
+			padding: 10px 15px;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 8px;
+			font-size: 0.6em !important;
+			cursor: pointer;
+			transition: all 0.2s;
+			border: 1px solid transparent;
+		}
+
+		.toc-item:hover {
+			background: rgba(59, 130, 246, 0.2);
+			border-color: var(--brand-primary);
+		}
+
+		/* Floating Menu Button */
+		.menu-btn {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+			z-index: 9999;
+			background: var(--brand-primary);
+			color: white;
+			border: none;
+			padding: 10px 15px;
+			border-radius: 8px;
+			font-weight: bold;
+			cursor: pointer;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+			font-size: 12px;
 		}
 
 		.logo-overlay {
 			position: fixed;
 			bottom: 20px;
-			right: 20px;
+			left: 20px;
 			z-index: 1000;
 			color: rgba(255, 255, 255, 0.2);
-			font-family: sans-serif;
 			font-weight: 900;
-			letter-spacing: 2px;
+			letter-spacing: 1px;
+			font-size: 10px;
 			text-transform: uppercase;
-			font-size: 12px;
-			pointer-events: none;
 		}
 	</style>
 </head>
 
 <body>
-	<div class="logo-overlay">GoNow Systems</div>
+	<div class="logo-overlay">GoNow Logistics Intelligence</div>
+	<button class="menu-btn" onclick="Reveal.slide(1)">Index</button>
+
 	<div class="reveal">
 		<div class="slides">
+			<!-- Title Slide -->
+			<section>
+				<h1>GoNow Engine</h1>
+				<h3>Ultimate User Guide</h3>
+				<p style="color: var(--brand-primary)">Version v0.1.753</p>
+				<p style="font-size: 0.6em; margin-top: 40px; opacity: 0.6;">Press → to start or click 'Index'</p>
+			</section>
+
+			<!-- Table of Contents Slide (Manual) -->
+			<section id="index">
+				<h2>Quick Navigation</h2>
+				<div class="toc-grid">
+					<div class="toc-item" onclick="Reveal.slide(2)">🚀 App Overview</div>
+					<div class="toc-item" onclick="Reveal.slide(3)">🔐 Roles & Access</div>
+					<div class="toc-item" onclick="Reveal.slide(4)">📊 Command Center</div>
+					<div class="toc-item" onclick="Reveal.slide(5)">📅 Calendar Hub</div>
+					<div class="toc-item" onclick="Reveal.slide(6)">🛣️ Route Engine</div>
+					<div class="toc-item" onclick="Reveal.slide(7)">📸 Driver Tools</div>
+					<div class="toc-item" onclick="Reveal.slide(8)">🚛 Fleet Registry</div>
+					<div class="toc-item" onclick="Reveal.slide(9)">🛠️ Maintenance</div>
+					<div class="toc-item" onclick="Reveal.slide(10)">📦 Warehouse</div>
+					<div class="toc-item" onclick="Reveal.slide(11)">📈 Analytics</div>
+					<div class="toc-item" onclick="Reveal.slide(12)">⚙️ System Ops</div>
+					<div class="toc-item" onclick="Reveal.slide(13)">🌍 Global Support</div>
+				</div>
+			</section>
+
 			<section data-markdown data-separator="^---" data-separator-vertical="^--" data-notes="^Note:">
 				<script type="text/template">
-# GoNow: Ultimate User Guide
-## Version v0.1.753
-### A comprehensive manual for Logistics, Delivery & Fleet Management
-
----
-
 ## 🚀 App Overview
 **GoNow** is a modern, full-stack logistics solution designed to bridge the gap between human planners and field operations.
 
@@ -269,6 +365,11 @@ Global-ready with local context.
 			center: true,
 			transition: 'convex',
 			backgroundTransition: 'fade',
+			width: 960,
+			height: 700,
+			margin: 0.1,
+			minScale: 0.2,
+			maxScale: 2.0,
 			plugins: [RevealMarkdown, RevealHighlight]
 		});
 
