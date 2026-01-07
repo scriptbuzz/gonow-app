@@ -5,217 +5,238 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-	<title>GoNow | Ultimate User Guide</title>
+	<title>GoNow | User Guide</title>
 
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap">
 
-	<!-- Custom Premium Styles -->
 	<style>
 		:root {
 			--brand-primary: #3b82f6;
 			--brand-dark: #0f172a;
-			--brand-accent: #10b981;
+			--sidebar-width: clamp(240px, 20vw, 320px);
 			--bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 		}
 
 		body {
 			font-family: 'Inter', sans-serif !important;
+			background: var(--brand-dark);
+			margin: 0;
+			display: flex;
+			height: 100vh;
+			width: 100vw;
+			overflow: hidden;
+		}
+
+		/* Persistent Sidebar */
+		#sidebar {
+			width: var(--sidebar-width);
+			background: rgba(15, 23, 42, 0.98);
+			border-right: 1px solid rgba(255, 255, 255, 0.1);
+			display: flex;
+			flex-direction: column;
+			z-index: 1000;
+			padding: 2.5vh 1.5vw;
+			box-sizing: border-box;
+			backdrop-filter: blur(20px);
+			transition: all 0.3s ease;
+		}
+
+		#sidebar h4 {
+			color: var(--brand-primary);
+			text-transform: uppercase;
+			letter-spacing: 0.15em;
+			font-size: clamp(10px, 1vw, 14px);
+			margin-bottom: 2vh;
+			font-weight: 900;
+		}
+
+		.toc-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			flex-grow: 1;
+			overflow-y: auto;
+		}
+
+		.toc-item {
+			color: #94a3b8;
+			padding: 1.2vh 1vw;
+			border-radius: 8px;
+			cursor: pointer;
+			font-size: clamp(12px, 0.9vw, 15px);
+			transition: all 0.2s;
+			margin-bottom: 0.5vh;
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			line-height: 1.2;
+		}
+
+		.toc-item:hover,
+		.toc-item.active {
+			background: rgba(59, 130, 246, 0.1);
+			color: #fff;
+		}
+
+		.toc-item.active {
+			color: var(--brand-primary);
+			font-weight: 700;
+			background: linear-gradient(to right, rgba(59, 130, 246, 0.15), transparent);
+			border-left: 4px solid var(--brand-primary);
+		}
+
+		/* Main Stage */
+		#main-stage {
+			flex-grow: 1;
+			position: relative;
 			background: var(--bg-gradient);
+			overflow: hidden;
+		}
+
+		/* Reveal.js Responsive Typography */
+		.reveal-viewport {
+			background: transparent !important;
 		}
 
 		.reveal {
-			background: var(--bg-gradient);
-			color: #f8fafc;
+			background: transparent !important;
 		}
 
-		/* Fix Padding and Margins */
 		.reveal .slides section {
-			padding: 40px !important;
+			padding: 5vh 5vw !important;
+			/* Dynamic Responsive Margins */
 			box-sizing: border-box;
-			border-radius: 24px;
-			background: rgba(255, 255, 255, 0.03);
-			backdrop-filter: blur(10px);
-			border: 1px solid rgba(255, 255, 255, 0.1);
 			text-align: left;
+			width: 100%;
 		}
 
-		.reveal h1,
-		.reveal h2,
-		.reveal h3 {
-			text-transform: none;
-			font-weight: 900;
-			letter-spacing: -0.04em;
-			line-height: 1.1;
-			margin-bottom: 0.5em !important;
-		}
-
+		/* DYNAMIC TEXT SCALING */
 		.reveal h1 {
-			color: var(--brand-primary);
-			font-size: 2.2em !important;
+			font-size: clamp(2.5rem, 6vw, 4.5rem) !important;
+			line-height: 1.1;
+			font-weight: 900;
 			background: linear-gradient(to right, #3b82f6, #60a5fa);
 			-webkit-background-clip: text;
 			-webkit-text-fill-color: transparent;
+			margin-bottom: 0.5em !important;
 		}
 
 		.reveal h2 {
+			font-size: clamp(1.8rem, 4vw, 3rem) !important;
 			color: #fff;
-			font-size: 1.6em !important;
-			border-left: 6px solid var(--brand-primary);
-			padding-left: 20px;
+			margin-bottom: 0.8em !important;
+			border-left: clamp(6px, 1vw, 12px) solid var(--brand-primary);
+			padding-left: 2vw;
+			line-height: 1.2;
+		}
+
+		.reveal h3 {
+			font-size: clamp(1.2rem, 2.5vw, 2.2rem) !important;
+			color: #94a3b8;
+			margin-bottom: 1em !important;
 		}
 
 		.reveal p,
 		.reveal li {
-			font-size: 0.8em;
-			line-height: 1.6;
+			font-size: clamp(1rem, 1.8vw, 1.6rem) !important;
+			/* SIGNIFICANTLY LARGER */
+			line-height: 1.5;
 			color: #cbd5e1;
+			margin-bottom: 0.5em;
 		}
 
 		.reveal ul {
-			list-style-type: none;
-			padding: 0;
-			margin-top: 20px !important;
+			margin-top: 2vh !important;
 		}
 
-		.reveal li {
-			margin-bottom: 0.8em;
-			padding-left: 2em;
-			position: relative;
-		}
-
-		.reveal li::before {
-			content: '●';
-			position: absolute;
-			left: 0.5em;
-			color: var(--brand-primary);
-			font-size: 0.8em;
-		}
-
-		/* Mobile Tweaks */
-		@media (max-width: 768px) {
-			.reveal .slides section {
-				padding: 20px !important;
-				border-radius: 0;
-				background: transparent;
-				border: none;
-			}
-
-			.reveal h1 {
-				font-size: 1.8em !important;
-			}
-
-			.reveal h2 {
-				font-size: 1.3em !important;
-			}
-
-			.reveal p,
-			.reveal li {
-				font-size: 0.7em !important;
-			}
-		}
-
-		/* Callouts */
 		.reveal blockquote {
-			background: rgba(59, 130, 246, 0.1) !important;
-			border-left: 5px solid var(--brand-primary) !important;
-			padding: 20px !important;
-			margin: 20px 0 !important;
-			border-radius: 0 12px 12px 0;
-			box-shadow: none !important;
+			background: rgba(59, 130, 246, 0.08) !important;
+			border-left: 6px solid var(--brand-primary) !important;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
 			width: 100% !important;
+			margin: 3vh 0 !important;
+			padding: 3vh 2vw !important;
+			border-radius: 0 16px 16px 0;
 		}
 
-		/* TOC Slide Styling */
-		.toc-grid {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 15px;
-			margin-top: 30px;
+		.reveal blockquote strong {
+			color: #fff;
 		}
 
-		.toc-item {
-			padding: 10px 15px;
-			background: rgba(255, 255, 255, 0.05);
-			border-radius: 8px;
-			font-size: 0.6em !important;
-			cursor: pointer;
-			transition: all 0.2s;
-			border: 1px solid transparent;
+		/* Responsive Sidebar Toggle */
+		@media (max-width: 1024px) {
+			#sidebar {
+				width: 80px;
+				padding: 20px 10px;
+				align-items: center;
+			}
+
+			#sidebar h4,
+			.toc-item span {
+				display: none;
+			}
+
+			.toc-item {
+				padding: 15px;
+				justify-content: center;
+				font-size: 20px;
+			}
+
+			#sidebar div {
+				display: none !important;
+			}
 		}
 
-		.toc-item:hover {
-			background: rgba(59, 130, 246, 0.2);
-			border-color: var(--brand-primary);
-		}
+		@media (max-width: 640px) {
+			#sidebar {
+				display: none;
+			}
 
-		/* Floating Menu Button */
-		.menu-btn {
-			position: fixed;
-			top: 20px;
-			right: 20px;
-			z-index: 9999;
-			background: var(--brand-primary);
-			color: white;
-			border: none;
-			padding: 10px 15px;
-			border-radius: 8px;
-			font-weight: bold;
-			cursor: pointer;
-			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-			font-size: 12px;
-		}
-
-		.logo-overlay {
-			position: fixed;
-			bottom: 20px;
-			left: 20px;
-			z-index: 1000;
-			color: rgba(255, 255, 255, 0.2);
-			font-weight: 900;
-			letter-spacing: 1px;
-			font-size: 10px;
-			text-transform: uppercase;
+			.reveal .slides section {
+				padding: 40px 20px !important;
+			}
 		}
 	</style>
 </head>
 
 <body>
-	<div class="logo-overlay">GoNow Logistics Intelligence</div>
-	<button class="menu-btn" onclick="Reveal.slide(1)">Index</button>
+	<aside id="sidebar">
+		<h4>Course Map</h4>
+		<nav class="toc-list" id="toc">
+			<div class="toc-item active" onclick="jump(0)">🏠 <span>Welcome</span></div>
+			<div class="toc-item" onclick="jump(1)">🚀 <span>App Overview</span></div>
+			<div class="toc-item" onclick="jump(2)">🔐 <span>Roles & Access</span></div>
+			<div class="toc-item" onclick="jump(3)">📊 <span>Command Center</span></div>
+			<div class="toc-item" onclick="jump(4)">📅 <span>Calendar Hub</span></div>
+			<div class="toc-item" onclick="jump(5)">🛣 <span>Route Engine</span></div>
+			<div class="toc-item" onclick="jump(6)">📸 <span>Driver Tools</span></div>
+			<div class="toc-item" onclick="jump(7)">🚛 <span>Fleet Registry</span></div>
+			<div class="toc-item" onclick="jump(8)">🛠 <span>Maintenance</span></div>
+			<div class="toc-item" onclick="jump(9)">📦 <span>Warehouse</span></div>
+			<div class="toc-item" onclick="jump(10)">📈 <span>Analytics</span></div>
+			<div class="toc-item" onclick="jump(11)">⚙ <span>System Ops</span></div>
+			<div class="toc-item" onclick="jump(12)">🌍 <span>Global Support</span></div>
+			<div class="toc-item" onclick="jump(13)">🏁 <span>Conclusion</span></div>
+		</nav>
+		<div style="margin-top: auto; font-size: 10px; color: #475569; font-weight: 700;">GONOW v0.1.753</div>
+	</aside>
 
-	<div class="reveal">
-		<div class="slides">
-			<!-- Title Slide -->
-			<section>
-				<h1>GoNow Engine</h1>
-				<h3>Ultimate User Guide</h3>
-				<p style="color: var(--brand-primary)">Version v0.1.753</p>
-				<p style="font-size: 0.6em; margin-top: 40px; opacity: 0.6;">Press → to start or click 'Index'</p>
-			</section>
+	<main id="main-stage">
+		<div class="reveal">
+			<div class="slides">
+				<!-- Title Slide -->
+				<section>
+					<h1>GoNow Engine</h1>
+					<h3>Official User Manual</h3>
+					<p style="color: var(--brand-primary); font-weight: 900;">Next-Gen Logistics Intelligence</p>
+					<p style="margin-top: 4vh; opacity: 0.5; font-size: 0.7em !important;">Use Sidebar or Arrow Keys to
+						navigate</p>
+				</section>
 
-			<!-- Table of Contents Slide (Manual) -->
-			<section id="index">
-				<h2>Quick Navigation</h2>
-				<div class="toc-grid">
-					<div class="toc-item" onclick="Reveal.slide(2)">🚀 App Overview</div>
-					<div class="toc-item" onclick="Reveal.slide(3)">🔐 Roles & Access</div>
-					<div class="toc-item" onclick="Reveal.slide(4)">📊 Command Center</div>
-					<div class="toc-item" onclick="Reveal.slide(5)">📅 Calendar Hub</div>
-					<div class="toc-item" onclick="Reveal.slide(6)">🛣️ Route Engine</div>
-					<div class="toc-item" onclick="Reveal.slide(7)">📸 Driver Tools</div>
-					<div class="toc-item" onclick="Reveal.slide(8)">🚛 Fleet Registry</div>
-					<div class="toc-item" onclick="Reveal.slide(9)">🛠️ Maintenance</div>
-					<div class="toc-item" onclick="Reveal.slide(10)">📦 Warehouse</div>
-					<div class="toc-item" onclick="Reveal.slide(11)">📈 Analytics</div>
-					<div class="toc-item" onclick="Reveal.slide(12)">⚙️ System Ops</div>
-					<div class="toc-item" onclick="Reveal.slide(13)">🌍 Global Support</div>
-				</div>
-			</section>
-
-			<section data-markdown data-separator="^---" data-separator-vertical="^--" data-notes="^Note:">
-				<script type="text/template">
+				<section data-markdown data-separator="^---" data-separator-vertical="^--" data-notes="^Note:">
+					<script type="text/template">
 ## 🚀 App Overview
 **GoNow** is a modern, full-stack logistics solution designed to bridge the gap between human planners and field operations.
 
@@ -351,33 +372,42 @@ Global-ready with local context.
 
 ### 🚀 Ready to Optimize?
 *GoNow - Moving forward, together.*
-                    </script>
-			</section>
+						</script>
+				</section>
+			</div>
 		</div>
-	</div>
+	</main>
 
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/markdown/markdown.min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
 	<script>
 		Reveal.initialize({
+			embedded: true,
 			hash: true,
 			center: true,
 			transition: 'convex',
 			backgroundTransition: 'fade',
-			width: 960,
-			height: 700,
-			margin: 0.1,
-			minScale: 0.2,
-			maxScale: 2.0,
+			width: '100%',
+			height: '100%',
+			margin: 0.1, // Adjusted for better text-to-screen ratio
 			plugins: [RevealMarkdown, RevealHighlight]
 		});
 
-		Reveal.on('ready', event => {
+		function jump(index) {
+			Reveal.slide(index);
+		}
+
+		Reveal.on('slidechanged', event => {
+			const index = event.indexh;
+			document.querySelectorAll('.toc-item').forEach((item, i) => {
+				item.classList.toggle('active', i === index);
+			});
+
+			// Handle tips branding
 			document.querySelectorAll('blockquote').forEach(bq => {
 				if (bq.textContent.includes('[!TIP]')) {
 					bq.innerHTML = bq.innerHTML.replace('[!TIP]', '💡 <strong>PRO TIP</strong>');
-					bq.classList.add('tip-callout');
 				}
 			});
 		});
