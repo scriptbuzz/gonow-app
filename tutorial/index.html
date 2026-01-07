@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>GoNow - Ultimate User Guide</title>
+
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/dracula.min.css">
+
+		<!-- Custom Premium Styles -->
+		<style>
+			:root {
+				--brand-primary: #3b82f6; /* Modern Blue */
+				--brand-dark: #0f172a;    /* Slate 900 */
+				--brand-accent: #10b981;  /* Emerald */
+			}
+
+			.reveal {
+				background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+			}
+
+			.reveal h1, .reveal h2, .reveal h3 {
+				text-transform: none;
+				font-weight: 800;
+				letter-spacing: -0.02em;
+				text-shadow: 0 10px 15px rgba(0,0,0,0.3);
+			}
+
+			.reveal h1 { color: var(--brand-primary); }
+			.reveal h2 { color: #f8fafc; }
+			
+			.reveal section img {
+				border-radius: 12px;
+				box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+			}
+
+			.reveal ul {
+				list-style-type: none;
+				padding: 0;
+			}
+
+			.reveal li {
+				margin-bottom: 0.5em;
+				position: relative;
+				padding-left: 1.5em;
+			}
+
+			.reveal li::before {
+				content: '→';
+				position: absolute;
+				left: 0;
+				color: var(--brand-primary);
+				font-weight: bold;
+			}
+
+			.reveal blockquote {
+				background: rgba(59, 130, 246, 0.1);
+				border-left: 5px solid var(--brand-primary);
+				padding: 20px;
+				border-radius: 0 12px 12px 0;
+				font-style: normal;
+				box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+			}
+
+			/* Callout styling for Markdown alerts */
+			.tip-callout {
+				background: rgba(16, 185, 129, 0.1) !important;
+				border-left: 5px solid var(--brand-accent) !important;
+				color: #ecfdf5 !important;
+				font-size: 0.8em;
+				margin-top: 1em;
+			}
+
+			.reveal .progress { color: var(--brand-primary); }
+			.reveal .controls { color: var(--brand-primary); }
+
+			.logo-overlay {
+				position: fixed;
+				bottom: 20px;
+				right: 20px;
+				z-index: 1000;
+				color: rgba(255,255,255,0.2);
+				font-family: sans-serif;
+				font-weight: 900;
+				letter-spacing: 2px;
+				text-transform: uppercase;
+				font-size: 12px;
+				pointer-events: none;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="logo-overlay">GoNow Systems</div>
+		<div class="reveal">
+			<div class="slides">
+				<section data-markdown="UserGuideSlides.md" 
+						 data-separator="^---" 
+						 data-separator-vertical="^--" 
+						 data-notes="^Note:">
+				</section>
+			</div>
+		</div>
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/markdown/markdown.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+		<script>
+			// More info about initialization & config:
+			// - https://revealjs.com/initialization/
+			// - https://revealjs.com/config/
+			Reveal.initialize({
+				hash: true,
+				center: true,
+				transition: 'convex', // none/fade/slide/convex/concave/zoom
+				backgroundTransition: 'fade',
+				plugins: [ RevealMarkdown, RevealHighlight ],
+				// Markdown configuration
+				markdown: {
+					smartypants: true
+				}
+			});
+
+			// Custom logic to handle GitHub-style alerts if needed
+			Reveal.on('ready', event => {
+				document.querySelectorAll('blockquote').forEach(bq => {
+					if (bq.textContent.includes('[!TIP]')) {
+						bq.innerHTML = bq.innerHTML.replace('[!TIP]', '💡 <strong>PRO TIP</strong>');
+						bq.classList.add('tip-callout');
+					}
+				});
+			});
+		</script>
+	</body>
+</html>
