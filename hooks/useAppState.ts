@@ -3,7 +3,7 @@ import { startOfDay, endOfDay, isBefore, isAfter, subMonths, subWeeks, subDays, 
 import { User, Role, Route, Status, ViewMode, DeliveryDestination } from '../types';
 import { ModalVariant } from '../components/ConfirmationModal';
 
-export type AppView = 'DASHBOARD' | 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR';
+export type AppView = 'DASHBOARD' | 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR' | 'FLEET';
 
 interface ModalConfig {
     isOpen: boolean;

@@ -106,6 +106,36 @@ const About = () => {
                     </div>
                 </section>
 
+                {/* Fleet Management */}
+                <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100">
+                    <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">
+                        <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl shrink-0">
+                            <Truck size={24} />
+                        </div>
+                        <div>
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4">{t('aboutPage.fleet.title')}</h2>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.fleet.registry')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.fleet.maintenance')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.fleet.costs')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.fleet.reporting')}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
                 {/* Inventory Management */}
                 <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100">
                     <div className="flex flex-col md:flex-row items-start gap-4 md:gap-6">

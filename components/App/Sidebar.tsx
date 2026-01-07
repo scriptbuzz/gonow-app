@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    X, Calendar as CalendarIcon, Users, Building2, Package, BarChart, ChevronDown, Activity, Settings, Info, LogOut
+    X, Calendar as CalendarIcon, Users, Building2, Package, BarChart, ChevronDown, Activity, Settings, Info, LogOut, Truck
 } from 'lucide-react';
 import { User, Role } from '../../types';
 import { getInitials, formatName } from '../../utils';
@@ -104,6 +104,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                             <Package size={18} />
                             {t('nav.products', 'Manage Products')}
+                        </button>
+                    )}
+
+                    {isManager && (
+                        <button
+                            onClick={() => { setCurrentView('FLEET'); setIsMobileMenuOpen(false); }}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'FLEET' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
+                        >
+                            <Truck size={18} />
+                            {t('nav.fleet', 'Fleet')}
                         </button>
                     )}
 

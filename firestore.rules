@@ -67,6 +67,20 @@ service cloud.firestore {
         && request.resource.data.quantity is number;
     }
 
+    // Vehicles Collection (Fleet Management)
+    match /vehicles/{vehicleId} {
+      // Everyone can read vehicles (needed for viewing fleet/assignments)
+      allow read: if isAuthenticated() && isApproved();
+      // Only Managers can manage vehicles
+      allow write: if isAuthenticated() && isManager();
+
+      // Maintenance Subcollection
+      match /maintenance/{recordId} {
+        allow read: if isAuthenticated() && isApproved();
+        allow write: if isAuthenticated() && isManager();
+      }
+    }
+
     // 3. Todos (Tasks)
     match /routes/{routeId} {
       allow read: if isAuthenticated() && isApproved();

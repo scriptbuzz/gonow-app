@@ -136,3 +136,36 @@ export interface DeliveryConfig {
   blockUploads?: boolean; // Emergency stop for storage limits
   autoCleanupDays?: number; // 0 = disabled, >0 = delete photos older than X days
 }
+
+export interface Vehicle {
+  id: string;
+  name: string;
+  licensePlate: string;
+  type: 'TRUCK' | 'VAN' | 'BIKE' | 'CAR';
+  status: 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
+  assignedTo?: string; // User ID
+  createdAt: Date;
+  // Extended Details
+  make: string;
+  model: string;
+  year: number;
+  vin: string;
+  mileage: number;
+  maintenanceDate?: Date;
+  maintenanceNotes?: string;
+}
+
+export type MaintenanceType = 'OIL_CHANGE' | 'TIRE_ROTATION' | 'BRAKE_SERVICE' | 'INSPECTION' | 'BATTERY' | 'REPAIR' | 'OTHER';
+
+export interface MaintenanceRecord {
+  id: string;
+  vehicleId: string;
+  type: MaintenanceType;
+  date: Date;
+  cost: number;
+  provider: string;
+  mileageAtService: number;
+  notes?: string;
+  performedBy: string; // User ID
+  createdAt: Date;
+}

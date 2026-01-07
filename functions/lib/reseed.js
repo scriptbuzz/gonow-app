@@ -571,7 +571,96 @@ exports.reseedData = (0, https_1.onCall)({
             issueBatch.set(ref, Object.assign(Object.assign({}, issue), { id: ref.id, reportedAt: admin.firestore.Timestamp.now() }));
         }
         await issueBatch.commit();
+        await issueBatch.commit();
         console.log("STEP 6 COMPLETE: Issues seeded.");
+        // --- STEP 7: VEHICLES ---
+        console.log("STEP 7: Seeding vehicles...");
+        await clearCollection('vehicles'); // Use existing clearCollection helper
+        const vehicleBatch = db.batch();
+        const VEHICLE_TYPES = ['TRUCK', 'VAN', 'BIKE', 'CAR'];
+        const VEHICLE_STATUSES = ['ACTIVE', 'MAINTENANCE', 'INACTIVE'];
+        const MAKES = {
+            'TRUCK': ['Mercedes', 'Volvo', 'Isuzu', 'Hino'],
+            'VAN': ['Toyota', 'Ford', 'Hyundai', 'Nissan'],
+            'BIKE': ['Honda', 'Yamaha', 'Suzuki', 'TVS'],
+            'CAR': ['Toyota', 'Hyundai', 'Kia', 'Nissan']
+        };
+        const MODELS = {
+            'Mercedes': ['Actros', 'Atego'],
+            'Volvo': ['FH16', 'FMX'],
+            'Isuzu': ['N-Series', 'F-Series'],
+            'Hino': ['300 Series', '500 Series'],
+            'Toyota': ['HiAce', 'Hilux', 'Corolla'],
+            'Ford': ['Transit', 'Ranger'],
+            'Hyundai': ['H-1', 'Elantra'],
+            'Nissan': ['Urvan', 'Sunny'],
+            'Honda': ['Activa', 'CG125'],
+            'Yamaha': ['YBR', 'Saluto'],
+            'Suzuki': ['Gixxer', 'Access'],
+            'TVS': ['HLX', 'Apache'],
+            'Kia': ['Cerato', 'Picanto']
+        };
+        const NUM_VEHICLES = 8;
+        for (let i = 0; i < NUM_VEHICLES; i++) {
+            const ref = db.collection('vehicles').doc();
+            const type = VEHICLE_TYPES[Math.floor(Math.random() * VEHICLE_TYPES.length)];
+            const make = MAKES[type][Math.floor(Math.random() * MAKES[type].length)];
+            // @ts-ignore
+            const model = MODELS[make][Math.floor(Math.random() * MODELS[make].length)];
+            const status = VEHICLE_STATUSES[Math.floor(Math.random() * VEHICLE_STATUSES.length)];
+            // Assign to random employee if Active, else unassigned
+            const assignedTo = (status === 'ACTIVE' && Math.random() > 0.3)
+                ? employees[Math.floor(Math.random() * employees.length)].id
+                : null;
+            const generateVehicleId = () => {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                const prefix = Array.from({ length: 3 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+                const suffix = Math.floor(Math.random() * 900) + 100; // 100-999
+                return `${prefix}-${suffix}`;
+            };
+            const vehicleData = {
+                id: ref.id,
+                name: generateVehicleId(),
+                licensePlate: `${Math.floor(Math.random() * 99)}-${Math.floor(Math.random() * 99999)}`,
+                type: type,
+                status: status,
+                assignedTo: assignedTo || null,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                make: make,
+                model: model,
+                year: 2018 + Math.floor(Math.random() * 6),
+                vin: crypto.randomBytes(9).toString('hex').toUpperCase(),
+                mileage: Math.floor(Math.random() * 150000) + 5000,
+                maintenanceDate: status === 'MAINTENANCE' ? new Date() : null,
+                maintenanceNotes: status === 'MAINTENANCE' ? 'Scheduled service check' : null
+            };
+            vehicleBatch.set(ref, vehicleData);
+            // Seed Maintenance Records for this vehicle
+            const numMaintenance = 2 + Math.floor(Math.random() * 4); // 2-5 records
+            for (let m = 0; m < numMaintenance; m++) {
+                const mRef = db.collection('vehicles').doc(ref.id).collection('maintenance').doc();
+                const mTypes = ['OIL_CHANGE', 'TIRE_ROTATION', 'BRAKE_SERVICE', 'INSPECTION', 'BATTERY', 'REPAIR', 'OTHER'];
+                const mType = mTypes[Math.floor(Math.random() * mTypes.length)];
+                // Random date within the last 2 years
+                const mDate = new Date();
+                mDate.setDate(mDate.getDate() - (Math.floor(Math.random() * 730)));
+                const mData = {
+                    id: mRef.id,
+                    vehicleId: ref.id,
+                    type: mType,
+                    date: admin.firestore.Timestamp.fromDate(mDate),
+                    cost: Math.floor(Math.random() * 500) + 50,
+                    provider: ['Quick Service Center', 'Main Authorized Workshop', 'Desert Garage', 'Elite Auto Care'][Math.floor(Math.random() * 4)],
+                    mileageAtService: Math.max(5000, vehicleData.mileage - (Math.floor(Math.random() * 50000))),
+                    notes: 'Regular scheduled maintenance.',
+                    performedBy: employees[Math.floor(Math.random() * employees.length)].id,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp()
+                };
+                vehicleBatch.set(mRef, mData);
+            }
+        }
+        await vehicleBatch.commit();
+        console.log("STEP 7 COMPLETE: Vehicles seeded.");
         console.log("FUNCTION SUCCESS: Reseed complete.");
         return { success: true, message: `Reseeded: ${employees.length} Users, ${routeCount} Routes.` };
     }

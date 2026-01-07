@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity, Settings, Package } from 'lucide-react';
+import { X, HelpCircle, LayoutDashboard, Calendar, Users, Building2, BarChart, Activity, Settings, Package, Truck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface HelpModalProps {
@@ -24,7 +24,8 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
         'SETTINGS': 'settings',
         'PRODUCTS': 'products',
         'WAREHOUSE': 'warehouse',
-        'ROUTE_EDITOR': 'calendar'
+        'ROUTE_EDITOR': 'calendar',
+        'FLEET': 'fleet'
     };
 
     const activeKey = currentView ? viewMapping[currentView] : null;
@@ -101,6 +102,14 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, currentView }) =
             title: t('settings.title'),
             description: t('settings.subtitle'),
             instructions: t('help.settings.instructions', { returnObjects: true }) as string[]
+        },
+        {
+            key: 'fleet',
+            icon: <Truck className="text-white" size={24} />,
+            bg: 'bg-indigo-600',
+            title: t('help.fleet.title'),
+            description: t('help.fleet.desc'),
+            instructions: t('help.fleet.instructions', { returnObjects: true }) as string[]
         }
     ];
 

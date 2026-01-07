@@ -1,19 +1,21 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight, Printer, ChevronDown, Filter } from 'lucide-react'; // Import Printer icon
+import { Calendar, FileText, BarChart2, Users, Package, Download, Loader2, ChevronRight, Printer, ChevronDown, Filter, Truck } from 'lucide-react'; // Import Printer icon
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Customer, Route, User } from '../types';
+import { Customer, Route, User, Vehicle, MaintenanceRecord } from '../types';
 import VisitStatusReport from './reports/VisitStatusReport';
 import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
 import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
-import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths } from 'date-fns';
+import FleetStatusReport from './reports/FleetStatusReport';
+import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths, startOfYear, endOfYear } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 import { UserService } from '../services/userService';
+import { VehicleService } from '../services/vehicleService';
 
 interface ReportingProps {
   customers: Customer[];
@@ -21,7 +23,7 @@ interface ReportingProps {
   users: User[];
 }
 
-type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME';
+type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' | 'CUSTOMER_DELIVERY_VOLUME' | 'FLEET_STATUS';
 
 const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users: propUsers }) => { // Destructure users as propUsers
   const { t, i18n } = useTranslation();
@@ -31,6 +33,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   const [localCustomers, setLocalCustomers] = useState<Customer[]>([]);
   const [localRoutes, setLocalRoutes] = useState<Route[]>([]);
   const [localUsers, setLocalUsers] = useState<User[]>([]);
+  const [localVehicles, setLocalVehicles] = useState<Vehicle[]>([]);
+  const [localMaintenance, setLocalMaintenance] = useState<MaintenanceRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
@@ -45,14 +49,18 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [fetchedCustomers, fetchedRoutes, fetchedUsers] = await Promise.all([
+        const [fetchedCustomers, fetchedRoutes, fetchedUsers, fetchedVehicles, fetchedMaintenance] = await Promise.all([
           CustomerService.getAll(),
           getRoutesByDateRange(dateRange.start, dateRange.end),
-          UserService.getAll()
+          UserService.getAll(),
+          VehicleService.getAll(),
+          VehicleService.getAllMaintenanceRecords()
         ]);
         setLocalCustomers(fetchedCustomers);
         setLocalRoutes(fetchedRoutes);
         setLocalUsers(fetchedUsers);
+        setLocalVehicles(fetchedVehicles);
+        setLocalMaintenance(fetchedMaintenance);
       } catch (error) {
         console.error("Failed to load report data", error);
       } finally {
@@ -69,6 +77,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   const users = localUsers.length > 0
     ? localUsers.filter(u => u.role !== 'ADMINISTRATOR')
     : propUsers;
+  const vehicles = localVehicles;
+  const maintenanceRecords = localMaintenance;
 
   const reportContentRef = useRef<HTMLDivElement>(null);
 
@@ -99,6 +109,13 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
       title: t('reporting.customerDeliveryVolumeTitle'),
       description: t('reporting.customerDeliveryVolumeDesc'),
       icon: Package,
+      color: 'bg-indigo-50 text-indigo-600'
+    },
+    {
+      id: 'FLEET_STATUS',
+      title: t('reporting.fleetStatusTitle', 'Fleet Status & Maintenance'),
+      description: t('reporting.fleetStatusDesc', 'Vehicle status overview, maintenance costs, and mileage analysis'),
+      icon: Truck,
       color: 'bg-indigo-50 text-indigo-600'
     }
   ];
@@ -365,6 +382,14 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
                             start = startOfMonth(lastM);
                             end = endOfMonth(lastM);
                             break;
+                          case 'thisYear':
+                            start = startOfYear(now);
+                            end = endOfYear(now);
+                            break;
+                          case 'lastYear': // This will be 'last12Months'
+                            start = startOfDay(subMonths(now, 12));
+                            end = endOfDay(now);
+                            break;
                         }
                         setDateRange({ start, end });
                       }}
@@ -377,6 +402,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
                       <option value="last30Days">{t('filters.last30Days')}</option>
                       <option value="thisMonth">{t('filters.thisMonth')}</option>
                       <option value="lastMonth">{t('filters.lastMonth')}</option>
+                      <option value="thisYear">{t('filters.thisYear', 'This Year')}</option>
+                      <option value="lastYear">{t('filters.lastYear', 'Last 12 Months')}</option>
                       <option value="custom">{t('filters.custom', 'Custom Range')}</option>
                     </select>
                     <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
@@ -459,6 +486,14 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
               <CustomerDeliveryVolumeReport
                 customers={customers}
                 routes={routes}
+                startDate={dateRange.start}
+                endDate={dateRange.end}
+              />
+            )}
+            {currentReport === 'FLEET_STATUS' && (
+              <FleetStatusReport
+                vehicles={vehicles}
+                maintenanceRecords={maintenanceRecords}
                 startDate={dateRange.start}
                 endDate={dateRange.end}
               />

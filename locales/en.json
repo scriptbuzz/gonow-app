@@ -31,7 +31,10 @@
         "onRoute": "On Route",
         "stationary": "Stationary",
         "stops": "Stops",
-        "fullTeamView": "Full Team View"
+        "fullTeamView": "Full Team View",
+        "fleetAvailability": "Fleet Availability",
+        "fleetPulse": "Fleet Pulse",
+        "fleetStatus": "Fleet Status"
     },
     "appTitle": "GoNow Planner",
     "login": {
@@ -67,6 +70,7 @@
         "appStatus": "App Status",
         "settings": "System Settings",
         "products": "Manage Products",
+        "fleet": "Fleet Management",
         "inventory": "Inventory"
     },
     "common": {
@@ -262,8 +266,10 @@
             "desc": "The real-time operational heart of your delivery ecosystem. Monitor KPIs, throughput, and field activities at a glance.",
             "instructions": [
                 "**Real-time Metrics**: View live stats for Scheduled Routes, Completion Rate, and Active Drivers.",
+                "**Fleet Availability**: Monitor your fleet's operational health with live availability stats and maintenance alerts.",
                 "**Weekly Throughput**: Track historical stop volume over the last 7 days to identify trends.",
                 "**Live Pulse**: See the current split between completed and pending deliveries in real-time.",
+                "**Fleet Pulse**: Get a visual breakdown of your fleet status (Active, Maintenance, Inactive) at a glance.",
                 "**Recent Activity**: Monitor the 'Finish Line' for the latest successful deliveries across your entire fleet.",
                 "**Active Pilots**: Get a high-level overview of which drivers are currently on routes and their individual progress.",
                 "The Command Center auto-refreshes every 5 minutes to ensure you always have the latest data."
@@ -316,6 +322,7 @@
                 "Navigate with ease: Select a report card from the Command Center to view details.",
                 "**High Performance**: Reports now fetch data on-demand (decentralized), ensuring fast loading even with large datasets.",
                 "Choose a predefined date range (This Month, Last Month) or set custom dates.",
+                "**Comprehensive Reports**: Access detailed reports for Delivery Status, Employee Performance, and **Vehicle Maintenance**.",
                 "View interactive charts (Pie Charts) for visual status breakdown.",
                 "**Download PDF**: Click the 'Download PDF' button to generate a clean, printable version of your report with charts and summaries.",
                 "Use the 'Reporting' breadcrumb link to return to the main selection screen."
@@ -365,6 +372,17 @@
                 "**Loading Plan**: See exactly which products go to which route (truck).",
                 "**Inventory Status**: Monitor real-time stock levels vs. required quantities.",
                 "**Download Slip**: Generate a clean, multi-page PDF loading slip for warehouse staff."
+            ]
+        },
+        "fleet": {
+            "title": "Fleet Management",
+            "desc": "Manage your vehicles, track maintenance, and monitor fleet utilization.",
+            "instructions": [
+                "**Vehicle Registry**: Add and manage your delivery vehicles with details like Plate Number, Type, and Assigned Driver.",
+                "**Maintenance Logs**: Track service history for each vehicle including costs, provider, and type (Oil Change, Brakes, etc.).",
+                "**KPI Dashboard**: Monitor Fleet Availability, Total Maintenance Costs, and Highest Mileage vehicles.",
+                "**Status Distribution**: View your fleet's health breakdown (Active vs. In Maintenance) instantly.",
+                "**Reports**: Export detailed fleet maintenance reports to PDF for cost analysis."
             ]
         }
     },
@@ -673,6 +691,56 @@
             "qtyDesc": "Qty (High-Low)"
         }
     },
+    "fleet": {
+        "title": "Fleet Management",
+        "subtitle": "Manage your delivery fleet vehicles and assignments.",
+        "vehicles": "Vehicles",
+        "add": "Add Vehicle",
+        "edit": "Edit Vehicle",
+        "searchPlaceholder": "Search by name or plate...",
+        "noVehicles": "No vehicles found",
+        "vehicleName": "Vehicle Name",
+        "type": "Type",
+        "plate": "License Plate",
+        "assignedTo": "Assigned Driver",
+        "createSuccess": "Vehicle added successfully",
+        "updateSuccess": "Vehicle updated successfully",
+        "deleteTitle": "Delete Vehicle",
+        "deleteConfirm": "Are you sure you want to delete this vehicle?",
+        "deleteSuccess": "Vehicle deleted",
+        "make": "Make",
+        "model": "Model",
+        "year": "Year",
+        "vin": "VIN",
+        "mileage": "Mileage (km)",
+        "maintenanceNotes": "Maintenance Notes",
+        "details": "Details",
+        "history": "History",
+        "highMileage": "Highest Mileage Vehicles",
+        "statusDistribution": "Fleet Status Overview",
+        "costsByType": "Maintenance Costs by Type",
+        "totalCost": "Maintenance Cost",
+        "totalVehicles": "Total Vehicles",
+        "maintenance": {
+            "title": "Maintenance History",
+            "log": "Log Maintenance",
+            "type": "Service Type",
+            "cost": "Cost",
+            "provider": "Provider",
+            "mileage": "Mileage at Service",
+            "date": "Date",
+            "notes": "Notes",
+            "types": {
+                "OIL_CHANGE": "Oil Change",
+                "TIRE_ROTATION": "Tire Rotation",
+                "BRAKE_SERVICE": "Brake Service",
+                "INSPECTION": "Inspection",
+                "BATTERY": "Battery",
+                "REPAIR": "Repair",
+                "OTHER": "Other"
+            }
+        }
+    },
     "warehouse": {
         "title": "Warehouse Manifest",
         "subtitle": "Daily picking list and aggregated inventory requirements.",
@@ -702,7 +770,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.740",
+        "footer": "GoNow v0.1.753",
         "dashboard": {
             "title": "Logistics Command Center",
             "hub": "Real-time Operational Hub & Live KPIs",
@@ -724,6 +792,13 @@
             "media": "Watermarked Photo Proof (GPS/Time)",
             "analysis": "Distance Analysis & Optimization Badge (Google Directions / Local 2-Opt)"
         },
+        "fleet": {
+            "title": "Fleet Management",
+            "registry": "Comprehensive Vehicle Registry with Metadata",
+            "maintenance": "Automated Maintenance Log & Service Tracking",
+            "costs": "Real-time Cost Analysis & High-Mileage Alerts",
+            "reporting": "Professional Fleet Maintenance PDF Reports"
+        },
         "inventory": {
             "title": "Inventory Control",
             "catalog": "Full Products Management with Metadata",
@@ -741,8 +816,8 @@
             "title": "Reporting & Analytics",
             "status": "Delivery Status Reports",
             "performance": "Employee Performance Metrics",
-            "export": "Professional PDF Export",
-            "history": "Historical Data Analysis"
+            "export": "Professional PDF Export (Routes & Fleet)",
+            "history": "Historical Data Analysis & Cost Trends"
         },
         "mobile": {
             "title": "Mobile First Design",

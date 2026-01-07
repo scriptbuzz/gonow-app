@@ -7,11 +7,12 @@ import {
 import {
     TrendingUp, TrendingDown, Users, Package, CheckCircle2,
     Clock, MapPin, AlertCircle, Activity, ArrowRight,
-    Truck, Calendar, LayoutDashboard, Search, Filter, RefreshCw
+    Truck, Calendar, LayoutDashboard, Search, Filter, RefreshCw, Wrench
 } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isSameDay } from 'date-fns';
-import { Route, Status, Customer, User, Role } from '../types';
+import { Route, Status, Customer, User, Role, Vehicle } from '../types';
 import { getRoutesLiteByDateRange } from '../services/RouteService';
+import { VehicleService } from '../services/vehicleService';
 import { PageHeader } from './PageHeader';
 import LoadingScreen from './LoadingScreen';
 
@@ -45,6 +46,7 @@ const Aesthetics = {
 const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick, onViewChange }) => {
     const { t } = useTranslation();
     const [localRoutes, setLocalRoutes] = useState<Route[]>(initialRoutes);
+    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
@@ -55,8 +57,15 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
             try {
                 const start = startOfDay(subDays(new Date(), 7));
                 const end = endOfDay(new Date());
-                const fetched = await getRoutesLiteByDateRange(start, end);
-                setLocalRoutes(fetched);
+
+                // Fetch Routes and Vehicles in parallel
+                const [fetchedRoutes, fetchedVehicles] = await Promise.all([
+                    getRoutesLiteByDateRange(start, end),
+                    VehicleService.getAll()
+                ]);
+
+                setLocalRoutes(fetchedRoutes);
+                setVehicles(fetchedVehicles);
                 setLastUpdated(new Date());
             } catch (error) {
                 console.error("Dashboard data fetch failed:", error);
@@ -87,6 +96,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
             localRoutes.some(r => r.assignedTo === u.id && isSameDay(new Date(r.dueDate), today))
         ).length;
 
+        const totalVehicles = vehicles.length;
+        const activeVehicles = vehicles.filter(v => v.status === 'ACTIVE').length;
+        const maintenanceVehicles = vehicles.filter(v => v.status === 'MAINTENANCE').length;
+        const fleetAvailability = totalVehicles > 0 ? (activeVehicles / totalVehicles) * 100 : 0;
         const completionRate = totalStopsToday > 0 ? (completedStopsToday / totalStopsToday) * 100 : 0;
 
         return {
@@ -95,9 +108,13 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
             totalStopsToday,
             completedStopsToday,
             activeDrivers,
-            completionRate: Math.round(completionRate)
+            completionRate: Math.round(completionRate),
+            totalVehicles,
+            activeVehicles,
+            maintenanceVehicles,
+            fleetAvailability: Math.round(fleetAvailability)
         };
-    }, [localRoutes, users]);
+    }, [localRoutes, users, vehicles]);
 
     // Volume Chart Data (Last 7 Days)
     const volumeData = useMemo(() => {
@@ -114,6 +131,15 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
             };
         });
     }, [localRoutes]);
+
+    // Fleet Distribution Data
+    const fleetStatusData = useMemo(() => {
+        return [
+            { name: t('status.active', 'Active'), value: stats.activeVehicles, color: COLORS.success },
+            { name: t('status.maintenance', 'Maintenance'), value: stats.maintenanceVehicles, color: COLORS.warning },
+            { name: t('status.inactive', 'Inactive'), value: stats.totalVehicles - stats.activeVehicles - stats.maintenanceVehicles, color: COLORS.neutral },
+        ].filter(d => d.value > 0);
+    }, [stats, t]);
 
     // Status Distribution Data
     const statusData = useMemo(() => {
@@ -224,16 +250,24 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     <div className={`${Aesthetics.card} ${Aesthetics.gradientBlue} !border-0`}>
                         <div className="flex justify-between items-start mb-4">
                             <div className="p-3 bg-white/20 text-white rounded-2xl">
-                                <Activity size={24} />
+                                <Truck size={24} />
                             </div>
-                            <span className="text-[10px] font-bold bg-white/20 px-2 py-1 rounded-full uppercase">{t('dashboard.systemHealth')}</span>
+                            <span className="text-[10px] font-bold bg-white/20 px-2 py-1 rounded-full uppercase">{t('fleet.availability', 'Fleet Status')}</span>
                         </div>
                         <div className="space-y-1">
-                            <p className="text-sm font-semibold text-white/70">{t('dashboard.uptimeStatus')}</p>
-                            <h3 className="text-3xl font-black text-white">100%</h3>
+                            <p className="text-sm font-semibold text-white/70">{t('fleet.activeFleet', 'Active Fleet Units')}</p>
+                            <h3 className="text-3xl font-black text-white">{stats.activeVehicles} <span className="text-lg text-white/50 font-medium">/ {stats.totalVehicles}</span></h3>
                         </div>
-                        <div className="mt-4 text-xs font-bold text-white/80">
-                            {t('dashboard.operational')}
+                        <div className="mt-4 flex items-center justify-between">
+                            <div className="text-xs font-bold text-white/80">
+                                {stats.fleetAvailability}% {t('dashboard.operational', 'Operational')}
+                            </div>
+                            {stats.maintenanceVehicles > 0 && (
+                                <div className="flex items-center gap-1 text-[9px] font-black bg-white/20 px-2 py-0.5 rounded-md">
+                                    <Wrench size={10} />
+                                    <span>{stats.maintenanceVehicles} IN SHOP</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -339,6 +373,53 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                         <span className="text-xs font-bold text-slate-600">{item.name}</span>
                                     </div>
                                     <span className="text-xs font-black text-slate-900">{item.value}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Fleet Pulse Divider */}
+                        <div className="w-full h-px bg-slate-100 my-8" />
+
+                        <div className="w-full text-left mb-6">
+                            <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.fleetPulse', 'Fleet Pulse')}</h3>
+                            <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.fleetStatus', 'Fleet Status Distribution')}</p>
+                        </div>
+
+                        <div className="w-full h-[200px] relative">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={fleetStatusData}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={60}
+                                        outerRadius={85}
+                                        paddingAngle={5}
+                                        dataKey="value"
+                                    >
+                                        {fleetStatusData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip
+                                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                                    />
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span className="text-2xl font-black text-slate-900 leading-none">{stats.totalVehicles}</span>
+                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{t('fleet.vehicles', 'Vehicles')}</span>
+                            </div>
+                        </div>
+
+                        <div className="w-full mt-6 grid grid-cols-2 gap-2">
+                            {fleetStatusData.map((item, idx) => (
+                                <div key={idx} className="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
+                                        <span className="text-[10px] font-bold text-slate-600">{item.name}</span>
+                                    </div>
+                                    <span className="text-[10px] font-black text-slate-900">{item.value}</span>
                                 </div>
                             ))}
                         </div>

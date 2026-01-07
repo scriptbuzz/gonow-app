@@ -33,6 +33,7 @@ const About = React.lazy(() => import('./components/About'));
 const AppStatus = React.lazy(() => import('./components/AppStatus'));
 const SystemSettings = React.lazy(() => import('./components/SystemSettings'));
 const ProductManagement = React.lazy(() => import('./components/ProductManagement').then(module => ({ default: module.ProductManagement })));
+const FleetManagement = React.lazy(() => import('./components/FleetManagement').then(module => ({ default: module.FleetManagement })));
 const WarehouseView = React.lazy(() => import('./components/WarehouseView').then(module => ({ default: module.WarehouseView })));
 const HelpModal = React.lazy(() => import('./components/HelpModal'));
 const LogisticsDashboard = React.lazy(() => import('./components/LogisticsDashboard'));
@@ -298,6 +299,7 @@ const App = () => {
             {currentView === 'TEAM' && <UserManagement users={users} currentUser={currentUser} routes={routes} customers={customers} onAddUser={() => { setSelectedUser(null); setIsUserModalOpen(true); }} onEditUser={(u) => { setSelectedUser(u); setIsUserModalOpen(true); }} onDeleteUser={handleDeleteUser} onRouteClick={handleRouteClick} onAddRoute={handleCreateRouteClick} />}
             {currentView === 'CUSTOMERS' && <CustomerManagement customers={customers} currentUser={currentUser} onAdd={handleAddCustomer} onUpdate={handleUpdateCustomer} onDelete={handleDeleteCustomer} onCreateRoute={handleCreateRouteFromCustomers} />}
             {currentView === 'PRODUCTS' && isManager && <ProductManagement />}
+            {currentView === 'FLEET' && isManager && <FleetManagement users={users} />}
             {currentView === 'WAREHOUSE' && isManager && <WarehouseView users={users} />}
             {currentView === 'REPORTS' && <Reporting customers={customers} routes={routes} users={businessUsers} />}
             {currentView === 'ROUTE_EDITOR' && <RouteEditor onClose={() => setCurrentView('CALENDAR')} onSave={handleSaveRoute} onDelete={handleDeleteRoute} users={businessUsers} allUsers={users} customers={customers} currentUser={currentUser} existingRoute={selectedRoute} initialAssigneeId={initialAssigneeId} initialDestinations={initialDestinations} initialDate={initialDate} onConfirm={showConfirm} onAlert={showAlert} />}
