@@ -287,16 +287,16 @@ export function FleetManagement({ users }: FleetManagementProps) {
                     <div key={i} className="bg-white/60 backdrop-blur-md p-4 rounded-3xl border border-white/20 shadow-sm transition-all hover:shadow-md group">
                         <div className="flex items-center justify-between mb-2">
                             <div className={`p-2 rounded-xl transition-transform group-hover:scale-110 ${stat.color === 'indigo' ? 'bg-indigo-50 text-indigo-600' :
-                                    stat.color === 'emerald' ? 'bg-emerald-50 text-emerald-600' :
-                                        stat.color === 'amber' ? 'bg-amber-50 text-amber-600' :
-                                            'bg-slate-50 text-slate-600'
+                                stat.color === 'emerald' ? 'bg-emerald-50 text-emerald-600' :
+                                    stat.color === 'amber' ? 'bg-amber-50 text-amber-600' :
+                                        'bg-slate-50 text-slate-600'
                                 }`}>
                                 <stat.icon size={18} />
                             </div>
                             <span className={`text-[10px] font-bold uppercase tracking-wider ${stat.color === 'indigo' ? 'text-indigo-600/50' :
-                                    stat.color === 'emerald' ? 'text-emerald-600/50' :
-                                        stat.color === 'amber' ? 'text-amber-600/50' :
-                                            'text-slate-600/50'
+                                stat.color === 'emerald' ? 'text-emerald-600/50' :
+                                    stat.color === 'amber' ? 'text-amber-600/50' :
+                                        'text-slate-600/50'
                                 }`}>Live</span>
                         </div>
                         <div className="text-2xl font-black text-gray-900 tabular-nums">{stat.value}</div>
@@ -342,7 +342,7 @@ export function FleetManagement({ users }: FleetManagementProps) {
                 </div>
             </div>
 
-            {/* Grid */}
+            {/* Responsive List: Table on Desktop, Cards on Mobile */}
             {isLoading ? (
                 <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-brand" /></div>
             ) : filteredVehicles.length === 0 ? (
@@ -351,105 +351,175 @@ export function FleetManagement({ users }: FleetManagementProps) {
                     <p className="text-gray-500 font-medium">{t('fleet.noVehicles', 'No vehicles found')}</p>
                 </div>
             ) : (
-                <div className="bg-white/80 backdrop-blur-md rounded-[2.5rem] border border-white p-2 shadow-xl shadow-gray-200/50">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-separate border-spacing-y-2">
-                            <thead>
-                                <tr className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
-                                    <th className="px-8 py-4">{t('fleet.vehicleName', 'Vehicle')}</th>
-                                    <th className="px-6 py-4">{t('fleet.details', 'Specifications')}</th>
-                                    <th className="px-6 py-4">{t('fleet.plate', 'Plate')}</th>
-                                    <th className="px-6 py-4">{t('fleet.assignedTo', 'Driver')}</th>
-                                    <th className="px-6 py-4 text-center">{t('common.status', 'Status')}</th>
-                                    <th className="px-8 py-4 text-right">{t('common.actions', 'Action')}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredVehicles.map((v) => {
-                                    const driver = users.find(u => u.id === v.assignedTo);
-                                    return (
-                                        <tr
-                                            key={v.id}
-                                            onClick={() => openEdit(v)}
-                                            className="group cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:z-10 relative"
-                                        >
-                                            <td className="px-8 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-l border-gray-50 rounded-l-[1.5rem] first:border-l shadow-sm group-hover:shadow-md transition-all">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="p-2.5 bg-gray-50 text-gray-400 rounded-xl group-hover:bg-brand group-hover:text-white transition-all shadow-inner">
-                                                        <Truck size={18} />
-                                                    </div>
-                                                    <div>
-                                                        <div className="font-bold text-gray-900 group-hover:text-brand transition-colors text-sm">{v.name}</div>
-                                                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.make} {v.model}</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all">
-                                                <div className="flex flex-col gap-1.5">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 border border-indigo-100">
-                                                            {v.type}
-                                                        </span>
-                                                        <span className="text-[10px] font-bold text-gray-500 tabular-nums">
-                                                            {v.mileage?.toLocaleString()} km
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-[10px] font-medium text-gray-400 font-mono tracking-tighter uppercase truncate max-w-[120px]">
-                                                        VIN: {v.vin}
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all">
-                                                <div className="px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-[11px] font-black text-gray-700 font-mono tracking-widest group-hover:bg-white transition-colors text-center w-fit shadow-inner">
-                                                    {v.licensePlate}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all text-sm font-medium">
-                                                {driver ? (
+                <>
+                    {/* Desktop Table View */}
+                    <div className="hidden md:block bg-white/80 backdrop-blur-md rounded-[2.5rem] border border-white p-2 shadow-xl shadow-gray-200/50">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-separate border-spacing-y-2">
+                                <thead>
+                                    <tr className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+                                        <th className="px-8 py-4">{t('fleet.vehicleName', 'Vehicle')}</th>
+                                        <th className="px-6 py-4">{t('fleet.details', 'Specifications')}</th>
+                                        <th className="px-6 py-4">{t('fleet.plate', 'Plate')}</th>
+                                        <th className="px-6 py-4">{t('fleet.assignedTo', 'Driver')}</th>
+                                        <th className="px-6 py-4 text-center">{t('common.status', 'Status')}</th>
+                                        <th className="px-8 py-4 text-right">{t('common.actions', 'Action')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredVehicles.map((v) => {
+                                        const driver = users.find(u => u.id === v.assignedTo);
+                                        return (
+                                            <tr
+                                                key={v.id}
+                                                onClick={() => openEdit(v)}
+                                                className="group cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:z-10 relative"
+                                            >
+                                                <td className="px-8 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-l border-gray-50 rounded-l-[1.5rem] first:border-l shadow-sm group-hover:shadow-md transition-all">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-8 h-8 rounded-full border-2 border-white bg-indigo-500 text-white flex items-center justify-center text-[10px] font-black shadow-sm ring-4 ring-indigo-500/10">
-                                                            {driver.name.charAt(0).toUpperCase()}
+                                                        <div className="p-2.5 bg-gray-50 text-gray-400 rounded-xl group-hover:bg-brand group-hover:text-white transition-all shadow-inner">
+                                                            <Truck size={18} />
                                                         </div>
-                                                        <div className="flex flex-col">
-                                                            <span className="text-gray-900 text-xs font-bold leading-tight">{formatName(driver.name)}</span>
-                                                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">{t('role.employee', 'Driver')}</span>
+                                                        <div>
+                                                            <div className="font-bold text-gray-900 group-hover:text-brand transition-colors text-sm">{v.name}</div>
+                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.make} {v.model}</div>
                                                         </div>
                                                     </div>
-                                                ) : (
-                                                    <div className="flex items-center gap-2 text-gray-300">
-                                                        <div className="w-8 h-8 rounded-full border-2 border-dashed border-gray-200 flex items-center justify-center">
-                                                            <UserIcon size={12} />
+                                                </td>
+                                                <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all">
+                                                    <div className="flex flex-col gap-1.5">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 border border-indigo-100">
+                                                                {v.type}
+                                                            </span>
+                                                            <span className="text-[10px] font-bold text-gray-500 tabular-nums">
+                                                                {v.mileage?.toLocaleString()} km
+                                                            </span>
                                                         </div>
-                                                        <span className="text-[10px] font-bold uppercase tracking-widest">{t('common.open', 'Open')}</span>
+                                                        <div className="text-[10px] font-medium text-gray-400 font-mono tracking-tighter uppercase truncate max-w-[120px]">
+                                                            VIN: {v.vin}
+                                                        </div>
                                                     </div>
-                                                )}
-                                            </td>
-                                            <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all text-center">
-                                                <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 border shadow-sm ${v.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600 border-emerald-200/50 ring-4 ring-emerald-500/5' :
-                                                    v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-600 border-amber-200/50 ring-4 ring-amber-500/5' :
-                                                        'bg-gray-50 text-gray-500 border-gray-200/50'
-                                                    }`}>
-                                                    <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : v.status === 'MAINTENANCE' ? 'bg-amber-500' : 'bg-gray-400'}`} />
-                                                    {v.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-8 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-r border-gray-50 rounded-r-[1.5rem] shadow-sm group-hover:shadow-md transition-all text-right">
-                                                <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                                                    <button onClick={() => openEdit(v)} className="p-2 text-gray-400 hover:text-brand hover:bg-brand/10 rounded-xl transition-all">
-                                                        <Edit2 size={14} />
-                                                    </button>
-                                                    <button onClick={() => handleDelete(v.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
-                                                        <Trash2 size={14} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
+                                                </td>
+                                                <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all">
+                                                    <div className="px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100 text-[11px] font-black text-gray-700 font-mono tracking-widest group-hover:bg-white transition-colors text-center w-fit shadow-inner">
+                                                        {v.licensePlate}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all text-sm font-medium">
+                                                    {driver ? (
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-8 h-8 rounded-full border-2 border-white bg-indigo-500 text-white flex items-center justify-center text-[10px] font-black shadow-sm ring-4 ring-indigo-500/10">
+                                                                {driver.name.charAt(0).toUpperCase()}
+                                                            </div>
+                                                            <div className="flex flex-col">
+                                                                <span className="text-gray-900 text-xs font-bold leading-tight">{formatName(driver.name)}</span>
+                                                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">{t('role.employee', 'Driver')}</span>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center gap-2 text-gray-300">
+                                                            <div className="w-8 h-8 rounded-full border-2 border-dashed border-gray-200 flex items-center justify-center">
+                                                                <UserIcon size={12} />
+                                                            </div>
+                                                            <span className="text-[10px] font-bold uppercase tracking-widest">{t('common.open', 'Open')}</span>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-gray-50 shadow-sm group-hover:shadow-md transition-all text-center">
+                                                    <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest inline-flex items-center gap-1.5 border shadow-sm ${v.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600 border-emerald-200/50 ring-4 ring-emerald-500/5' :
+                                                        v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-600 border-amber-200/50 ring-4 ring-amber-500/5' :
+                                                            'bg-gray-50 text-gray-500 border-gray-200/50'
+                                                        }`}>
+                                                        <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : v.status === 'MAINTENANCE' ? 'bg-amber-500' : 'bg-gray-400'}`} />
+                                                        {v.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-8 py-5 bg-white group-hover:bg-brand/[0.02] border-y border-r border-gray-50 rounded-r-[1.5rem] shadow-sm group-hover:shadow-md transition-all text-right">
+                                                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                                                        <button onClick={() => openEdit(v)} className="p-2 text-gray-400 hover:text-brand hover:bg-brand/10 rounded-xl transition-all">
+                                                            <Edit2 size={14} />
+                                                        </button>
+                                                        <button onClick={() => handleDelete(v.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                                                            <Trash2 size={14} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
+
+                    {/* Mobile Card View */}
+                    <div className="md:hidden space-y-4">
+                        {filteredVehicles.map((v) => {
+                            const driver = users.find(u => u.id === v.assignedTo);
+                            return (
+                                <div
+                                    key={v.id}
+                                    onClick={() => openEdit(v)}
+                                    className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm active:scale-[0.98] transition-transform"
+                                >
+                                    <div className="flex justify-between items-start mb-4">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-3 bg-brand/10 text-brand rounded-2xl">
+                                                <Truck size={20} />
+                                            </div>
+                                            <div>
+                                                <h4 className="font-bold text-gray-900">{v.name}</h4>
+                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.licensePlate}</p>
+                                            </div>
+                                        </div>
+                                        <span className={`px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 border ${v.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                            v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                                                'bg-gray-50 text-gray-500 border-gray-200'
+                                            }`}>
+                                            <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : v.status === 'MAINTENANCE' ? 'bg-amber-500' : 'bg-gray-400'}`} />
+                                            {v.status}
+                                        </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                        <div className="p-3 bg-gray-50 rounded-2xl">
+                                            <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t('fleet.details', 'Spec')}</p>
+                                            <p className="text-xs font-bold text-gray-700">{v.type} • {v.year}</p>
+                                        </div>
+                                        <div className="p-3 bg-gray-50 rounded-2xl">
+                                            <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t('fleet.mileage', 'Mileage')}</p>
+                                            <p className="text-xs font-bold text-gray-700">{v.mileage?.toLocaleString()} km</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            {driver ? (
+                                                <>
+                                                    <div className="w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[8px] font-black">
+                                                        {driver.name.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <span className="text-xs font-bold text-gray-700">{formatName(driver.name)}</span>
+                                                </>
+                                            ) : (
+                                                <span className="text-xs font-bold text-gray-300 uppercase tracking-widest italic">{t('common.open', 'Driver unassigned')}</span>
+                                            )}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button onClick={(e) => { e.stopPropagation(); openEdit(v); }} className="p-2 text-gray-400 hover:text-brand bg-slate-50 rounded-xl transition-all">
+                                                <Edit2 size={16} />
+                                            </button>
+                                            <button onClick={(e) => { e.stopPropagation(); handleDelete(v.id); }} className="p-2 text-gray-400 hover:text-red-600 bg-slate-50 rounded-xl transition-all">
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
             )}
 
             {/* Modal */}

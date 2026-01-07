@@ -1,5 +1,5 @@
 # GoNow: Ultimate User Guide
-## Version v0.1.753
+## Version v0.1.754
 ### A comprehensive manual for Logistics, Delivery & Fleet Management
 
 ---
