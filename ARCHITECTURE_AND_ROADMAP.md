@@ -1,8 +1,8 @@
 # Architecture & Technical Roadmap
 
-**Last Updated**: 2026-01-05
-**Status**: Living Document
-**Purpose**: Centralized tracking of technical debt, architectural improvements, security audits, and domain-specific roadmap items.
+**Last Updated**: 2026-01-08  
+**Status**: Living Document  
+**Current Version**: v0.1.775**Purpose**: Centralized tracking of technical debt, architectural improvements, security audits, and domain-specific roadmap items.
 
 ---
 
@@ -22,6 +22,31 @@
 *   **Action Plan**:
     *   [ ] **Lazy Loading**: Implement `React.lazy()` for heavy tabs (`WarehouseView`, `Reporting`, `SystemSettings`, `RouteEditor`).
     *   [ ] **Suspense UI**: Add branded loading skeletons while fetching code chunks.
+
+### 3. Reporting & Document Engine (Priority: High)
+**Goal**: Unified, high-fidelity export system.
+*   **Accomplished**:
+    *   [x] **Standardized PDF/Print Components**: Built `DownloadButton.tsx` and unified `Reporting.tsx` and `WarehouseView.tsx`.
+    *   [x] **High-Fidelity PDF**: Replaced native browser print with `html2canvas` + `jsPDF` for layout preservation.
+
+---
+
+## 🎨 UI/UX Design System (The "Sexy UI" Initiative)
+
+### 1. "Clean Professional" Transition (Priority: High)
+**Goal**: Move from "Functional/Glassmorphism" to a "Premium White/Clean" aesthetic.
+*   **Standards**: `rounded-2xl`, `border-gray-100`, soft shadows, uppercase tracking-wide headers, and ringed avatars.
+*   **Status**:
+    *   [x] **Fleet Management**: Fully beautified (Desktop Table + Mobile Cards).
+    *   [x] **Warehouse View**: Picking Manifest, Loading Plan, and Inventory Status overhauled.
+    *   [x] **Reporting**: All sub-reports (Visit Status, Employee Performance, etc.) modernized.
+    *   [ ] **In Progress**: `CustomerManagement.tsx` and `UserManagement.tsx`.
+    *   [ ] **Next**: **Logistics Dashboard** (Command Center) cards and main map UI.
+
+### 2. Information Architecture & UX
+*   **Accomplished**:
+    *   [x] **Menu Refactoring**: Renamed "Manage Team" -> "Team Management", "Manage Delivery" -> "Route Management", "Manage Products" -> "Product Management".
+    *   [x] **Sidebar Logic**: Reordered navigation for operational flow (Route Management prioritized).
 
 ---
 

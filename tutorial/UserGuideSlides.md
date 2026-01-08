@@ -1,6 +1,6 @@
 # GoNow: Ultimate User Guide
-## Version v0.1.754
-### A comprehensive manual for Logistics, Delivery & Fleet Management
+## Version v0.1.775
+### A comprehensive manual for Logistics, Route & Fleet Management
 
 ---
 
@@ -18,7 +18,7 @@
 ## 🔐 Login & Roles
 Secure access powered by **Firebase Authentication**.
 
-- **Admin**: Full system access (Settings, Seeding, User Management).
+- **Admin**: Full system access (Settings, Seeding, Team Management).
 - **Manager**: Planning, Fleet, and Reporting access.
 - **Employee**: View and update assigned delivery tasks.
 
@@ -97,7 +97,7 @@ Bridging the gap between the shelf and the truck.
 - **Picking Manifest**: Aggregated list of all products needed for the day.
 - **Loading Plan**: Route-by-route breakdown of which units go into each truck.
 - **Printable Slips**: Generate PDF Loading Slips for the floor staff.
-- **Product Catalog**: Manage SKUs, Categories, and real-time Stock Levels.
+- **Product Management**: Manage SKUs, Categories, and real-time Stock Levels.
 
 ---
 
