@@ -9,7 +9,9 @@ import { Route, DeliveryDestination, Product, User, Role } from '../types';
 import { ProductService } from '../services/productService';
 import { UserService } from '../services/userService';
 import { getInitials } from '../utils';
+import { startOfDay, endOfDay, format } from 'date-fns';
 import { PageHeader } from './PageHeader';
+import { DateRangeFilter } from './DateRangeFilter';
 
 interface AggregatedItem {
     productId: string;
@@ -25,7 +27,10 @@ import { useTranslation } from 'react-i18next';
 
 export function WarehouseView({ users }: { users?: User[] }) {
     const { t, i18n } = useTranslation();
-    const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+    const [dateRange, setDateRange] = useState({
+        start: startOfDay(new Date()),
+        end: endOfDay(new Date())
+    });
     const [isLoading, setIsLoading] = useState(false);
     const [aggregatedItems, setAggregatedItems] = useState<AggregatedItem[]>([]);
     const [routes, setRoutes] = useState<Route[]>([]);
@@ -37,7 +42,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
     useEffect(() => {
         loadData();
-    }, [selectedDate]);
+    }, [dateRange]);
 
     // Define warehouse reports configuration
     const warehouseReports = [
@@ -85,10 +90,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const loadDailyManifest = async () => {
         try {
             // setIsLoading(true); // Handled by parent loadData
-            const start = new Date(selectedDate);
-            start.setHours(0, 0, 0, 0);
-            const end = new Date(selectedDate);
-            end.setHours(23, 59, 59, 999);
+            const { start, end } = dateRange;
 
             // Fetch routes for the day
             const q = query(
@@ -292,52 +294,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     )
                 }
                 subtitle={!activeTab ? t('warehouse.subtitle') : undefined}
-                actions={
-                    activeTab && (
-                        <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                            <div className="relative">
-                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="pl-9 pr-4 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600"
-                                />
-                            </div>
-                            <button
-                                onClick={handlePrint}
-                                className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
-                                title="Print Manifest"
-                            >
-                                <Printer size={18} />
-                            </button>
-                        </div>
-                    )
-                }
-                mobileActions={
-                    activeTab && (
-                        // Reusing desktop actions for mobile as it fits well here (just date picker and buttons)
-                        <div className="no-print w-full flex items-center justify-between gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                            <div className="relative flex-1">
-                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <input
-                                    type="date"
-                                    value={selectedDate}
-                                    onChange={(e) => setSelectedDate(e.target.value)}
-                                    className="w-full pl-9 pr-2 py-2 rounded-lg text-sm font-medium outline-none focus:text-indigo-600 min-w-0"
-                                />
-                            </div>
-                            <div className="flex shrink-0">
-                                <button
-                                    onClick={handlePrint}
-                                    className="p-2 text-indigo-600"
-                                >
-                                    <Printer size={18} />
-                                </button>
-                            </div>
-                        </div>
-                    )
-                }
             />
 
             {/* Selection Grid (When no tab selected) */}
@@ -381,6 +337,18 @@ export function WarehouseView({ users }: { users?: User[] }) {
                 </div>
             )}
 
+            {/* 3. INVENTORY STATUS (Full Catalog) */}
+
+            {activeTab && (
+                <div className="mb-6 no-print">
+                    <DateRangeFilter
+                        dateRange={dateRange}
+                        onChange={setDateRange}
+                        defaultPreset="today"
+                    />
+                </div>
+            )}
+
             {/* TAB CONTENT */}
 
             {/* 1. PICKING MANIFEST (Aggregated) */}
@@ -389,7 +357,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
                         <h3 className="font-semibold text-gray-900">{t('warehouse.consolidatedList')}</h3>
                         <span className="text-xs font-medium text-gray-500 bg-white px-2 py-1 rounded border border-gray-200">
-                            {selectedDate}
+                            {format(dateRange.start, 'MMM d')} - {format(dateRange.end, 'MMM d')}
                         </span>
                     </div>
 

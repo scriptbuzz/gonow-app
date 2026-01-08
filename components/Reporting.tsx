@@ -9,8 +9,9 @@ import CustomerHistoryReport from './reports/CustomerHistoryReport';
 import EmployeePerformanceReport from './reports/EmployeePerformanceReport';
 import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport';
 import FleetStatusReport from './reports/FleetStatusReport';
-import { startOfMonth, endOfMonth, subDays, startOfDay, endOfDay, subMonths, startOfYear, endOfYear } from 'date-fns';
+import { startOfMonth, endOfMonth } from 'date-fns';
 import { PageHeader } from './PageHeader';
+import { DateRangeFilter } from './DateRangeFilter';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
@@ -41,7 +42,6 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
     start: startOfMonth(new Date()),
     end: endOfMonth(new Date()),
   });
-  const [selectedPreset, setSelectedPreset] = useState<string>('thisMonth'); // Default to this month
   const [isExporting, setIsExporting] = useState(false);
 
   // Fetch Data on Change
@@ -337,118 +337,12 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
               </div>
 
               {/* Controls - Premium Pattern */}
-              <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4 transition-all hover:shadow-md mb-6 relative z-20">
-                {/* Preset Selector */}
-                <div className="w-full sm:w-auto space-y-1.5">
-                  <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 flex items-center gap-1">
-                    <Filter size={10} /> {t('filters.dateRange', 'RANGE')}
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={selectedPreset}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedPreset(val);
-                        if (!val || val === 'custom') return; // Don't update dateRange if custom is picked, keep previous or wait for manual input
-
-                        const now = new Date(); // Define now here
-                        let start = now;
-                        let end = now;
-
-                        switch (val) {
-                          case 'today':
-                            start = startOfDay(now);
-                            end = endOfDay(now);
-                            break;
-                          case 'yesterday':
-                            const yest = subDays(now, 1);
-                            start = startOfDay(yest);
-                            end = endOfDay(yest);
-                            break;
-                          case 'last7Days':
-                            start = startOfDay(subDays(now, 6)); // Includes today
-                            end = endOfDay(now);
-                            break;
-                          case 'last30Days':
-                            start = startOfDay(subDays(now, 29));
-                            end = endOfDay(now);
-                            break;
-                          case 'thisMonth':
-                            start = startOfMonth(now);
-                            end = endOfMonth(now);
-                            break;
-                          case 'lastMonth':
-                            const lastM = subMonths(now, 1);
-                            start = startOfMonth(lastM);
-                            end = endOfMonth(lastM);
-                            break;
-                          case 'thisYear':
-                            start = startOfYear(now);
-                            end = endOfYear(now);
-                            break;
-                          case 'lastYear': // This will be 'last12Months'
-                            start = startOfDay(subMonths(now, 12));
-                            end = endOfDay(now);
-                            break;
-                        }
-                        setDateRange({ start, end });
-                      }}
-                      className="w-full sm:w-48 appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white text-gray-700 font-bold cursor-pointer hover:border-indigo-300 transition-all shadow-sm"
-                    >
-                      <option value="" disabled>{t('filters.selectPeriod', 'Select Period')}...</option>
-                      <option value="today">{t('filters.today')}</option>
-                      <option value="yesterday">{t('filters.yesterday')}</option>
-                      <option value="last7Days">{t('filters.last7Days')}</option>
-                      <option value="last30Days">{t('filters.last30Days')}</option>
-                      <option value="thisMonth">{t('filters.thisMonth')}</option>
-                      <option value="lastMonth">{t('filters.lastMonth')}</option>
-                      <option value="thisYear">{t('filters.thisYear', 'This Year')}</option>
-                      <option value="lastYear">{t('filters.lastYear', 'Last 12 Months')}</option>
-                      <option value="custom">{t('filters.custom', 'Custom Range')}</option>
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
-                  </div>
-                </div>
-
-                {/* Date Display / Picker */}
-                <div className="flex-1 w-full sm:w-auto bg-gray-50 rounded-xl px-4 py-2 border border-dashed border-gray-200 flex items-center justify-between sm:justify-start gap-4">
-                  <>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.start')}</span>
-                      <input
-                        type="date"
-                        className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer"
-                        value={dateRange.start.toISOString().split('T')[0]} // Changed to toISOString format for date input
-                        onChange={(e) => {
-                          const d = new Date(e.target.value);
-                          if (!isNaN(d.getTime())) {
-                            const newStart = startOfDay(d);
-                            setDateRange(prev => ({ ...prev, start: newStart }));
-                            setSelectedPreset('custom'); // Switch to custom on manual edit
-                          }
-                        }}
-                      />
-                    </div>
-                    <div className="h-8 w-px bg-gray-200"></div>
-                    <div className="flex flex-col text-right sm:text-left">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('reporting.end')}</span>
-                      <input
-                        type="date"
-                        className="bg-transparent border-none p-0 text-sm font-semibold text-gray-700 outline-none focus:ring-0 cursor-pointer text-right sm:text-left"
-                        value={dateRange.end.toISOString().split('T')[0]} // Changed to toISOString format for date input
-                        onChange={(e) => {
-                          const d = new Date(e.target.value);
-                          if (!isNaN(d.getTime())) {
-                            const newEnd = endOfDay(d);
-                            setDateRange(prev => ({ ...prev, end: newEnd }));
-                            setSelectedPreset('custom'); // Switch to custom on manual edit
-                          }
-                        }}
-                      />
-                    </div>
-                  </>
-                </div>
-              </div>
+              <DateRangeFilter
+                dateRange={dateRange}
+                onChange={setDateRange}
+                defaultPreset="thisMonth"
+                className="mb-6 relative z-20"
+              />
             </>
           )}
 
