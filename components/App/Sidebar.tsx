@@ -77,16 +77,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         {t('nav.calendar', 'Calendar')}
                     </button>
 
-                    {isManager && (
-                        <button
-                            onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
-                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
-                        >
-                            <Users size={18} />
-                            {t('nav.team', 'Team Management')}
-                        </button>
-                    )}
-
                     {(isManager || currentUser?.role === Role.EMPLOYEE) && (
                         <button
                             onClick={() => { setCurrentView('CUSTOMERS'); setIsMobileMenuOpen(false); }}
@@ -94,6 +84,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                             <Building2 size={18} />
                             {t('nav.customers', 'Route Management')}
+                        </button>
+                    )}
+
+                    {isManager && (
+                        <button
+                            onClick={() => { setCurrentView('TEAM'); setIsMobileMenuOpen(false); }}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
+                        >
+                            <Users size={18} />
+                            {t('nav.team', 'Team Management')}
                         </button>
                     )}
 
