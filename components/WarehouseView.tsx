@@ -404,26 +404,15 @@ export function WarehouseView({ users }: { users?: User[] }) {
                 subtitle={!activeTab ? t('warehouse.subtitle') : undefined}
                 actions={
                     activeTab && (
-                        <div className="no-print flex items-center gap-3 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-                            {/* Date Filter is now in the main body for "Premium Pattern", but we might want a simple date display or picker here? 
-                                 Actually, the walkthrough said "Replace the simple single-date picker with the new DateRangeFilter".
-                                 And checks "Date selection widget is visible...".
-                                 In Reporting.tsx, the DateRangeFilter is in the body.
-                                 In WarehouseView, I removed it from header and put it in body (lines 342-350).
-                                 So the header actions might just be the Print button now? 
-                                 Or maybe I should put the filter back in the header if it fits?
-                                 The previous design had it in the header.
-                                 Let's keep the filter in the body as per my previous change (line 342), 
-                                 so the header just needs the Print button.
-                             */}
-                            <PrintButton variant="icon" />
-                            <DownloadButton onClick={handleDownloadPDF} isLoading={isExporting} variant="icon" />
+                        <div className="no-print flex items-center gap-2">
+                            <PrintButton className="mr-2" />
+                            <DownloadButton onClick={handleDownloadPDF} isLoading={isExporting} />
                         </div>
                     )
                 }
                 mobileActions={
                     activeTab && (
-                        <div className="no-print w-full flex items-center justify-end gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-200">
+                        <div className="no-print w-full flex items-center justify-end gap-2">
                             <PrintButton variant="icon" />
                             <DownloadButton onClick={handleDownloadPDF} isLoading={isExporting} variant="icon" />
                         </div>
