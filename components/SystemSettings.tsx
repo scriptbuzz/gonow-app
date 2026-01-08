@@ -558,7 +558,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         {/* Route ID Configuration */}
                         <div ref={routeRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                            <div className="p-4 md:p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                                     <RefreshCw size={20} className="text-brand" />
                                     {t('settings.routeThinking')}
@@ -574,7 +574,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                 </button>
                             </div>
 
-                            <div className="p-6">
+                            <div className="p-4 md:p-6">
                                 <div className="flex flex-col md:flex-row gap-8">
                                     <div className="flex-1 space-y-4">
                                         <div className="text-sm text-blue-800 bg-blue-50 p-4 rounded-xl leading-relaxed">
@@ -624,14 +624,14 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
                         {/* Delivery Configuration */}
                         <div ref={warehouseRef} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                            <div className="p-4 md:p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                 <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                                     <MapPin size={20} className="text-brand" />
                                     {t('settings.deliveryConfig')}
                                 </h2>
                             </div>
 
-                            <div className="p-6">
+                            <div className="p-4 md:p-6">
                                 <form onSubmit={handleUpdateDeliveryConfig} className="space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-4">
@@ -768,13 +768,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                         {/* Administrator Danger Zone */}
                         {userProfile?.role === Role.ADMINISTRATOR && (
                             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                                <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                                <div className="p-4 md:p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                     <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                                         <Database size={20} className="text-indigo-600" />
                                         Data Management (Admin Only)
                                     </h2>
                                 </div>
-                                <div className="p-6">
+                                <div className="p-4 md:p-6">
                                     <div className="space-y-6">
                                         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                                             <div>

@@ -35,7 +35,7 @@ const InputModal: React.FC<InputModalProps> = ({
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
             <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-scale-in">
-                <div className="p-6">
+                <div className="p-4 md:p-6">
                     <div className="flex items-start gap-4">
                         <div className="p-3 rounded-full shrink-0 bg-red-100 text-red-600">
                             <AlertTriangle size={24} />
@@ -59,7 +59,7 @@ const InputModal: React.FC<InputModalProps> = ({
                     </div>
                 </div>
 
-                <div className="bg-gray-50 px-6 py-4 flex flex-wrap justify-end gap-3 border-t border-gray-100">
+                <div className="bg-gray-50 px-4 py-3 md:px-6 md:py-4 flex flex-wrap justify-end gap-3 border-t border-gray-100">
                     <button
                         onClick={onClose}
                         className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"

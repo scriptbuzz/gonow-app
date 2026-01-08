@@ -63,7 +63,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     return (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
             <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden animate-scale-in">
-                <div className="p-6">
+                <div className="p-4 md:p-6">
                     <div className="flex items-start gap-4">
                         <div className={`p-3 rounded-full shrink-0 ${styles.iconBg}`}>
                             {styles.icon}
@@ -78,7 +78,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                     </div>
                 </div>
 
-                <div className="bg-gray-50 px-6 py-4 flex flex-wrap justify-end gap-3 border-t border-gray-100">
+                <div className="bg-gray-50 px-4 py-3 md:px-6 md:py-4 flex flex-wrap justify-end gap-3 border-t border-gray-100">
                     {showCancel && (
                         <button
                             onClick={onClose}
