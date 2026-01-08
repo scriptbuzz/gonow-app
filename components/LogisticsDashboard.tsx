@@ -167,8 +167,8 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
     if (isLoading && localRoutes.length === 0) return <LoadingScreen />;
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] pb-20 overflow-x-hidden">
-            <div className="max-w-[1600px] mx-auto px-4 md:px-8 pt-8">
+        <div className="min-h-screen bg-[#f8fafc] pb-20 overflow-x-hidden w-full">
+            <div className="max-w-[1800px] 2xl:max-w-[2200px] 3xl:max-w-[2600px] mx-auto px-4 md:px-12 pt-8">
 
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
@@ -193,7 +193,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                 </div>
 
                 {/* Global KPIs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-4 gap-6 mb-10">
                     <div className={Aesthetics.card}>
                         <div className="flex justify-between items-start mb-4">
                             <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl group-hover:scale-110 transition-transform duration-300">
@@ -273,10 +273,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                 </div>
 
                 {/* Main Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 2xl:grid-cols-4 gap-8 mb-10">
 
                     {/* Timeline Chart */}
-                    <div className={`${Aesthetics.card} lg:col-span-2 min-h-[400px] flex flex-col`}>
+                    <div className={`${Aesthetics.card} lg:col-span-2 2xl:col-span-3 min-h-[450px] flex flex-col`}>
                         <div className="flex items-center justify-between mb-8">
                             <div>
                                 <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.weeklyThroughput')}</h3>
@@ -294,7 +294,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                             </div>
                         </div>
 
-                        <div className="flex-1 w-full min-h-[300px]">
+                        <div className="flex-1 w-full min-h-[350px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={volumeData}>
                                     <defs>
@@ -331,7 +331,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     </div>
 
                     {/* Today's Mix */}
-                    <div className={`${Aesthetics.card} min-h-[400px] flex flex-col items-center justify-center`}>
+                    <div className={`${Aesthetics.card} lg:col-span-1 2xl:col-span-1 min-h-[450px] flex flex-col items-center justify-center`}>
                         <div className="w-full text-left mb-6">
                             <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.todaysPulse')}</h3>
                             <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.liveDeliverySplit')}</p>
@@ -427,7 +427,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                 </div>
 
                 {/* Bottom Section: Recent Activity & Drivers */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 2xl:gap-10 gap-8">
 
                     {/* Recent Completions */}
                     <div className={Aesthetics.card}>
@@ -455,13 +455,13 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                     const driver = users.find(u => u.id === activity.assigneeId);
 
                                     return (
-                                        <div key={idx} className="flex items-center gap-4 p-3 hover:bg-indigo-50/50 rounded-2xl transition-colors group/item">
+                                        <div key={idx} className="flex items-center gap-4 p-3 2xl:p-4 hover:bg-indigo-50/50 rounded-2xl transition-colors group/item">
                                             <div className="relative shrink-0">
-                                                <div className="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600 font-black">
+                                                <div className="w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600 font-black 2xl:text-xl">
                                                     {customer?.name.charAt(0)}
                                                 </div>
-                                                <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center overflow-hidden">
-                                                    <div className="w-full h-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[7px] font-black">
+                                                <div className="absolute -bottom-1 -right-1 w-5 h-5 2xl:w-6 2xl:h-6 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center overflow-hidden">
+                                                    <div className="w-full h-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[7px] 2xl:text-[9px] font-black">
                                                         {driver?.name.split(' ').map(n => n.charAt(0)).join('')}
                                                     </div>
                                                 </div>
@@ -512,7 +512,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                     <div key={idx} className={`p-4 rounded-3xl border transition-all ${hasActiveRoute ? 'bg-white border-indigo-100 shadow-bold' : 'bg-slate-50/50 border-slate-100 opacity-60'}`}>
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-4">
-                                                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg ${hasActiveRoute ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-slate-200 text-slate-500'}`}>
+                                                <div className={`w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl flex items-center justify-center font-bold text-lg 2xl:text-xl ${hasActiveRoute ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-slate-200 text-slate-500'}`}>
                                                     {user.name.charAt(0)}
                                                 </div>
                                                 <div>
