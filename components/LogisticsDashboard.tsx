@@ -44,7 +44,8 @@ const Aesthetics = {
 };
 
 const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick, onViewChange }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const isArabic = i18n.language === 'ar';
     const [localRoutes, setLocalRoutes] = useState<Route[]>(initialRoutes);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -433,8 +434,8 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     <div className={Aesthetics.card}>
                         <div className="flex items-center justify-between mb-8">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.recentFinishLine')}</h3>
-                                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.latestDeliveries')}</p>
+                                <h3 className={`font-black text-slate-900 tracking-tight ${isArabic ? 'text-2xl' : 'text-xl'}`}>{t('dashboard.recentFinishLine')}</h3>
+                                <p className={`font-bold uppercase tracking-wider ${isArabic ? 'text-sm text-slate-500' : 'text-xs text-slate-400'}`}>{t('dashboard.latestDeliveries')}</p>
                             </div>
                             <button className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
                                 <RefreshCw size={18} />
@@ -468,8 +469,8 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                             </div>
 
                                             <div className="flex-1 min-w-0">
-                                                <h4 className="text-sm font-bold text-slate-900 truncate">{customer?.name}</h4>
-                                                <p className="text-[10px] text-slate-400 font-bold uppercase truncate">{activity.routeTitle}</p>
+                                                <h4 className={`font-bold text-slate-900 truncate ${isArabic ? 'text-base' : 'text-sm'}`}>{customer?.name}</h4>
+                                                <p className={`font-bold uppercase truncate ${isArabic ? 'text-xs text-slate-500' : 'text-[10px] text-slate-400'}`}>{activity.routeTitle}</p>
                                             </div>
 
                                             <div className="text-right shrink-0">

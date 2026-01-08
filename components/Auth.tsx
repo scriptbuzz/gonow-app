@@ -14,8 +14,9 @@ import {
     getAdditionalUserInfo,
     User as FirebaseUser
 } from 'firebase/auth';
-import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X } from 'lucide-react';
+import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X, Scale } from 'lucide-react';
 import About from './About';
+import TermsModal from './TermsModal';
 
 interface AuthProps {
     onLoginSuccess: (user: any) => void;
@@ -193,6 +194,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     };
 
     const [isAboutOpen, setIsAboutOpen] = useState(false);
+    const [isTermsOpen, setIsTermsOpen] = useState(false);
 
     if (pendingUser) {
         // ... (keep existing pendingUser return)
@@ -252,7 +254,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                 <div className="p-8">
                     <div className="text-center mb-8">
                         <img src="/logo.png" alt="GoNow Logo" className="w-16 h-16 mx-auto mb-2 object-contain" />
-                        <h1 className="text-xl font-bold text-indigo-600 mb-6">GoNow Planner</h1>
+                        <h1 className="text-xl font-bold text-indigo-600 mb-6">GoNow Logistics Systems</h1>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">
                             {isSignUp ? 'Create Account' : 'Welcome Back'}
                         </h2>
@@ -462,10 +464,20 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                             About GoNow
                         </button>
                         <span>•</span>
+                        <button
+                            onClick={() => setIsTermsOpen(true)}
+                            className="hover:text-indigo-600 transition-colors"
+                        >
+                            Terms
+                        </button>
+                        <span>•</span>
                         <span>v{__APP_VERSION__}</span>
                     </div>
                 </div>
             </div>
+
+            {/* Terms Modal */}
+            <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
 
             {/* About Modal */}
             {isAboutOpen && (

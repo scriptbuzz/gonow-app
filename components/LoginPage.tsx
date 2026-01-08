@@ -3,7 +3,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { User } from '../types';
 import LanguageSwitcher from './LanguageSwitcher';
-import { Lock, Mail, Phone, LogIn, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, Phone, LogIn, AlertCircle, Eye, EyeOff, Scale } from 'lucide-react';
+import TermsModal from './TermsModal';
 
 interface LoginPageProps {
   users: User[];
@@ -16,6 +17,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ users, onLogin }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,8 +128,19 @@ const LoginPage: React.FC<LoginPageProps> = ({ users, onLogin }) => {
             </div>
           </div>
         </div>
+        </div>
+        <div className="bg-gray-50 p-4 border-t border-gray-100 text-center">
+            <button 
+                onClick={() => setShowTerms(true)}
+                className="text-xs text-indigo-400 hover:text-indigo-600 font-medium transition-colors flex items-center justify-center gap-1.5 mx-auto"
+            >
+                <Scale size={12} />
+                {t('aboutPage.terms.title')}
+            </button>
+        </div>
       </div>
-    </div>
+      <TermsModal isOpen={showTerms} onClose={() => setShowTerms(false)} />
+    </div >
   );
 };
 

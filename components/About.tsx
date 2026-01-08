@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle, Package, Cpu, Activity } from 'lucide-react';
+import { Shield, Truck, Users, Calendar, BarChart3, Smartphone, CheckCircle, Package, Cpu, Activity, Scale } from 'lucide-react';
+import TermsModal from './TermsModal';
 
 const About = () => {
     const { t } = useTranslation();
+    const [showTerms, setShowTerms] = useState(false);
 
     return (
         <div className="page-container space-y-8 md:space-y-12">
@@ -336,11 +338,29 @@ const About = () => {
                         </div>
                     </div>
                 </section>
+
+                {/* Legal & Compliance */}
+                <section className="bg-white rounded-2xl p-5 md:p-8 shadow-sm border border-gray-100 cursor-pointer hover:border-indigo-200 transition-colors group" onClick={() => setShowTerms(true)}>
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-4 md:gap-6 text-center md:text-left">
+                        <div className="p-3 bg-slate-100 text-slate-600 rounded-xl shrink-0 group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                            <Scale size={24} />
+                        </div>
+                        <div className="flex-1">
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-2">{t('aboutPage.terms.title')}</h2>
+                            <p className="text-sm text-gray-500">{t('aboutPage.terms.intro')}</p>
+                        </div>
+                        <button className="px-4 py-2 bg-slate-50 text-slate-600 font-bold text-sm rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                            {t('common.view', 'View Terms')}
+                        </button>
+                    </div>
+                </section>
             </div>
 
-            <div className="mt-12 text-center text-gray-400 text-sm">
+            <div className="mt-12 text-center text-gray-400 text-sm pb-8">
                 <p>{t('aboutPage.footer')}</p>
             </div>
+
+            <TermsModal isOpen={showTerms} onClose={() => setShowTerms(false)} />
         </div >
     );
 };

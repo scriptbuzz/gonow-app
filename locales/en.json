@@ -36,7 +36,7 @@
         "fleetPulse": "Fleet Pulse",
         "fleetStatus": "Fleet Status"
     },
-    "appTitle": "GoNow Planner",
+    "appTitle": "GoNow Logistics Systems",
     "login": {
         "title": "Login",
         "email": "Email",
@@ -770,7 +770,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.775",
+        "footer": "GoNow v0.1.780",
         "dashboard": {
             "title": "Logistics Command Center",
             "hub": "Real-time Operational Hub & Live KPIs",
@@ -798,6 +798,39 @@
             "maintenance": "Automated Maintenance Log & Service Tracking",
             "costs": "Real-time Cost Analysis & High-Mileage Alerts",
             "reporting": "Professional Fleet Maintenance PDF Reports"
+        },
+        "terms": {
+            "title": "Terms of Service",
+            "agree": "I Agree",
+            "close": "Close",
+            "lastUpdated": "Last Updated: January 2026",
+            "intro": "By accessing or using the GoNow Logistics Systems software ('Software'), you agree to be bound by these Terms of Service ('Terms'). If you do not agree, do not use the Software.",
+            "sections": {
+                "license": {
+                    "title": "1. License Grant",
+                    "content": "Subject to these Terms, the Owners grant you a limited, non-exclusive, non-transferable, revocable license to use the Software solely for internal business logistics purposes."
+                },
+                "disclaimer": {
+                    "title": "2. Disclaimer of Warranties (Strict)",
+                    "content": "THE SOFTWARE IS PROVIDED 'AS IS' AND 'AS AVAILABLE', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE SOFTWARE IS WITH YOU."
+                },
+                "liability": {
+                    "title": "3. Limitation of Liability",
+                    "content": "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE OWNERS, DEVELOPERS, OR CONTRIBUTORS BE LIABLE FOR ANY DAMAGES WHATSOEVER (INCLUDING, WITHOUT LIMITATION, DAMAGES FOR LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, OR ANY OTHER PECUNIARY LOSS) ARISING OUT OF THE USE OF OR INABILITY TO USE THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES."
+                },
+                "indemnification": {
+                    "title": "4. Indemnification",
+                    "content": "You agree to indemnify, defend, and hold harmless the Owners and Developers from and against any and all claims, liabilities, damages, losses, or expenses, including legal fees and costs, arising out of or in any way connected with your access to or use of the Software."
+                },
+                "modifications": {
+                    "title": "5. Modifications",
+                    "content": "We reserve the right to modify these Terms at any time. Your continued use of the Software constitutes acceptance of such modifications."
+                },
+                "governingLaw": {
+                    "title": "6. Governing Law",
+                    "content": "These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which the Owners reside, without regard to its conflict of law provisions."
+                }
+            }
         },
         "inventory": {
             "title": "Inventory Control",
