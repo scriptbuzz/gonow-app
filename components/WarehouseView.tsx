@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Package, Calendar, Loader2, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box, Download, ChevronRight, ArrowLeft } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-
+import { format } from 'date-fns';
 import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Route, DeliveryDestination, Product, User, Role } from '../types';
@@ -40,7 +40,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const [activeTab, setActiveTab] = useState<Tab | null>(null);
     const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
     const [localUsers, setLocalUsers] = useState<User[]>([]);
-    const [stats, setStats] = useState({ totalRoutes: 0, totalStops: 0, totalItems: 0 });
     const [isExporting, setIsExporting] = useState(false);
     const reportContentRef = useRef<HTMLDivElement>(null);
 
@@ -117,14 +116,10 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
             // Aggregate Items
             const itemMap = new Map<string, AggregatedItem>();
-            let stopCount = 0;
-            let totalUnitCount = 0;
 
             fetchedRoutes.forEach(route => {
                 route.destinations?.forEach(dest => {
-                    stopCount++;
                     dest.items?.forEach(item => {
-                        totalUnitCount += item.quantity;
                         const current = itemMap.get(item.productId);
                         if (current) {
                             current.totalQuantity += item.quantity;
@@ -145,11 +140,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
             });
 
             setAggregatedItems(Array.from(itemMap.values()).sort((a, b) => (a.name || '').trim().localeCompare((b.name || '').trim(), i18n.language)));
-            setStats({
-                totalRoutes: fetchedRoutes.length,
-                totalStops: stopCount,
-                totalItems: totalUnitCount
-            });
 
         } catch (error) {
             console.error("Failed to load warehouse manifest", error);
@@ -423,22 +413,6 @@ export function WarehouseView({ users }: { users?: User[] }) {
             {/* Selection Grid (When no tab selected) */}
             {!activeTab && (
                 <div>
-                    {/* Stats Summary - Kept visible on dashboard */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.pendingRoutes')}</p>
-                            <p className="stat-value text-gray-900 mt-2">{stats.totalRoutes}</p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalStops')}</p>
-                            <p className="stat-value text-indigo-600 mt-2">{stats.totalStops}</p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">{t('warehouse.totalItems')}</p>
-                            <p className="stat-value text-green-600 mt-2">{stats.totalItems}</p>
-                        </div>
-                    </div>
-
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {warehouseReports.map((report) => (
                             <button
@@ -507,21 +481,23 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
                                         {aggregatedItems.map((item) => (
-                                            <tr key={item.productId} className="hover:bg-gray-50/80 transition-colors group">
+                                            <tr key={item.productId} className="hover:bg-indigo-50/10 transition-colors group">
                                                 <td className="px-4 md:px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
-                                                    <div className="w-2 h-2 rounded-full bg-indigo-500" />
+                                                    <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold shrink-0 border border-indigo-100 ring-2 ring-white shadow-sm group-hover:scale-105 transition-transform">
+                                                        <Box size={14} />
+                                                    </div>
                                                     {item.name}
                                                 </td>
                                                 <td className="px-4 md:px-6 py-4 text-center">
-                                                    <span className="inline-flex items-center justify-center px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-bold">
+                                                    <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 min-w-[32px]">
                                                         {item.totalQuantity}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 md:px-6 py-4 text-center text-gray-500">
+                                                <td className="px-4 md:px-6 py-4 text-center text-gray-500 font-medium text-xs uppercase tracking-wider">
                                                     {item.unit}
                                                 </td>
                                                 <td className="px-4 md:px-6 py-4 text-right text-gray-500">
-                                                    {item.routeIds.length}
+                                                    <span className="font-mono">{item.routeIds.length}</span>
                                                 </td>
                                             </tr>
                                         ))}
@@ -695,39 +671,42 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                             <button
                                                 key={route.id}
                                                 onClick={() => setSelectedRouteId(route.id)}
-                                                className="w-full flex items-center gap-4 px-6 py-5 text-left hover:bg-gray-50 transition-colors group"
+                                                className="w-full flex items-center gap-4 px-6 py-5 text-left hover:bg-indigo-50/30 transition-all duration-300 group relative border-b border-gray-50 last:border-0 hover:-translate-y-0.5 hover:shadow-sm"
                                             >
-                                                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0 group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors">
+                                                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0 border border-gray-200 ring-2 ring-white shadow-sm group-hover:scale-110 transition-transform group-hover:border-indigo-200 group-hover:bg-indigo-50 group-hover:text-indigo-600">
                                                     {getInitials(assignedUser?.name || 'Unassigned')}
                                                 </div>
 
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <h4 className="font-bold text-gray-900 truncate">
+                                                    <div className="flex items-center gap-2 mb-1.5">
+                                                        <h4 className="font-bold text-gray-900 truncate group-hover:text-indigo-600 transition-colors">
                                                             {assignedUser?.name || route.assignedTo || 'Unassigned'}
                                                         </h4>
-                                                        <span className="text-[10px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
+                                                        <span className="text-[10px] font-bold text-gray-400 bg-gray-50 border border-gray-100 px-1.5 py-0.5 rounded tracking-wider">
                                                             #{(() => {
                                                                 const match = route.title.match(/(?:Route|Rt) ?#(\d+)/);
                                                                 return match ? match[1] : route.id.slice(-4);
                                                             })()}
                                                         </span>
                                                     </div>
-                                                    <p className="text-sm text-gray-500 truncate">
+                                                    <p className="text-xs text-gray-500 truncate font-medium flex items-center gap-2">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500/50"></span>
                                                         {route.title || 'Untitled Route'}
                                                     </p>
                                                 </div>
 
                                                 <div className="flex items-center gap-6 shrink-0">
                                                     <div className="text-center w-16 hidden md:block">
-                                                        <div className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">Stops</div>
-                                                        <div className="font-bold text-gray-900">{route.destinations?.length || 0}</div>
+                                                        <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Stops</div>
+                                                        <div className="font-bold text-gray-900 bg-gray-50 rounded px-2 py-0.5 text-xs inline-block border border-gray-100">{route.destinations?.length || 0}</div>
                                                     </div>
                                                     <div className="text-center w-16 hidden md:block">
-                                                        <div className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-0.5">Items</div>
-                                                        <div className="font-bold text-indigo-600">{totalQty}</div>
+                                                        <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Items</div>
+                                                        <div className="font-bold text-indigo-600 bg-indigo-50 rounded px-2 py-0.5 text-xs inline-block border border-indigo-100">{totalQty}</div>
                                                     </div>
-                                                    <ChevronRight size={18} className="text-gray-300 group-hover:text-indigo-600 transition-colors" />
+                                                    <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                                                        <ChevronRight size={16} className="text-gray-300 group-hover:text-white" />
+                                                    </div>
                                                 </div>
                                             </button>
                                         );
@@ -766,30 +745,39 @@ export function WarehouseView({ users }: { users?: User[] }) {
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {products.map(product => (
-                                        <tr key={product.id} className="hover:bg-gray-50">
+                                        <tr key={product.id} className="hover:bg-gray-50 transition-colors group">
                                             <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                                                {product.name}
-                                                <div className="text-[10px] text-gray-400 font-normal">{product.sku || 'No SKU'}</div>
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 font-bold shrink-0 border border-gray-200 ring-2 ring-white shadow-sm group-hover:scale-105 transition-transform">
+                                                        <Package size={14} />
+                                                    </div>
+                                                    <div>
+                                                        <div className="font-bold text-gray-900">{product.name}</div>
+                                                        <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">{product.sku || 'No SKU'}</div>
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td className="px-6 py-4 text-sm text-gray-500">
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-wide">
                                                     {product.category}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-center font-medium text-gray-900">
+                                            <td className="px-6 py-4 text-sm text-center font-bold text-gray-900">
                                                 {product.quantity || 0}
                                             </td>
-                                            <td className="px-6 py-4 text-sm text-gray-900 text-right font-mono">
+                                            <td className="px-6 py-4 text-sm text-gray-900 text-right font-mono font-medium">
                                                 ${product.price.toFixed(2)}
                                             </td>
                                             <td className="px-6 py-4 text-center">
                                                 {product.inStock ? (
-                                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">
-                                                        <CheckCircle2 size={12} /> In Stock
+                                                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 uppercase tracking-wide">
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                                        In Stock
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded-full">
-                                                        <AlertCircle size={12} /> Out of Stock
+                                                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-100 uppercase tracking-wide">
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                                                        Out of Stock
                                                     </span>
                                                 )}
                                             </td>

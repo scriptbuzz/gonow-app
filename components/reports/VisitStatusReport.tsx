@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { isBefore, isAfter } from 'date-fns';
 import { Customer, Route } from '../../types';
 import { CheckCircle, XCircle, Archive } from 'lucide-react';
+import { getInitials } from '../../utils';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
@@ -91,10 +92,10 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
 
       <div className="space-y-8">
         {/* Visited Section */}
-        <section className="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
-          <div className="bg-emerald-50/50 px-6 py-4 border-b border-emerald-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white px-6 py-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+              <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
                 <CheckCircle size={20} />
               </div>
               <div>
@@ -103,7 +104,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
               </div>
             </div>
             <div className="flex items-center gap-3 self-end md:self-auto">
-              <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold border border-emerald-100">
                 {visited.length}
               </span>
             </div>
@@ -112,16 +113,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {visited.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-emerald-50/30 -mx-2 px-4 rounded-xl transition-all duration-300 gap-3 group border border-transparent hover:border-emerald-100 hover:shadow-sm hover:-translate-y-0.5">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs shrink-0 border border-emerald-200 ring-2 ring-white shadow-sm group-hover:scale-105 transition-transform">
+                    {getInitials(c.name)}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="font-bold text-gray-900 truncate group-hover:text-emerald-700 transition-colors">{c.name}</div>
                     <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="truncate max-w-[200px]">{c.address}</span>
                       <span className="text-gray-300 hidden sm:inline">•</span>
                       <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
+                  <div className="text-[10px] font-bold px-2.5 py-1 bg-white border border-gray-100 text-gray-500 rounded-full shrink-0 shadow-sm">
                     {c.region}
                   </div>
                 </div>
@@ -136,10 +140,10 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
         </section>
 
         {/* Not Visited Section */}
-        <section className="bg-white rounded-2xl border border-rose-100 shadow-sm overflow-hidden">
-          <div className="bg-rose-50/50 px-6 py-4 border-b border-rose-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white px-6 py-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-rose-100 text-rose-600 rounded-xl">
+              <div className="p-2 bg-rose-50 text-rose-600 rounded-xl border border-rose-100">
                 <XCircle size={20} />
               </div>
               <div>
@@ -148,7 +152,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
               </div>
             </div>
             <div className="flex items-center gap-3 self-end md:self-auto">
-              <span className="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold border border-rose-200">
+              <span className="px-3 py-1 bg-rose-50 text-rose-700 rounded-full text-xs font-bold border border-rose-100">
                 {notVisited.length}
               </span>
             </div>
@@ -157,16 +161,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {notVisited.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-rose-50/30 -mx-2 px-4 rounded-xl transition-all duration-300 gap-3 group border border-transparent hover:border-rose-100 hover:shadow-sm hover:-translate-y-0.5">
+                  <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-bold text-xs shrink-0 border border-rose-200 ring-2 ring-white shadow-sm group-hover:scale-105 transition-transform">
+                    {getInitials(c.name)}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="font-bold text-gray-900 truncate group-hover:text-rose-700 transition-colors">{c.name}</div>
                     <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="truncate max-w-[200px]">{c.address}</span>
                       <span className="text-gray-300 hidden sm:inline">•</span>
                       <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
+                  <div className="text-[10px] font-bold px-2.5 py-1 bg-white border border-gray-100 text-gray-500 rounded-full shrink-0 shadow-sm">
                     {c.region}
                   </div>
                 </div>
@@ -181,10 +188,10 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
         </section>
 
         {/* No Assignments Section */}
-        <section className="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
-          <div className="bg-amber-50/50 px-6 py-4 border-b border-amber-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white px-6 py-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-amber-100 text-amber-600 rounded-xl">
+              <div className="p-2 bg-amber-50 text-amber-600 rounded-xl border border-amber-100">
                 <Archive size={20} />
               </div>
               <div>
@@ -193,7 +200,7 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold border border-amber-200">
+              <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-bold border border-amber-100">
                 {noAssignments.length}
               </span>
             </div>
@@ -202,16 +209,19 @@ const VisitStatusReport: React.FC<Props> = ({ customers, routes, startDate, endD
           <div className="p-6">
             <div className="divide-y divide-gray-100">
               {noAssignments.map(c => (
-                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-gray-50/50 -mx-2 px-2 rounded-lg transition-colors gap-3">
+                <div key={c.id} className="py-3 first:pt-0 last:pb-0 flex justify-between items-center hover:bg-amber-50/30 -mx-2 px-4 rounded-xl transition-all duration-300 gap-3 group border border-transparent hover:border-amber-100 hover:shadow-sm hover:-translate-y-0.5">
+                  <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xs shrink-0 border border-amber-200 ring-2 ring-white shadow-sm group-hover:scale-105 transition-transform">
+                    {getInitials(c.name)}
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-medium text-gray-900 truncate">{c.name}</div>
+                    <div className="font-bold text-gray-900 truncate group-hover:text-amber-700 transition-colors">{c.name}</div>
                     <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="truncate max-w-[200px]">{c.address}</span>
                       <span className="text-gray-300 hidden sm:inline">•</span>
                       <span className="truncate">{c.city}</span>
                     </div>
                   </div>
-                  <div className="text-xs font-medium px-2 py-1 bg-gray-100 text-gray-600 rounded shrink-0">
+                  <div className="text-[10px] font-bold px-2.5 py-1 bg-white border border-gray-100 text-gray-500 rounded-full shrink-0 shadow-sm">
                     {c.region}
                   </div>
                 </div>

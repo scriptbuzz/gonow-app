@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Route, User } from '../../types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { User as UserIcon, CheckCircle, Clock, TrendingUp, Filter } from 'lucide-react';
+import { getInitials } from '../../utils';
 
 interface EmployeePerformanceReportProps {
     routes: Route[];
@@ -162,7 +163,7 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
             </div>
 
             {/* Chart */}
-            <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <TrendingUp size={20} className="text-gray-400" />
                     {t('reporting.employeePerformanceTitle')}
@@ -221,12 +222,12 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
             </div>
 
             {/* Detailed Table */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
-                        <thead className="bg-gray-50 text-gray-500 font-medium">
-                            <tr>
-                                <th className="px-6 py-4">{t('reporting.employee')}</th>
+                        <thead className="bg-gray-50/50">
+                            <tr className="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                <th className="px-6 py-4 text-left">{t('reporting.employee')}</th>
                                 <th className="px-6 py-4 text-center">{t('reporting.totalDeliveries')}</th>
                                 <th className="px-6 py-4 text-center">{t('reporting.completedDeliveries')}</th>
                                 <th className="px-6 py-4 text-center">{t('reporting.pendingDeliveries')}</th>
@@ -236,10 +237,23 @@ const EmployeePerformanceReport: React.FC<EmployeePerformanceReportProps> = ({
                         <tbody className="divide-y divide-gray-100">
                             {stats.map((stat) => (
                                 <tr key={stat.name} className="hover:bg-gray-50 transition-colors">
-                                    <td className="px-6 py-4 font-medium text-gray-900">{stat.name}</td>
+                                    <td className="px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
+                                        <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xs shrink-0 border border-indigo-200 ring-2 ring-white shadow-sm">
+                                            {getInitials(stat.name)}
+                                        </div>
+                                        {stat.name}
+                                    </td>
                                     <td className="px-6 py-4 text-center">{stat.total}</td>
-                                    <td className="px-6 py-4 text-center text-emerald-600 font-medium">{stat.completed}</td>
-                                    <td className="px-6 py-4 text-center text-amber-600 font-medium">{stat.pending}</td>
+                                    <td className="px-6 py-4 text-center">
+                                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                            {stat.completed}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-center">
+                                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100">
+                                            {stat.pending}
+                                        </span>
+                                    </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
                                             <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">

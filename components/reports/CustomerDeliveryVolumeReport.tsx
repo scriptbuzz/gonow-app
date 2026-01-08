@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Customer, Route } from '../../types';
 import { ArrowUpDown, ArrowUp, ArrowDown, Package, BarChart2, ChevronDown } from 'lucide-react';
+import { getInitials } from '../../utils';
 import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import {
     BarChart,
@@ -106,7 +107,7 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
 
 
     return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="p-1"></div>
 
             {/* Top 10 Customers Chart */}
@@ -200,11 +201,16 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             sortedStats.map((stat) => (
                                 <tr key={stat.id} className="hover:bg-gray-50 transition-colors group">
                                     <td className="px-6 py-4">
-                                        <span className="font-medium text-gray-900">{stat.name}</span>
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-xs shrink-0 border border-gray-200 ring-2 ring-white shadow-sm">
+                                                {getInitials(stat.name)}
+                                            </div>
+                                            <span className="font-medium text-gray-900">{stat.name}</span>
+                                        </div>
                                     </td>
                                     <td className="px-6 py-4 text-gray-500">{stat.city}</td>
                                     <td className="px-6 py-4 text-gray-500">
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
                                             {stat.region}
                                         </span>
                                     </td>
@@ -237,11 +243,16 @@ const CustomerDeliveryVolumeReport: React.FC<CustomerDeliveryVolumeReportProps> 
                             <div key={stat.id} className="p-4 flex flex-col gap-3 hover:bg-gray-50/50 transition-colors">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <div className="font-bold text-gray-900">{stat.name}</div>
+                                        <div className="font-bold text-gray-900 flex items-center gap-2">
+                                            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-xs shrink-0 border border-gray-200 ring-2 ring-white shadow-sm">
+                                                {getInitials(stat.name)}
+                                            </div>
+                                            {stat.name}
+                                        </div>
                                         <div className="text-sm text-gray-500 flex items-center gap-2 mt-1">
                                             <span>{stat.city}</span>
                                             <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                                            <span className="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                                            <span className="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full border border-gray-200">
                                                 {stat.region}
                                             </span>
                                         </div>

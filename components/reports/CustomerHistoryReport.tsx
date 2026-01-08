@@ -4,6 +4,7 @@ import { enUS, ar } from 'date-fns/locale';
 import { Route, Customer } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, ChevronDown } from 'lucide-react';
+import { getInitials } from '../../utils';
 
 type Props = {
     customers: Customer[];
@@ -70,8 +71,8 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
     }, [customerHistory, sortBy, sortOrder]);
 
     return (
-        <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-gray-50 gap-4">
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-gray-100 gap-4">
                 <h3 className="text-lg font-bold text-gray-900">{t('reporting.customerHistoryTitle')}</h3>
                 <div className="relative no-print w-full md:w-auto">
                     <select
@@ -99,26 +100,31 @@ const CustomerHistoryReport: React.FC<Props> = ({ customers, routes, startDate, 
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                             {items.map(item => (
-                                <div key={item.id} className="p-3 rounded-lg border border-gray-100 hover:border-indigo-100 hover:shadow-sm transition-all bg-white group">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div className="font-medium text-gray-900 truncate pr-2" title={item.name}>{item.name}</div>
+                                <div key={item.id} className="p-4 rounded-2xl border border-gray-100 bg-white hover:border-indigo-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300 group">
+                                    <div className="flex justify-between items-start mb-3">
+                                        <div className="font-bold text-gray-900 truncate pr-2 flex items-center gap-3" title={item.name}>
+                                            <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-xs shrink-0 border border-indigo-100 ring-2 ring-white shadow-sm group-hover:scale-110 transition-transform">
+                                                {getInitials(item.name)}
+                                            </div>
+                                            <span className="truncate group-hover:text-indigo-600 transition-colors">{item.name}</span>
+                                        </div>
                                         {item.lastVisit ? (
-                                            <span className="text-[10px] font-medium px-2 py-0.5 bg-green-50 text-green-700 rounded-full shrink-0">
+                                            <span className="text-[10px] font-bold px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full shrink-0 border border-emerald-100 shadow-sm">
                                                 {format(item.lastVisit, 'MMM d, yyyy', { locale: dateLocale })}
                                             </span>
                                         ) : (
-                                            <span className="text-[10px] font-medium px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full shrink-0">
+                                            <span className="text-[10px] font-bold px-2.5 py-1 bg-gray-100 text-gray-500 rounded-full shrink-0 border border-gray-200">
                                                 {t('reporting.neverVisited')}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="text-xs text-gray-500 space-y-1">
-                                        <div className="flex items-center gap-1">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                                    <div className="text-xs text-gray-500 space-y-1.5 pl-11">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-300 group-hover:bg-indigo-300 transition-colors"></span>
                                             {item.city || '-'}, {item.region || '-'}
                                         </div>
                                         {item.lastVisit && (
-                                            <div className="text-gray-400 text-[10px]">
+                                            <div className="text-indigo-400 font-medium">
                                                 {format(item.lastVisit, 'HH:mm', { locale: dateLocale })}
                                             </div>
                                         )}
