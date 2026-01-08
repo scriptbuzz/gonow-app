@@ -13,6 +13,7 @@ import { startOfMonth, endOfMonth } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { DateRangeFilter } from './DateRangeFilter';
 import { PrintButton } from './PrintButton';
+import { DownloadButton } from './DownloadButton';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
@@ -265,27 +266,20 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
           currentReport && (
             <div className="flex items-center gap-2">
               <PrintButton className="mr-2" />
-              <button
+              <DownloadButton
                 onClick={handleDownloadPDF}
-                disabled={isExporting}
-                className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-                {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
-              </button>
+                isLoading={isExporting}
+              />
             </div>
           )
         }
         mobileActions={
           currentReport && (
-            <button
+            <DownloadButton
               onClick={handleDownloadPDF}
-              disabled={isExporting}
-              className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {isExporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-              {isExporting ? t('reporting.generatingPDF') : t('reporting.downloadPDF')}
-            </button>
+              isLoading={isExporting}
+              className="w-full justify-center"
+            />
           )
         }
       />
