@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Package, Calendar, Loader2, Printer, Truck, ClipboardList, AlertCircle, CheckCircle2, Box, Download, ChevronRight, ArrowLeft } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
-import { format } from 'date-fns';
+
 import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { Route, DeliveryDestination, Product, User, Role } from '../types';

@@ -396,65 +396,122 @@ export function ProductManagement() {
                     <p className="text-gray-500 font-medium">{t('products.noProducts')}</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                                    <th className="px-4 md:px-6 py-4">{t('products.form.name')}</th>
-                                    <th className="px-4 md:px-6 py-4">{t('products.form.sku')}</th>
-                                    <th className="px-4 md:px-6 py-4">{t('products.form.category')}</th>
-                                    <th className="px-4 md:px-6 py-4 text-right">{t('products.form.price')}</th>
-                                    <th className="px-4 md:px-6 py-4 text-center">{t('products.form.quantity', 'Qty')}</th>
-                                    <th className="px-4 md:px-6 py-4 text-center">{t('products.form.inStock')}</th>
-                                    <th className="px-4 md:px-6 py-4 text-right">{t('common.actions', 'Actions')}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-50">
-                                {filteredProducts.map((product) => (
-                                    <tr key={product.id} className="hover:bg-gray-50/50 transition-colors group">
-                                        <td className="px-4 md:px-6 py-3">
-                                            <div className="font-medium text-gray-900">{product.name}</div>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
-                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600">
-                                            <span className="bg-gray-100 px-2 py-1 rounded-md text-xs">{product.category}</span>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 text-sm font-medium text-gray-900 text-right">
-                                            ${product.price.toFixed(2)} <span className="text-gray-400 text-xs font-normal">/ {product.unit}</span>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 text-sm text-gray-600 text-center font-medium">
-                                            {product.quantity || 0}
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 text-center">
-                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-block border ${product.inStock ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}>
-                                                {product.inStock ? t('products.inStock', 'In Stock') : t('products.outOfStock', 'Out of Stock')}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 md:px-6 py-3 text-right">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <button
-                                                    onClick={() => openEdit(product)}
-                                                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                                                    title={t('common.edit')}
-                                                >
-                                                    <Edit2 className="w-4 h-4" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(product.id)}
-                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title={t('common.delete')}
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        </td>
+                <>
+                    {/* Desktop Table View */}
+                    <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                        <th className="px-4 md:px-6 py-4">{t('products.form.name')}</th>
+                                        <th className="px-4 md:px-6 py-4">{t('products.form.sku')}</th>
+                                        <th className="px-4 md:px-6 py-4">{t('products.form.category')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-right">{t('products.form.price')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-center">{t('products.form.quantity', 'Qty')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-center">{t('products.form.inStock')}</th>
+                                        <th className="px-4 md:px-6 py-4 text-right">{t('common.actions', 'Actions')}</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-gray-50">
+                                    {filteredProducts.map((product) => (
+                                        <tr key={product.id} className="hover:bg-gray-50/50 transition-colors group">
+                                            <td className="px-4 md:px-6 py-3">
+                                                <div className="font-medium text-gray-900">{product.name}</div>
+                                            </td>
+                                            <td className="px-4 md:px-6 py-3 text-sm text-gray-500 font-mono">{product.sku || '-'}</td>
+                                            <td className="px-4 md:px-6 py-3 text-sm text-gray-600">
+                                                <span className="bg-gray-100 px-2 py-1 rounded-md text-xs">{product.category}</span>
+                                            </td>
+                                            <td className="px-4 md:px-6 py-3 text-sm font-medium text-gray-900 text-right">
+                                                ${product.price ? product.price.toFixed(2) : '0.00'} <span className="text-gray-400 text-xs font-normal">/ {product.unit}</span>
+                                            </td>
+                                            <td className="px-4 md:px-6 py-3 text-sm text-gray-600 text-center font-medium">
+                                                {product.quantity || 0}
+                                            </td>
+                                            <td className="px-4 md:px-6 py-3 text-center">
+                                                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-block border ${product.inStock ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-100'}`}>
+                                                    {product.inStock ? t('products.inStock', 'In Stock') : t('products.outOfStock', 'Out of Stock')}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 md:px-6 py-3 text-right">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    <button
+                                                        onClick={() => openEdit(product)}
+                                                        className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                        title={t('common.edit')}
+                                                    >
+                                                        <Edit2 className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(product.id)}
+                                                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                        title={t('common.delete')}
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
+
+                    {/* Mobile Card View */}
+                    <div className="md:hidden space-y-4">
+                        {filteredProducts.map((product) => (
+                            <div key={product.id} className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm active:scale-[0.99] transition-transform">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-3 bg-brand/10 text-brand rounded-2xl">
+                                            <Package size={20} />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-gray-900">{product.name}</h4>
+                                            <p className="text-[10px] font-bold text-gray-400 font-mono tracking-widest">{product.sku || 'NO SKU'}</p>
+                                        </div>
+                                    </div>
+                                    <span className={`px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest flex items-center gap-1.5 border ${product.inStock ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                        <span className={`w-1.5 h-1.5 rounded-full ${product.inStock ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                        {product.inStock ? 'Stock' : 'Out'}
+                                    </span>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3 mb-4">
+                                    <div className="p-3 bg-gray-50 rounded-2xl">
+                                        <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t('products.form.price')}</p>
+                                        <p className="text-xs font-bold text-gray-700">${product.price ? product.price.toFixed(2) : '0.00'} <span className="text-[10px] text-gray-400 font-normal">/ {product.unit}</span></p>
+                                    </div>
+                                    <div className="p-3 bg-gray-50 rounded-2xl">
+                                        <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t('products.form.quantity')}</p>
+                                        <p className="text-xs font-bold text-gray-700">{product.quantity || 0} units</p>
+                                    </div>
+                                    <div className="col-span-2 p-3 bg-gray-50 rounded-2xl flex items-center justify-between">
+                                        <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{t('products.form.category')}</p>
+                                        <span className="text-[10px] font-bold px-2 py-0.5 bg-white rounded-md text-gray-600 shadow-sm border border-gray-100">{product.category}</span>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => openEdit(product)}
+                                        className="flex-1 py-3 text-xs font-bold text-gray-600 hover:text-brand bg-gray-50 hover:bg-brand/5 rounded-xl transition-all flex items-center justify-center gap-2"
+                                    >
+                                        <Edit2 size={14} />
+                                        {t('common.edit')}
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(product.id)}
+                                        className="py-3 px-4 text-gray-400 hover:text-red-600 bg-gray-50 hover:bg-red-50 rounded-xl transition-all flex items-center justify-center"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </>
             )}
             {/* Load More Button */}
             {hasMore && !isLoading && products.length > 0 && (
