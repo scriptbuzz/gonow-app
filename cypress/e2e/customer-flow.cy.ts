@@ -24,7 +24,7 @@ describe('Customer Management Flow', () => {
 
     it('Creates, Updates, and Deletes a customer', () => {
         // --- Create ---
-        cy.contains('button', 'Manage Delivery').click();
+        cy.contains('button', 'Route Management').click();
         cy.wait(1000);
 
         cy.contains('button', 'Add New Customer').click();
@@ -92,7 +92,7 @@ describe('Customer Management Flow', () => {
     });
 
     it('Searches for an existing customer', () => {
-        cy.contains('button', 'Manage Delivery').click();
+        cy.contains('button', 'Route Management').click();
         cy.wait(1000);
 
         const searchName = 'Lulu';

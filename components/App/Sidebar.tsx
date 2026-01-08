@@ -83,7 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'TEAM' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Users size={18} />
-                            {t('nav.team', 'Team')}
+                            {t('nav.team', 'Team Management')}
                         </button>
                     )}
 
@@ -93,7 +93,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'CUSTOMERS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Building2 size={18} />
-                            {t('nav.customers', 'Customers')}
+                            {t('nav.customers', 'Route Management')}
                         </button>
                     )}
 
@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${currentView === 'PRODUCTS' ? 'bg-brand/10 text-brand' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
                             <Package size={18} />
-                            {t('nav.products', 'Manage Products')}
+                            {t('nav.products', 'Product Management')}
                         </button>
                     )}
 

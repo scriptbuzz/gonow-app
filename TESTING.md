@@ -51,7 +51,7 @@ Located in the `tests/e2e/` directory. These tests simulate a "Robot User" inter
 | Spec File | Scenario Description |
 | :--- | :--- |
 | **`auth-flow.spec.ts`** | Verifies User Login and Logout functionality. |
-| **`manager-role.spec.ts`** | Verifies a Manager can access protected areas (Team, Manage Delivery, Reports, App Status). |
+| **`manager-role.spec.ts`** | Verifies a Manager can access protected areas (Team, Route Management, Reports, App Status). |
 | **`route-flow.spec.ts`** | **Critical Path**: Creates a Route -> Marks a stop as Complete -> Deletes the Route. |
 
 ### Test Credentials

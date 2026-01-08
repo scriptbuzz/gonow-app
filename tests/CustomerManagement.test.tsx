@@ -8,7 +8,7 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (str: string) => {
             const map: Record<string, string> = {
-                'customerManagement.title': 'Manage Delivery',
+                'customerManagement.title': 'Route Management',
                 'customerManagement.addNew': 'Add New Customer',
                 'customerManagement.addBtn': 'Add Customer',
                 'customerManagement.searchPlaceholder': 'Search customers...',
