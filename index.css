@@ -98,45 +98,29 @@
 
 @media print {
 
-  /* Reset Layout */
+  /* Reset Layout - Careful not to destroy Grid/Flex unless necessary */
   @page {
     margin: 10mm;
     size: auto;
   }
 
-  body * {
-    visibility: hidden;
+  /* Universal Reset for Print */
+  body {
+    background-color: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 11pt !important;
+    line-height: 1.3;
   }
 
-  /* Only show the element being printed if a specific area is targeted, 
-     otherwise we rely on classes to hide non-print stuff */
-
-  /* DEFAULT: Show everything inside #root, but hide specific UI widgets */
-  #root,
-  #root * {
-    visibility: visible;
-  }
-
-  /* Reset Layout Containers to be static/block for printing */
-  html,
-  body,
-  #root,
-  main,
-  .overflow-hidden,
-  .overflow-y-auto {
-    height: auto !important;
-    width: 100% !important;
-    overflow: visible !important;
-    position: static !important;
-    display: block !important;
-  }
-
-  /* Hide typical UI Navigation & Controls */
+  /* Hide Non-Print Elements */
   .no-print,
   aside,
   nav,
   header,
   footer,
+  /* Don't hide all buttons, we might want to print some 'static' looking ones, but usually buttons are actions */
   button,
   .fixed,
   [role="dialog"],
@@ -144,51 +128,92 @@
     display: none !important;
   }
 
-  /* Specific fix for our Dashboard/Reporting grid layout */
+  /* Layout Adjustments */
+  .page-container {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Grid Handling: Try to keep grid if it fits, else block */
+  /* Forcing block often helps with page breaks, but can break side-by-side stats */
   .grid {
-    display: block !important;
+    display: grid !important;
+    /* If older browser issues arise, fallback to block might be needed, but modern browsers handle grid print okay usually */
   }
 
-  .grid>* {
-    margin-bottom: 20px;
-    page-break-inside: avoid;
-  }
+  /* Fallback for complex grids if they look bad: 
+  .grid { display: block !important; } 
+  .grid > * { margin-bottom: 20px; }
+  */
 
-  /* Typography Adjustments */
-  body {
-    font-size: 12pt;
-    line-height: 1.4;
-    color: black !important;
-    background: white !important;
-  }
-
+  /* Page Breaks */
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  .section-title,
+  .stat-card {
     page-break-after: avoid;
     break-after: avoid;
   }
 
-  /* Table styling for print */
+  img,
+  tr,
+  .card,
+  .break-inside-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Tables */
   table {
     width: 100% !important;
     border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
   }
 
   th,
   td {
     border: 1px solid #ddd !important;
-    padding: 8px !important;
+    padding: 6px 8px !important;
+    font-size: 10pt !important;
   }
 
-  /* Ensure background colors (like charts/headers) print if user enables it, 
-     but forced colors usually stripped by browser. adding print-color-adjust helps */
+  /* Color accuracy */
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Hide scrollbars */
+  /* Shadow removal for cleaner print */
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
+    box-shadow: none !important;
+    border: 1px solid #eee !important;
+    /* Replace shadow with light border for definition */
+  }
+
+  /* Inputs look like text */
+  input,
+  textarea,
+  select {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    appearance: none !important;
+  }
+
+  /* Scrollbar override */
   ::-webkit-scrollbar {
     display: none;
   }

@@ -12,6 +12,7 @@ import FleetStatusReport from './reports/FleetStatusReport';
 import { startOfMonth, endOfMonth } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { DateRangeFilter } from './DateRangeFilter';
+import { PrintButton } from './PrintButton';
 import { useEffect } from 'react';
 import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
@@ -233,9 +234,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
     }
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
+
 
   return (
     <div className="page-container animate-fade-in pb-24">
@@ -265,13 +264,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
         actions={
           currentReport && (
             <div className="flex items-center gap-2">
-              <button
-                onClick={handlePrint}
-                className="flex items-center gap-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium transition-all shadow-sm hover:shadow-md"
-              >
-                <Printer size={18} />
-                {t('common.print', 'Print')}
-              </button>
+              <PrintButton className="mr-2" />
               <button
                 onClick={handleDownloadPDF}
                 disabled={isExporting}
