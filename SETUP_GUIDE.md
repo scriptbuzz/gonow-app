@@ -57,9 +57,9 @@ Follow these steps on **BOTH** machines.
     npm install
     ```
 
-3.  **Install Test Browsers (Playwright)**:
+3.  **Install Test Browsers (Cypress)**:
     ```bash
-    npx playwright install
+    npx cypress install
     ```
 
 ---
@@ -120,24 +120,19 @@ To ensure the development environment states are aligned on each laptop:
 ---
 
 ## 6. Daily Workflow: Picking Up Development
-When switching from your Windows Desktop to your Mac Laptop (or vice versa), follow this strict checklist to ensure a smooth transition:
+When switching from your Windows machine to your Mac (or vice versa), we have automated the transition. Run this single command every time you start your session:
 
-1.  **Pull Latest Changes**:
-    Before writing a single line of code, get the latest work:
-    ```bash
-    git pull origin main
-    ```
-2.  **Update Dependencies**:
-    Packages often change. Always run this after pulling to ensure your `node_modules` matches the new `package-lock.json`.
-    ```bash
-    npm install
-    ```
-3.  **Check Local Config**:
-    Ensure your `.env` file is present and has the latest keys (if any new ones were added recently).
-4.  **Start the Server**:
-    ```bash
-    npm run dev
-    ```
-5.  **Run a Smoke Test**:
-    Quickly verify the app loads and key pages (Calendar, Products) work before diving deep.
+```bash
+npm run dev-sync
+```
 
+**This command automatically:**
+1.  Verifies your **Node.js version** matches the project standard (v22).
+2.  Checks for your local **.env** configuration.
+3.  Examines your **Git status** for uncommitted changes.
+4.  Switches to the **main** branch.
+5.  **Pulls** the latest codes from the repository.
+6.  **Installs/Updates** all dependencies to match the latest `package-lock.json`.
+
+### 💻 OS Detection
+The project is configured to be **OS-Aware**. Scripts like `npm run test:e2e` and `npm run deploy` detect if you are on Windows or macOS and automatically handle shell-specific paths (like PowerShell) or built-in tools without any manual input from you.

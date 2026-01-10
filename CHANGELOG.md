@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+## [0.1.788] - 2026-01-10
+### Changed
+- Automated deployment
+
 ### Security
 - **Cloud Functions**: Enforced role-based authorization for `reseedData` (Administrator) and `getStorageStats` (Manager/Admin).
 - **Firestore Rules**: Hardened rules for `routes`, `config/counters`, and `app_status` to prevent unauthorized access and spam.

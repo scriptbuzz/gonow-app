@@ -1,8 +1,9 @@
 # Architecture & Technical Roadmap
 
-**Last Updated**: 2026-01-08  
+**Last Updated**: 2026-01-10  
 **Status**: Living Document  
-**Current Version**: v0.1.775**Purpose**: Centralized tracking of technical debt, architectural improvements, security audits, and domain-specific roadmap items.
+**Current Version**: v0.1.788
+**Purpose**: Centralized tracking of technical debt, architectural improvements, security audits, and domain-specific roadmap items.
 
 ---
 
@@ -82,13 +83,14 @@
 | Audit Area | Status | Date Verified | Notes |
 |:---:|:---:|:---:|---|
 | **Git Secrets** | ✅ PASS | 2025-12-25 | `service-account.json` & `.env.production` ignored. Verified. |
-| **Firestore Rules** | ✅ PASS | 2025-12-25 | Strong RBAC (`isManager`, `isApproved`). |
+| **Firestore Rules** | ✅ PASS | 2026-01-10 | Strong RBAC; restricted `app_status` & `routes`. |
 | **Storage Rules** | ✅ PASS | 2025-12-25 | `delete` restricted to Admin. Size limit 5MB. Hive partitioning enforced. |
 | **XSS Prevention** | ✅ PASS | 2025-12-25 | No `dangerouslySetInnerHTML`. Inputs sanitized by React. |
-| **Dependencies** | ⚠️ WARN | 2025-12-25 | Low/Mod risk in dev-dependencies (`jsondiffpatch`). Monitor. |
+| **Dependencies** | ✅ PASS | 2026-01-10 | `jsPDF` upgraded to **v4.0.0** (Critical Vulnerability Patch). |
 
 ### Outstanding Security Tasks
-*   [ ] **Rate Limiting**: `app_status` collection allows unauthenticated creates (logic: logging login failures). Needs schema validation or Cloud Function rate limiting to prevent spam.
+*   [x] **Rate Limiting**: `app_status` collection now has strict size validation (max 20 fields) and type constraints to prevent abuse.
+*   [x] **Cloud Functions**: `reseedData` and `getStorageStats` now enforce RBAC checks directly in the backend logic.
 *   [ ] **Validation**: Add Firestore Schema validation rules for `products` (price > 0, quantity >= 0).
 
 ---
@@ -122,6 +124,8 @@
 *   **Standardization**:
     *   Enforce file naming: `PascalCase` for Components, `camelCase` for hooks/services.
     *   Strict `Role` enum usage (no magic strings).
+    *   **Universal Support**: Entire project refactored (Jan 2026) for 100% compatibility across Windows 10 and macOS (via `cross-env`, `.nvmrc`, and `.gitattributes`).
 *   **Tooling**:
-    *   Add **Husky** pre-commit hooks for linting.
-    *   Add Unit Tests for `geoUtils` algorithms.
+    *   **Automated Sync**: `npm run dev-sync` provides a zero-config update for cross-laptop development.
+    *   **Smart Testing**: OS-aware Cypress runner (`tsx scripts/run-cypress.ts`) handles platform-specific shell paths.
+    *   **Reliable Deploy**: Automated Typescript pipeline (`deploy.ts`) handles versioning and tagging consistently.

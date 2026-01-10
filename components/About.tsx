@@ -279,6 +279,10 @@ const About = () => {
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span className="leading-relaxed">{t('aboutPage.system.recovery')}</span>
                                 </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.system.security')}</span>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -308,6 +312,10 @@ const About = () => {
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span className="leading-relaxed">{t('aboutPage.architecture.optimization')}</span>
                                 </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.architecture.jspdf')}</span>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -333,6 +341,10 @@ const About = () => {
                                 <li className="flex items-start gap-3">
                                     <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
                                     <span className="leading-relaxed">{t('aboutPage.testing.coverage')}</span>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <CheckCircle size={18} className="text-green-500 mt-1 shrink-0" />
+                                    <span className="leading-relaxed">{t('aboutPage.testing.crossPlatform')}</span>
                                 </li>
                             </ul>
                         </div>

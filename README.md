@@ -19,15 +19,14 @@ GoNow is a comprehensive delivery management and route planning application. It 
 
 ## 📚 Documentation
 
-**For detailed project status, features, and development workflow, please refer to:**
-👉 **[PROJECT_STATUS.md](./PROJECT_STATUS.md)** 👈
-
-This file serves as the master documentation and active development log for the project.
+**For detailed architecture, roadmap, and development logs, please refer to:**
+👉 **[ARCHITECTURE_AND_ROADMAP.md](./ARCHITECTURE_AND_ROADMAP.md)**
+👉 **[CHANGELOG.md](./CHANGELOG.md)**
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v16+)
+- Node.js (**v22**)
 - Firebase Project Credentials
 
 ### Installation
@@ -38,7 +37,7 @@ This file serves as the master documentation and active development log for the 
     ```
 
 2.  **Configure Environment:**
-    Create a `.env` file with your Firebase credentials (see `PROJECT_STATUS.md` for details).
+    Create a `.env` file with your Firebase credentials (see `SETUP_GUIDE.md` for details).
 
 3.  **Deploy to Firebase:**
     ```bash
@@ -82,8 +81,8 @@ If you are deploying from a new Mac, ensure you optimize the build configuration
     - If using AI-assisted tools, install the **Firebase MCP** server to ensure the agent can correctly interact with the database and deployment services.
 
 ### 3. Node.js & Package Management
-- Ensure you are using the same Node.js version (v16+ recommended).
-- Use `npm ci` instead of `npm install` when pulling changes to ensure you get the exact dependencies listed in `package-lock.json`.
+- Ensure you are using **Node.js v22** (see `.nvmrc`).
+- Use `npm run dev-sync` instead of `npm install` when pulling changes to ensure your environment is fully synchronized including Node versions and Git state.
 
 ### 4. Running Scripts
 - The project uses `tsx` and `cross-env` for all scripts. 
@@ -112,5 +111,5 @@ npm run deploy
 *This will output the hosting URL where you can verify your changes.*
 
 ---
-*Note: This README provides a high-level overview. All detailed documentation has been consolidated into `PROJECT_STATUS.md`.*
+*Note: This README provides a high-level overview. All detailed technical documentation has been consolidated into `ARCHITECTURE_AND_ROADMAP.md`.*
 

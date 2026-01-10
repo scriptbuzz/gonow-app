@@ -770,7 +770,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.787",
+        "footer": "GoNow v0.1.788",
         "dashboard": {
             "title": "Logistics Command Center",
             "hub": "Real-time Operational Hub & Live KPIs",
@@ -780,7 +780,7 @@
         "auth": {
             "title": "Authentication & Users",
             "secureLogin": "Secure Login via Firebase Authentication",
-            "roleBased": "Role-Based Access (Admin, Manager, Employee)",
+            "roleBased": "Hardened Multi-role Access Control (RBAC)",
             "profile": "Detailed User Profiles with Login History"
         },
         "routes": {
@@ -863,21 +863,24 @@
             "health": "Real-time Connectivity Monitoring",
             "issues": "In-app Issue Reporting",
             "loginHistory": "Detailed Access Logs",
-            "seeding": "Authoritative Environment Reseeding & Quality Control",
+            "seeding": "Admin-Only Environment Reseeding & Data Integrity",
+            "security": "Cloud Functions Hardening & Security Audit Fixes",
             "recovery": "Real-time Cloud Backups"
         },
         "testing": {
             "title": "Quality Assurance",
             "unit": "Comprehensive Unit Testing (Vitest)",
             "e2e": "Strict Type Safety (TypeScript)",
-            "coverage": "High Code Coverage for Critical Paths"
+            "coverage": "High Code Coverage for Critical Paths",
+            "crossPlatform": "Universal Cross-Platform Support (Windows & macOS)"
         },
         "architecture": {
             "title": "Modern Architecture",
             "modular": "Modular Component Design",
             "hooks": "Custom logic-heavy hooks (useAppState, useCameraManager)",
             "cleanCode": "Lean parent components with 70% less complexity",
-            "optimization": "Dynamic route and camera optimization"
+            "optimization": "Dynamic route and camera optimization",
+            "jspdf": "Secure PDF Engine with v4.0.0 Patch"
         }
     }
 }
