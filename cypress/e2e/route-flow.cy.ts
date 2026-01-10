@@ -18,14 +18,14 @@ describe('Route Management Flow', () => {
         cy.get('body').then(($body) => {
             if ($body.find('input[type="email"]').length > 0) {
                 cy.get('input[type="email"]').type('manager@thewarehouse.com');
-                cy.get('input[type="password"]').type('Felfel7elo');
+                cy.get('input[type="password"]').type(Cypress.env('TEST_USER_PASSWORD'));
                 cy.contains('button', 'Sign In').click();
                 cy.wait(3000); // Wait for full login and profile fetch
             } else {
                 // If by some miracle we are logged in (Firebase persistence?), log out first
                 cy.contains('button', 'Sign Out').click();
                 cy.get('input[type="email"]').should('be.visible').type('manager@thewarehouse.com');
-                cy.get('input[type="password"]').type('Felfel7elo');
+                cy.get('input[type="password"]').type(Cypress.env('TEST_USER_PASSWORD'));
                 cy.contains('button', 'Sign In').click();
                 cy.wait(3000);
             }

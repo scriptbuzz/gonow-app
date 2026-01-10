@@ -19,7 +19,12 @@ const db = admin.firestore();
 const auth = admin.auth();
 
 const email = 'manager@thewarehouse.com';
-const password = 'Felfel7elo';
+const password = process.env.SEED_USER_PASSWORD;
+
+if (!password) {
+    console.error('❌ SEED_USER_PASSWORD environment variable is not set.');
+    process.exit(1);
+}
 const name = 'Manager';
 
 async function ensureUser() {

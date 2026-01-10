@@ -170,7 +170,10 @@ function chunkArray(array, size) {
     return result;
 }
 async function ensureUser(email, role, name, phonePrefix = '+9627') {
-    const password = "Felfel7elo";
+    const password = process.env.SEED_USER_PASSWORD;
+    if (!password) {
+        throw new Error("SEED_USER_PASSWORD is not set in the environment variables.");
+    }
     let uid = "";
     try {
         const userRecord = await auth.getUserByEmail(email);

@@ -78,6 +78,8 @@ The application requires specific environment variables to connect to Firebase.
     VITE_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
     VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
     VITE_FIREBASE_APP_ID=your_app_id
+    SEED_USER_PASSWORD=your_secure_seeding_password
+    TEST_USER_PASSWORD=your_secure_testing_password
     ```
     *   **Security Note:** Never commit `.env` to Git (it is already ignored in `.gitignore`). You must manually create this file on both laptops.
 

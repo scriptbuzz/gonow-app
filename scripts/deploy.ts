@@ -11,7 +11,10 @@ try {
     // 1. Increment Version (updates package.json, locales, changelog)
     run('npm run increment-version');
 
-    // 2. Build production assets
+    // 2. Build Cloud Functions (since we removed predeploy)
+    run('npm --prefix functions run build');
+
+    // 3. Build production assets
     run('npm run build');
 
     // 3. Get the updated version for the git tag

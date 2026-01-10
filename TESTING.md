@@ -58,7 +58,7 @@ Located in the `tests/e2e/` directory. These tests simulate a "Robot User" inter
 These credentials are safe to use in development/test environments.
 - **User**: Manager
 - **Email**: `manager@thewarehouse.com`
-- **Password**: `Felfel7elo`
+- **Password**: (Defined in `TEST_USER_PASSWORD` env variable)
 
 ---
 

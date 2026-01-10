@@ -38,7 +38,13 @@ interface UserConfig {
     password?: string;
 }
 
-const BASE_PASSWORD = 'Password123!';
+const BASE_PASSWORD = process.env.SEED_USER_PASSWORD;
+
+if (!BASE_PASSWORD) {
+    console.error('❌ SEED_USER_PASSWORD environment variable is not set.');
+    console.error('Please add it to your .env file or export it before running the seed script.');
+    process.exit(1);
+}
 
 async function ensureUser(config: UserConfig) {
     const { email, role, name, password = BASE_PASSWORD } = config;

@@ -26,7 +26,7 @@ describe('App Status & Login History', () => {
         });
 
         cy.get('input[type="email"]', { timeout: waitingTimeout }).should('be.visible').clear().type(adminEmail);
-        cy.get('input[type="password"]').clear().type('Felfel7elo'); // Current standard password from reseed logic
+        cy.get('input[type="password"]').clear().type(Cypress.env('TEST_USER_PASSWORD')); // Current standard password from reseed logic
         cy.contains('button', 'Sign In').click();
 
         // Wait for dashboard

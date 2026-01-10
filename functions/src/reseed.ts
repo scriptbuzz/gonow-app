@@ -182,7 +182,11 @@ function chunkArray<T>(array: T[], size: number): T[][] {
 }
 
 async function ensureUser(email: string, role: string, name: string, phonePrefix: string = '+9627') {
-    const password = "Felfel7elo";
+    const password = process.env.SEED_USER_PASSWORD;
+
+    if (!password) {
+        throw new Error("SEED_USER_PASSWORD is not set in the environment variables.");
+    }
     let uid = "";
 
     try {

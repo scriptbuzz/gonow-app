@@ -14,7 +14,7 @@ describe('Product Management Flow', () => {
         cy.get('body').then(($body) => {
             if ($body.find('input[type="email"]').length > 0) {
                 cy.get('input[type="email"]').type('manager@thewarehouse.com');
-                cy.get('input[type="password"]').type('Felfel7elo');
+                cy.get('input[type="password"]').type(Cypress.env('TEST_USER_PASSWORD'));
                 cy.contains('button', 'Sign In').click();
                 cy.wait(1000);
             }
