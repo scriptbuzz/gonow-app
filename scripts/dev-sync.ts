@@ -1,4 +1,5 @@
 import { execSync } from 'child_process';
+import fs from 'fs';
 
 console.log('🔄 Starting workstation sync...');
 
@@ -9,17 +10,15 @@ try {
     // Check Node Version
     const nodeVersion = process.version;
     const majorVersion = parseInt(nodeVersion.substring(1).split('.')[0], 10);
-    if (majorVersion < 16) {
-        console.warn(`⚠️  Warning: You are using Node.js ${nodeVersion}. Version 16+ is recommended.`);
+    if (majorVersion < 22) {
+        console.warn(`⚠️  Warning: You are using Node.js ${nodeVersion}. Version 22+ is recommended.`);
     } else {
         console.log(`   ✅ Node.js ${nodeVersion} detected.`);
     }
 
-    // Check for .env file
-    try {
-        execSync('ls .env', { stdio: 'pipe' });
+    if (fs.existsSync('.env')) {
         console.log('   ✅ .env configuration found.');
-    } catch (e) {
+    } else {
         console.warn('   ⚠️  No .env file found. You may need it for Firebase credentials.');
     }
 

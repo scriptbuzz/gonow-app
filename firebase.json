@@ -41,7 +41,7 @@
   },
   "functions": {
     "predeploy": [
-      "./functions/node_modules/.bin/tsc -p ./functions"
+      "npm --prefix functions run build"
     ],
     "source": "functions"
   },

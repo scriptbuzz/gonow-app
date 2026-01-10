@@ -54,19 +54,8 @@ This file serves as the master documentation and active development log for the 
 
 To ensure smooth collaboration across different operating systems, please follow these guidelines:
 
-### 1. Git Configuration
-To prevent line-ending issues (CRLF vs LF), run the following command on your machine **before** cloning or working on the repo:
-
-**For Windows:**
-```powershell
-git config --global core.autocrlf true
-```
-
-**For Mac / Linux:**
-```bash
-git config --global core.autocrlf input
-```
-*This ensures that files are checked out with OS-specific line endings but committed with standard LF line endings.*
+### 1. Zero-Config Environments
+The project is configured with `.gitattributes`, `.nvmrc`, and `cross-env` to ensure that line endings, Node.js versions, and environment variables are handled automatically on both Windows and macOS. No manual Git configuration is required.
 
 ### 2. Mac Deployment Preparation (One-time Setup)
 If you are deploying from a new Mac, ensure you optimize the build configuration to avoid long build times:
@@ -97,8 +86,9 @@ If you are deploying from a new Mac, ensure you optimize the build configuration
 - Use `npm ci` instead of `npm install` when pulling changes to ensure you get the exact dependencies listed in `package-lock.json`.
 
 ### 4. Running Scripts
-- The project uses cross-platform compatible scripts.
-- If you encounter issues with shell commands, ensure you are using a compatible terminal (e.g., PowerShell on Windows, Terminal/Zsh on Mac).
+- The project uses `tsx` and `cross-env` for all scripts. 
+- **Cypress**: Use `npm run test:e2e` (it handles Windows-specific PowerShell paths automatically).
+- **Deployment**: Use `npm run deploy` (it handles versioning, builds, and tagging in a platform-agnostic way).
 
 ### 5. Daily Sync Routine (All Platforms)
 To keep your local environment in sync with the team, run this **single command** every time you start working:

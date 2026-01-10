@@ -85,8 +85,8 @@ service cloud.firestore {
     match /routes/{routeId} {
       allow read: if isAuthenticated() && isApproved();
       
-      // Create: Approved Users (can assign to anyone)
-      allow create: if isAuthenticated() && isApproved();
+      // Create: Managers only (Drivers should not be able to create routes manually)
+      allow create: if isAuthenticated() && isManager();
 
       // Update:
       // Managers can update everything.
@@ -108,8 +108,10 @@ service cloud.firestore {
     match /app_status/{docId} {
       // Allow create for unauthenticated users (for login failure logs) but enforce schema
       allow create: if true 
-        && request.resource.data.keys().hasAll(['type', 'timestamp'])
-        && request.resource.data.size() < 10 // Prevent massive objects
+        && request.resource.data.keys().hasAll(['type', 'timestamp', 'status'])
+        && request.resource.data.type == 'LOGIN'
+        && (request.resource.data.status == 'SUCCESS' || request.resource.data.status == 'FAILURE')
+        && request.resource.data.size() < 20 // Prevent massive objects
         && request.resource.data.timestamp is timestamp
         && request.resource.data.timestamp > request.time - duration.value(60, 's'); // Simple "not too old" check to prevent backdating spam
       allow read, update, delete: if isAuthenticated() && isManager();
@@ -135,8 +137,8 @@ service cloud.firestore {
     }
 
     match /config/counters {
-       // Allow write for Task Creation (incrementing)
-       allow write: if isAuthenticated() && isApproved();
+       // Allow write for Task Creation (Managers only)
+       allow write: if isAuthenticated() && isManager();
     }
 
     match /config/settings {

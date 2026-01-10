@@ -3,11 +3,14 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+### Security
+- **Cloud Functions**: Enforced role-based authorization for `reseedData` (Administrator) and `getStorageStats` (Manager/Admin).
+- **Firestore Rules**: Hardened rules for `routes`, `config/counters`, and `app_status` to prevent unauthorized access and spam.
+- **Dependencies**: Upgraded `jsPDF` to `v4.0.0` to resolve a critical path-traversal vulnerability (GHSA-f8cm-6447-x5h2).
+- **Environment**: Optimized `package.json` testing scripts for Windows PowerShell compatibility.
+
+### Fixed
 ## [0.1.787] - 2026-01-10
 ### Changed
 - Automated deployment
-
-
-## [0.1.786] - 2026-01-10
-### Changed
 - Initial migration to CHANGELOG.md from PROJECT_STATUS.md

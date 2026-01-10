@@ -83,7 +83,7 @@ describe('WarehouseView Component', () => {
         render(<WarehouseView />);
 
         // Wait for dashboard to load
-        await waitFor(() => expect(screen.getByText('warehouse.pendingRoutes', { exact: false })).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('warehouse.title', { exact: false })).toBeInTheDocument());
 
         // Click Picking Manifest Tab
         const pickingTab = screen.getByRole('button', { name: /warehouse.pickingManifest/i });
@@ -105,7 +105,7 @@ describe('WarehouseView Component', () => {
         render(<WarehouseView users={mockUsers} />);
 
         // Wait for initial load
-        await waitFor(() => expect(screen.getByText('warehouse.pendingRoutes')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('warehouse.title')).toBeInTheDocument());
 
         const loadTab = screen.getByText('warehouse.loadingPlan');
         fireEvent.click(loadTab);
@@ -125,7 +125,7 @@ describe('WarehouseView Component', () => {
         render(<WarehouseView />);
 
         // Wait for initial load
-        await waitFor(() => expect(screen.getByText('warehouse.pendingRoutes')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('warehouse.title')).toBeInTheDocument());
 
         // Click Inventory Tab
         const invTab = screen.getByText('warehouse.inventory');

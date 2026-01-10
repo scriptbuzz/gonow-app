@@ -48,7 +48,14 @@ export const getStorageStats = onCall({
         throw new HttpsError('unauthenticated', 'User must be authenticated.');
     }
 
-    // In a real app, you'd check claims: if (request.auth.token.role !== 'ADMINISTRATOR') ...
+    // Fetch user role from Firestore
+    const userDoc = await db.collection('users').doc(request.auth.uid).get();
+    const userData = userDoc.data();
+    const role = userData?.role;
+
+    if (role !== 'MANAGER' && role !== 'ADMINISTRATOR') {
+        throw new HttpsError('permission-denied', 'Unauthorized access to system stats.');
+    }
 
     try {
         // 1. Calculate Storage Stats (Buckets)
