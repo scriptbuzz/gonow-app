@@ -1,7 +1,7 @@
 {
   "name": "gonow-planner",
   "private": true,
-  "version": "0.1.785",
+  "version": "0.1.787",
   "type": "module",
   "repository": {
     "type": "git",
@@ -15,7 +15,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "increment-version": "tsx scripts/increment-version.ts",
-    "deploy": "npm run increment-version && npm run build && npx firebase-tools deploy",
+    "deploy": "npm run increment-version && npm run build && git tag v$npm_package_version && npx firebase-tools deploy",
     "seed:users": "tsx scripts/seedUsers.ts",
     "cleanup-users": "tsx scripts/cleanupAuthUsers.ts",
     "dev-sync": "tsx scripts/dev-sync.ts",

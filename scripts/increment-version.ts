@@ -10,7 +10,7 @@ const paths = {
     packageJson: path.join(root, 'package.json'),
     enJson: path.join(root, 'locales/en.json'),
     arJson: path.join(root, 'locales/ar.json'),
-    projectStatus: path.join(root, 'PROJECT_STATUS.md')
+    changelog: path.join(root, 'CHANGELOG.md')
 };
 
 try {
@@ -39,19 +39,18 @@ try {
         console.log(`✅ locales/ar.json updated to v${newVersion}`);
     }
 
-    // 4. Update PROJECT_STATUS.md
-    if (fs.existsSync(paths.projectStatus)) {
-        let status = fs.readFileSync(paths.projectStatus, 'utf-8');
+    // 4. Update CHANGELOG.md
+    if (fs.existsSync(paths.changelog)) {
+        let changelog = fs.readFileSync(paths.changelog, 'utf-8');
         const now = new Date();
         const dateStr = now.toISOString().split('T')[0];
-        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 
-        // Update version and timestamp
-        status = status.replace(/\*\*Version:\*\* v[^ ]+/, `**Version:** v${newVersion}`);
-        status = status.replace(/\*\*Last Updated:\*\* [^|]+/, `**Last Updated:** ${dateStr} ${timeStr} (Asia/Doha) `);
+        // Add new version entry
+        const newEntry = `\n## [${newVersion}] - ${dateStr}\n### Changed\n- Automated deployment\n`;
+        changelog = changelog.replace(/## \[Unreleased\]/, `## [Unreleased]${newEntry}`);
 
-        fs.writeFileSync(paths.projectStatus, status);
-        console.log(`✅ PROJECT_STATUS.md updated to v${newVersion}`);
+        fs.writeFileSync(paths.changelog, changelog);
+        console.log(`✅ CHANGELOG.md updated to v${newVersion}`);
     }
 
 } catch (error) {
