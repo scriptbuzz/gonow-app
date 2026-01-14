@@ -10,7 +10,7 @@ const paths = {
     packageJson: path.join(root, 'package.json'),
     enJson: path.join(root, 'locales/en.json'),
     arJson: path.join(root, 'locales/ar.json'),
-    changelog: path.join(root, 'CHANGELOG.md')
+
 };
 
 try {
@@ -39,19 +39,7 @@ try {
         console.log(`✅ locales/ar.json updated to v${newVersion}`);
     }
 
-    // 4. Update CHANGELOG.md
-    if (fs.existsSync(paths.changelog)) {
-        let changelog = fs.readFileSync(paths.changelog, 'utf-8');
-        const now = new Date();
-        const dateStr = now.toISOString().split('T')[0];
 
-        // Add new version entry
-        const newEntry = `\n## [${newVersion}] - ${dateStr}\n### Changed\n- Automated deployment\n`;
-        changelog = changelog.replace(/## \[Unreleased\]/, `## [Unreleased]${newEntry}`);
-
-        fs.writeFileSync(paths.changelog, changelog);
-        console.log(`✅ CHANGELOG.md updated to v${newVersion}`);
-    }
 
 } catch (error) {
     console.error('❌ Error during version sync:', error);

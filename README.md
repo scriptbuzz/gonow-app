@@ -21,7 +21,7 @@ GoNow is a comprehensive delivery management and route planning application. It 
 
 **For detailed architecture, roadmap, and development logs, please refer to:**
 👉 **[ARCHITECTURE_AND_ROADMAP.md](./ARCHITECTURE_AND_ROADMAP.md)**
-👉 **[CHANGELOG.md](./CHANGELOG.md)**
+
 
 ## 🚀 Quick Start
 

@@ -299,14 +299,14 @@
                 "Click 'Add Member' to invite new users (if using email invites) or approve 'Pending' sign-ups.",
                 "Edit user roles: 'Manager' (Full Access), 'Employee' (Task Access), 'Viewer' (Read Only).",
                 "Remove access by deleting a user from the list.",
-                "Search for team members by name or email."
+                "Search for team members instantly using the unified search bar (Name or Email)."
             ]
         },
         "customers": {
             "title": "Route Management & Customers",
             "desc": "Your central customer database and route planning tool.",
             "instructions": [
-                "Search for customers by name, city, or region.",
+                "**Unified Search**: Instantly find customers by name, city, or region.",
                 "Click 'Add Customer' to create a new profile with location and contact info.",
                 "**Quick Route Creation**: Select multiple checkboxes next to customer names, then click 'Create Delivery Task' to instantly build a route with those stops.",
                 "**Smart Pagination**: Use 'Load More' to browse large datasets; the button displays the exact number of remaining records.",
@@ -356,7 +356,7 @@
             "title": "Product Management",
             "desc": "Manage your inventory, prices, and stock levels.",
             "instructions": [
-                "View and search your entire product list with real-time filtering.",
+                "**Unified Search**: Quickly find items by name or SKU using the standard search bar.",
                 "**Product Counter**: The header displays the total number of products currently in your catalog.",
                 "**Unsaved Changes**: The form diligently protects your input. If you try to exit while creating or editing a product, a confirmation prompt will appear.",
                 "**Stock Management**: Toggling 'In Stock' status provides immediate visual feedback.",
@@ -378,7 +378,7 @@
             "title": "Fleet Management",
             "desc": "Manage your vehicles, track maintenance, and monitor fleet utilization.",
             "instructions": [
-                "**Vehicle Registry**: Add and manage your delivery vehicles with details like Plate Number, Type, and Assigned Driver.",
+                "**Vehicle Registry**: Search and manage your fleet using the unified search interface (Plate or Name).",
                 "**Maintenance Logs**: Track service history for each vehicle including costs, provider, and type (Oil Change, Brakes, etc.).",
                 "**KPI Dashboard**: Monitor Fleet Availability, Total Maintenance Costs, and Highest Mileage vehicles.",
                 "**Status Distribution**: View your fleet's health breakdown (Active vs. In Maintenance) instantly.",
