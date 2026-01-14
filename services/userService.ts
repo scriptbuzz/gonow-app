@@ -62,31 +62,15 @@ export const UserService = {
         }
     },
 
-    // Search users (Prefix search on name)
+    // Search users (Case-insensitive prefix search)
     searchUsers: async (term: string): Promise<User[]> => {
         try {
             const searchTerm = term.toLowerCase();
-            // Note: This requires a 'searchKey' field on users for effective prefix search if 'name' is mixed case.
-            // For now, assuming we might not have a searchKey on existing users, we'll implement client-side filtering 
-            // OR ideally we should add searchKey to users. 
-            // Given the constraint of existing data, let's try a simple query first.
-            // Firestore is case-sensitive. 
-
-            // To be consistent with ProductService which assumes a searchKey, we *should* really migrate data.
-            // But for now, we'll try a `name >= term` query which works if case matches.
-            // A better approach without migration for small-medium lists is actually to fetch all (if < 1000) or use a third-party search.
-            // However, sticking to the requested pattern:
-
-            // We will fetch by basic name match (case sensitive usually in FS)
-            // Or we just rely on client-side search if we are paginating?
-            // ProductService does a specific search query.
-
-            // Let's implement a simple query.
             const q = query(
                 collection(db, COLLECTION_NAME),
-                orderBy('name'),
-                where('name', '>=', term),
-                where('name', '<=', term + '\uf8ff'),
+                orderBy('searchKey'),
+                where('searchKey', '>=', searchTerm),
+                where('searchKey', '<=', searchTerm + '\uf8ff'),
                 limit(50)
             );
 

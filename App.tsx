@@ -103,6 +103,7 @@ const App = () => {
             const newUser: User = {
               id: firebaseUser.uid,
               name: firebaseUser.displayName || 'New User',
+              searchKey: (firebaseUser.displayName || 'New User').toLowerCase(),
               email: firebaseUser.email || '',
               phoneNumber: firebaseUser.phoneNumber || '',
               password: '',
@@ -206,11 +207,20 @@ const App = () => {
   const handleSaveUser = async (userData: Omit<User, 'id'> | User) => {
     try {
       if ('id' in userData) {
-        await setDoc(doc(db, 'users', userData.id), userData, { merge: true });
+        const updates: Partial<User> = { ...userData };
+        if (userData.name) {
+          updates.searchKey = userData.name.toLowerCase();
+        }
+        await setDoc(doc(db, 'users', userData.id), updates, { merge: true });
       } else {
         const { createSecondaryUser } = await import('./services/adminService');
         const newUserAuth = await createSecondaryUser(userData.email, userData.password || 'password123', userData.name);
-        await setDoc(doc(db, 'users', newUserAuth.uid), { ...userData, id: newUserAuth.uid, password: '' });
+        await setDoc(doc(db, 'users', newUserAuth.uid), {
+          ...userData,
+          id: newUserAuth.uid,
+          searchKey: userData.name.toLowerCase(),
+          password: ''
+        });
       }
       setSelectedUser(null);
       await refreshUsers();

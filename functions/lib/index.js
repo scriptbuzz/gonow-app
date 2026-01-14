@@ -18,4 +18,5 @@ require("./init"); // Ensure initialization runs
 // Cloud Functions for GoNow
 __exportStar(require("./reseed"), exports);
 __exportStar(require("./getStorageStats"), exports);
+__exportStar(require("./migrateSearchKeys"), exports);
 //# sourceMappingURL=index.js.map

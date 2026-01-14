@@ -3,6 +3,46 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+## [0.1.803] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.802] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.801] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.800] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.799] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.798] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.797] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.796] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.795] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.794] - 2026-01-14
+### Changed
+- Automated deployment
+
 ## [0.1.793] - 2026-01-10
 ### Changed
 - Automated deployment

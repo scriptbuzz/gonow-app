@@ -63,19 +63,15 @@ export const CustomerService = {
         }
     },
 
-    // Search customers (Prefix search on name)
+    // Search customers (Case-insensitive prefix search)
     searchCustomers: async (term: string): Promise<Customer[]> => {
         try {
-            const searchTerm = term; // Case sensitivity depends on data. Assuming exact casing or need a normalization field like 'searchKey' similar to Products.
-            // For now, let's assume we might need a similar 'searchKey' if we want robust search, but I'll stick to simple name query for MVP or reuse the Product pattern if I add searchKey.
-            // The Roadmap says "Paginated + Search".
-            // Let's rely on 'name' for now, knowing it's case-sensitive in Firestore.
-
+            const searchTerm = term.toLowerCase();
             const q = query(
                 collection(db, COLLECTION_NAME),
-                where('name', '>=', searchTerm),
-                where('name', '<=', searchTerm + '\uf8ff'),
-                orderBy('name'),
+                orderBy('searchKey'),
+                where('searchKey', '>=', searchTerm),
+                where('searchKey', '<=', searchTerm + '\uf8ff'),
                 limit(50)
             );
 
@@ -91,9 +87,6 @@ export const CustomerService = {
     getByIds: async (ids: string[]): Promise<Customer[]> => {
         if (!ids || ids.length === 0) return [];
         try {
-            // Firestore 'in' query supports max 10 items (or 30? No, 30 for 'in' with documentId probably, but safe limit is 10)
-            // standard limit is 30 for 'in' queries.
-            // We should batch them if ids.length > 30.
             const chunks = [];
             for (let i = 0; i < ids.length; i += 10) {
                 chunks.push(ids.slice(i, i + 10));
@@ -113,7 +106,6 @@ export const CustomerService = {
     },
 
     // Get all (legacy support if needed, but discouraged for infinite scale)
-
     getAll: async (): Promise<Customer[]> => {
         try {
             const q = query(collection(db, COLLECTION_NAME), orderBy('name'));
@@ -127,13 +119,21 @@ export const CustomerService = {
 
     add: async (customer: Omit<Customer, 'id'>): Promise<string> => {
         const docRef = doc(collection(db, COLLECTION_NAME));
-        await setDoc(docRef, { ...customer, id: docRef.id });
+        await setDoc(docRef, {
+            ...customer,
+            id: docRef.id,
+            searchKey: customer.name.toLowerCase()
+        });
         return docRef.id;
     },
 
     update: async (id: string, updates: Partial<Customer>): Promise<void> => {
         const docRef = doc(db, COLLECTION_NAME, id);
-        await updateDoc(docRef, updates);
+        const finalUpdates = { ...updates };
+        if (updates.name) {
+            finalUpdates.searchKey = updates.name.toLowerCase();
+        }
+        await updateDoc(docRef, finalUpdates);
     },
 
     delete: async (id: string): Promise<void> => {

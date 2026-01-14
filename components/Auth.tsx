@@ -42,6 +42,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         await setDoc(userRef, {
             id: user.uid,
             name: userName,
+            searchKey: userName.toLowerCase(),
             email: user.email || '',
             phoneNumber: user.phoneNumber || '',
             password: '',

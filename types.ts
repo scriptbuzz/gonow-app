@@ -21,6 +21,7 @@ export enum ViewMode {
 export interface User {
   id: string;
   name: string;
+  searchKey?: string; // Lowercase name for case-insensitive search
   role: Role;
   email: string;
   phoneNumber?: string;
@@ -30,6 +31,7 @@ export interface User {
 export interface Customer {
   id: string;
   name: string;
+  searchKey?: string; // Lowercase name for case-insensitive search
   address?: string; // Street Address
   city?: string;
   region?: string;

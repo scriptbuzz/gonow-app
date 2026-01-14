@@ -175,10 +175,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
                     <div>
                         <div className="flex items-center gap-2 mb-1">
-                            <span className="p-2 bg-indigo-600 rounded-xl text-white shadow-lg shadow-indigo-100">
+                            <span className="p-2 bg-gradient-to-br from-indigo-600 to-blue-700 rounded-xl text-white shadow-lg shadow-indigo-200">
                                 <LayoutDashboard size={20} className="animate-pulse" />
                             </span>
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">{t('dashboard.title')}</h1>
+                            <h1 className="text-2xl font-black text-slate-900 tracking-tight">{t('dashboard.title')}</h1>
                         </div>
                         <p className="text-slate-500 font-medium ml-11">{t('dashboard.subtitle')}</p>
                     </div>
@@ -204,7 +204,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-slate-400">{t('dashboard.scheduledRoutes')}</p>
-                            <h3 className="text-3xl font-black text-slate-900">{stats.todayRoutes}</h3>
+                            <h3 className="stat-value text-slate-900">{stats.todayRoutes}</h3>
                         </div>
                         <div className="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-600">
                             <TrendingUp size={14} />
@@ -224,7 +224,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-slate-400">{t('dashboard.successfulStops')}</p>
-                            <h3 className="text-3xl font-black text-slate-900">{stats.completedStopsToday} <span className="text-lg text-slate-300 font-medium">/ {stats.totalStopsToday}</span></h3>
+                            <h3 className="stat-value text-slate-900">{stats.completedStopsToday} <span className="text-lg text-slate-300 font-medium">/ {stats.totalStopsToday}</span></h3>
                         </div>
                         <div className="mt-4 w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                             <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000" style={{ width: `${stats.completionRate}%` }} />
@@ -240,7 +240,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-slate-400">{t('dashboard.activeDrivers')}</p>
-                            <h3 className="text-3xl font-black text-slate-900">{stats.activeDrivers}</h3>
+                            <h3 className="stat-value text-slate-900">{stats.activeDrivers}</h3>
                         </div>
                         <div className="mt-4 flex items-center gap-2 text-xs font-bold text-slate-400">
                             <Activity size={14} className="animate-pulse text-amber-500" />
@@ -257,7 +257,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-semibold text-white/70">{t('fleet.activeFleet', 'Active Fleet Units')}</p>
-                            <h3 className="text-3xl font-black text-white">{stats.activeVehicles} <span className="text-lg text-white/50 font-medium">/ {stats.totalVehicles}</span></h3>
+                            <h3 className="stat-value text-white">{stats.activeVehicles} <span className="text-lg text-white/50 font-medium">/ {stats.totalVehicles}</span></h3>
                         </div>
                         <div className="mt-4 flex items-center justify-between">
                             <div className="text-xs font-bold text-white/80">
@@ -280,7 +280,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     <div className={`${Aesthetics.card} lg:col-span-2 2xl:col-span-3 min-h-[450px] flex flex-col`}>
                         <div className="flex items-center justify-between mb-8">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.weeklyThroughput')}</h3>
+                                <h3 className="section-title tracking-tight">{t('dashboard.weeklyThroughput')}</h3>
                                 <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.historicalVolume')}</p>
                             </div>
                             <div className="flex items-center gap-4 text-xs font-bold">
@@ -334,7 +334,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     {/* Today's Mix */}
                     <div className={`${Aesthetics.card} lg:col-span-1 2xl:col-span-1 min-h-[450px] flex flex-col items-center justify-center`}>
                         <div className="w-full text-left mb-6">
-                            <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.todaysPulse')}</h3>
+                            <h3 className="section-title tracking-tight">{t('dashboard.todaysPulse')}</h3>
                             <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.liveDeliverySplit')}</p>
                         </div>
 
@@ -382,7 +382,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                         <div className="w-full h-px bg-slate-100 my-8" />
 
                         <div className="w-full text-left mb-6">
-                            <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.fleetPulse', 'Fleet Pulse')}</h3>
+                            <h3 className="section-title tracking-tight">{t('dashboard.fleetPulse', 'Fleet Pulse')}</h3>
                             <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.fleetStatus', 'Fleet Status Distribution')}</p>
                         </div>
 
@@ -434,10 +434,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     <div className={Aesthetics.card}>
                         <div className="flex items-center justify-between mb-8">
                             <div>
-                                <h3 className={`font-black text-slate-900 tracking-tight ${isArabic ? 'text-2xl' : 'text-xl'}`}>{t('dashboard.recentFinishLine')}</h3>
+                                <h3 className={`section-title tracking-tight ${isArabic ? 'text-2xl' : ''}`}>{t('dashboard.recentFinishLine')}</h3>
                                 <p className={`font-bold uppercase tracking-wider ${isArabic ? 'text-sm text-slate-500' : 'text-xs text-slate-400'}`}>{t('dashboard.latestDeliveries')}</p>
                             </div>
-                            <button className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
+                            <button className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:text-emerald-600 hover:bg-emerald-50 transition-colors shadow-sm">
                                 <RefreshCw size={18} />
                             </button>
                         </div>
@@ -458,7 +458,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                     return (
                                         <div key={idx} className="flex items-center gap-4 p-3 2xl:p-4 hover:bg-indigo-50/50 rounded-2xl transition-colors group/item">
                                             <div className="relative shrink-0">
-                                                <div className="w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600 font-black 2xl:text-xl">
+                                                <div className="w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white font-black 2xl:text-xl shadow-lg shadow-emerald-100 group-hover/item:scale-110 transition-transform duration-300">
                                                     {customer?.name.charAt(0)}
                                                 </div>
                                                 <div className="absolute -bottom-1 -right-1 w-5 h-5 2xl:w-6 2xl:h-6 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center overflow-hidden">
@@ -496,10 +496,10 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                     <div className={Aesthetics.card}>
                         <div className="flex items-center justify-between mb-8">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 tracking-tight">{t('dashboard.activePilots')}</h3>
+                                <h3 className="section-title tracking-tight">{t('dashboard.activePilots')}</h3>
                                 <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">{t('dashboard.resourceAllocation')}</p>
                             </div>
-                            <div className="p-2 bg-slate-50 text-slate-400 rounded-xl">
+                            <div className="p-2 bg-gradient-to-br from-indigo-50 to-blue-50 text-indigo-600 rounded-xl shadow-sm">
                                 <Users size={18} />
                             </div>
                         </div>
@@ -513,7 +513,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                     <div key={idx} className={`p-4 rounded-3xl border transition-all ${hasActiveRoute ? 'bg-white border-indigo-100 shadow-bold' : 'bg-slate-50/50 border-slate-100 opacity-60'}`}>
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-4">
-                                                <div className={`w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl flex items-center justify-center font-bold text-lg 2xl:text-xl ${hasActiveRoute ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-slate-200 text-slate-500'}`}>
+                                                <div className={`w-12 h-12 2xl:w-14 2xl:h-14 rounded-2xl flex items-center justify-center font-bold text-lg 2xl:text-xl transition-all duration-300 ${hasActiveRoute ? 'bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-lg shadow-indigo-200 scale-105' : 'bg-slate-200 text-slate-500'}`}>
                                                     {user.name.charAt(0)}
                                                 </div>
                                                 <div>
