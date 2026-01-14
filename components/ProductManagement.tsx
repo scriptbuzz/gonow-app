@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Search, Filter, ArrowUpDown, ChevronDown, X } from 'lucide-react';
+import { Package, Plus, Trash2, Edit2, Archive, ShoppingBag, Loader2, Sparkles, Filter, ArrowUpDown, ChevronDown, X } from 'lucide-react';
 import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
+import { SearchInput } from './SearchInput';
 
 export function ProductManagement() {
     const { t, i18n } = useTranslation();
@@ -76,7 +77,7 @@ export function ProductManagement() {
                     setIsLoadingMore(false);
                     return;
                 }
-                const results = await ProductService.searchProducts(searchTerm);
+                const results = await ProductService.searchProducts(searchTerm.trim());
                 setProducts(results);
                 setHasMore(false); // Disable load more during search for simplicity
             }
@@ -296,25 +297,12 @@ export function ProductManagement() {
 
             {/* Filters */}
             <div className="flex flex-col xl:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                <div className="flex-1 relative min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                        type="text"
-                        data-testid="search-input"
-                        placeholder={t('products.search')}
-                        className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand outline-none text-sm transition-all"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                        <button
-                            onClick={() => setSearchTerm('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
-                        >
-                            <X size={14} />
-                        </button>
-                    )}
-                </div>
+                <SearchInput
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder={t('products.search')}
+                    className="flex-1 min-w-[200px]"
+                />
 
                 <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide items-center">
                     <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2 h-full">

@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+## [0.1.806] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.805] - 2026-01-14
+### Changed
+- Automated deployment
+
+## [0.1.804] - 2026-01-14
+### Changed
+- Automated deployment
+
 ## [0.1.803] - 2026-01-14
 ### Changed
 - Automated deployment

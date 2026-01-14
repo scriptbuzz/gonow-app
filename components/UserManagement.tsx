@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, Role, Route, Status, Customer } from '../types';
-import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, CircleDashed, ListTodo, Lock, Users, ChevronDown, Search, Filter, Loader2, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, Shield, User as UserIcon, Eye, Mail, Phone, ChevronLeft, CheckCircle2, CircleDashed, ListTodo, Lock, Users, ChevronDown, Filter, Loader2 } from 'lucide-react';
 import { format, isSameDay, isWithinInterval, addDays, startOfDay, isPast } from 'date-fns';
 import { getInitials, formatName } from '../utils';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { PageHeader } from './PageHeader';
 import { UserService } from '../services/userService';
 import { getRoutesByAssignee } from '../services/RouteService';
 import { Toast } from './Toast';
+import { SearchInput } from './SearchInput';
 
 interface UserManagementProps {
     users: User[]; // Kept for interface compatibility or fallback
@@ -432,24 +433,12 @@ const UserManagement: React.FC<UserManagementProps> = ({
             />
 
             <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm mb-6">
-                <div className="flex-1 relative min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder={t('team.searchPlaceholder', 'Search members...')}
-                        className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                        <button
-                            onClick={() => setSearchTerm('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
-                        >
-                            <X size={14} />
-                        </button>
-                    )}
-                </div>
+                <SearchInput
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder={t('team.searchPlaceholder', 'Search members...')}
+                    className="flex-1 min-w-[200px]"
+                />
 
                 <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide items-center">
                     <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2 h-full">

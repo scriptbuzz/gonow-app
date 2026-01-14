@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Truck, Plus, Trash2, Edit2, Search, Filter, X, Loader2, User as UserIcon, History, Wrench, CalendarClock, Activity } from 'lucide-react';
+import { Truck, Plus, Trash2, Edit2, Filter, Loader2, User as UserIcon, History, Wrench, CalendarClock, Activity, X } from 'lucide-react';
 import { Vehicle, User, Role, MaintenanceRecord, MaintenanceType } from '../types';
 import { db } from '../services/firebase';
 import { collection, getDocs, doc, setDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 import { formatName } from '../utils';
+import { SearchInput } from './SearchInput';
 
 interface FleetManagementProps {
     users: User[];
@@ -222,8 +223,10 @@ export function FleetManagement({ users }: FleetManagementProps) {
     };
 
     const filteredVehicles = vehicles.filter(v => {
-        const matchesSearch = v.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            v.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+        const term = searchTerm.toLowerCase().trim();
+        if (!term) return true;
+        const matchesSearch = (v.name || '').toLowerCase().includes(term) ||
+            (v.licensePlate || '').toLowerCase().includes(term);
         const matchesType = typeFilter === 'ALL' || v.type === typeFilter;
         const matchesStatus = statusFilter === 'ALL' || v.status === statusFilter;
         return matchesSearch && matchesType && matchesStatus;
@@ -303,24 +306,12 @@ export function FleetManagement({ users }: FleetManagementProps) {
             {/* Glass Filters */}
             {/* Filters */}
             <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                <div className="flex-1 relative min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder={t('fleet.searchPlaceholder', 'Find vehicle or plate...')}
-                        className="w-full pl-10 pr-10 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand outline-none text-sm transition-all"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                        <button
-                            onClick={() => setSearchTerm('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
-                        >
-                            <X size={14} />
-                        </button>
-                    )}
-                </div>
+                <SearchInput
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder={t('fleet.searchPlaceholder', 'Find vehicle or plate...')}
+                    className="flex-1 min-w-[200px]"
+                />
                 <div className="flex gap-2 text-sm">
                     <div className="flex items-center gap-2 px-3 border-r border-gray-100 pr-4 mr-2 h-full hidden md:flex">
                         <Filter className="w-4 h-4 text-gray-400" />
@@ -441,8 +432,8 @@ export function FleetManagement({ users }: FleetManagementProps) {
                                                 </td>
                                                 <td className="px-4 md:px-6 py-3 text-center">
                                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold inline-block border ${v.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
-                                                            v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-700 border-amber-100' :
-                                                                'bg-gray-50 text-gray-500 border-gray-200'
+                                                        v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                                                            'bg-gray-50 text-gray-500 border-gray-200'
                                                         }`}>
                                                         {v.status}
                                                     </span>
@@ -494,8 +485,8 @@ export function FleetManagement({ users }: FleetManagementProps) {
                                             </div>
                                         </div>
                                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${v.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
-                                                v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-700 border-amber-100' :
-                                                    'bg-gray-50 text-gray-500 border-gray-200'
+                                            v.status === 'MAINTENANCE' ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                                                'bg-gray-50 text-gray-500 border-gray-200'
                                             }`}>
                                             {v.status}
                                         </span>
