@@ -31,6 +31,8 @@ vi.mock('firebase/firestore', () => ({
 describe('RouteService', () => {
     const todayStr = format(new Date(), 'yyyyMMdd');
 
+    const TEST_TENANT_ID = 'test-tenant';
+
     beforeEach(() => {
         vi.clearAllMocks();
     });
@@ -50,10 +52,13 @@ describe('RouteService', () => {
                 return updateFunction(transaction);
             });
 
-            const result = await routeService.getNextRouteId();
+            const result = await routeService.getNextRouteId(TEST_TENANT_ID);
 
             expect(result).toBe(`${todayStr}.1`);
             expect(mockRunTransaction).toHaveBeenCalled();
+            // Verify doc ref was called with tenantId? 
+            // Since mockDoc returns a static object, we can't easily verify the path unless we spy on `doc`.
+            // But we can verify it ran.
         });
 
         it('should increment counter if date matches', async () => {
@@ -68,7 +73,7 @@ describe('RouteService', () => {
                 return updateFunction(transaction);
             });
 
-            const result = await routeService.getNextRouteId();
+            const result = await routeService.getNextRouteId(TEST_TENANT_ID);
             expect(result).toBe(`${todayStr}.6`);
         });
 
@@ -86,7 +91,7 @@ describe('RouteService', () => {
                 return updateFunction(transaction);
             });
 
-            const result = await routeService.getNextRouteId();
+            const result = await routeService.getNextRouteId(TEST_TENANT_ID);
             expect(result).toBe(`${todayStr}.1`);
         });
         it('should return an ID matching the format YYYYMMDD.Sequence', async () => {
@@ -101,7 +106,7 @@ describe('RouteService', () => {
                 return updateFunction(transaction);
             });
 
-            const result = await routeService.getNextRouteId();
+            const result = await routeService.getNextRouteId(TEST_TENANT_ID);
             // Regex: 8 digits (YYYYMMDD) + dot + 1 or more digits
             expect(result).toMatch(/^\d{8}\.\d+$/);
         });
@@ -114,7 +119,7 @@ describe('RouteService', () => {
                 data: () => ({ lastDate: todayStr, currentCount: 10 }),
             });
 
-            const result = await routeService.getCurrentRouteId();
+            const result = await routeService.getCurrentRouteId(TEST_TENANT_ID);
             expect(result).toBe(`${todayStr}.10`);
         });
 
@@ -123,14 +128,14 @@ describe('RouteService', () => {
                 exists: () => false,
             });
 
-            const result = await routeService.getCurrentRouteId();
+            const result = await routeService.getCurrentRouteId(TEST_TENANT_ID);
             expect(result).toBeNull();
         });
     });
 
     describe('setDailyCounter', () => {
         it('should set the daily counter with correct structure', async () => {
-            await routeService.setDailyCounter(50);
+            await routeService.setDailyCounter(TEST_TENANT_ID, 50);
 
             expect(mockSetDoc).toHaveBeenCalledWith(
                 expect.anything(), // Ref
@@ -148,7 +153,7 @@ describe('RouteService', () => {
                 data: () => mockConfig,
             });
 
-            const result = await routeService.getDeliveryConfig();
+            const result = await routeService.getDeliveryConfig(TEST_TENANT_ID);
             expect(result).toEqual(mockConfig);
         });
 
@@ -157,7 +162,7 @@ describe('RouteService', () => {
                 exists: () => false,
             });
 
-            const result = await routeService.getDeliveryConfig();
+            const result = await routeService.getDeliveryConfig(TEST_TENANT_ID);
             expect(result).toBeNull();
         });
     });

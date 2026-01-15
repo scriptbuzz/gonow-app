@@ -34,7 +34,8 @@ describe('CustomerModal', () => {
         name: 'Test Customer',
         address: '123 Test St',
         city: 'Test City',
-        color: 'blue'
+        color: 'blue',
+        tenantId: 'test-tenant'
     };
 
 

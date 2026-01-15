@@ -204,9 +204,10 @@ const UserManagement: React.FC<UserManagementProps> = ({
     useEffect(() => {
         if (selectedUser) {
             const loadUserRoutes = async () => {
+                if (!currentUser?.tenantId) return;
                 setIsRoutesLoading(true);
                 try {
-                    const r = await getRoutesByAssignee(selectedUser.id);
+                    const r = await getRoutesByAssignee(selectedUser.id, currentUser.tenantId);
                     setUserRoutes(r);
                 } catch (error) {
                     console.error("Failed to load user routes", error);

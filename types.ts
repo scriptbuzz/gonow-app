@@ -20,6 +20,7 @@ export enum ViewMode {
 
 export interface User {
   id: string;
+  tenantId: string;
   name: string;
   searchKey?: string; // Lowercase name for case-insensitive search
   role: Role;
@@ -30,6 +31,7 @@ export interface User {
 
 export interface Customer {
   id: string;
+  tenantId: string;
   name: string;
   searchKey?: string; // Lowercase name for case-insensitive search
   address?: string; // Street Address
@@ -46,6 +48,7 @@ export interface Customer {
 
 export interface Product {
   id: string;
+  tenantId: string;
   name: string;
   searchKey?: string; // Lowercase name for case-insensitive search
   sku?: string;
@@ -80,6 +83,7 @@ export interface DeliveryDestination {
 
 export interface Route {
   id: string;
+  tenantId: string;
   title: string;
   description: string;
   assignedTo: string; // User UID
@@ -101,6 +105,7 @@ export interface CalendarDay {
 
 export interface AppIssue {
   id: string;
+  tenantId: string;
   ticketNumber: string;
   userId: string;
   userName: string;
@@ -113,6 +118,7 @@ export interface AppIssue {
 
 export interface LoginLog {
   id: string;
+  tenantId?: string; // Optional for login failures
   userId: string;
   userName: string;
   userEmail: string;
@@ -141,6 +147,7 @@ export interface DeliveryConfig {
 
 export interface Vehicle {
   id: string;
+  tenantId: string;
   name: string;
   licensePlate: string;
   type: 'TRUCK' | 'VAN' | 'BIKE' | 'CAR';
@@ -161,6 +168,7 @@ export type MaintenanceType = 'OIL_CHANGE' | 'TIRE_ROTATION' | 'BRAKE_SERVICE' |
 
 export interface MaintenanceRecord {
   id: string;
+  tenantId: string;
   vehicleId: string;
   type: MaintenanceType;
   date: Date;

@@ -18,6 +18,7 @@ import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
 import { getRoutesByDateRange, getRoutesLiteByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
+import { useAuth } from '../contexts/AuthContext';
 
 interface CalendarViewProps {
   currentDate: Date;
@@ -56,11 +57,17 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   filterStatus = 'ALL',
   filterStartDate,
   filterEndDate,
-  currentUser,
+  currentUser: propUser, // Rename to avoid conflict
   onViewChange,
   onDateChange
 }) => {
   const { t } = useTranslation();
+  const { currentUser: authUser } = useAuth(); // Use auth context
+  // Fallback to prop if context unavailable (rare) or prioritize context? Context is better for tenantId.
+  // Actually, let's use propUser for filtering if it was passed for a specific reason (e.g. admin viewing as user?), 
+  // but for DATA FETCHING, we MUST use tenantId from authUser.
+  const currentUser = authUser || propUser;
+
   const [routes, setRoutes] = useState<Route[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]); // internal state
   const [isLoading, setIsLoading] = useState(false);
@@ -111,6 +118,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   // Fetch Routes when date or view mode changes
   useEffect(() => {
     const fetchRoutes = async () => {
+      if (!currentUser?.tenantId) return;
+
       setIsLoading(true);
       try {
         let start = startOfMonth(currentDate);
@@ -132,10 +141,10 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
         if (viewMode === ViewMode.MONTH) {
           // Optimize Month View: Use Lite version
-          fetchedRoutes = await getRoutesLiteByDateRange(start, end);
+          fetchedRoutes = await getRoutesLiteByDateRange(start, end, currentUser.tenantId);
         } else {
           // Week/Day: Fetch full details
-          fetchedRoutes = await getRoutesByDateRange(start, end);
+          fetchedRoutes = await getRoutesByDateRange(start, end, currentUser.tenantId);
         }
 
         // Extract and fetch unique customers

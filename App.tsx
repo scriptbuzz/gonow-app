@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { DEFAULT_TENANT_ID } from './constants/tenant';
 import {
   Calendar as CalendarIcon,
   Plus,
@@ -102,6 +103,7 @@ const App = () => {
           } else {
             const newUser: User = {
               id: firebaseUser.uid,
+              tenantId: DEFAULT_TENANT_ID,
               name: firebaseUser.displayName || 'New User',
               searchKey: (firebaseUser.displayName || 'New User').toLowerCase(),
               email: firebaseUser.email || '',
@@ -148,7 +150,11 @@ const App = () => {
       let finalTitle = routeData.title;
       if (!finalTitle || finalTitle.trim() === '') {
         if (!('id' in routeData)) {
-          const routeId = await getNextRouteId();
+          if (!currentUser?.tenantId) {
+            showAlert('Error', 'Tenant ID missing. Cannot create route.', 'danger');
+            return;
+          }
+          const routeId = await getNextRouteId(currentUser.tenantId);
           const stopCount = sanitizedDestinations.length;
           const assigneeUser = users.find(u => u.id === routeData.assignedTo);
           let assigneeName = 'Unassigned';
@@ -169,8 +175,12 @@ const App = () => {
       if ('id' in routeData) {
         await setDoc(doc(db, 'routes', routeData.id), payload, { merge: true });
       } else {
+        if (!currentUser?.tenantId) {
+          showAlert('Error', 'Tenant ID missing.', 'danger');
+          return;
+        }
         const id = doc(collection(db, 'routes')).id;
-        await setDoc(doc(db, 'routes', id), { ...payload, id, createdAt: new Date(), createdBy: currentUser?.id || 'system' });
+        await setDoc(doc(db, 'routes', id), { ...payload, id, tenantId: currentUser.tenantId, createdAt: new Date(), createdBy: currentUser?.id || 'system' });
       }
 
       setCurrentView('CALENDAR');
@@ -218,6 +228,7 @@ const App = () => {
         await setDoc(doc(db, 'users', newUserAuth.uid), {
           ...userData,
           id: newUserAuth.uid,
+          tenantId: userData.tenantId || DEFAULT_TENANT_ID,
           searchKey: userData.name.toLowerCase(),
           password: ''
         });

@@ -17,9 +17,11 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
+const TEST_TENANT = 'test-tenant';
+
 const mockUsers: User[] = [
-    { id: 'u1', name: 'User 1', email: 'u1@test.com', role: Role.EMPLOYEE },
-    { id: 'u2', name: 'User 2', email: 'u2@test.com', role: Role.EMPLOYEE },
+    { id: 'u1', name: 'User 1', email: 'u1@test.com', role: Role.EMPLOYEE, tenantId: TEST_TENANT, searchKey: 'user 1', phoneNumber: '', password: '' },
+    { id: 'u2', name: 'User 2', email: 'u2@test.com', role: Role.EMPLOYEE, tenantId: TEST_TENANT, searchKey: 'user 2', phoneNumber: '', password: '' },
 ];
 
 const mockRoutes: Route[] = [
@@ -31,7 +33,8 @@ const mockRoutes: Route[] = [
         assignedTo: 'u1',
         description: '',
         destinations: [],
-        category: 'cat1'
+        category: 'cat1',
+        tenantId: TEST_TENANT
     } as any,
     {
         id: 't2',
@@ -41,7 +44,8 @@ const mockRoutes: Route[] = [
         assignedTo: 'u1',
         description: '',
         destinations: [],
-        category: 'cat1'
+        category: 'cat1',
+        tenantId: TEST_TENANT
     } as any
 ];
 

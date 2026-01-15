@@ -16,6 +16,8 @@ import { VehicleService } from '../services/vehicleService';
 import { PageHeader } from './PageHeader';
 import LoadingScreen from './LoadingScreen';
 
+import { useAuth } from '../contexts/AuthContext';
+
 interface LogisticsDashboardProps {
     users: User[];
     routes: Route[];
@@ -45,6 +47,7 @@ const Aesthetics = {
 
 const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick, onViewChange }) => {
     const { t, i18n } = useTranslation();
+    const { currentUser } = useAuth();
     const isArabic = i18n.language === 'ar';
     const [localRoutes, setLocalRoutes] = useState<Route[]>(initialRoutes);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -54,6 +57,8 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
     // Auto-refresh data every 5 minutes
     useEffect(() => {
         const fetchData = async () => {
+            if (!currentUser?.tenantId) return;
+
             setIsLoading(true);
             try {
                 const start = startOfDay(subDays(new Date(), 7));
@@ -61,7 +66,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
 
                 // Fetch Routes and Vehicles in parallel
                 const [fetchedRoutes, fetchedVehicles] = await Promise.all([
-                    getRoutesLiteByDateRange(start, end),
+                    getRoutesLiteByDateRange(start, end, currentUser.tenantId),
                     VehicleService.getAll()
                 ]);
 

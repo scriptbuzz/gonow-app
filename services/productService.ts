@@ -36,10 +36,11 @@ import { getCountFromServer } from 'firebase/firestore';
 
 export const ProductService = {
     // Get Total Count (Aggregation)
-    getTotalCount: async (): Promise<number> => {
+    getTotalCount: async (tenantId: string): Promise<number> => {
         try {
             const coll = collection(db, COLLECTION_NAME);
-            const snapshot = await getCountFromServer(coll);
+            const q = query(coll, where('tenantId', '==', tenantId));
+            const snapshot = await getCountFromServer(q);
             return snapshot.data().count;
         } catch (error) {
             console.error('Error fetching product count:', error);
@@ -47,12 +48,12 @@ export const ProductService = {
         }
     },
     // Get products with pagination
-    getPaginated: async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ products: Product[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
+    getPaginated: async (tenantId: string, lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ products: Product[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
         try {
-            let q = query(collection(db, COLLECTION_NAME), orderBy('name'), limit(pageSize));
+            let q = query(collection(db, COLLECTION_NAME), where('tenantId', '==', tenantId), orderBy('name'), limit(pageSize));
 
             if (lastDoc) {
-                q = query(collection(db, COLLECTION_NAME), orderBy('name'), startAfter(lastDoc), limit(pageSize));
+                q = query(collection(db, COLLECTION_NAME), where('tenantId', '==', tenantId), orderBy('name'), startAfter(lastDoc), limit(pageSize));
             }
 
             const snapshot = await getDocs(q);
@@ -67,12 +68,13 @@ export const ProductService = {
     },
 
     // Search products (Prefix search)
-    searchProducts: async (term: string): Promise<Product[]> => {
+    searchProducts: async (term: string, tenantId: string): Promise<Product[]> => {
         try {
             const searchTerm = term.toLowerCase();
             // Firestore Prefix Search: searchKey >= term AND searchKey <= term + '\uf8ff'
             const q = query(
                 collection(db, COLLECTION_NAME),
+                where('tenantId', '==', tenantId),
                 where('searchKey', '>=', searchTerm),
                 where('searchKey', '<=', searchTerm + '\uf8ff'),
                 orderBy('searchKey'),
@@ -88,9 +90,9 @@ export const ProductService = {
     },
 
     // Get all products (legacy/small datasets)
-    getAll: async (): Promise<Product[]> => {
+    getAll: async (tenantId: string): Promise<Product[]> => {
         try {
-            const q = query(collection(db, COLLECTION_NAME), orderBy('name'));
+            const q = query(collection(db, COLLECTION_NAME), where('tenantId', '==', tenantId), orderBy('name'));
             const snapshot = await getDocs(q);
             return snapshot.docs.map(convertDoc);
         } catch (error) {

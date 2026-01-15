@@ -32,12 +32,23 @@ const convertDoc = (doc: any): Customer => {
 
 export const CustomerService = {
     // Get customers with pagination
-    getPaginated: async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ customers: Customer[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
+    getPaginated: async (tenantId: string, lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ customers: Customer[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
         try {
-            let q = query(collection(db, COLLECTION_NAME), orderBy('name'), limit(pageSize));
+            let q = query(
+                collection(db, COLLECTION_NAME),
+                where('tenantId', '==', tenantId),
+                orderBy('name'),
+                limit(pageSize)
+            );
 
             if (lastDoc) {
-                q = query(collection(db, COLLECTION_NAME), orderBy('name'), startAfter(lastDoc), limit(pageSize));
+                q = query(
+                    collection(db, COLLECTION_NAME),
+                    where('tenantId', '==', tenantId),
+                    orderBy('name'),
+                    startAfter(lastDoc),
+                    limit(pageSize)
+                );
             }
 
             const snapshot = await getDocs(q);
@@ -52,10 +63,11 @@ export const CustomerService = {
     },
 
     // Get Total Count (Aggregation)
-    getTotalCount: async (): Promise<number> => {
+    getTotalCount: async (tenantId: string): Promise<number> => {
         try {
             const coll = collection(db, COLLECTION_NAME);
-            const snapshot = await getCountFromServer(coll);
+            const q = query(coll, where('tenantId', '==', tenantId));
+            const snapshot = await getCountFromServer(q);
             return snapshot.data().count;
         } catch (error) {
             console.error('Error fetching customer count:', error);
@@ -64,11 +76,12 @@ export const CustomerService = {
     },
 
     // Search customers (Case-insensitive prefix search)
-    searchCustomers: async (term: string): Promise<Customer[]> => {
+    searchCustomers: async (term: string, tenantId: string): Promise<Customer[]> => {
         try {
             const searchTerm = term.toLowerCase();
             const q = query(
                 collection(db, COLLECTION_NAME),
+                where('tenantId', '==', tenantId),
                 orderBy('searchKey'),
                 where('searchKey', '>=', searchTerm),
                 where('searchKey', '<=', searchTerm + '\uf8ff'),
@@ -106,9 +119,9 @@ export const CustomerService = {
     },
 
     // Get all (legacy support if needed, but discouraged for infinite scale)
-    getAll: async (): Promise<Customer[]> => {
+    getAll: async (tenantId: string): Promise<Customer[]> => {
         try {
-            const q = query(collection(db, COLLECTION_NAME), orderBy('name'));
+            const q = query(collection(db, COLLECTION_NAME), where('tenantId', '==', tenantId), orderBy('name'));
             const snapshot = await getDocs(q);
             return snapshot.docs.map(convertDoc);
         } catch (error) {

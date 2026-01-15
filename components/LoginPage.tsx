@@ -128,15 +128,14 @@ const LoginPage: React.FC<LoginPageProps> = ({ users, onLogin }) => {
             </div>
           </div>
         </div>
-        </div>
         <div className="bg-gray-50 p-4 border-t border-gray-100 text-center">
-            <button 
-                onClick={() => setShowTerms(true)}
-                className="text-xs text-indigo-400 hover:text-indigo-600 font-medium transition-colors flex items-center justify-center gap-1.5 mx-auto"
-            >
-                <Scale size={12} />
-                {t('aboutPage.terms.title')}
-            </button>
+          <button
+            onClick={() => setShowTerms(true)}
+            className="text-xs text-indigo-400 hover:text-indigo-600 font-medium transition-colors flex items-center justify-center gap-1.5 mx-auto"
+          >
+            <Scale size={12} />
+            {t('aboutPage.terms.title')}
+          </button>
         </div>
       </div>
       <TermsModal isOpen={showTerms} onClose={() => setShowTerms(false)} />

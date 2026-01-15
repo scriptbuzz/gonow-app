@@ -4,6 +4,7 @@ import { Search, X, Loader2, Building2 } from 'lucide-react';
 import { Customer } from '../types';
 import { CustomerService } from '../services/customerService';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
 
 interface AsyncCustomerSelectProps {
     onSelect: (customer: Customer) => void;
@@ -13,6 +14,7 @@ interface AsyncCustomerSelectProps {
 
 const AsyncCustomerSelect: React.FC<AsyncCustomerSelectProps> = ({ onSelect, placeholder, className }) => {
     const { t } = useTranslation();
+    const { currentUser } = useAuth();
     const [searchTerm, setSearchTerm] = useState('');
     const [results, setResults] = useState<Customer[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -32,10 +34,12 @@ const AsyncCustomerSelect: React.FC<AsyncCustomerSelectProps> = ({ onSelect, pla
     useEffect(() => {
         const timeoutId = setTimeout(async () => {
             if (searchTerm.trim().length >= 2) {
+                if (!currentUser?.tenantId) return;
+
                 setIsLoading(true);
                 setIsOpen(true);
                 try {
-                    const customers = await CustomerService.searchCustomers(searchTerm);
+                    const customers = await CustomerService.searchCustomers(searchTerm, currentUser.tenantId);
                     setResults(customers);
                 } catch (error) {
                     console.error("Search failed", error);
@@ -50,7 +54,7 @@ const AsyncCustomerSelect: React.FC<AsyncCustomerSelectProps> = ({ onSelect, pla
         }, 300);
 
         return () => clearTimeout(timeoutId);
-    }, [searchTerm]);
+    }, [searchTerm, currentUser]);
 
     const handleSelect = (customer: Customer) => {
         onSelect(customer);

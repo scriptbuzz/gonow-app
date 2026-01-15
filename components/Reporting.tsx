@@ -19,6 +19,7 @@ import { getRoutesByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
 import { UserService } from '../services/userService';
 import { VehicleService } from '../services/vehicleService';
+import { useAuth } from '../contexts/AuthContext';
 
 interface ReportingProps {
   customers: Customer[];
@@ -30,6 +31,7 @@ type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' |
 
 const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users: propUsers }) => { // Destructure users as propUsers
   const { t, i18n } = useTranslation();
+  const { currentUser } = useAuth();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
 
   // Internal Data State (Infinite Scale Strategy)
@@ -49,11 +51,13 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   // Fetch Data on Change
   useEffect(() => {
     const fetchData = async () => {
+      if (!currentUser?.tenantId) return;
+
       setIsLoading(true);
       try {
         const [fetchedCustomers, fetchedRoutes, fetchedUsers, fetchedVehicles, fetchedMaintenance] = await Promise.all([
-          CustomerService.getAll(),
-          getRoutesByDateRange(dateRange.start, dateRange.end),
+          CustomerService.getAll(currentUser.tenantId),
+          getRoutesByDateRange(dateRange.start, dateRange.end, currentUser.tenantId),
           UserService.getAll(),
           VehicleService.getAll(),
           VehicleService.getAllMaintenanceRecords()
@@ -71,7 +75,7 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
     };
 
     fetchData();
-  }, [dateRange.start, dateRange.end]);
+  }, [dateRange.start, dateRange.end, currentUser]);
 
   // Derived Data
   const customers = localCustomers.length > 0 ? localCustomers : propCustomers;

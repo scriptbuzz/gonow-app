@@ -99,13 +99,17 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
 
   // Lifecycle
   useEffect(() => {
-    getDeliveryConfig().then(config => {
-      if (config?.warehouseLocation?.coordinates) setWarehouseLocation(config.warehouseLocation.coordinates);
-      if (config?.enableCamera !== undefined) setEnableCamera(config.enableCamera);
-      if (config?.blockUploads !== undefined) setBlockUploads(config.blockUploads);
-    });
-    ProductService.getAll().then(setProducts).catch(err => console.error("Failed to load products", err));
-  }, []);
+    if (currentUser?.tenantId) {
+      getDeliveryConfig(currentUser.tenantId).then(config => {
+        if (config?.warehouseLocation?.coordinates) setWarehouseLocation(config.warehouseLocation.coordinates);
+        if (config?.enableCamera !== undefined) setEnableCamera(config.enableCamera);
+        if (config?.blockUploads !== undefined) setBlockUploads(config.blockUploads);
+      });
+    }
+    if (currentUser?.tenantId) {
+      ProductService.getAll(currentUser.tenantId).then(setProducts).catch(err => console.error("Failed to load products", err));
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     if (existingRoute) {

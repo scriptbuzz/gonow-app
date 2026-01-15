@@ -36,9 +36,9 @@ export interface DeliveryConfig {
     blockUploads?: boolean;
 }
 
-export const getDeliveryConfig = async (): Promise<DeliveryConfig | null> => {
+export const getDeliveryConfig = async (tenantId: string): Promise<DeliveryConfig | null> => {
     try {
-        const docRef = doc(db, 'config', 'settings'); // Using 'settings' based on security rules & assumption
+        const docRef = doc(db, 'config', tenantId);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
             return docSnap.data() as DeliveryConfig;
@@ -50,18 +50,18 @@ export const getDeliveryConfig = async (): Promise<DeliveryConfig | null> => {
     }
 };
 
-export const saveDeliveryConfig = async (config: DeliveryConfig): Promise<void> => {
-    const docRef = doc(db, 'config', 'settings');
+export const saveDeliveryConfig = async (tenantId: string, config: DeliveryConfig): Promise<void> => {
+    const docRef = doc(db, 'config', tenantId);
     await setDoc(docRef, config, { merge: true });
 };
 
 // Route ID Logic
-// We use a daily counter stored in 'config/counters'
+// Counters stored in 'counters/{tenantId}'
 // ID Format: yyyyMMdd.Sequence (e.g., 20231027.1, 20231027.2)
 
-export const getNextRouteId = async (): Promise<string> => {
+export const getNextRouteId = async (tenantId: string): Promise<string> => {
     const todayStr = format(new Date(), 'yyyyMMdd');
-    const counterRef = doc(db, 'config', 'counters');
+    const counterRef = doc(db, 'counters', tenantId);
 
     try {
         const newId = await runTransaction(db, async (transaction) => {
@@ -96,13 +96,12 @@ export const getNextRouteId = async (): Promise<string> => {
         return newId;
     } catch (error) {
         console.error("Error generating route ID:", error);
-        // Fallback?
         throw error;
     }
 };
 
-export const getCurrentRouteId = async (): Promise<string | null> => {
-    const counterRef = doc(db, 'config', 'counters');
+export const getCurrentRouteId = async (tenantId: string): Promise<string | null> => {
+    const counterRef = doc(db, 'counters', tenantId);
     try {
         const docSnap = await getDoc(counterRef);
         if (docSnap.exists()) {
@@ -118,9 +117,9 @@ export const getCurrentRouteId = async (): Promise<string | null> => {
     }
 };
 
-export const setDailyCounter = async (count: number): Promise<void> => {
+export const setDailyCounter = async (tenantId: string, count: number): Promise<void> => {
     const todayStr = format(new Date(), 'yyyyMMdd');
-    const counterRef = doc(db, 'config', 'counters');
+    const counterRef = doc(db, 'counters', tenantId);
 
     await setDoc(counterRef, {
         currentCount: count,
@@ -131,13 +130,23 @@ export const setDailyCounter = async (count: number): Promise<void> => {
 
 // --- Pagination & Querying ---
 
-export const getPaginatedRoutes = async (lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ routes: Route[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
+export const getPaginatedRoutes = async (tenantId: string, lastDoc: QueryDocumentSnapshot<DocumentData> | null = null, pageSize: number = 20): Promise<{ routes: Route[], lastVisible: QueryDocumentSnapshot<DocumentData> | null }> => {
     try {
-        // Order by createdAt desc by default
-        let q = query(collection(db, COLLECTION_NAME), orderBy('dueDate', 'desc'), limit(pageSize));
+        let q = query(
+            collection(db, COLLECTION_NAME),
+            where('tenantId', '==', tenantId),
+            orderBy('dueDate', 'desc'),
+            limit(pageSize)
+        );
 
         if (lastDoc) {
-            q = query(collection(db, COLLECTION_NAME), orderBy('dueDate', 'desc'), startAfter(lastDoc), limit(pageSize));
+            q = query(
+                collection(db, COLLECTION_NAME),
+                where('tenantId', '==', tenantId),
+                orderBy('dueDate', 'desc'),
+                startAfter(lastDoc),
+                limit(pageSize)
+            );
         }
 
         const snapshot = await getDocs(q);
@@ -151,15 +160,14 @@ export const getPaginatedRoutes = async (lastDoc: QueryDocumentSnapshot<Document
     }
 };
 
-export const getRoutesByDateRange = async (startDate: Date, endDate: Date): Promise<Route[]> => {
+export const getRoutesByDateRange = async (startDate: Date, endDate: Date, tenantId: string): Promise<Route[]> => {
     try {
-        // Firestore queries matching date range
-        // Note: This requires an index on dueDate
         const start = Timestamp.fromDate(startDate);
         const end = Timestamp.fromDate(endDate);
 
         const q = query(
             collection(db, COLLECTION_NAME),
+            where('tenantId', '==', tenantId),
             where('dueDate', '>=', start),
             where('dueDate', '<=', end),
             orderBy('dueDate', 'asc')
@@ -173,15 +181,15 @@ export const getRoutesByDateRange = async (startDate: Date, endDate: Date): Prom
     }
 };
 
-// LITE version for Calendar Month View (Network optimization not possible without backend changes, but Logic/Memory optimization)
-// Strips heavy fields like description, photos, and item lists to reduce React state memory usage and processing.
-export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): Promise<Route[]> => {
+// LITE version for Calendar Month View
+export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date, tenantId: string): Promise<Route[]> => {
     try {
         const start = Timestamp.fromDate(startDate);
         const end = Timestamp.fromDate(endDate);
 
         const q = query(
             collection(db, COLLECTION_NAME),
+            where('tenantId', '==', tenantId),
             where('dueDate', '>=', start),
             where('dueDate', '<=', end),
             orderBy('dueDate', 'asc')
@@ -190,7 +198,6 @@ export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): 
         const snapshot = await getDocs(q);
         return snapshot.docs.map(doc => {
             const data = doc.data();
-            // Manually construct LITE object
             return {
                 id: doc.id,
                 title: data.title,
@@ -199,13 +206,11 @@ export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): 
                 dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
                 createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt),
                 createdBy: data.createdBy,
-                // Keep minimal destination info for Customer ID (Color)
                 destinations: data.destinations?.map((d: any) => ({
                     customerId: d.customerId,
                     isCompleted: d.isCompleted,
                     completedAt: d.completedAt?.toDate ? d.completedAt.toDate() : (d.completedAt ? new Date(d.completedAt) : undefined)
                 })) || [],
-                // Omit description
             } as Route;
         });
     } catch (error) {
@@ -214,14 +219,11 @@ export const getRoutesLiteByDateRange = async (startDate: Date, endDate: Date): 
     }
 };
 
-export const getRoutesByAssignee = async (userId: string, limitCount: number = 100): Promise<Route[]> => {
+export const getRoutesByAssignee = async (userId: string, tenantId: string, limitCount: number = 100): Promise<Route[]> => {
     try {
-        // Query routes assigned to the user
-        // Note: Ordering usually requires a composite index: assignedTo ASC, dueDate DESC or ASC
-        // If index is missing, this might fail unless we remove orderBy.
-        // For safety, we fetch then sort in memory since limit is small.
         const q = query(
             collection(db, COLLECTION_NAME),
+            where('tenantId', '==', tenantId),
             where('assignedTo', '==', userId),
             limit(limitCount)
         );
@@ -229,7 +231,6 @@ export const getRoutesByAssignee = async (userId: string, limitCount: number = 1
         const snapshot = await getDocs(q);
         const routes = snapshot.docs.map(convertRouteDoc);
 
-        // Client-side sort to avoid missing index errors
         return routes.sort((a, b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime());
     } catch (error) {
         console.error('Error fetching routes by assignee:', error);

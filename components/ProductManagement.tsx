@@ -4,12 +4,14 @@ import { Product } from '../types';
 import { ProductService } from '../services/productService';
 import { Toast } from './Toast';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 import { SearchInput } from './SearchInput';
 
 export function ProductManagement() {
     const { t, i18n } = useTranslation();
+    const { currentUser } = useAuth();
     const [products, setProducts] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -57,7 +59,8 @@ export function ProductManagement() {
     }, []);
 
     const fetchTotalCount = async () => {
-        const count = await ProductService.getTotalCount();
+        if (!currentUser?.tenantId) return;
+        const count = await ProductService.getTotalCount(currentUser.tenantId);
         setTotalCount(count);
     };
 
@@ -70,6 +73,8 @@ export function ProductManagement() {
             }
 
             // MODE 1: Search takes precedence
+            if (!currentUser?.tenantId) return;
+
             if (searchTerm.trim().length > 0) {
                 // If searching, we skip pagination for now and just fetch 'matches'
                 if (isLoadMore) {
@@ -77,7 +82,7 @@ export function ProductManagement() {
                     setIsLoadingMore(false);
                     return;
                 }
-                const results = await ProductService.searchProducts(searchTerm.trim());
+                const results = await ProductService.searchProducts(searchTerm.trim(), currentUser.tenantId);
                 setProducts(results);
                 setHasMore(false); // Disable load more during search for simplicity
             }
@@ -86,7 +91,7 @@ export function ProductManagement() {
                 // If it's a fresh load (filtering/sorting change), reset cursor
                 const cursor = isLoadMore ? lastVisible : null;
 
-                const { products: newProducts, lastVisible: newLast } = await ProductService.getPaginated(cursor);
+                const { products: newProducts, lastVisible: newLast } = await ProductService.getPaginated(currentUser.tenantId, cursor);
 
                 if (isLoadMore) {
                     setProducts(prev => [...prev, ...newProducts]);
@@ -136,7 +141,11 @@ export function ProductManagement() {
                 await ProductService.update(editingProduct.id, formData);
                 showToast(t('products.updateSuccess', 'Product updated successfully'), 'success');
             } else {
-                await ProductService.add(formData as any);
+                if (!currentUser?.tenantId) {
+                    showToast(t('common.error'), 'error');
+                    return;
+                }
+                await ProductService.add({ ...formData, tenantId: currentUser.tenantId } as any);
                 showToast(t('products.createSuccess', 'Product created successfully'), 'success');
             }
             setShowModal(false);

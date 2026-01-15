@@ -80,7 +80,8 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   }, [searchTerm]);
 
   const fetchTotalCount = async () => {
-    const count = await CustomerService.getTotalCount();
+    if (!currentUser?.tenantId) return;
+    const count = await CustomerService.getTotalCount(currentUser.tenantId);
     setTotalCount(count);
   };
 
@@ -100,13 +101,15 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           setIsLoadingMore(false);
           return;
         }
-        const results = await CustomerService.searchCustomers(searchTerm);
+        if (!currentUser?.tenantId) return;
+        const results = await CustomerService.searchCustomers(searchTerm, currentUser.tenantId);
         setCustomers(results);
         setHasMore(false);
       } else {
         // Pagination Mode
+        if (!currentUser?.tenantId) return;
         const cursor = isLoadMore ? lastVisible : null;
-        const { customers: newCusts, lastVisible: newLast } = await CustomerService.getPaginated(cursor);
+        const { customers: newCusts, lastVisible: newLast } = await CustomerService.getPaginated(currentUser.tenantId, cursor);
 
         if (isLoadMore) {
           setCustomers(prev => [...prev, ...newCusts]);

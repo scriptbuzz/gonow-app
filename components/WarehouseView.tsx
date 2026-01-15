@@ -3,13 +3,14 @@ import { Package, Calendar, Loader2, Printer, Truck, ClipboardList, AlertCircle,
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { format } from 'date-fns';
-import { collection, query, where, getDocs, Timestamp, doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore'; // Removed unused imports
 import { db } from '../services/firebase';
 import { Route, DeliveryDestination, Product, User, Role } from '../types';
 import { ProductService } from '../services/productService';
+import { getRoutesByDateRange } from '../services/RouteService'; // Added import
 import { UserService } from '../services/userService';
 import { getInitials } from '../utils';
-import { startOfDay, endOfDay, format } from 'date-fns';
+import { startOfDay, endOfDay } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { DateRangeFilter } from './DateRangeFilter';
 import { PrintButton } from './PrintButton';
@@ -26,9 +27,11 @@ interface AggregatedItem {
 type Tab = 'PICKING' | 'LOADING' | 'INVENTORY';
 
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../contexts/AuthContext';
 
 export function WarehouseView({ users }: { users?: User[] }) {
     const { t, i18n } = useTranslation();
+    const { currentUser } = useAuth();
     const [dateRange, setDateRange] = useState({
         start: startOfDay(new Date()),
         end: endOfDay(new Date())
@@ -82,8 +85,9 @@ export function WarehouseView({ users }: { users?: User[] }) {
     };
 
     const loadInventory = async () => {
+        if (!currentUser?.tenantId) return;
         try {
-            const allProducts = await ProductService.getAll();
+            const allProducts = await ProductService.getAll(currentUser.tenantId);
             setProducts(allProducts);
         } catch (e) {
             console.error("Failed to load inventory", e);
@@ -91,27 +95,13 @@ export function WarehouseView({ users }: { users?: User[] }) {
     };
 
     const loadDailyManifest = async () => {
+        if (!currentUser?.tenantId) return;
+
         try {
             // setIsLoading(true); // Handled by parent loadData
             const { start, end } = dateRange;
 
-            // Fetch routes for the day
-            const q = query(
-                collection(db, 'routes'),
-                where('dueDate', '>=', Timestamp.fromDate(start)),
-                where('dueDate', '<=', Timestamp.fromDate(end))
-            );
-
-            const snapshot = await getDocs(q);
-            const fetchedRoutes = snapshot.docs.map(d => {
-                const data = d.data();
-                return {
-                    id: d.id,
-                    ...data,
-                    dueDate: data.dueDate?.toDate ? data.dueDate.toDate() : new Date(data.dueDate),
-                    createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
-                } as Route;
-            });
+            const fetchedRoutes = await getRoutesByDateRange(start, end, currentUser.tenantId);
             setRoutes(fetchedRoutes);
 
             // Aggregate Items

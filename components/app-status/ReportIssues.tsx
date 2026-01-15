@@ -62,10 +62,10 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
         try {
             let q;
             if (userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) {
-                q = query(collection(db, 'app_issues'), orderBy('reportedAt', 'desc'));
+                q = query(collection(db, 'app_issues'), where('tenantId', '==', currentUser.tenantId), orderBy('reportedAt', 'desc'));
             } else {
                 // Removing orderBy to avoid "Missing Index" error for compound query (userId + reportedAt)
-                q = query(collection(db, 'app_issues'), where('userId', '==', currentUser.uid));
+                q = query(collection(db, 'app_issues'), where('tenantId', '==', currentUser.tenantId), where('userId', '==', currentUser.uid));
             }
 
             const querySnapshot = await getDocs(q);
@@ -81,7 +81,8 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                     issueDescription: data.issueDescription,
                     severity: data.severity || 'LOW',
                     status: data.status,
-                    developerComment: data.developerComment
+                    developerComment: data.developerComment,
+                    tenantId: data.tenantId
                 });
             });
 
@@ -116,6 +117,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                 issueDescription: newIssueDescription,
                 severity: newIssueSeverity,
                 status: 'PENDING',
+                tenantId: currentUser.tenantId
             };
             await addDoc(collection(db, 'app_issues'), newIssue);
             setNewIssueDescription('');

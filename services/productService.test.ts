@@ -29,6 +29,8 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 describe('ProductService', () => {
+    const TEST_TENANT = 'test-tenant';
+
     beforeEach(() => {
         vi.clearAllMocks();
     });
@@ -41,7 +43,8 @@ describe('ProductService', () => {
                 category: 'General',
                 price: 10,
                 unit: 'pcs',
-                inStock: true
+                inStock: true,
+                tenantId: TEST_TENANT
             };
 
             await ProductService.add(mockProduct);
@@ -50,7 +53,8 @@ describe('ProductService', () => {
                 expect.anything(),
                 expect.objectContaining({
                     name: 'Test Product',
-                    searchKey: 'test product'
+                    searchKey: 'test product',
+                    tenantId: TEST_TENANT
                 })
             );
         });
@@ -86,11 +90,12 @@ describe('ProductService', () => {
             // Mock empty response for simplicity
             (getDocs as any).mockResolvedValue({ docs: [] });
 
-            await ProductService.searchProducts('Apple');
+            await ProductService.searchProducts('Apple', TEST_TENANT);
 
             const searchTerm = 'apple';
 
             // Verify correct query construction
+            expect(where).toHaveBeenCalledWith('tenantId', '==', TEST_TENANT);
             expect(where).toHaveBeenCalledWith('searchKey', '>=', searchTerm);
             expect(where).toHaveBeenCalledWith('searchKey', '<=', searchTerm + '\uf8ff');
             expect(limit).toHaveBeenCalledWith(50);
@@ -102,7 +107,7 @@ describe('ProductService', () => {
             (getDocs as any).mockResolvedValue({ docs: [] });
 
             const mockCursor = { id: 'last-doc' } as any;
-            await ProductService.getPaginated(mockCursor);
+            await ProductService.getPaginated(TEST_TENANT, mockCursor);
 
             expect(startAfter).toHaveBeenCalledWith(mockCursor);
             expect(limit).toHaveBeenCalledWith(20);
@@ -111,7 +116,7 @@ describe('ProductService', () => {
         it('should NOT use startAfter for first page', async () => {
             (getDocs as any).mockResolvedValue({ docs: [] });
 
-            await ProductService.getPaginated(null);
+            await ProductService.getPaginated(TEST_TENANT, null);
 
             expect(startAfter).not.toHaveBeenCalled();
             expect(limit).toHaveBeenCalledWith(20);

@@ -26,9 +26,9 @@ vi.mock('react-i18next', () => ({
 
 // Mock Data
 const mockCustomers: Customer[] = [
-    { id: 'c1', name: 'Customer A', address: 'Addr 1', color: 'red', city: 'City A', region: 'Region 1' },
-    { id: 'c2', name: 'Customer B', address: 'Addr 2', color: 'blue', city: 'City B', region: 'Region 1' },
-    { id: 'c3', name: 'Customer C', address: 'Addr 3', color: 'green', city: 'City A', region: 'Region 2' },
+    { id: 'c1', name: 'Customer A', address: 'Addr 1', color: 'red', city: 'City A', region: 'Region 1', tenantId: 'test-tenant' },
+    { id: 'c2', name: 'Customer B', address: 'Addr 2', color: 'blue', city: 'City B', region: 'Region 1', tenantId: 'test-tenant' },
+    { id: 'c3', name: 'Customer C', address: 'Addr 3', color: 'green', city: 'City A', region: 'Region 2', tenantId: 'test-tenant' },
 ];
 
 const mockRoutes: Route[] = [
@@ -37,6 +37,7 @@ const mockRoutes: Route[] = [
         title: 'Task 1',
         description: '',
         status: 'completed',
+        tenantId: 'test-tenant',
         date: '2023-01-10T10:00:00Z',
         destinations: [
             {
@@ -62,6 +63,7 @@ const mockRoutes: Route[] = [
         title: 'Task 2',
         description: '',
         status: 'completed',
+        tenantId: 'test-tenant',
         date: '2023-01-11T10:00:00Z',
         destinations: [
             {
@@ -79,6 +81,7 @@ const mockRoutes: Route[] = [
         title: 'Task 3', // Outside Date Range
         description: '',
         status: 'completed',
+        tenantId: 'test-tenant',
         date: '2023-02-01T10:00:00Z',
         destinations: [
             {

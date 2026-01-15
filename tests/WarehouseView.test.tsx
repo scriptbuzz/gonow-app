@@ -10,6 +10,18 @@ vi.mock('../services/firebase', () => ({
     auth: {}
 }));
 
+// Mock RouteService
+vi.mock('../services/RouteService', () => ({
+    getRoutesByDateRange: vi.fn(),
+}));
+
+// Mock AuthContext
+vi.mock('../contexts/AuthContext', () => ({
+    useAuth: () => ({
+        currentUser: { tenantId: 'test-tenant' }
+    })
+}));
+
 // Mock ProductService
 vi.mock('../services/productService', () => ({
     ProductService: {
@@ -46,6 +58,8 @@ vi.mock('../components/PageHeader', () => ({
     )
 }));
 
+import { getRoutesByDateRange } from '../services/RouteService';
+
 describe('WarehouseView Component', () => {
     const mockProducts = [
         { id: '1', name: 'Product A', category: 'Office', price: 10, inStock: true, quantity: 50 },
@@ -71,12 +85,7 @@ describe('WarehouseView Component', () => {
         vi.clearAllMocks();
         // Setup default mocks
         (ProductService.getAll as any).mockResolvedValue(mockProducts);
-        (firestore.getDocs as any).mockResolvedValue({
-            docs: mockRoutes.map(r => ({
-                id: r.id,
-                data: () => r
-            }))
-        });
+        (getRoutesByDateRange as any).mockResolvedValue(mockRoutes);
     });
 
     it('displays Picking Manifest tab content (Aggregated)', async () => {

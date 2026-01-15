@@ -87,11 +87,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     };
 
     const fetchData = async () => {
+        if (!userProfile?.tenantId) return;
+
         setRefreshing(true);
         try {
             const [id, config, seedSnap] = await Promise.all([
-                getCurrentRouteId(),
-                getDeliveryConfig(),
+                getCurrentRouteId(userProfile.tenantId),
+                getDeliveryConfig(userProfile.tenantId),
                 getDocs(query(collection(db, 'config'), where('__name__', '==', 'seeding')))
             ]);
             setCurrentId(id);
@@ -151,7 +153,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [userProfile]); // Added userProfile dependency
 
     // Permission Guard
     if (userProfile?.role !== Role.MANAGER && userProfile?.role !== Role.ADMINISTRATOR) {
@@ -193,6 +195,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     };
 
     const executeUpdateCounter = async (countVal: number) => {
+        if (!userProfile?.tenantId) return;
         setLoading(true);
         try {
             // We are setting the COUNTER, so the next generated ID will be date.(count + 1)
@@ -204,7 +207,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
             // If I want next ID to be 5, I should set last used to 4.
 
             const targetLastCount = countVal - 1;
-            await setDailyCounter(targetLastCount >= 0 ? targetLastCount : 0);
+            await setDailyCounter(userProfile.tenantId, targetLastCount >= 0 ? targetLastCount : 0);
 
             onShowAlert(t('common.save'), t('settings.updateSuccess', { id: countVal }), 'success');
             fetchData();
@@ -351,9 +354,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
             return;
         }
 
+        if (!userProfile?.tenantId) return;
+
         setLoading(true);
         try {
-            await saveDeliveryConfig({
+            await saveDeliveryConfig(userProfile.tenantId, {
                 warehouseLocation: {
                     name: warehouseName,
                     coordinates: { lat, lng },
