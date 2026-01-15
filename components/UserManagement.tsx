@@ -140,16 +140,25 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
     const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
 
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+    const showToast = (message: string, type: 'success' | 'error') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    };
+
     // --- Data Fetching Logic ---
     // Combined with Search Debounce below to avoid double-fetching on mount
 
     const fetchTotalCount = async () => {
-        const count = await UserService.getTotalCount();
+        if (!currentUser.tenantId) return;
+        const count = await UserService.getTotalCount(currentUser.tenantId);
         setTotalCount(count);
     };
 
     const loadUsers = async (isLoadMore = false) => {
         try {
+            if (!currentUser.tenantId) return;
             if (isLoadMore) setIsLoadingMore(true);
             else setIsLoading(true);
 
@@ -159,14 +168,14 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     setIsLoadingMore(false);
                     return;
                 }
-                const results = await UserService.searchUsers(searchTerm);
+                const results = await UserService.searchUsers(currentUser.tenantId, searchTerm);
                 setUserList(results);
                 setHasMore(false);
             }
             // Standard Pagination Mode
             else {
                 const cursor = isLoadMore ? lastVisible : null;
-                const { users: newUsers, lastVisible: newLast } = await UserService.getPaginated(cursor);
+                const { users: newUsers, lastVisible: newLast } = await UserService.getPaginated(currentUser.tenantId, cursor);
 
                 if (isLoadMore) {
                     setUserList(prev => [...prev, ...newUsers]);
@@ -179,6 +188,15 @@ const UserManagement: React.FC<UserManagementProps> = ({
             }
         } catch (err) {
             console.error("Failed to load users", err);
+            showToast('Error loading users. Please refresh in a few minutes while we update our systems.', 'error');
+            if (err instanceof Error && err.message.includes('index')) {
+                // Squelch strictly for index building noise if desired, but better to show
+            }
+            // But wait, there is no toast state in UserManagement for *general* errors, only delete confirmation?
+            // Let's check imports. import { Toast } from './Toast';
+            // But no local state for it?
+            // Ah, we see `const [toast, setToast]` in CustomerManagement but NOT in UserManagement.
+            // We need to add toast state to UserManagement first.
         } finally {
             setIsLoading(false);
             setIsLoadingMore(false);
@@ -192,7 +210,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
             if (!searchTerm) fetchTotalCount();
         }, 500);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, currentUser.tenantId]);
 
     const handleLoadMore = () => {
         if (!isLoadingMore && hasMore) {
@@ -261,6 +279,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     if (selectedUser) {
         return (
             <div className="page-container animate-fade-in">
+                {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
                 <div className="flex flex-col md:flex-row items-center justify-between mb-6 md:mb-8 gap-4">
                     <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
                         <div className="flex items-center gap-4 self-start md:self-auto">
@@ -396,6 +415,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     // --- Render User Grid (Premium Card Layout) ---
     return (
         <div className="page-container animate-fade-in pb-24 md:pb-6">
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
             <PageHeader
                 title={
                     <div className="flex items-center gap-3">

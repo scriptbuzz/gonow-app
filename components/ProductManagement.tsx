@@ -11,7 +11,7 @@ import { SearchInput } from './SearchInput';
 
 export function ProductManagement() {
     const { t, i18n } = useTranslation();
-    const { currentUser } = useAuth();
+    const { userProfile: currentUser } = useAuth();
     const [products, setProducts] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -104,7 +104,9 @@ export function ProductManagement() {
             }
 
         } catch (err) {
-            showToast('Failed to load products', 'error');
+            console.error("Failed to load products", err);
+            const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+            showToast(`Failed to load products: ${errorMessage}`, 'error');
         } finally {
             setIsLoading(false);
             setIsLoadingMore(false);
@@ -118,7 +120,7 @@ export function ProductManagement() {
         }, 500);
 
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, currentUser?.tenantId]);
 
     const handleLoadMore = () => {
         if (!isLoadingMore && hasMore) {
@@ -133,7 +135,11 @@ export function ProductManagement() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!formData.name || !formData.price) return;
+        // Name must be present, price must be a number (can be 0)
+        if (!formData.name.trim() || typeof formData.price !== 'number' || isNaN(formData.price)) {
+            showToast('Please provide a valid name and price', 'error');
+            return;
+        }
 
         setIsSubmitting(true);
         try {
@@ -145,15 +151,25 @@ export function ProductManagement() {
                     showToast(t('common.error'), 'error');
                     return;
                 }
-                await ProductService.add({ ...formData, tenantId: currentUser.tenantId } as any);
+                const payload = {
+                    ...formData,
+                    tenantId: currentUser.tenantId,
+                    quantity: typeof formData.quantity === 'number' ? formData.quantity : 0,
+                    price: typeof formData.price === 'number' ? formData.price : 0,
+                    searchKey: formData.name.toLowerCase()
+                };
+                console.log("Creating product with payload:", payload);
+                await ProductService.add(payload as any);
                 showToast(t('products.createSuccess', 'Product created successfully'), 'success');
             }
             setShowModal(false);
             resetForm();
             loadProducts();
+            fetchTotalCount(); // Refresh count after creation
         } catch (err) {
             console.error(err);
-            showToast(t('common.error', 'Operation failed'), 'error');
+            const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+            showToast(`Operation failed: ${errorMessage}`, 'error');
         } finally {
             setIsSubmitting(false);
         }
@@ -174,7 +190,7 @@ export function ProductManagement() {
 
     const resetForm = () => {
         setEditingProduct(null);
-        setFormData({ name: '', sku: '', price: 0, unit: 'pcs', category: 'General', inStock: true });
+        setFormData({ name: '', sku: '', price: 0, quantity: 0, unit: 'pcs', category: 'General', inStock: true });
     };
 
     const openEdit = (p: Product) => {
@@ -532,8 +548,11 @@ export function ProductManagement() {
                                             step="0.01"
                                             required
                                             className="w-full pl-8 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
-                                            value={formData.price}
-                                            onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) })}
+                                            value={formData.price || 0}
+                                            onChange={(e) => {
+                                                const val = parseFloat(e.target.value);
+                                                setFormData({ ...formData, price: isNaN(val) ? 0 : val });
+                                            }}
                                         />
                                     </div>
                                 </div>

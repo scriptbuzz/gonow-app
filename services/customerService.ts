@@ -97,8 +97,8 @@ export const CustomerService = {
     },
 
     // Get customers by IDs
-    getByIds: async (ids: string[]): Promise<Customer[]> => {
-        if (!ids || ids.length === 0) return [];
+    getByIds: async (ids: string[], tenantId: string): Promise<Customer[]> => {
+        if (!ids || ids.length === 0 || !tenantId) return [];
         try {
             const chunks = [];
             for (let i = 0; i < ids.length; i += 10) {
@@ -107,7 +107,11 @@ export const CustomerService = {
 
             const results: Customer[] = [];
             for (const chunk of chunks) {
-                const q = query(collection(db, COLLECTION_NAME), where(documentId(), 'in', chunk));
+                const q = query(
+                    collection(db, COLLECTION_NAME),
+                    where('tenantId', '==', tenantId),
+                    where(documentId(), 'in', chunk)
+                );
                 const snapshot = await getDocs(q);
                 results.push(...snapshot.docs.map(convertDoc));
             }
@@ -131,18 +135,23 @@ export const CustomerService = {
     },
 
     add: async (customer: Omit<Customer, 'id'>): Promise<string> => {
+        if (!customer.tenantId) {
+            throw new Error("Missing tenantId in CustomerService.add");
+        }
         const docRef = doc(collection(db, COLLECTION_NAME));
-        await setDoc(docRef, {
+        const finalCustomer = {
             ...customer,
             id: docRef.id,
-            searchKey: customer.name.toLowerCase()
-        });
+            searchKey: (customer.name || '').toLowerCase(),
+            createdAt: new Date().toISOString()
+        };
+        await setDoc(docRef, finalCustomer);
         return docRef.id;
     },
 
     update: async (id: string, updates: Partial<Customer>): Promise<void> => {
         const docRef = doc(db, COLLECTION_NAME, id);
-        const finalUpdates = { ...updates };
+        const finalUpdates: any = { ...updates, updatedAt: new Date().toISOString() };
         if (updates.name) {
             finalUpdates.searchKey = updates.name.toLowerCase();
         }

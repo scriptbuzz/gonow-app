@@ -77,7 +77,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [searchTerm]);
+  }, [searchTerm, currentUser?.tenantId]);
 
   const fetchTotalCount = async () => {
     if (!currentUser?.tenantId) return;
@@ -87,7 +87,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
 
   useEffect(() => {
     fetchTotalCount();
-  }, []);
+  }, [currentUser?.tenantId]);
 
   const loadCustomers = async (isLoadMore = false) => {
     try {
@@ -121,7 +121,8 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       }
     } catch (error) {
       console.error("Failed to load customers", error);
-      showToast('Error loading customers', 'error');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      showToast(`Error loading customers: ${errorMessage}`, 'error');
     } finally {
       setIsLoading(false);
       setIsLoadingMore(false);
@@ -155,7 +156,14 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
         await CustomerService.update(data.id, data);
         showToast(t('common.updateSuccess', 'Customer updated'), 'success');
       } else {
-        await CustomerService.add(data);
+        if (!currentUser?.tenantId) {
+          showToast(t('common.error'), 'error');
+          return;
+        }
+        await CustomerService.add({
+          ...data,
+          tenantId: currentUser.tenantId
+        });
         showToast(t('common.createSuccess', 'Customer created'), 'success');
       }
       setIsModalOpen(false);

@@ -91,10 +91,9 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
         setRefreshing(true);
         try {
-            const [id, config, seedSnap] = await Promise.all([
+            const [id, config] = await Promise.all([
                 getCurrentRouteId(userProfile.tenantId),
-                getDeliveryConfig(userProfile.tenantId),
-                getDocs(query(collection(db, 'config'), where('__name__', '==', 'seeding')))
+                getDeliveryConfig(userProfile.tenantId)
             ]);
             setCurrentId(id);
             // newStartId logic: extract the counter part (after '.')
@@ -123,9 +122,10 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                 setBlockUploads(config.blockUploads);
             }
 
-            // Load Seeding Options
-            if (!seedSnap.empty) {
-                const savedOptions = seedSnap.docs[0].data() as SeedingOptions;
+            // Load Seeding Options from tenant config
+            const configData = config as any;
+            if (configData?.seedingDefaults) {
+                const savedOptions = configData.seedingDefaults as SeedingOptions;
                 const mergedOptions = { ...seedingOptions, ...savedOptions };
 
                 // Backfill warehouse defaults if missing for the selected city
@@ -381,7 +381,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
     // New: Date-Based Storage Cleanup (Efficient Folder Deletion)
     const handleDateBasedCleanup = async (year: string, month: string) => {
-        const folderPath = `proofs/${year}/${month}`;
+        const folderPath = `tenants/${userProfile?.tenantId}/proofs/year=${year}/month=${parseInt(month)}`;
         // const confirmMsg = `DANGER: This will delete ALL photos in folder '${folderPath}'. Ensure you have backed up any needed data. Type "DELETE" to confirm.`;
 
         setInputModal({
@@ -441,6 +441,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
             const tasksRef = collection(db, 'routes');
             const q = query(
                 tasksRef,
+                where('tenantId', '==', userProfile?.tenantId),
                 where('dueDate', '>=', Timestamp.fromDate(startOfMonth)),
                 where('dueDate', '<=', Timestamp.fromDate(endOfMonth))
             );
@@ -984,10 +985,11 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                                                 <button
                                                     type="button"
                                                     onClick={async () => {
+                                                        if (!userProfile?.tenantId) return;
                                                         setLoading(true);
                                                         try {
-                                                            await setDoc(doc(db, 'config', 'seeding'), seedingOptions);
-                                                            onShowAlert('Success', 'Seeding configuration saved', 'success');
+                                                            await setDoc(doc(db, 'config', userProfile.tenantId), { seedingDefaults: seedingOptions }, { merge: true });
+                                                            onShowAlert('Success', 'Seeding configuration saved for your tenant', 'success');
                                                         } catch (e) {
                                                             onShowAlert('Error', 'Failed to save seeding options', 'danger');
                                                         } finally {

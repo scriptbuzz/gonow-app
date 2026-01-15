@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, query, orderBy, limit, onSnapshot, writeBatch, getDocs } from 'firebase/firestore';
+import { collection, query, orderBy, limit, onSnapshot, writeBatch, getDocs, where } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { LoginLog, Role } from '../../types';
 import { Clock, Monitor, User, X, Smartphone, Globe, Calendar, Trash2, CheckCircle, XCircle } from 'lucide-react';
@@ -15,14 +15,17 @@ interface LoginHistoryProps {
 const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === 'ar' ? ar : enUS;
-    const { userRole } = useAuth();
+    const { userRole, userProfile } = useAuth();
     const [logs, setLogs] = useState<LoginLog[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedLog, setSelectedLog] = useState<LoginLog | null>(null);
 
     useEffect(() => {
+        if (!userProfile?.tenantId) return;
+
         const q = query(
             collection(db, 'app_status'),
+            where('tenantId', '==', userProfile.tenantId),
             orderBy('timestamp', 'desc')
         );
 
@@ -44,9 +47,14 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
     }, []);
 
     const handleResetHistory = async () => {
+        if (!userProfile?.tenantId) return;
+
         const performReset = async () => {
             try {
-                const q = query(collection(db, 'app_status'));
+                const q = query(
+                    collection(db, 'app_status'),
+                    where('tenantId', '==', userProfile.tenantId)
+                );
                 const snapshot = await getDocs(q);
 
                 if (snapshot.empty) return;
@@ -100,7 +108,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
                         <h2 className="text-lg font-bold text-gray-900">{t('appStatus.recentActivity')}</h2>
                         <p className="text-sm text-gray-500">{t('appStatus.clickForDetails')}</p>
                     </div>
-                    {userRole === Role.ADMINISTRATOR && (
+                    {userRole === Role.ADMINISTRATOR && logs.length > 0 && (
                         <button
                             onClick={handleResetHistory}
                             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"

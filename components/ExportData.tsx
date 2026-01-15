@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, FileJson, FileText, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Role } from '../types';
@@ -46,8 +46,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
         try {
             const exportData: Record<string, any[]> = {};
 
+            if (!userProfile?.tenantId) throw new Error("No Tenant ID found.");
+
             for (const colName of collectionsToExport) {
-                const snapshot = await getDocs(collection(db, colName));
+                const q = query(collection(db, colName), where('tenantId', '==', userProfile.tenantId));
+                const snapshot = await getDocs(q);
                 exportData[colName] = snapshot.docs.map(doc => ({
                     id: doc.id,
                     ...doc.data()
@@ -131,8 +134,11 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
             let successCount = 0;
             const dateStr = new Date().toISOString().split('T')[0];
 
+            if (!userProfile?.tenantId) throw new Error("No Tenant ID found.");
+
             for (const colName of collectionsToExport) {
-                const snapshot = await getDocs(collection(db, colName));
+                const q = query(collection(db, colName), where('tenantId', '==', userProfile.tenantId));
+                const snapshot = await getDocs(q);
                 const data = snapshot.docs.map(doc => ({
                     id: doc.id,
                     ...doc.data()

@@ -6,9 +6,11 @@ import { User as FirebaseUser } from 'firebase/auth';
 export const logUserLogin = async (
     status: 'SUCCESS' | 'FAILURE',
     userOrEmail: User | FirebaseUser | string,
-    failureReason?: string
+    failureReason?: string,
+    tenantId?: string // Optional override or for FAILURE logs
 ) => {
     try {
+        const { doc, getDoc } = await import('firebase/firestore');
         const browserTime = new Date().toString();
         const userAgent = navigator.userAgent;
         const platform = navigator.platform;
@@ -17,6 +19,7 @@ export const logUserLogin = async (
         let userName = 'N/A';
         let userEmail = '';
         let userPhone = '';
+        let finalTenantId = tenantId || '';
 
         if (typeof userOrEmail === 'string') {
             userEmail = userOrEmail;
@@ -30,12 +33,25 @@ export const logUserLogin = async (
             userName = userOrEmail.displayName || 'Unknown';
             userEmail = userOrEmail.email || '';
             userPhone = userOrEmail.phoneNumber || '';
+
+            // Attempt to fetch tenantId from profile if not provided
+            if (!finalTenantId) {
+                try {
+                    const snap = await getDoc(doc(db, 'users', userId));
+                    if (snap.exists()) {
+                        finalTenantId = snap.data().tenantId || '';
+                    }
+                } catch (e) {
+                    console.warn("Failed to fetch tenantId for audit log", e);
+                }
+            }
         } else {
             // App User
-            userId = userOrEmail.id;
-            userName = userOrEmail.name;
-            userEmail = userOrEmail.email;
-            userPhone = userOrEmail.phoneNumber || '';
+            userId = (userOrEmail as User).id;
+            userName = (userOrEmail as User).name;
+            userEmail = (userOrEmail as User).email;
+            userPhone = (userOrEmail as User).phoneNumber || '';
+            finalTenantId = (userOrEmail as User).tenantId || finalTenantId;
         }
 
         let ipAddress = 'Unknown';
@@ -87,6 +103,7 @@ export const logUserLogin = async (
             userName,
             userEmail,
             userPhone,
+            tenantId: finalTenantId,
             timestamp: serverTimestamp(),
             browserTime,
             userAgent,

@@ -25,7 +25,7 @@ async function migrateSearchKeys() {
     console.log('🔍  STARTING SEARCH KEY MIGRATION');
     console.log('=============================================\n');
 
-    const collections = ['users', 'customers'];
+    const collections = ['users', 'customers', 'products'];
 
     for (const collName of collections) {
         console.log(`Processing collection: ${collName}...`);

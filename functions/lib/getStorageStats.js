@@ -42,18 +42,19 @@ exports.getStorageStats = (0, https_1.onCall)({
     if (!request.auth) {
         throw new https_1.HttpsError('unauthenticated', 'User must be authenticated.');
     }
-    // Fetch user role from Firestore
+    // Fetch user profile from Firestore
     const userDoc = await db.collection('users').doc(request.auth.uid).get();
     const userData = userDoc.data();
     const role = userData === null || userData === void 0 ? void 0 : userData.role;
-    if (role !== 'MANAGER' && role !== 'ADMINISTRATOR') {
-        throw new https_1.HttpsError('permission-denied', 'Unauthorized access to system stats.');
+    const tenantId = userData === null || userData === void 0 ? void 0 : userData.tenantId;
+    if (!tenantId || (role !== 'MANAGER' && role !== 'ADMINISTRATOR')) {
+        throw new https_1.HttpsError('permission-denied', 'Unauthorized access to system stats or missing Tenant ID.');
     }
     try {
-        // 1. Calculate Storage Stats (Buckets)
+        // 1. Calculate Storage Stats (Tenant-specific prefix)
         const bucket = storage.bucket();
-        // Note: bucket() gets the default bucket. If multiple, name must be specified.
-        const [files] = await bucket.getFiles();
+        const tenantPrefix = `tenants/${tenantId}/`;
+        const [files] = await bucket.getFiles({ prefix: tenantPrefix });
         const storageStats = {
             totalBytes: 0,
             totalFiles: 0,
@@ -63,9 +64,10 @@ exports.getStorageStats = (0, https_1.onCall)({
             const size = parseInt(String(file.metadata.size || '0'));
             storageStats.totalBytes += size;
             storageStats.totalFiles += 1;
-            // Extract top-level folder name
-            // Path example: "proofs/2023/10/img.jpg" -> "proofs"
-            const parts = file.name.split('/');
+            // Extract relative folder name after tenant prefix
+            // Path: "tenants/T123/proofs/2023/10/img.jpg" -> "proofs"
+            const relativePath = file.name.substring(tenantPrefix.length);
+            const parts = relativePath.split('/');
             const topLevel = parts.length > 1 ? parts[0] : 'root';
             if (!storageStats.folders[topLevel]) {
                 storageStats.folders[topLevel] = { size: 0, count: 0 };
@@ -73,23 +75,24 @@ exports.getStorageStats = (0, https_1.onCall)({
             storageStats.folders[topLevel].size += size;
             storageStats.folders[topLevel].count += 1;
         }
-        // 2. Calculate Firestore Stats (Documents)
+        // 2. Calculate Firestore Stats (Tenant-specific counts)
         const firestoreStats = {
             totalDocuments: 0,
             totalApproxBytes: 0,
             collections: {}
         };
-        const collections = await db.listCollections();
-        for (const col of collections) {
-            // Use count() aggregation for fast/cheap counting
-            const snapshot = await col.count().get();
+        // Tenant-aware collections to audit
+        const tenantCollections = ['users', 'customers', 'products', 'routes', 'vehicles', 'app_issues'];
+        for (const colId of tenantCollections) {
+            const col = db.collection(colId);
+            // Count documents filtered by tenantId
+            const snapshot = await col.where('tenantId', '==', tenantId).count().get();
             const count = snapshot.data().count;
             // Sample 1 document to estimate size
             let avgDocSize = 0;
             if (count > 0) {
-                const sampleSnap = await col.limit(1).get();
+                const sampleSnap = await col.where('tenantId', '==', tenantId).limit(1).get();
                 if (!sampleSnap.empty) {
-                    // Rough estimate: JSON stringify of data + id length
                     const docData = sampleSnap.docs[0].data();
                     const docJson = JSON.stringify(docData);
                     avgDocSize = docJson.length + sampleSnap.docs[0].id.length;
@@ -98,7 +101,16 @@ exports.getStorageStats = (0, https_1.onCall)({
             const approxSize = count * avgDocSize;
             firestoreStats.totalDocuments += count;
             firestoreStats.totalApproxBytes += approxSize;
-            firestoreStats.collections[col.id] = { count, approxSize };
+            firestoreStats.collections[colId] = { count, approxSize };
+        }
+        // Special case: config/{tenantId}
+        const configSnap = await db.collection('config').doc(tenantId).get();
+        if (configSnap.exists) {
+            const configData = configSnap.data();
+            const configSize = JSON.stringify(configData).length + configSnap.id.length;
+            firestoreStats.totalDocuments += 1;
+            firestoreStats.totalApproxBytes += configSize;
+            firestoreStats.collections['config'] = { count: 1, approxSize: configSize };
         }
         const response = {
             storage: storageStats,

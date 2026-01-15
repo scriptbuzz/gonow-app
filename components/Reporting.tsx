@@ -11,6 +11,7 @@ import CustomerDeliveryVolumeReport from './reports/CustomerDeliveryVolumeReport
 import FleetStatusReport from './reports/FleetStatusReport';
 import { startOfMonth, endOfMonth } from 'date-fns';
 import { PageHeader } from './PageHeader';
+import { Toast } from './Toast';
 import { DateRangeFilter } from './DateRangeFilter';
 import { PrintButton } from './PrintButton';
 import { DownloadButton } from './DownloadButton';
@@ -31,7 +32,7 @@ type ReportType = 'VISIT_STATUS' | 'CUSTOMER_HISTORY' | 'EMPLOYEE_PERFORMANCE' |
 
 const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes: propRoutes, users: propUsers }) => { // Destructure users as propUsers
   const { t, i18n } = useTranslation();
-  const { currentUser } = useAuth();
+  const { userProfile: currentUser } = useAuth();
   const [currentReport, setCurrentReport] = useState<ReportType | null>(null);
 
   // Internal Data State (Infinite Scale Strategy)
@@ -41,6 +42,12 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
   const [localVehicles, setLocalVehicles] = useState<Vehicle[]>([]);
   const [localMaintenance, setLocalMaintenance] = useState<MaintenanceRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const [dateRange, setDateRange] = useState<{ start: Date; end: Date }>({
     start: startOfMonth(new Date()),
@@ -58,9 +65,9 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
         const [fetchedCustomers, fetchedRoutes, fetchedUsers, fetchedVehicles, fetchedMaintenance] = await Promise.all([
           CustomerService.getAll(currentUser.tenantId),
           getRoutesByDateRange(dateRange.start, dateRange.end, currentUser.tenantId),
-          UserService.getAll(),
-          VehicleService.getAll(),
-          VehicleService.getAllMaintenanceRecords()
+          UserService.getAll(currentUser.tenantId),
+          VehicleService.getAll(currentUser.tenantId),
+          VehicleService.getAllMaintenanceRecords(currentUser.tenantId)
         ]);
         setLocalCustomers(fetchedCustomers);
         setLocalRoutes(fetchedRoutes);
@@ -69,6 +76,8 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
         setLocalMaintenance(fetchedMaintenance);
       } catch (error) {
         console.error("Failed to load report data", error);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        showToast(`Failed to load report data: ${errorMessage}`, 'error');
       } finally {
         setIsLoading(false);
       }
@@ -243,6 +252,13 @@ const Reporting: React.FC<ReportingProps> = ({ customers: propCustomers, routes:
 
   return (
     <div className="page-container animate-fade-in pb-24">
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <PageHeader
         title={
           currentReport ? (

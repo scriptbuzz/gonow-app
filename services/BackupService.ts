@@ -1,5 +1,5 @@
 import { db, storage } from './firebase';
-import { collection, getDocs, writeBatch, doc, Timestamp, setDoc } from 'firebase/firestore';
+import { collection, getDocs, writeBatch, doc, Timestamp, setDoc, query, where } from 'firebase/firestore';
 import { ref, uploadString, listAll, getDownloadURL, getMetadata, deleteObject, StorageReference } from 'firebase/storage';
 import { User, Role } from '../types';
 
@@ -38,12 +38,24 @@ export const createBackup = async (currentUser: User): Promise<void> => {
     const backupData: Record<string, any[]> = {};
     let totalDocs = 0;
 
-    // 1. Fetch all data
+    // 1. Fetch data for this tenant only
     for (const colName of COLLECTIONS_TO_BACKUP) {
-        const snapshot = await getDocs(collection(db, colName));
+        if (colName === 'config') {
+            // Config is stored as config/{tenantId}. We only want the doc for this tenant.
+            const specDoc = await getDocs(query(collection(db, 'config'), where('__name__', '==', currentUser.tenantId)));
+            backupData[colName] = specDoc.docs.map(doc => ({
+                __docId__: doc.id,
+                ...(doc.data() as any)
+            }));
+            totalDocs += specDoc.size;
+            continue;
+        }
+
+        const q = query(collection(db, colName), where('tenantId', '==', currentUser.tenantId));
+        const snapshot = await getDocs(q);
         backupData[colName] = snapshot.docs.map(doc => ({
             __docId__: doc.id,
-            ...doc.data()
+            ...(doc.data() as any)
         }));
         totalDocs += snapshot.size;
     }
@@ -64,16 +76,16 @@ export const createBackup = async (currentUser: User): Promise<void> => {
 
     const jsonString = JSON.stringify(finalJSON, backupSerializer, 2);
 
-    // 2. Upload to Storage
-    // Path: backups/{folderName}/data.json
-    const filePath = `backups/${folderName}/data.json`;
+    // 2. Upload to Storage (Tenant-scoped)
+    // Path: tenants/{tenantId}/backups/{folderName}/data.json
+    const filePath = `tenants/${currentUser.tenantId}/backups/${folderName}/data.json`;
     const storageRef = ref(storage, filePath);
 
     await uploadString(storageRef, jsonString, 'raw', { contentType: 'application/json' });
 };
 
-export const listBackups = async (): Promise<BackupFile[]> => {
-    const backupsRef = ref(storage, 'backups');
+export const listBackups = async (tenantId: string): Promise<BackupFile[]> => {
+    const backupsRef = ref(storage, `tenants/${tenantId}/backups`);
     const res = await listAll(backupsRef);
 
     // We expect folders (prefixes) like "backup_2023-..."
@@ -142,9 +154,12 @@ export const restoreBackup = async (backupPath: string, currentUser: User): Prom
                 // Remove the special ID field
                 const { __docId__, ...data } = docData;
 
+                // Enforce tenantId on restoration
+                if (colName !== 'config') {
+                    data.tenantId = currentUser.tenantId;
+                }
+
                 const docRef = doc(db, colName, docId);
-                // merge: false means overwrite completely, which is what 'restore' usually means.
-                // However, fields NOT in the backup will be lost. This is expected.
                 batch.set(docRef, data);
             });
             await batch.commit();

@@ -169,7 +169,7 @@ function chunkArray(array, size) {
     }
     return result;
 }
-async function ensureUser(email, role, name, phonePrefix = '+9627') {
+async function ensureUser(email, role, name, tenantId, phonePrefix = '+9627') {
     const password = process.env.SEED_USER_PASSWORD;
     if (!password) {
         throw new Error("SEED_USER_PASSWORD is not set in the environment variables.");
@@ -198,27 +198,30 @@ async function ensureUser(email, role, name, phonePrefix = '+9627') {
         uid: uid,
         name: name,
         email: email,
+        tenantId: tenantId,
         role: role,
         phoneNumber: `${phonePrefix}${Math.floor(Math.random() * 89999999) + 10000000}`,
         createdAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
     return { uid, name };
 }
-async function clearAllUsersExcept(adminEmail) {
-    console.log(`Clearing all users except: ${adminEmail}`);
-    // 1. Clear Auth Users
-    let nextPageToken;
-    do {
-        const listUsersResult = await auth.listUsers(1000, nextPageToken);
-        const usersToDelete = listUsersResult.users.filter(u => u.email !== adminEmail);
-        if (usersToDelete.length > 0) {
-            const deleteResults = await auth.deleteUsers(usersToDelete.map(u => u.uid));
-            console.log(`Deleted ${deleteResults.successCount} Auth users. Failures: ${deleteResults.failureCount}`);
+async function clearTenantUsers(tenantId, adminEmail) {
+    console.log(`Clearing users for tenant: ${tenantId}, except: ${adminEmail}`);
+    // 1. Get all Firestore users for this tenant
+    const snapshot = await db.collection('users').where('tenantId', '==', tenantId).get();
+    // 2. Identify and delete from Auth
+    const uidsToDelete = snapshot.docs
+        .filter(doc => doc.data().email !== adminEmail)
+        .map(doc => doc.id);
+    if (uidsToDelete.length > 0) {
+        // Auth deleteUsers has a limit of 1000 per call
+        const chunks = chunkArray(uidsToDelete, 1000);
+        for (const chunk of chunks) {
+            const results = await auth.deleteUsers(chunk);
+            console.log(`Deleted ${results.successCount} Auth users. Failures: ${results.failureCount}`);
         }
-        nextPageToken = listUsersResult.pageToken;
-    } while (nextPageToken);
-    // 2. Clear Firestore Users
-    const snapshot = await db.collection('users').get();
+    }
+    // 3. Clear Firestore Users in batches
     const BATCH_SIZE = 400;
     let batch = db.batch();
     let count = 0;
@@ -235,11 +238,11 @@ async function clearAllUsersExcept(adminEmail) {
     if (count % BATCH_SIZE !== 0) {
         await batch.commit();
     }
-    console.log(`Deleted ${count} Firestore user profiles.`);
+    console.log(`Deleted ${count} Firestore user profiles for tenant ${tenantId}.`);
 }
-async function clearCollection(collectionName) {
-    console.log(`Clearing collection: ${collectionName}`);
-    const snapshot = await db.collection(collectionName).get();
+async function clearTenantCollection(collectionName, tenantId) {
+    console.log(`Clearing collection: ${collectionName} for tenant: ${tenantId}`);
+    const snapshot = await db.collection(collectionName).where('tenantId', '==', tenantId).get();
     if (snapshot.empty)
         return;
     const BATCH_SIZE = 400;
@@ -258,7 +261,7 @@ async function clearCollection(collectionName) {
         batches.push(currentBatch.commit());
     }
     await Promise.all(batches);
-    console.log(`Cleared ${count} docs from ${collectionName}`);
+    console.log(`Cleared ${count} docs from ${collectionName} for tenant ${tenantId}`);
 }
 // --- MAIN FUNCTION ---
 exports.reseedData = (0, https_1.onCall)({
@@ -275,23 +278,24 @@ exports.reseedData = (0, https_1.onCall)({
     // Fetch user role from Firestore to enforce Administrator only
     const userDoc = await db.collection('users').doc(request.auth.uid).get();
     const userData = userDoc.data();
-    if (!userData || userData.role !== 'ADMINISTRATOR') {
-        throw new https_1.HttpsError('permission-denied', 'Only Administrators can reseed the database.');
+    if (!userData || userData.role !== 'ADMINISTRATOR' || !userData.tenantId) {
+        throw new https_1.HttpsError('permission-denied', 'Only Administrators with a valid Tenant ID can reseed the database.');
     }
+    const tenantId = userData.tenantId;
     const options = Object.assign(Object.assign({}, DEFAULT_OPTIONS), (request.data || {}));
-    console.log("INVOCATION OPTIONS:", JSON.stringify(options));
+    console.log(`INVOCATION OPTIONS for tenant ${tenantId}:`, JSON.stringify(options));
     try {
-        // --- STEP 0: CLEANUP USERS (EXCEPT ADMIN) ---
-        console.log("STEP 0: Cleaning up existing users...");
-        await clearAllUsersExcept('admin@thewarehouse.com');
+        // --- STEP 0: CLEANUP USERS (EXCEPT ADMIN IN THIS TENANT) ---
+        console.log(`STEP 0: Cleaning up existing users for tenant ${tenantId}...`);
+        await clearTenantUsers(tenantId, 'admin@thewarehouse.com');
         const config = CITY_CONFIGS[options.city || 'Amman, Jordan'];
         console.log(`Using city config for: ${options.city}`);
         // --- STEP 1: AUTH & USER SYNC ---
         console.log("STEP 1: Recreating users...");
         const employees = [];
         const shuffledNames = [...REALISTIC_NAMES].sort(() => 0.5 - Math.random());
-        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0], config.phonePrefix);
-        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1], config.phonePrefix);
+        await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0], tenantId, config.phonePrefix);
+        await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1], tenantId, config.phonePrefix);
         const employeeConfigs = [];
         for (let i = 1; i <= options.numEmployees; i++) {
             // Start from index 2 to avoid duplicate with Admin/Manager
@@ -300,32 +304,31 @@ exports.reseedData = (0, https_1.onCall)({
         }
         const chunks = chunkArray(employeeConfigs, 5);
         for (const chunk of chunks) {
-            const results = await Promise.all(chunk.map(c => ensureUser(c.email, c.role, c.name, config.phonePrefix)));
+            const results = await Promise.all(chunk.map(c => ensureUser(c.email, c.role, c.name, tenantId, config.phonePrefix)));
             employees.push(...results.map(r => ({ id: r.uid, name: r.name })));
         }
         console.log("STEP 1 COMPLETE: Users recreated.");
         // --- STEP 2: CLEAR DATA AND SET WAREHOUSE ---
-        console.log("STEP 2: Clearing data collections and updating config...");
-        await clearCollection('routes');
-        await clearCollection('customers');
-        await clearCollection('app_issues');
-        await clearCollection('products');
-        // Update Warehouse in config/settings
-        // PRIORITY: Use custom warehouse from options if provided, otherwise fallback to city default
+        console.log(`STEP 2: Clearing data collections for tenant ${tenantId}...`);
+        await clearTenantCollection('routes', tenantId);
+        await clearTenantCollection('customers', tenantId);
+        await clearTenantCollection('app_issues', tenantId);
+        await clearTenantCollection('products', tenantId);
+        // Update Warehouse in config/{tenantId}
         const targetWarehouse = options.warehouseLocation || {
             name: config.warehouse.name,
             lat: config.warehouse.lat,
             lng: config.warehouse.lng,
             geo: config.warehouse.geo || `https://maps.google.com/?q=${config.warehouse.lat},${config.warehouse.lng}`
         };
-        await db.collection('config').doc('settings').set({
+        await db.collection('config').doc(tenantId).set({
             warehouseLocation: {
                 name: targetWarehouse.name,
                 coordinates: { lat: targetWarehouse.lat, lng: targetWarehouse.lng },
                 geoLocation: targetWarehouse.geo
             }
         }, { merge: true });
-        console.log("STEP 2 COMPLETE: Data cleared and warehouse set to:", targetWarehouse.name);
+        console.log("STEP 2 COMPLETE: Data cleared and warehouse set for tenant:", tenantId);
         // --- STEP 3: CUSTOMERS ---
         console.log("STEP 3: Seeding customers...");
         const customers = [];
@@ -336,6 +339,7 @@ exports.reseedData = (0, https_1.onCall)({
             const ref = db.collection('customers').doc();
             const data = {
                 id: ref.id,
+                tenantId: tenantId,
                 name: c.name,
                 address: c.address,
                 city: config.cityName,
@@ -344,7 +348,8 @@ exports.reseedData = (0, https_1.onCall)({
                 phone1: `${config.phonePrefix}${Math.floor(Math.random() * 8999999) + 1000000}`,
                 coordinates: { lat: c.lat, lng: c.lng },
                 geoLocation: `https://maps.google.com/?q=${c.lat},${c.lng}`,
-                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)]
+                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)],
+                searchKey: c.name.toLowerCase()
             };
             custBatch.set(ref, data);
             customers.push(data);
@@ -389,6 +394,7 @@ exports.reseedData = (0, https_1.onCall)({
             const contactName = `${firstName} ${lastName}`;
             const data = {
                 id: ref.id,
+                tenantId: tenantId,
                 name: businessName,
                 address: `Building ${Math.floor(Math.random() * 500)}, Street ${Math.floor(Math.random() * 999)}, ${config.cityName}`,
                 city: config.cityName,
@@ -397,7 +403,8 @@ exports.reseedData = (0, https_1.onCall)({
                 phone1: `${config.phonePrefix}${Math.floor(Math.random() * 8999999) + 1000000}`,
                 coordinates: { lat, lng },
                 geoLocation: `https://maps.google.com/?q=${lat},${lng}`,
-                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)]
+                color: ['blue', 'red', 'green', 'orange', 'purple', 'indigo', 'rose'][Math.floor(Math.random() * 7)],
+                searchKey: businessName.toLowerCase()
             };
             custBatch.set(ref, data);
             customers.push(data);
@@ -460,7 +467,7 @@ exports.reseedData = (0, https_1.onCall)({
             const variantName = adjIndex > 0 && adjIndex <= shuffledAdjectives.length
                 ? `${shuffledAdjectives[adjIndex - 1]} ${base.name}`
                 : base.name;
-            const productData = Object.assign(Object.assign({}, base), { id: ref.id, name: variantName, quantity: inStock ? Math.floor(Math.random() * 500) : 0, inStock: inStock, searchKey: variantName.toLowerCase(), createdAt: admin.firestore.FieldValue.serverTimestamp() });
+            const productData = Object.assign(Object.assign({}, base), { id: ref.id, tenantId: tenantId, name: variantName, quantity: inStock ? Math.floor(Math.random() * 500) : 0, inStock: inStock, searchKey: variantName.toLowerCase(), createdAt: admin.firestore.FieldValue.serverTimestamp() });
             prodBatch.set(ref, productData);
             seededProducts.push(productData);
         }
@@ -544,6 +551,7 @@ exports.reseedData = (0, https_1.onCall)({
                     const routeId = `${dateStr}.${dailySequence++}`;
                     routeBatch.set(ref, {
                         id: ref.id,
+                        tenantId: tenantId,
                         title: `Route #${routeId} | ${date.toLocaleDateString('en-US')} | ${shortName}`,
                         status: allDone ? 'COMPLETED' : 'PENDING',
                         assignedTo: emp.id,
@@ -574,14 +582,14 @@ exports.reseedData = (0, https_1.onCall)({
         ];
         for (const issue of ISSUES) {
             const ref = db.collection('app_issues').doc();
-            issueBatch.set(ref, Object.assign(Object.assign({}, issue), { id: ref.id, reportedAt: admin.firestore.Timestamp.now() }));
+            issueBatch.set(ref, Object.assign(Object.assign({}, issue), { id: ref.id, tenantId: tenantId, reportedAt: admin.firestore.Timestamp.now() }));
         }
         await issueBatch.commit();
         await issueBatch.commit();
         console.log("STEP 6 COMPLETE: Issues seeded.");
         // --- STEP 7: VEHICLES ---
-        console.log("STEP 7: Seeding vehicles...");
-        await clearCollection('vehicles'); // Use existing clearCollection helper
+        console.log(`STEP 7: Seeding vehicles for tenant ${tenantId}...`);
+        await clearTenantCollection('vehicles', tenantId);
         const vehicleBatch = db.batch();
         const VEHICLE_TYPES = ['TRUCK', 'VAN', 'BIKE', 'CAR'];
         const VEHICLE_STATUSES = ['ACTIVE', 'MAINTENANCE', 'INACTIVE'];
@@ -626,6 +634,7 @@ exports.reseedData = (0, https_1.onCall)({
             };
             const vehicleData = {
                 id: ref.id,
+                tenantId: tenantId,
                 name: generateVehicleId(),
                 licensePlate: `${Math.floor(Math.random() * 99)}-${Math.floor(Math.random() * 99999)}`,
                 type: type,
@@ -638,7 +647,8 @@ exports.reseedData = (0, https_1.onCall)({
                 vin: crypto.randomBytes(9).toString('hex').toUpperCase(),
                 mileage: Math.floor(Math.random() * 150000) + 5000,
                 maintenanceDate: status === 'MAINTENANCE' ? new Date() : null,
-                maintenanceNotes: status === 'MAINTENANCE' ? 'Scheduled service check' : null
+                maintenanceNotes: status === 'MAINTENANCE' ? 'Scheduled service check' : null,
+                searchKey: generateVehicleId().toLowerCase() // Using ID as name/searchKey
             };
             vehicleBatch.set(ref, vehicleData);
             // Seed Maintenance Records for this vehicle
@@ -652,6 +662,7 @@ exports.reseedData = (0, https_1.onCall)({
                 mDate.setDate(mDate.getDate() - (Math.floor(Math.random() * 730)));
                 const mData = {
                     id: mRef.id,
+                    tenantId: tenantId,
                     vehicleId: ref.id,
                     type: mType,
                     date: admin.firestore.Timestamp.fromDate(mDate),

@@ -125,7 +125,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
       const knownIds = new Set(customers.map(c => c.id));
       const missingIds = ids.filter(id => !knownIds.has(id));
       if (missingIds.length > 0) {
-        CustomerService.getByIds(missingIds).then(found => setLocalCustomers(prev => [...prev, ...found]));
+        CustomerService.getByIds(missingIds, currentUser.tenantId).then(found => setLocalCustomers(prev => [...prev, ...found]));
       }
     } else {
       setTitle('');
@@ -143,7 +143,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
         const knownIds = new Set(customers.map(c => c.id));
         const missingIds = ids.filter(id => !knownIds.has(id));
         if (missingIds.length > 0) {
-          CustomerService.getByIds(missingIds).then(found => setLocalCustomers(prev => [...prev, ...found]));
+          CustomerService.getByIds(missingIds, currentUser.tenantId).then(found => setLocalCustomers(prev => [...prev, ...found]));
         }
       }
     }
@@ -239,7 +239,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
           const routeName = (title || 'New_Route').replace(/[^a-zA-Z0-9.-]/g, '_');
           const custName = (allKnownCustomers.find(c => c.id === d.customerId)?.name || 'Unknown').replace(/[^a-zA-Z0-9]/g, '-');
           const fileName = `${dIdx + 1}-${custName}_${format(now, 'HHmm')}_${Math.random().toString(36).substr(2, 5)}.jpg`;
-          const fileRef = ref(storage, `proofs/year=${now.getFullYear()}/month=${now.getMonth() + 1}/day=${now.getDate()}/${fileName}`);
+          const fileRef = ref(storage, `tenants/${currentUser.tenantId}/proofs/year=${now.getFullYear()}/month=${now.getMonth() + 1}/day=${now.getDate()}/${fileName}`);
           await uploadBytes(fileRef, p.blob, { customMetadata: { uploaderId: currentUser.id } });
           return await getDownloadURL(fileRef);
         });

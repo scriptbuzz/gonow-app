@@ -28,6 +28,7 @@ export interface User {
   phoneNumber?: string;
   password?: string; // For mock authentication
   organizationName?: string;
+  createdAt?: Date;
 }
 
 export interface Customer {
@@ -150,6 +151,7 @@ export interface Vehicle {
   id: string;
   tenantId: string;
   name: string;
+  searchKey?: string; // Lowercase name for case-insensitive search
   licensePlate: string;
   type: 'TRUCK' | 'VAN' | 'BIKE' | 'CAR';
   status: 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';

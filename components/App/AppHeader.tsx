@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Plus, HelpCircle, ChevronLeft, ChevronRight, Filter, Calendar as CalendarIcon } from 'lucide-react';
+import { Menu, Plus, HelpCircle, ChevronLeft, ChevronRight, Filter, Calendar as CalendarIcon, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { Locale } from 'date-fns';
 import { ViewMode, Status } from '../../types';
@@ -19,6 +19,8 @@ interface AppHeaderProps {
     setIsMobileMenuOpen: (open: boolean) => void;
     handleCreateRouteClick: (assigneeId?: string) => void;
     setIsHelpOpen: (open: boolean) => void;
+    onRefresh?: () => void;
+    isRefreshing?: boolean;
     handlePrev: () => void;
     handleNext: () => void;
     setCurrentDate: (date: Date) => void;
@@ -42,6 +44,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     setIsMobileMenuOpen,
     handleCreateRouteClick,
     setIsHelpOpen,
+    onRefresh,
+    isRefreshing,
     handlePrev,
     handleNext,
     setCurrentDate,
@@ -86,6 +90,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     title={t('help.title', 'Help')}
                 >
                     <HelpCircle size={20} className="md:w-5 md:h-5" />
+                </button>
+                <button
+                    onClick={onRefresh}
+                    disabled={isRefreshing}
+                    className="p-2.5 md:p-2 text-gray-500 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors shrink-0 disabled:opacity-50"
+                    title={t('common.refresh', 'Refresh Data')}
+                >
+                    <RefreshCw size={20} className={`md:w-5 md:h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
                 </button>
                 <LanguageSwitcher />
                 {currentView === 'CALENDAR' && (

@@ -6,27 +6,35 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Optimized Big Data Structure (Hive Partitioning)
-    // Structure: proofs/year=YYYY/month=MM/day=DD/filename.png
-    
-    // Allow listing/reading all proofs (recursive) for storage analyzer
-    match /proofs/{allPaths=**} {
-      allow read: if isAuthenticated();
-    }
-    
-    // Strict Write Rules
-    match /proofs/{yearSegment}/{monthSegment}/{daySegment}/{fileName} {
-      allow create: if isAuthenticated() 
-                   && request.resource.size < 5 * 1024 * 1024 // Max 5MB
-                   && request.resource.contentType.matches('image/.*');
-      allow update, delete: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
+    function isTenant(tenantId) {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.tenantId == tenantId;
     }
 
+    function isManagerOrAdmin() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
+    }
 
-    
-    // Backups (Admin Only)
-    match /backups/{allPaths=**} {
-      allow read, write: if isAuthenticated() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['MANAGER', 'ADMINISTRATOR'];
+    // Comprehensive Multi-Tenant Structure
+    match /tenants/{tenantId} {
+      
+      // Proofs Management
+      match /proofs/{yearSegment}/{monthSegment}/{daySegment}/{fileName} {
+        allow read: if isAuthenticated() && isTenant(tenantId);
+        allow create: if isAuthenticated() && isTenant(tenantId)
+                     && request.resource.size < 5 * 1024 * 1024 // Max 5MB
+                     && request.resource.contentType.matches('image/.*');
+        allow update, delete: if isAuthenticated() && isTenant(tenantId) && isManagerOrAdmin();
+      }
+
+      // Allow listing for managers (recursive check for analyzer)
+      match /proofs/{allPaths=**} {
+        allow read: if isAuthenticated() && isTenant(tenantId) && isManagerOrAdmin();
+      }
+
+      // Backups (Manager/Admin Only within their tenant)
+      match /backups/{allPaths=**} {
+        allow read, write: if isAuthenticated() && isTenant(tenantId) && isManagerOrAdmin();
+      }
     }
 
     // Default deny

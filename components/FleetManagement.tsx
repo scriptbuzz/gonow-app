@@ -2,19 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Truck, Plus, Trash2, Edit2, Filter, Loader2, User as UserIcon, History, Wrench, CalendarClock, Activity, X } from 'lucide-react';
 import { Vehicle, User, Role, MaintenanceRecord, MaintenanceType } from '../types';
 import { db } from '../services/firebase';
-import { collection, getDocs, doc, setDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, deleteDoc, query, orderBy, where } from 'firebase/firestore';
 import { Toast } from './Toast';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 import { formatName } from '../utils';
 import { SearchInput } from './SearchInput';
+import { VehicleService } from '../services/vehicleService';
 
 interface FleetManagementProps {
     users: User[];
+    currentUser: User;
 }
 
-export function FleetManagement({ users }: FleetManagementProps) {
+export function FleetManagement({ users, currentUser }: FleetManagementProps) {
     const { t } = useTranslation();
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -68,18 +70,18 @@ export function FleetManagement({ users }: FleetManagementProps) {
 
     useEffect(() => {
         loadVehicles();
-    }, []);
+    }, [currentUser?.tenantId]);
 
     const loadVehicles = async () => {
+        if (!currentUser?.tenantId) return;
         setIsLoading(true);
         try {
-            const q = query(collection(db, 'vehicles'), orderBy('name'));
-            const snapshot = await getDocs(q);
-            const loaded: Vehicle[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+            const loaded = await VehicleService.getAll(currentUser.tenantId);
             setVehicles(loaded);
         } catch (err) {
-            console.error(err);
-            showToast(t('common.error'), 'error');
+            console.error("Failed to load vehicles", err);
+            const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+            showToast(`Error loading vehicles: ${errorMessage}`, 'error');
         } finally {
             setIsLoading(false);
         }
@@ -100,15 +102,18 @@ export function FleetManagement({ users }: FleetManagementProps) {
             if (payload.assignedTo === '') delete payload.assignedTo;
 
             if (editingVehicle) {
-                await setDoc(doc(db, 'vehicles', editingVehicle.id), payload, { merge: true });
+                await VehicleService.update(editingVehicle.id, payload);
                 showToast(t('fleet.updateSuccess', 'Vehicle updated successfully'), 'success');
             } else {
-                const newId = doc(collection(db, 'vehicles')).id;
-                await setDoc(doc(db, 'vehicles', newId), {
+                if (!currentUser?.tenantId) {
+                    showToast('Error: Missing Tenant ID', 'error');
+                    return;
+                }
+                await VehicleService.add({
                     ...payload,
-                    id: newId,
+                    tenantId: currentUser.tenantId,
                     createdAt: new Date()
-                });
+                } as any);
                 showToast(t('fleet.createSuccess', 'Vehicle added successfully'), 'success');
             }
             setShowModal(false);
@@ -116,7 +121,8 @@ export function FleetManagement({ users }: FleetManagementProps) {
             loadVehicles();
         } catch (err) {
             console.error(err);
-            showToast(t('common.error'), 'error');
+            const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+            showToast(`Operation failed: ${errorMessage}`, 'error');
         } finally {
             setIsSubmitting(false);
         }
@@ -130,7 +136,7 @@ export function FleetManagement({ users }: FleetManagementProps) {
             variant: 'danger',
             onConfirm: async () => {
                 try {
-                    await deleteDoc(doc(db, 'vehicles', id));
+                    await VehicleService.delete(id);
                     showToast(t('fleet.deleteSuccess', 'Vehicle deleted'), 'success');
                     loadVehicles();
                 } catch (err) {

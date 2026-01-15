@@ -31,7 +31,7 @@ exports.migrateSearchKeys = functions.https.onCall(async (data, context) => {
     if (!context.auth) {
         throw new functions.https.HttpsError('unauthenticated', 'The function must be called while authenticated.');
     }
-    const collections = ['users', 'customers'];
+    const collections = ['users', 'customers', 'products'];
     const results = {};
     for (const collName of collections) {
         const snapshot = await init_1.db.collection(collName).get();

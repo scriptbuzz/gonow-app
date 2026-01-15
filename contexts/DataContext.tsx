@@ -35,13 +35,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Fetch Users (One-time fetch for performance/cost, instead of global listener)
     const fetchUsers = async () => {
-        if (!currentUser) {
+        if (!currentUser || !currentUser.tenantId) {
             setUsers([]);
             return;
         }
 
         try {
-            const querySnapshot = await getDocs(collection(db, 'users'));
+            const q = query(collection(db, 'users'), where('tenantId', '==', currentUser.tenantId));
+            const querySnapshot = await getDocs(q);
             const fetchedUsers: User[] = [];
             querySnapshot.forEach((doc) => {
                 fetchedUsers.push(doc.data() as User);

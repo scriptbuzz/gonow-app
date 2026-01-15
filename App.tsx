@@ -49,6 +49,8 @@ import { getInitials, formatName, getFriendlyErrorMessage } from './utils';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { version } from './package.json';
+import { UserService } from './services/userService';
+import { CustomerService } from './services/customerService';
 import { getNextRouteId } from './services/RouteService';
 import LoadingScreen from './components/LoadingScreen';
 import { useAppState, AppView } from './hooks/useAppState';
@@ -60,8 +62,7 @@ const App = () => {
   const dateLocale = i18n.language === 'ar' ? ar : enUS;
 
   // --- Core State ---
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const { currentUser: firebaseUser, loading: authLoading } = useAuth();
+  const { currentUser: firebaseUser, userProfile: currentUser, loading: authLoading } = useAuth();
 
   // Unauth Routing State
   const [authView, setAuthView] = useState<'LANDING' | 'LOGIN' | 'REGISTER'>('LANDING');
@@ -98,34 +99,7 @@ const App = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
-  // Sync current user to Firestore
-  useEffect(() => {
-    let unsubscribe: (() => void) | undefined;
-    const syncUser = async () => {
-      if (firebaseUser) {
-        const userRef = doc(db, 'users', firebaseUser.uid);
-        unsubscribe = onSnapshot(userRef, async (userSnap) => {
-          if (userSnap.exists()) {
-            setCurrentUser(userSnap.data() as User);
-          } else {
-            // If user exists in Auth but not in Firestore, they might be in the middle of registration or legacy.
-            // We can optionally create a pending user here if we want to support direct generic sign-ups still,
-            // or assume TenantRegistration handles it. For now, we'll keep the safe fallback.
-            console.warn("User authenticated but no Firestore profile found. Waiting for registration to complete or creating default.");
-            // Note: In new flow, TenantRegistration creates the user doc. 
-            // If we fallback here, we might overwrite it or create a conflict if racing.
-            // Let's only create if it takes too long? 
-            // Actually, let's just wait. If it's a legacy user, we might need code here.
-          }
-        });
-      } else {
-        setCurrentUser(null);
-        setAuthView('LANDING'); // Reset to landing on logout
-      }
-    };
-    syncUser();
-    return () => { if (unsubscribe) unsubscribe(); };
-  }, [firebaseUser]);
+  // Sync current user removed - handled by AuthContext listener now
 
   // Derived list of business users
   const businessUsers = useMemo(() => {
@@ -135,7 +109,6 @@ const App = () => {
   const handleLogout = async () => {
     try {
       await auth.signOut();
-      setCurrentUser(null);
       setCurrentView('CALENDAR');
       setIsMobileMenuOpen(false);
       setAuthView('LANDING');
@@ -222,26 +195,21 @@ const App = () => {
   // --- User CRUD ---
   const handleSaveUser = async (userData: Omit<User, 'id'> | User) => {
     try {
+      if (!currentUser?.tenantId) {
+        showAlert('Error', 'Tenant ID missing. Cannot manage users.', 'danger');
+        return;
+      }
+
       if ('id' in userData) {
-        const updates: Partial<User> = { ...userData };
-        if (userData.name) {
-          updates.searchKey = userData.name.toLowerCase();
-        }
-        await setDoc(doc(db, 'users', userData.id), updates, { merge: true });
+        await UserService.update(userData.id, userData);
       } else {
-        const { createSecondaryUser } = await import('./services/adminService');
-        const newUserAuth = await createSecondaryUser(userData.email, userData.password || 'password123', userData.name);
-        await setDoc(doc(db, 'users', newUserAuth.uid), {
-          ...userData,
-          id: newUserAuth.uid,
-          tenantId: userData.tenantId || DEFAULT_TENANT_ID,
-          searchKey: userData.name.toLowerCase(),
-          password: ''
-        });
+        await UserService.create(currentUser.tenantId, userData);
       }
       setSelectedUser(null);
       await refreshUsers();
+      showAlert('Success', 'User saved successfully', 'success');
     } catch (error) {
+      console.error(error);
       showAlert("Error", getFriendlyErrorMessage(error), 'danger');
     }
   };
@@ -266,13 +234,13 @@ const App = () => {
 
   // --- Customer CRUD ---
   const handleAddCustomer = async (customer: Omit<Customer, 'id'>) => {
-    const id = doc(collection(db, 'customers')).id;
-    await setDoc(doc(db, 'customers', id), { ...customer, id });
+    if (!currentUser?.tenantId) return;
+    await CustomerService.add({ ...customer, tenantId: currentUser.tenantId });
   };
-  const handleUpdateCustomer = (c: Customer) => setDoc(doc(db, 'customers', c.id), c, { merge: true });
+  const handleUpdateCustomer = (c: Customer) => CustomerService.update(c.id, c);
   const handleDeleteCustomer = (id: string) => {
     showConfirm('Delete Customer', 'Delete this customer record?', async () => {
-      await deleteDoc(doc(db, 'customers', id));
+      await CustomerService.delete(id);
       showAlert('Success', 'Customer deleted', 'success');
     }, 'danger', 'Delete');
   };
@@ -354,6 +322,7 @@ const App = () => {
           setIsMobileMenuOpen={setIsMobileMenuOpen} handleCreateRouteClick={() => handleCreateRouteClick(null, currentDate)} setIsHelpOpen={setIsHelpOpen}
           handlePrev={handlePrev} handleNext={handleNext} setCurrentDate={setCurrentDate} setViewMode={setViewMode}
           setStatusFilter={setStatusFilter} setFilterStartDate={setFilterStartDate} setFilterEndDate={setFilterEndDate} setIsFilterOpen={setIsFilterOpen}
+          onRefresh={() => window.location.reload()} // Simplest re-fetch for now as requested
         />
 
         <div className="flex-1 overflow-y-auto bg-gray-50">
@@ -363,7 +332,7 @@ const App = () => {
             {currentView === 'TEAM' && <UserManagement users={users} currentUser={currentUser} routes={routes} customers={customers} onAddUser={() => { setSelectedUser(null); setIsUserModalOpen(true); }} onEditUser={(u) => { setSelectedUser(u); setIsUserModalOpen(true); }} onDeleteUser={handleDeleteUser} onRouteClick={handleRouteClick} onAddRoute={handleCreateRouteClick} />}
             {currentView === 'CUSTOMERS' && <CustomerManagement customers={customers} currentUser={currentUser} onAdd={handleAddCustomer} onUpdate={handleUpdateCustomer} onDelete={handleDeleteCustomer} onCreateRoute={handleCreateRouteFromCustomers} />}
             {currentView === 'PRODUCTS' && isManager && <ProductManagement />}
-            {currentView === 'FLEET' && isManager && <FleetManagement users={users} />}
+            {currentView === 'FLEET' && isManager && <FleetManagement users={users} currentUser={currentUser} />}
             {currentView === 'WAREHOUSE' && isManager && <WarehouseView users={users} />}
             {currentView === 'REPORTS' && <Reporting customers={customers} routes={routes} users={businessUsers} />}
             {currentView === 'ROUTE_EDITOR' && <RouteEditor onClose={() => setCurrentView('CALENDAR')} onSave={handleSaveRoute} onDelete={handleDeleteRoute} users={businessUsers} allUsers={users} customers={customers} currentUser={currentUser} existingRoute={selectedRoute} initialAssigneeId={initialAssigneeId} initialDestinations={initialDestinations} initialDate={initialDate} onConfirm={showConfirm} onAlert={showAlert} />}

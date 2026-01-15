@@ -159,7 +159,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
         if (customerIds.size > 0) {
           const ids = Array.from(customerIds);
-          const fetchedCustomers = await CustomerService.getByIds(ids);
+          const fetchedCustomers = await CustomerService.getByIds(ids, currentUser.tenantId);
           setCustomers(fetchedCustomers);
         } else {
           setCustomers([]);

@@ -47,7 +47,7 @@ const Aesthetics = {
 
 const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: initialRoutes, customers, onRouteClick, onViewChange }) => {
     const { t, i18n } = useTranslation();
-    const { currentUser } = useAuth();
+    const { userProfile: currentUser } = useAuth();
     const isArabic = i18n.language === 'ar';
     const [localRoutes, setLocalRoutes] = useState<Route[]>(initialRoutes);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -67,7 +67,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                 // Fetch Routes and Vehicles in parallel
                 const [fetchedRoutes, fetchedVehicles] = await Promise.all([
                     getRoutesLiteByDateRange(start, end, currentUser.tenantId),
-                    VehicleService.getAll()
+                    VehicleService.getAll(currentUser.tenantId)
                 ]);
 
                 setLocalRoutes(fetchedRoutes);
@@ -83,7 +83,7 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
         fetchData();
         const interval = setInterval(fetchData, 300000);
         return () => clearInterval(interval);
-    }, []);
+    }, [currentUser?.tenantId]);
 
     // Stats Calculations
     const stats = useMemo(() => {

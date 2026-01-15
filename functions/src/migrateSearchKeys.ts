@@ -8,7 +8,7 @@ export const migrateSearchKeys = functions.https.onCall(async (data: any, contex
         throw new functions.https.HttpsError('unauthenticated', 'The function must be called while authenticated.');
     }
 
-    const collections = ['users', 'customers'];
+    const collections = ['users', 'customers', 'products'];
     const results: Record<string, number> = {};
 
     for (const collName of collections) {

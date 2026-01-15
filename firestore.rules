@@ -8,6 +8,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userTenantId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tenantId;
+    }
+
     function getUserRole() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
@@ -26,72 +30,80 @@ service cloud.firestore {
 
     // 1. Users Collection
     match /users/{userId} {
-      // Read: Managers/Employees/Self can see. Pending only see Self.
+      // Read: Self can see. Managers/Employees see others ONLY in the same tenant.
       allow read: if isAuthenticated() && (
         userId == request.auth.uid || 
-        isApproved()
+        (isApproved() && get(/databases/$(database)/documents/users/$(userId)).data.tenantId == userTenantId())
       );
       
-      // Create: Self-creation (Signup) or Manager
-      allow create: if isAuthenticated() && (request.auth.uid == userId || isManager());
+      // Create: Self-creation (Signup) - TenantId must be provided if not self-creating as Admin.
+      // Or Manager creating user for their tenant.
+      allow create: if isAuthenticated() && (
+        request.auth.uid == userId || 
+        (isManager() && request.resource.data.tenantId == userTenantId())
+      );
       
       // Update:
-      // Managers can update everything.
-      // Users can update their own profile EXCEPT their role (Privilege Escalation Prevention).
+      // Managers can update everything in their tenant.
+      // Users can update their own profile EXCEPT their role/tenantId.
       allow update: if isAuthenticated() && (
-        isManager() || 
-        (request.auth.uid == userId && request.resource.data.role == resource.data.role)
+        (isManager() && resource.data.tenantId == userTenantId()) || 
+        (
+          request.auth.uid == userId && 
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.tenantId == resource.data.tenantId
+        )
       );
 
-      // Delete: Managers only
-      allow delete: if isAuthenticated() && isManager();
+      // Delete: Managers in same tenant
+      allow delete: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
     }
 
-    // Customers Collection (formerly Categories)
+    // 2. Organizations Collection (Tenants)
+    match /organizations/{orgId} {
+      allow get: if true;
+      
+      // Only members can list? Actually, listing orgs is not usually needed for users.
+      // But they need to see their own org.
+      allow read: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || userTenantId() == orgId); 
+      
+      // Create: Registration process
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+      
+      // Update: Owner only
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Customers Collection
     match /customers/{customerId} {
-      allow read: if isAuthenticated() && isApproved();
-      // Only Managers can manage customers
-      allow write: if isAuthenticated() && isManager();
+      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
+      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
     }
 
-    // Products Collection (New)
+    // Products Collection
     match /products/{productId} {
-      // Everyone can read products (needed for Drivers in Route view)
-      allow read: if isAuthenticated() && isApproved();
-      // Only Managers can manage products
-      allow delete: if isAuthenticated() && isManager();
-      allow create, update: if isAuthenticated() && isManager()
-        && request.resource.data.name is string
-        && request.resource.data.category is string
-        && request.resource.data.price is number && request.resource.data.price >= 0
-        && request.resource.data.quantity is number;
+      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
+      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
     }
 
-    // Vehicles Collection (Fleet Management)
+    // Vehicles Collection
     match /vehicles/{vehicleId} {
-      // Everyone can read vehicles (needed for viewing fleet/assignments)
-      allow read: if isAuthenticated() && isApproved();
-      // Only Managers can manage vehicles
-      allow write: if isAuthenticated() && isManager();
+      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
+      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
 
-      // Maintenance Subcollection
       match /maintenance/{recordId} {
-        allow read: if isAuthenticated() && isApproved();
-        allow write: if isAuthenticated() && isManager();
+        allow read: if isAuthenticated() && isApproved() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId();
+        allow write: if isAuthenticated() && isManager() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId();
       }
     }
 
-    // 3. Todos (Tasks)
+    // 3. Routes
     match /routes/{routeId} {
-      allow read: if isAuthenticated() && isApproved();
+      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
       
-      // Create: Managers only (Drivers should not be able to create routes manually)
-      allow create: if isAuthenticated() && isManager();
+      allow create: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
 
-      // Update:
-      // Managers can update everything.
-      // Assignees can update status/details BUT cannot reassign or change due date.
-      allow update: if isAuthenticated() && isApproved() && (
+      allow update: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId() && (
         isManager() || 
         (
           resource.data.assignedTo == request.auth.uid && 
@@ -100,55 +112,43 @@ service cloud.firestore {
         )
       );
 
-      // Delete: Managers only
-      allow delete: if isAuthenticated() && isManager();
+      allow delete: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
     }
 
     // 4. App Status (Audit Logs)
     match /app_status/{docId} {
-      // Allow create for unauthenticated users (for login failure logs) but enforce schema
+      // Unauthenticated create for logins
       allow create: if true 
-        && request.resource.data.keys().hasAll(['type', 'timestamp', 'status'])
         && request.resource.data.type == 'LOGIN'
-        && (request.resource.data.status == 'SUCCESS' || request.resource.data.status == 'FAILURE')
-        && request.resource.data.size() < 20 // Prevent massive objects
-        && request.resource.data.timestamp is timestamp
-        && request.resource.data.timestamp > request.time - duration.value(60, 's'); // Simple "not too old" check to prevent backdating spam
-      allow read, update, delete: if isAuthenticated() && isManager();
+        && request.resource.data.size() < 20
+        && request.resource.data.timestamp is timestamp;
+      
+      // Other status/logs must be tenant-aware if generated by auth users
+      allow read: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
     }
 
     // 5. App Issues
     match /app_issues/{issueId} {
-      allow read: if isAuthenticated() && (
+      allow read: if isAuthenticated() && resource.data.tenantId == userTenantId() && (
         isManager() || 
         resource.data.userId == request.auth.uid
       );
-      allow create: if isAuthenticated();
-      allow update, delete: if isAuthenticated() && (
+      allow create: if isAuthenticated() && request.resource.data.tenantId == userTenantId();
+      allow update, delete: if isAuthenticated() && resource.data.tenantId == userTenantId() && (
         isManager() || 
         resource.data.userId == request.auth.uid
       );
     }
 
-    // 6. System Config
-    // General read for all config docs (needed for Backup listing)
-    match /config/{docId} {
-       allow read: if isAuthenticated() && isApproved();
+    // 6. System Config (Tenant Scoped)
+    match /config/{tenantId} {
+       allow read: if isAuthenticated() && isApproved() && tenantId == userTenantId();
+       allow write: if isAuthenticated() && isManager() && tenantId == userTenantId();
     }
 
-    match /config/counters {
-       // Allow write for Task Creation (Managers only)
-       allow write: if isAuthenticated() && isManager();
-    }
-
-    match /config/settings {
-       // Allow write for System Settings (Managers only)
-       allow write: if isAuthenticated() && isManager();
-    }
-
-    match /config/seeding {
-       // Allow write for Seeding Options (Managers only)
-       allow write: if isAuthenticated() && isManager();
-    }
+    // Deprecated global paths - Deny
+    match /config/settings { allow read, write: if false; }
+    match /config/counters { allow read, write: if false; }
+    match /config/seeding { allow read, write: if false; }
   }
 }

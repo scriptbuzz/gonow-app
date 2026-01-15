@@ -26,6 +26,13 @@ vi.mock('firebase/firestore', () => ({
     setDoc: (...args: any[]) => (mockSetDoc as any)(...args),
     collection: vi.fn(),
     serverTimestamp: vi.fn(),
+    getDocs: vi.fn(),
+    query: vi.fn(),
+    where: vi.fn(),
+    orderBy: vi.fn(),
+    limit: vi.fn(),
+    startAfter: vi.fn(),
+    Timestamp: { fromDate: (d: Date) => d }
 }));
 
 describe('RouteService', () => {
@@ -164,6 +171,31 @@ describe('RouteService', () => {
 
             const result = await routeService.getDeliveryConfig(TEST_TENANT_ID);
             expect(result).toBeNull();
+        });
+    });
+
+    describe('Query Methods', () => {
+        it('getPaginatedRoutes should filter by tenantId', async () => {
+            const { getDocs, where, limit, orderBy, query } = await import('firebase/firestore');
+            (getDocs as any).mockResolvedValue({ docs: [] });
+
+            await routeService.getPaginatedRoutes(TEST_TENANT_ID);
+
+            expect(where).toHaveBeenCalledWith('tenantId', '==', TEST_TENANT_ID);
+            expect(orderBy).toHaveBeenCalledWith('dueDate', 'desc');
+            expect(limit).toHaveBeenCalledWith(20);
+        });
+
+        it('getRoutesByDateRange should filter by tenantId', async () => {
+            const { getDocs, where, query } = await import('firebase/firestore');
+            (getDocs as any).mockResolvedValue({ docs: [] });
+
+            const start = new Date();
+            const end = new Date();
+            await routeService.getRoutesByDateRange(start, end, TEST_TENANT_ID);
+
+            expect(where).toHaveBeenCalledWith('tenantId', '==', TEST_TENANT_ID);
+            expect(where).toHaveBeenCalledWith('dueDate', '>=', expect.anything());
         });
     });
 });

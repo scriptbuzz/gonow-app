@@ -15,6 +15,7 @@ import { PageHeader } from './PageHeader';
 import { DateRangeFilter } from './DateRangeFilter';
 import { PrintButton } from './PrintButton';
 import { DownloadButton } from './DownloadButton';
+import { Toast } from './Toast';
 
 interface AggregatedItem {
     productId: string;
@@ -31,7 +32,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export function WarehouseView({ users }: { users?: User[] }) {
     const { t, i18n } = useTranslation();
-    const { currentUser } = useAuth();
+    const { userProfile: currentUser } = useAuth();
     const [dateRange, setDateRange] = useState({
         start: startOfDay(new Date()),
         end: endOfDay(new Date())
@@ -44,11 +45,18 @@ export function WarehouseView({ users }: { users?: User[] }) {
     const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
     const [localUsers, setLocalUsers] = useState<User[]>([]);
     const [isExporting, setIsExporting] = useState(false);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+    const showToast = (message: string, type: 'success' | 'error') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    };
+
     const reportContentRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         loadData();
-    }, [dateRange]);
+    }, [dateRange, currentUser?.tenantId]);
 
     // Define warehouse reports configuration
     const warehouseReports = [
@@ -133,12 +141,15 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
         } catch (error) {
             console.error("Failed to load warehouse manifest", error);
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            showToast(`Failed to load manifest: ${errorMessage}`, 'error');
         }
     };
 
     const loadUsers = async () => {
+        if (!currentUser?.tenantId) return;
         try {
-            const allUsers = await UserService.getAll();
+            const allUsers = await UserService.getAll(currentUser.tenantId);
             setLocalUsers(allUsers);
         } catch (e) {
             console.error("Failed to load users", e);
@@ -358,6 +369,13 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
     return (
         <div className="page-container space-y-4 md:space-y-6 animate-fadeIn">
+            {toast && (
+                <Toast
+                    message={toast.message}
+                    type={toast.type}
+                    onClose={() => setToast(null)}
+                />
+            )}
             {/* Header */}
             <PageHeader
                 title={

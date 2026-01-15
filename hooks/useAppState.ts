@@ -18,7 +18,15 @@ interface ModalConfig {
 export const useAppState = (currentUser: User | null, routes: Route[]) => {
     // Navigation state
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [currentView, setCurrentView] = useState<AppView>('DASHBOARD');
+    const [currentView, setCurrentView] = useState<AppView>(() => {
+        const saved = localStorage.getItem('gonow_current_view');
+        return (saved as AppView) || 'DASHBOARD';
+    });
+
+    useEffect(() => {
+        localStorage.setItem('gonow_current_view', currentView);
+    }, [currentView]);
+
     const [isReportsMenuOpen, setIsReportsMenuOpen] = useState(false);
     const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.WEEK);
     const [currentDate, setCurrentDate] = useState(new Date());

@@ -14,7 +14,7 @@ import {
     getAdditionalUserInfo,
     User as FirebaseUser
 } from 'firebase/auth';
-import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X, Scale } from 'lucide-react';
+import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X, Scale, Building2 } from 'lucide-react';
 import About from './About';
 import TermsModal from './TermsModal';
 
@@ -36,11 +36,13 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     const [otp, setOtp] = useState('');
     const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
     const [pendingUser, setPendingUser] = useState<FirebaseUser | null>(null);
+    const [workspaceId, setWorkspaceId] = useState('');
 
-    const createUserProfile = async (user: FirebaseUser, userName: string) => {
+    const createUserProfile = async (user: FirebaseUser, userName: string, tenantId: string = '') => {
         const userRef = doc(db, 'users', user.uid);
         await setDoc(userRef, {
             id: user.uid,
+            tenantId,
             name: userName,
             searchKey: userName.toLowerCase(),
             email: user.email || '',
@@ -56,7 +58,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         setLoading(true);
         try {
             await updateProfile(pendingUser, { displayName: name });
-            await createUserProfile(pendingUser, name);
+            await createUserProfile(pendingUser, name, workspaceId);
             await logUserLogin('SUCCESS', pendingUser);
             onLoginSuccess(pendingUser);
         } catch (err: any) {
@@ -113,10 +115,15 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         try {
             let userCredential;
             if (isSignUp) {
+                if (!workspaceId) {
+                    setError('Workspace ID is required to join an organization.');
+                    setLoading(false);
+                    return;
+                }
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 if (name) {
                     await updateProfile(userCredential.user, { displayName: name });
-                    await createUserProfile(userCredential.user, name);
+                    await createUserProfile(userCredential.user, name, workspaceId);
                 }
                 await logUserLogin('SUCCESS', userCredential.user);
             } else {
@@ -124,7 +131,6 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                 await logUserLogin('SUCCESS', userCredential.user);
             }
             onLoginSuccess(userCredential.user);
-            // Intentionally do NOT set loading to false on success to prevent UI flicker
         } catch (err: any) {
             console.error("Auth Error:", err);
             setError(getFriendlyErrorMessage(err));
@@ -169,8 +175,13 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
             // If explicit sign up with name, update it
             if (isSignUp && name) {
+                if (!workspaceId) {
+                    setError('Workspace ID is required.');
+                    setLoading(false);
+                    return;
+                }
                 await updateProfile(user, { displayName: name });
-                await createUserProfile(user, name);
+                await createUserProfile(user, name, workspaceId);
                 await logUserLogin('SUCCESS', user);
                 onLoginSuccess(user);
                 return;
@@ -209,7 +220,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                 <UserIcon className="text-indigo-600" size={32} />
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 mb-2">Complete Profile</h2>
-                            <p className="text-gray-500">Please enter your full name to continue.</p>
+                            <p className="text-gray-500">Please enter your workspace details and name.</p>
                         </div>
 
                         {error && (
@@ -221,6 +232,21 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
 
                         <form onSubmit={handleCompleteProfile} className="space-y-4">
                             <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Workspace ID</label>
+                                <div className="relative">
+                                    <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                    <input
+                                        type="text"
+                                        value={workspaceId}
+                                        onChange={(e) => setWorkspaceId(e.target.value.toLowerCase())}
+                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                        placeholder="company-slug"
+                                        required
+                                    />
+                                </div>
+                                <p className="text-[10px] text-gray-400 mt-1">Found in your invite email.</p>
+                            </div>
+                            <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
                                 <div className="relative">
                                     <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -231,7 +257,6 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                         className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                                         placeholder="John Doe"
                                         required
-                                        autoFocus
                                     />
                                 </div>
                             </div>
@@ -255,12 +280,14 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                 <div className="p-8">
                     <div className="text-center mb-8">
                         <img src="/logo.png" alt="GoNow Logo" className="w-16 h-16 mx-auto mb-2 object-contain" />
-                        <h1 className="text-xl font-bold text-indigo-600 mb-6">GoNow Logistics Systems</h1>
+                        <div className="mb-6">
+                            <h1 className="text-sm font-semibold uppercase tracking-wider text-indigo-600">GoNow Logistics Systems</h1>
+                        </div>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                            {isSignUp ? 'Create Account' : 'Welcome Back'}
+                            {isSignUp ? 'Join Workspace' : 'Sign In'}
                         </h2>
                         <p className="text-gray-500">
-                            {isSignUp ? 'Get started with your planner' : 'Sign in to access your planner'}
+                            {isSignUp ? 'Connect to your organization' : 'Enter your credentials to continue'}
                         </p>
                     </div>
 
@@ -292,20 +319,36 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                     {method === 'email' ? (
                         <form onSubmit={handleEmailAuth} className="space-y-4">
                             {isSignUp && (
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                    <div className="relative">
-                                        <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                        <input
-                                            type="text"
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
-                                            placeholder="John Doe"
-                                            required
-                                        />
+                                <>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Workspace ID</label>
+                                        <div className="relative">
+                                            <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                            <input
+                                                type="text"
+                                                value={workspaceId}
+                                                onChange={(e) => setWorkspaceId(e.target.value.toLowerCase())}
+                                                className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                placeholder="company-identifier"
+                                                required
+                                            />
+                                        </div>
                                     </div>
-                                </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                        <div className="relative">
+                                            <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                            <input
+                                                type="text"
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                                className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                placeholder="John Doe"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                </>
                             )}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
@@ -361,20 +404,36 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                                     </div>
 
                                     {isSignUp && (
-                                        <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                            <div className="relative">
-                                                <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                                <input
-                                                    type="text"
-                                                    value={name}
-                                                    onChange={(e) => setName(e.target.value)}
-                                                    className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
-                                                    placeholder="John Doe"
-                                                    required
-                                                />
+                                        <>
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">Workspace ID</label>
+                                                <div className="relative">
+                                                    <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                                    <input
+                                                        type="text"
+                                                        value={workspaceId}
+                                                        onChange={(e) => setWorkspaceId(e.target.value.toLowerCase())}
+                                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                        placeholder="company-slug"
+                                                        required
+                                                    />
+                                                </div>
                                             </div>
-                                        </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                                <div className="relative">
+                                                    <UserIcon className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                                    <input
+                                                        type="text"
+                                                        value={name}
+                                                        onChange={(e) => setName(e.target.value)}
+                                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                        placeholder="John Doe"
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
+                                        </>
                                     )}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
