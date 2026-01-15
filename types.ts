@@ -27,6 +27,7 @@ export interface User {
   email: string;
   phoneNumber?: string;
   password?: string; // For mock authentication
+  organizationName?: string;
 }
 
 export interface Customer {

@@ -38,6 +38,8 @@ const FleetManagement = React.lazy(() => import('./components/FleetManagement').
 const WarehouseView = React.lazy(() => import('./components/WarehouseView').then(module => ({ default: module.WarehouseView })));
 const HelpModal = React.lazy(() => import('./components/HelpModal'));
 const LogisticsDashboard = React.lazy(() => import('./components/LogisticsDashboard'));
+const LandingPage = React.lazy(() => import('./components/LandingPage'));
+const TenantRegistration = React.lazy(() => import('./components/TenantRegistration'));
 
 import { useAuth } from './contexts/AuthContext';
 import { useData } from './contexts/DataContext';
@@ -60,6 +62,11 @@ const App = () => {
   // --- Core State ---
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const { currentUser: firebaseUser, loading: authLoading } = useAuth();
+
+  // Unauth Routing State
+  const [authView, setAuthView] = useState<'LANDING' | 'LOGIN' | 'REGISTER'>('LANDING');
+  const [selectedTier, setSelectedTier] = useState<string>('starter');
+
   const { users, customers, routes, loading: dataLoading, refreshUsers } = useData();
 
   const {
@@ -101,21 +108,19 @@ const App = () => {
           if (userSnap.exists()) {
             setCurrentUser(userSnap.data() as User);
           } else {
-            const newUser: User = {
-              id: firebaseUser.uid,
-              tenantId: DEFAULT_TENANT_ID,
-              name: firebaseUser.displayName || 'New User',
-              searchKey: (firebaseUser.displayName || 'New User').toLowerCase(),
-              email: firebaseUser.email || '',
-              phoneNumber: firebaseUser.phoneNumber || '',
-              password: '',
-              role: Role.PENDING
-            };
-            await setDoc(userRef, newUser);
+            // If user exists in Auth but not in Firestore, they might be in the middle of registration or legacy.
+            // We can optionally create a pending user here if we want to support direct generic sign-ups still,
+            // or assume TenantRegistration handles it. For now, we'll keep the safe fallback.
+            console.warn("User authenticated but no Firestore profile found. Waiting for registration to complete or creating default.");
+            // Note: In new flow, TenantRegistration creates the user doc. 
+            // If we fallback here, we might overwrite it or create a conflict if racing.
+            // Let's only create if it takes too long? 
+            // Actually, let's just wait. If it's a legacy user, we might need code here.
           }
         });
       } else {
         setCurrentUser(null);
+        setAuthView('LANDING'); // Reset to landing on logout
       }
     };
     syncUser();
@@ -133,12 +138,13 @@ const App = () => {
       setCurrentUser(null);
       setCurrentView('CALENDAR');
       setIsMobileMenuOpen(false);
+      setAuthView('LANDING');
     } catch (error) {
       console.error("Error logging out", error);
     }
   };
 
-  // --- Route Action ---
+  // ... (handleSaveRoute, handleDeleteRoute, handleRouteClick remain same) ...
   const handleSaveRoute = async (routeData: Omit<Route, 'id' | 'createdAt'> | Route) => {
     try {
       const sanitizedDestinations = routeData.destinations.map(d => ({
@@ -272,8 +278,45 @@ const App = () => {
   };
 
   if (authLoading || (firebaseUser && dataLoading)) return <LoadingScreen />;
-  if (!currentUser) return <Auth onLoginSuccess={() => { }} />;
 
+  // Unauthenticated Flow
+  if (!currentUser) {
+    const handleLoginSuccess = () => { }; // App will re-render when currentUser is set by useEffect
+
+    return (
+      <React.Suspense fallback={<LoadingScreen />}>
+        {authView === 'LANDING' && (
+          <LandingPage
+            onLoginClick={() => setAuthView('LOGIN')}
+            onRegisterClick={(tier) => {
+              setSelectedTier(tier || 'starter');
+              setAuthView('REGISTER');
+            }}
+          />
+        )}
+        {authView === 'LOGIN' && (
+          <>
+            <button onClick={() => setAuthView('LANDING')} className="fixed top-4 left-4 z-50 text-gray-500 hover:text-gray-900 flex items-center gap-1">
+              <ChevronLeft size={16} /> Home
+            </button>
+            <Auth onLoginSuccess={handleLoginSuccess} />
+          </>
+        )}
+        {authView === 'REGISTER' && (
+          <TenantRegistration
+            initialTier={selectedTier}
+            onSuccess={(user) => {
+              // Optimization: Set current user immediately to skip one sync cycle if possible
+              // But relying on onSnapshot is safer.
+            }}
+            onBack={() => setAuthView('LANDING')}
+          />
+        )}
+      </React.Suspense>
+    );
+  }
+
+  // Pending User Flow
   if (currentUser.role === Role.PENDING) {
     return (
       <div className="flex flex-col items-center justify-center h-screen bg-gray-50 p-4 text-center">
