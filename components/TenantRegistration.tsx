@@ -18,6 +18,7 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
     const [adminName, setAdminName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
 
     const [orgName, setOrgName] = useState('');
     const [slug, setSlug] = useState('');
@@ -31,7 +32,6 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
         if (orgName && step === 2) {
             const suggested = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
             setSlug(suggested);
-            // Debounce check? For now just let user edit or submit.
         }
     }, [orgName, step]);
 
@@ -41,26 +41,51 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
         setSlugAvailable(available);
     };
 
+    const validateStep1 = () => {
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters long.');
+            return false;
+        }
+        if (password !== confirmPassword) {
+            setError('Passwords do not match.');
+            return false;
+        }
+        // Basic email regex
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setError('Please enter a valid email address.');
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (step < 3) {
-            setStep(prev => prev + 1);
+        setError(null);
+
+        if (step === 1) {
+            if (!validateStep1()) return;
+            setStep(2);
             return;
         }
 
-        setLoading(true);
-        setError(null);
-        try {
-            const { user } = await tenantService.registerTenant(
-                { name: orgName, slug, phone, tier },
-                { name: adminName, email, password }
-            );
-            // Wait a moment for auth state to propagate or just call success
-            onSuccess(user);
-        } catch (err: any) {
-            console.error(err);
-            setError(err.message || 'Registration failed. Please try again.');
-            setLoading(false);
+        if (step === 2) {
+            setStep(3);
+            return;
+        }
+
+        if (step === 3) {
+            setLoading(true);
+            try {
+                const { user } = await tenantService.registerTenant(
+                    { name: orgName, slug, phone, tier },
+                    { name: adminName, email, password }
+                );
+                onSuccess(user);
+            } catch (err: any) {
+                console.error(err);
+                setError(err.message || 'Registration failed. Please try again.');
+                setLoading(false);
+            }
         }
     };
 
@@ -98,14 +123,19 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                     exit={{ opacity: 0, x: -20 }}
                                     className="space-y-4"
                                 >
-                                    <div className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                                        <User className="text-indigo-600" /> Admin User Details
+                                    <div className="mb-4">
+                                        <div className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                                            <User className="text-indigo-600" /> Account Owner
+                                        </div>
+                                        <p className="text-sm text-gray-500 mt-1">
+                                            This user will have <strong>full administrative access</strong> to manage the organization, users, and billing.
+                                        </p>
                                     </div>
+
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700">Full Name</label>
                                         <input
                                             type="text"
-                                            align="text"
                                             required
                                             value={adminName}
                                             onChange={e => setAdminName(e.target.value)}
@@ -127,9 +157,21 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                         <input
                                             type="password"
                                             required
-                                            minLength={6}
+                                            minLength={8}
                                             value={password}
                                             onChange={e => setPassword(e.target.value)}
+                                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                            placeholder="Min. 8 characters"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
+                                        <input
+                                            type="password"
+                                            required
+                                            minLength={8}
+                                            value={confirmPassword}
+                                            onChange={e => setConfirmPassword(e.target.value)}
                                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
