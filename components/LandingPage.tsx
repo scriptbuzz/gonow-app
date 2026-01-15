@@ -111,18 +111,18 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick, onRegisterClick
                         <p className="mt-4 text-gray-500">Choose the plan that fits your business size.</p>
                     </div>
                     <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-                        {/* Starter Plan */}
+                        {/* Trial Plan */}
                         <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm flex flex-col">
                             <div className="mb-4">
-                                <span className="text-sm font-bold text-indigo-600 uppercase tracking-wide">Starter</span>
+                                <span className="text-sm font-bold text-indigo-600 uppercase tracking-wide">Discovery</span>
                                 <div className="mt-2 flex items-baseline gap-1">
-                                    <span className="text-4xl font-bold text-gray-900">$0</span>
-                                    <span className="text-gray-500">/mo</span>
+                                    <span className="text-4xl font-bold text-gray-900">Free</span>
+                                    <span className="text-gray-500">/ 14 Days</span>
                                 </div>
-                                <p className="text-sm text-gray-500 mt-2">Perfect for trying out GoNow.</p>
+                                <p className="text-sm text-gray-500 mt-2">Full access to test drive the platform.</p>
                             </div>
                             <ul className="space-y-3 mb-8 flex-1">
-                                {['Up to 5 Users', 'Basic Route Optimization', '7-Day History', 'Email Support'].map((feat, i) => (
+                                {['Up to 5 Drivers', 'Smart Route Optimization', 'Proof of Delivery (Photos)', 'Real-time Tracking'].map((feat, i) => (
                                     <li key={i} className="flex items-center gap-3 text-sm text-gray-600">
                                         <Check size={16} className="text-green-500 shrink-0" /> {feat}
                                     </li>
@@ -132,23 +132,31 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick, onRegisterClick
                                 onClick={() => onRegisterClick('starter')}
                                 className="w-full py-3 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition-colors"
                             >
-                                Start Free
+                                Start 14-Day Trial
                             </button>
                         </div>
 
                         {/* Pro Plan */}
                         <div className="bg-white rounded-2xl p-8 border-2 border-indigo-600 shadow-xl flex flex-col relative scale-105">
-                            <div className="absolute top-0 right-0 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-lg">POPULAR</div>
+                            <div className="absolute top-0 right-0 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-lg">BEST VALUE</div>
                             <div className="mb-4">
                                 <span className="text-sm font-bold text-indigo-600 uppercase tracking-wide">Pro</span>
                                 <div className="mt-2 flex items-baseline gap-1">
-                                    <span className="text-4xl font-bold text-gray-900">$49</span>
+                                    <span className="text-4xl font-bold text-gray-900">$29</span>
                                     <span className="text-gray-500">/mo</span>
                                 </div>
-                                <p className="text-sm text-gray-500 mt-2">For growing logistics teams.</p>
+                                <p className="text-sm text-gray-500 mt-2">Everything you need to scale.</p>
                             </div>
                             <ul className="space-y-3 mb-8 flex-1">
-                                {['Up to 20 Users', 'Advanced Optimization', '30-Day History', 'Priority Support', 'Fleet Management'].map((feat, i) => (
+                                {[
+                                    'Up to 50 Drivers',
+                                    'Advanced Route Optimization',
+                                    'Live GPS Tracking',
+                                    'Proof of Delivery (Signatures)',
+                                    'Customer Notifications (SMS/Email)',
+                                    'Fleet & Maintenance Management',
+                                    '30-Day History & Analytics'
+                                ].map((feat, i) => (
                                     <li key={i} className="flex items-center gap-3 text-sm text-gray-600">
                                         <Check size={16} className="text-indigo-600 shrink-0" /> {feat}
                                     </li>
@@ -172,7 +180,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLoginClick, onRegisterClick
                                 <p className="text-sm text-gray-500 mt-2">For large scale operations.</p>
                             </div>
                             <ul className="space-y-3 mb-8 flex-1">
-                                {['Unlimited Users', 'Custom Integrations', 'Unlimited History', 'Dedicated Account Manager', 'SLA'].map((feat, i) => (
+                                {['Unlimited Drivers & Users', 'API Access & Integrations', 'White Labeling', 'Multiple Warehouse Support', 'Dedicated Account Manager', 'SLA Support'].map((feat, i) => (
                                     <li key={i} className="flex items-center gap-3 text-sm text-gray-600">
                                         <Check size={16} className="text-green-500 shrink-0" /> {feat}
                                     </li>

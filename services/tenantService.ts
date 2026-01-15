@@ -44,6 +44,10 @@ export const tenantService = {
         };
         const planId = tierMap[orgData.tier] || 'TRIAL';
 
+        // Calculate Trial End Date (14 days from now) if applicable
+        const trialEndDate = new Date();
+        trialEndDate.setDate(trialEndDate.getDate() + 14);
+
         const newOrg: Organization = {
             id: orgData.slug,
             slug: orgData.slug,
@@ -68,6 +72,15 @@ export const tenantService = {
                 advancedReporting: planId !== 'TRIAL',
                 multipleWarehouses: planId === 'ENTERPRISE'
             },
+            subscription: {
+                planId: planId,
+                status: 'ACTIVE',
+                trialEndsAt: planId === 'TRIAL' ? trialEndDate.toISOString() : undefined,
+                currentPeriodStart: now,
+                currentPeriodEnd: planId === 'TRIAL' ? trialEndDate.toISOString() : new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
+                cancelAtPeriodEnd: false,
+                usage: { ordersCount: 0, driversCount: 0, storageUsedBytes: 0, apiCallsCount: 0 }
+            } as any,
             ownerId: firebaseUser.uid,
             createdAt: now,
             updatedAt: now

@@ -52,6 +52,7 @@ export interface Organization {
     branding: BrandingConfig;
     settings: OrganizationSettings;
     features: FeatureFlags;
+    subscription?: Subscription;
 
     // Metadata
     ownerId: string;

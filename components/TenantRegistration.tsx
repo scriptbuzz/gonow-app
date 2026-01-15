@@ -170,7 +170,7 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                                 onChange={e => { setSlug(e.target.value.toLowerCase()); setSlugAvailable(null); }}
                                                 onBlur={checkSlug}
                                                 className={`flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border-gray-300 ${slugAvailable === true ? 'border-green-500 ring-green-500' :
-                                                        slugAvailable === false ? 'border-red-500 ring-red-500' : ''
+                                                    slugAvailable === false ? 'border-red-500 ring-red-500' : ''
                                                     }`}
                                             />
                                         </div>
@@ -215,8 +215,8 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                                 <div>
                                                     <h3 className="text-sm font-medium text-gray-900 uppercase">{t}</h3>
                                                     <p className="text-xs text-gray-500">
-                                                        {t === 'starter' && 'Free forever'}
-                                                        {t === 'pro' && '$49/mo'}
+                                                        {t === 'starter' && '14-Day Free Trial'}
+                                                        {t === 'pro' && '$29/mo'}
                                                         {t === 'enterprise' && 'Custom pricing'}
                                                     </p>
                                                 </div>
