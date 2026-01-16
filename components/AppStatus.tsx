@@ -37,7 +37,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm, tenants }) => {
                 : t('appStatus.reportIssueDesc', 'Report bugs or issues and track their status.'),
             icon: MessageSquare,
             color: 'bg-red-50 text-red-600',
-            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER, Role.SUPER_ADMIN]
+            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]
         },
         {
             id: 'logins',
