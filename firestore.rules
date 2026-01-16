@@ -16,9 +16,14 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
+    function isSuperAdmin() {
+       let role = getUserRole();
+       return role == 'SUPER_ADMIN';
+    }
+
     function isApproved() {
-      let role = getUserRole();
-      return role != 'PENDING' && role != null;
+      // Super Admin bypass or not pending
+      return isSuperAdmin() || (getUserRole() != 'PENDING' && getUserRole() != null);
     }
 
     function isManager() {
@@ -30,17 +35,19 @@ service cloud.firestore {
 
     // 1. Users Collection
     match /users/{userId} {
-      // Read: Self can see. Managers/Employees see others ONLY in the same tenant.
+      // Read: Self can see. Managers/Employees see others ONLY in the same tenant. Super Admin sees all.
       allow read: if isAuthenticated() && (
         userId == request.auth.uid || 
-        (isApproved() && get(/databases/$(database)/documents/users/$(userId)).data.tenantId == userTenantId())
+        (isApproved() && resource.data.tenantId == userTenantId()) ||
+        isSuperAdmin()
       );
       
       // Create: Self-creation (Signup) - TenantId must be provided if not self-creating as Admin.
-      // Or Manager creating user for their tenant.
+      // Or Manager creating user for their tenant. Super Admin creates anywhere.
       allow create: if isAuthenticated() && (
         request.auth.uid == userId || 
-        (isManager() && request.resource.data.tenantId == userTenantId())
+        (isManager() && request.resource.data.tenantId == userTenantId()) ||
+        isSuperAdmin()
       );
       
       // Update:
@@ -52,98 +59,106 @@ service cloud.firestore {
           request.auth.uid == userId && 
           request.resource.data.role == resource.data.role &&
           request.resource.data.tenantId == resource.data.tenantId
-        )
+        ) ||
+        isSuperAdmin()
       );
 
-      // Delete: Managers in same tenant
-      allow delete: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
+      // Delete: Managers in same tenant or Super Admin
+      allow delete: if isAuthenticated() && (
+        (isManager() && resource.data.tenantId == userTenantId()) || 
+        isSuperAdmin()
+      );
     }
 
-    // 2. Organizations Collection (Tenants)
-    match /organizations/{orgId} {
+    // 2. Tenants Collection (formerly Organizations)
+    match /tenants/{tenantId} {
       allow get: if true;
       
       // Only members can list? Actually, listing orgs is not usually needed for users.
-      // But they need to see their own org.
-      allow read: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || userTenantId() == orgId); 
+      // But they need to see their own org. Super Admin sees all.
+      allow read: if isAuthenticated() && (
+        resource.data.createdBy == request.auth.uid || 
+        userTenantId() == tenantId || 
+        isSuperAdmin()
+      ); 
       
-      // Create: Registration process
-      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+      // Create: Registration process or Super Admin
+      allow create: if isAuthenticated() && (request.resource.data.createdBy == request.auth.uid || isSuperAdmin());
       
-      // Update: Owner only
-      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      // Update: Creator only or Super Admin
+      allow update: if isAuthenticated() && (resource.data.createdBy == request.auth.uid || isSuperAdmin());
     }
 
     // Customers Collection
     match /customers/{customerId} {
-      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
-      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
+      allow read: if isAuthenticated() && (isApproved() && resource.data.tenantId == userTenantId() || isSuperAdmin());
+      allow write: if isAuthenticated() && (isManager() && request.resource.data.tenantId == userTenantId() || isSuperAdmin());
     }
 
     // Products Collection
     match /products/{productId} {
-      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
-      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
+      allow read: if isAuthenticated() && (isApproved() && resource.data.tenantId == userTenantId() || isSuperAdmin());
+      allow write: if isAuthenticated() && (isManager() && request.resource.data.tenantId == userTenantId() || isSuperAdmin());
     }
 
     // Vehicles Collection
     match /vehicles/{vehicleId} {
-      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
-      allow write: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
+      allow read: if isAuthenticated() && (isApproved() && resource.data.tenantId == userTenantId() || isSuperAdmin());
+      allow write: if isAuthenticated() && (isManager() && request.resource.data.tenantId == userTenantId() || isSuperAdmin());
 
       match /maintenance/{recordId} {
-        allow read: if isAuthenticated() && isApproved() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId();
-        allow write: if isAuthenticated() && isManager() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId();
+        allow read: if isAuthenticated() && (isApproved() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId() || isSuperAdmin());
+        allow write: if isAuthenticated() && (isManager() && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.tenantId == userTenantId() || isSuperAdmin());
       }
     }
 
     // 3. Routes
     match /routes/{routeId} {
-      allow read: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId();
-      
-      allow create: if isAuthenticated() && isManager() && request.resource.data.tenantId == userTenantId();
+      allow read: if isAuthenticated() && (isApproved() && resource.data.tenantId == userTenantId() || isSuperAdmin());
 
-      allow update: if isAuthenticated() && isApproved() && resource.data.tenantId == userTenantId() && (
-        isManager() || 
+      allow create: if isAuthenticated() && (isManager() && request.resource.data.tenantId == userTenantId() || isSuperAdmin());
+
+      allow update: if isAuthenticated() && (isApproved() && resource.data.tenantId == userTenantId() && (
+        isManager() ||
         (
-          resource.data.assignedTo == request.auth.uid && 
+          resource.data.assignedTo == request.auth.uid &&
           request.resource.data.assignedTo == resource.data.assignedTo &&
           request.resource.data.dueDate == resource.data.dueDate
         )
-      );
+      ) || isSuperAdmin());
 
-      allow delete: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
+      allow delete: if isAuthenticated() && (isManager() && resource.data.tenantId == userTenantId() || isSuperAdmin());
     }
 
     // 4. App Status (Audit Logs)
     match /app_status/{docId} {
       // Unauthenticated create for logins
-      allow create: if true 
+      allow create: if true
         && request.resource.data.type == 'LOGIN'
         && request.resource.data.size() < 20
         && request.resource.data.timestamp is timestamp;
-      
+
       // Other status/logs must be tenant-aware if generated by auth users
-      allow read: if isAuthenticated() && isManager() && resource.data.tenantId == userTenantId();
+      allow read: if isAuthenticated() && (isManager() && resource.data.tenantId == userTenantId() || isSuperAdmin());
     }
 
     // 5. App Issues
     match /app_issues/{issueId} {
-      allow read: if isAuthenticated() && resource.data.tenantId == userTenantId() && (
-        isManager() || 
+      allow read: if isAuthenticated() && (resource.data.tenantId == userTenantId() && (
+        isManager() ||
         resource.data.userId == request.auth.uid
-      );
-      allow create: if isAuthenticated() && request.resource.data.tenantId == userTenantId();
-      allow update, delete: if isAuthenticated() && resource.data.tenantId == userTenantId() && (
-        isManager() || 
+      ) || isSuperAdmin());
+      allow create: if isAuthenticated() && (request.resource.data.tenantId == userTenantId() || isSuperAdmin());
+      allow update, delete: if isAuthenticated() && (resource.data.tenantId == userTenantId() && (
+        isManager() ||
         resource.data.userId == request.auth.uid
-      );
+      ) || isSuperAdmin());
     }
 
     // 6. System Config (Tenant Scoped)
     match /config/{tenantId} {
-       allow read: if isAuthenticated() && isApproved() && tenantId == userTenantId();
-       allow write: if isAuthenticated() && isManager() && tenantId == userTenantId();
+       allow read: if isAuthenticated() && (isApproved() && tenantId == userTenantId() || isSuperAdmin());
+       allow write: if isAuthenticated() && (isManager() && tenantId == userTenantId() || isSuperAdmin());
     }
 
     // Deprecated global paths - Deny

@@ -179,7 +179,7 @@ const ExportData: React.FC<ExportDataProps> = ({ onShowAlert }) => {
     };
 
     // Permission Guard
-    if (userProfile?.role !== Role.ADMINISTRATOR && userProfile?.role !== Role.MANAGER) {
+    if (userProfile?.role !== Role.ADMINISTRATOR && userProfile?.role !== Role.MANAGER && userProfile?.role !== Role.SUPER_ADMIN) {
         return null;
     }
 

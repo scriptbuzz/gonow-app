@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Loader2, ArrowRight, ArrowLeft, Building2, User, CreditCard, AlertCircle } from 'lucide-react';
-import { tenantService } from '../services/tenantService';
+import { TenantService } from '../services/tenantService';
 
 interface TenantRegistrationProps {
     initialTier?: string;
@@ -21,25 +21,11 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
     const [confirmPassword, setConfirmPassword] = useState('');
 
     const [orgName, setOrgName] = useState('');
-    const [slug, setSlug] = useState('');
     const [phone, setPhone] = useState('');
-    const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
+
+    // Slug/URL logic removed as we now use UUIDs
 
     const [tier, setTier] = useState(initialTier);
-
-    // Auto-generate slug from org name
-    useEffect(() => {
-        if (orgName && step === 2) {
-            const suggested = orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-            setSlug(suggested);
-        }
-    }, [orgName, step]);
-
-    const checkSlug = async () => {
-        if (!slug || slug.length < 3) return;
-        const available = await tenantService.checkAvailability(slug);
-        setSlugAvailable(available);
-    };
 
     const validateStep1 = () => {
         if (password.length < 8) {
@@ -76,8 +62,9 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
         if (step === 3) {
             setLoading(true);
             try {
-                const { user } = await tenantService.registerTenant(
-                    { name: orgName, slug, phone, tier },
+                // Call registerTenant without slug
+                const { user } = await TenantService.registerTenant(
+                    { name: orgName, phone, tier },
                     { name: adminName, email, password }
                 );
                 onSuccess(user);
@@ -199,26 +186,7 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                         />
                                     </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700">Workspace URL</label>
-                                        <div className="mt-1 flex rounded-md shadow-sm">
-                                            <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                                                gonow.app/
-                                            </span>
-                                            <input
-                                                type="text"
-                                                required
-                                                value={slug}
-                                                onChange={e => { setSlug(e.target.value.toLowerCase()); setSlugAvailable(null); }}
-                                                onBlur={checkSlug}
-                                                className={`flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm border-gray-300 ${slugAvailable === true ? 'border-green-500 ring-green-500' :
-                                                    slugAvailable === false ? 'border-red-500 ring-red-500' : ''
-                                                    }`}
-                                            />
-                                        </div>
-                                        {slugAvailable === false && <p className="mt-1 text-xs text-red-600">That URL is already taken.</p>}
-                                        {slugAvailable === true && <p className="mt-1 text-xs text-green-600">Available!</p>}
-                                    </div>
+
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700">Phone Number</label>
                                         <input
@@ -278,10 +246,6 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                                                 <dt className="text-gray-600">Company</dt>
                                                 <dd className="font-medium text-gray-900">{orgName}</dd>
                                             </div>
-                                            <div className="flex justify-between py-1">
-                                                <dt className="text-gray-600">URL</dt>
-                                                <dd className="font-medium text-gray-900">gonow.app/{slug}</dd>
-                                            </div>
                                         </dl>
                                     </div>
 
@@ -301,7 +265,7 @@ const TenantRegistration: React.FC<TenantRegistrationProps> = ({ initialTier = '
                             )}
                             <button
                                 type="submit"
-                                disabled={loading || (step === 2 && slugAvailable === false)}
+                                disabled={loading}
                                 className={`
                     w-full inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700
                     ${step > 1 ? 'ml-3' : ''}

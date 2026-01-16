@@ -66,7 +66,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('nameAsc');
 
-  const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR;
+  const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR || currentUser?.role === Role.SUPER_ADMIN;
   const canView = isManager || currentUser?.role === Role.EMPLOYEE;
 
   // Initial Load

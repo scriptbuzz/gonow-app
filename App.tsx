@@ -40,6 +40,7 @@ const HelpModal = React.lazy(() => import('./components/HelpModal'));
 const LogisticsDashboard = React.lazy(() => import('./components/LogisticsDashboard'));
 const LandingPage = React.lazy(() => import('./components/LandingPage'));
 const TenantRegistration = React.lazy(() => import('./components/TenantRegistration'));
+const SuperAdminDashboard = React.lazy(() => import('./components/SuperAdminDashboard'));
 
 import { useAuth } from './contexts/AuthContext';
 import { useData } from './contexts/DataContext';
@@ -339,6 +340,7 @@ const App = () => {
             {currentView === 'ABOUT' && <About />}
             {currentView === 'APP_STATUS' && <AppStatus onConfirm={showConfirm} />}
             {currentView === 'SETTINGS' && isManager && <SystemSettings onShowAlert={showAlert} onClose={() => setCurrentView('CALENDAR')} />}
+            {currentView === 'SUPER_ADMIN_DASHBOARD' && currentUser.role === Role.SUPER_ADMIN && <SuperAdminDashboard />}
           </React.Suspense>
         </div>
       </main>

@@ -12,7 +12,7 @@ interface ReportIssuesProps {
     onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
 }
 
-const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
+const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm, tenants }) => {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === 'ar' ? ar : enUS;
     const { currentUser, userRole } = useAuth();
@@ -61,7 +61,10 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
         setLoadingIssues(true);
         try {
             let q;
-            if (userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) {
+            if (userRole === Role.SUPER_ADMIN) {
+                // Super Admin sees ALL issues
+                q = query(collection(db, 'app_issues'), orderBy('reportedAt', 'desc'));
+            } else if (userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) {
                 q = query(collection(db, 'app_issues'), where('tenantId', '==', currentUser.tenantId), orderBy('reportedAt', 'desc'));
             } else {
                 // Removing orderBy to avoid "Missing Index" error for compound query (userId + reportedAt)
@@ -222,56 +225,58 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
             <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <MessageSquare size={20} className="text-gray-500" />
-                {t('appStatus.reportIssue')}
+                {userRole === Role.SUPER_ADMIN ? 'Global Issue Tracker' : t('appStatus.reportIssue')}
             </h2>
 
-            <form onSubmit={handleSubmitIssue} className="mb-8">
-                <div className="flex flex-col md:flex-row gap-4 mb-3">
-                    <div className="flex-1">
-                        <textarea
-                            value={newIssueDescription}
-                            onChange={(e) => setNewIssueDescription(e.target.value)}
-                            placeholder={t('appStatus.issueDescription')}
-                            className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            rows={3}
-                            required
-                        />
+            {userRole !== Role.SUPER_ADMIN && (
+                <form onSubmit={handleSubmitIssue} className="mb-8">
+                    <div className="flex flex-col md:flex-row gap-4 mb-3">
+                        <div className="flex-1">
+                            <textarea
+                                value={newIssueDescription}
+                                onChange={(e) => setNewIssueDescription(e.target.value)}
+                                placeholder={t('appStatus.issueDescription')}
+                                className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                rows={3}
+                                required
+                            />
+                        </div>
+                        <div className="w-full md:w-48">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{t('appStatus.severity')}</label>
+                            <select
+                                value={newIssueSeverity}
+                                onChange={(e) => setNewIssueSeverity(e.target.value as any)}
+                                className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                                <option value="LOW">{t('appStatus.low')}</option>
+                                <option value="MEDIUM">{t('appStatus.medium')}</option>
+                                <option value="HIGH">{t('appStatus.high')}</option>
+                                <option value="CRITICAL">{t('appStatus.critical')}</option>
+                            </select>
+                        </div>
                     </div>
-                    <div className="w-full md:w-48">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('appStatus.severity')}</label>
-                        <select
-                            value={newIssueSeverity}
-                            onChange={(e) => setNewIssueSeverity(e.target.value as any)}
-                            className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                        >
-                            <option value="LOW">{t('appStatus.low')}</option>
-                            <option value="MEDIUM">{t('appStatus.medium')}</option>
-                            <option value="HIGH">{t('appStatus.high')}</option>
-                            <option value="CRITICAL">{t('appStatus.critical')}</option>
-                        </select>
-                    </div>
-                </div>
-                <div className="flex justify-end gap-3">
-                    {newIssueDescription.trim().length > 0 && (
+                    <div className="flex justify-end gap-3">
+                        {newIssueDescription.trim().length > 0 && (
+                            <button
+                                type="button"
+                                onClick={handleCancelReport}
+                                disabled={submittingIssue}
+                                className="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50 font-medium transition-colors"
+                            >
+                                {t('common.cancel')}
+                            </button>
+                        )}
                         <button
-                            type="button"
-                            onClick={handleCancelReport}
+                            type="submit"
                             disabled={submittingIssue}
-                            className="bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50 font-medium transition-colors"
+                            className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
                         >
-                            {t('common.cancel')}
+                            {submittingIssue ? <Activity className="animate-spin" size={16} /> : <Send size={16} />}
+                            {t('appStatus.submitIssue')}
                         </button>
-                    )}
-                    <button
-                        type="submit"
-                        disabled={submittingIssue}
-                        className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
-                    >
-                        {submittingIssue ? <Activity className="animate-spin" size={16} /> : <Send size={16} />}
-                        {t('appStatus.submitIssue')}
-                    </button>
-                </div>
-            </form>
+                    </div>
+                </form>
+            )}
 
             <h3 className="text-md font-semibold text-gray-800 mb-4">{t('appStatus.issueHistory')}</h3>
 
@@ -283,149 +288,153 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm }) => {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {issues.map((issue) => (
-                        <div key={issue.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                            {editingIssue === issue.id ? (
-                                // Edit Mode
-                                <div className="space-y-3">
-                                    <div className="flex justify-between items-center mb-2">
-                                        <span className="font-mono text-sm font-bold text-gray-500">{issue.ticketNumber}</span>
-                                        <span className="text-xs text-gray-400">{t('common.editing')}</span>
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.description')}</label>
-                                        <textarea
-                                            value={editForm.description}
-                                            onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                                            className="w-full p-2 border border-gray-300 rounded-lg text-sm"
-                                            rows={3}
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.severity')}</label>
-                                            <select
-                                                value={editForm.severity}
-                                                onChange={(e) => setEditForm({ ...editForm, severity: e.target.value as any })}
-                                                className="w-full p-2 border border-gray-300 rounded-lg text-sm"
-                                            >
-                                                <option value="LOW">{t('appStatus.low')}</option>
-                                                <option value="MEDIUM">{t('appStatus.medium')}</option>
-                                                <option value="HIGH">{t('appStatus.high')}</option>
-                                                <option value="CRITICAL">{t('appStatus.critical')}</option>
-                                            </select>
+                    {issues.map((issue) => {
+                        const tenantName = tenants?.find(t => t.id === issue.tenantId)?.name || issue.tenantId;
+
+                        return (
+                            <div key={issue.id} className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                                {editingIssue === issue.id ? (
+                                    // Edit Mode
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <span className="font-mono text-sm font-bold text-gray-500">{issue.ticketNumber}</span>
+                                            <span className="text-xs text-gray-400">{t('common.editing')}</span>
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.status')}</label>
-                                            <select
-                                                value={editForm.status}
-                                                onChange={(e) => setEditForm({ ...editForm, status: e.target.value as any })}
+                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.description')}</label>
+                                            <textarea
+                                                value={editForm.description}
+                                                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                                                 className="w-full p-2 border border-gray-300 rounded-lg text-sm"
-                                            >
-                                                <option value="PENDING">{t('appStatus.pending')}</option>
-                                                <option value="CLOSED">{t('appStatus.closed')}</option>
-                                            </select>
+                                                rows={3}
+                                            />
                                         </div>
-                                    </div>
-                                    <div className="flex flex-wrap justify-end gap-2 mt-2">
-                                        <button
-                                            onClick={cancelEdit}
-                                            className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
-                                        >
-                                            {t('common.cancel')}
-                                        </button>
-                                        <button
-                                            onClick={saveEdit}
-                                            className="px-3 py-1.5 text-sm bg-indigo-600 text-white hover:bg-indigo-700 rounded-lg"
-                                        >
-                                            {t('appStatus.saveChanges')}
-                                        </button>
-                                    </div>
-                                </div>
-                            ) : (
-                                // View Mode
-                                <>
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                                <span className="font-mono text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
-                                                    {issue.ticketNumber}
-                                                </span>
-                                                <span className={`px-2 py-0.5 text-xs font-bold rounded border ${getSeverityColor(issue.severity)}`}>
-                                                    {t(`appStatus.${issue.severity.toLowerCase()}`)}
-                                                </span>
-                                                <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
-                                                    }`}>
-                                                    {issue.status === 'PENDING' ? t('appStatus.pending') : t('appStatus.closed')}
-                                                </span>
-                                                <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto md:ml-0">
-                                                    <Clock size={12} />
-                                                    {format(issue.reportedAt, 'MMM d, yyyy HH:mm', { locale: dateLocale })}
-                                                </span>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.severity')}</label>
+                                                <select
+                                                    value={editForm.severity}
+                                                    onChange={(e) => setEditForm({ ...editForm, severity: e.target.value as any })}
+                                                    className="w-full p-2 border border-gray-300 rounded-lg text-sm"
+                                                >
+                                                    <option value="LOW">{t('appStatus.low')}</option>
+                                                    <option value="MEDIUM">{t('appStatus.medium')}</option>
+                                                    <option value="HIGH">{t('appStatus.high')}</option>
+                                                    <option value="CRITICAL">{t('appStatus.critical')}</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('appStatus.status')}</label>
+                                                <select
+                                                    value={editForm.status}
+                                                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value as any })}
+                                                    className="w-full p-2 border border-gray-300 rounded-lg text-sm"
+                                                >
+                                                    <option value="PENDING">{t('appStatus.pending')}</option>
+                                                    <option value="CLOSED">{t('appStatus.closed')}</option>
+                                                </select>
                                             </div>
                                         </div>
+                                        <div className="flex flex-wrap justify-end gap-2 mt-2">
+                                            <button
+                                                onClick={cancelEdit}
+                                                className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
+                                            >
+                                                {t('common.cancel')}
+                                            </button>
+                                            <button
+                                                onClick={saveEdit}
+                                                className="px-3 py-1.5 text-sm bg-indigo-600 text-white hover:bg-indigo-700 rounded-lg"
+                                            >
+                                                {t('appStatus.saveChanges')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    // View Mode
+                                    <>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                                    <span className="font-mono text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                                                        {issue.ticketNumber}
+                                                    </span>
+                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded border ${getSeverityColor(issue.severity)}`}>
+                                                        {t(`appStatus.${issue.severity.toLowerCase()}`)}
+                                                    </span>
+                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
+                                                        }`}>
+                                                        {issue.status === 'PENDING' ? t('appStatus.pending') : t('appStatus.closed')}
+                                                    </span>
+                                                    <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto md:ml-0">
+                                                        <Clock size={12} />
+                                                        {format(issue.reportedAt, 'MMM d, yyyy HH:mm', { locale: dateLocale })}
+                                                    </span>
+                                                </div>
+                                            </div>
 
-                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR || currentUser?.uid === issue.userId) && (
-                                            <div className="flex gap-2 ml-2 shrink-0">
+                                            {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR || userRole === Role.SUPER_ADMIN || currentUser?.uid === issue.userId) && (
+                                                <div className="flex gap-2 ml-2 shrink-0">
+                                                    <button
+                                                        onClick={() => startEditing(issue)}
+                                                        className="text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
+                                                        title={t('appStatus.editIssue')}
+                                                    >
+                                                        <Edit2 size={14} className="md:hidden" />
+                                                        <span className="hidden md:inline">{t('appStatus.editIssue')}</span>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDeleteIssue(issue.id)}
+                                                        className="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
+                                                        title={t('appStatus.deleteIssue')}
+                                                    >
+                                                        <Trash2 size={14} className="md:hidden" />
+                                                        <span className="hidden md:inline">{t('appStatus.deleteIssue')}</span>
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>
+                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR || userRole === Role.SUPER_ADMIN) && (
+                                            <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                                                <User size={12} />
+                                                {t('appStatus.reportedBy')}: {issue.userName}
+                                            </div>
+                                        )}
+
+                                        {/* Developer Comment Section */}
+                                        {issue.developerComment && (
+                                            <div className="mt-3 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                                                <p className="text-xs font-bold text-indigo-800 mb-1">{t('appStatus.developerComment')}</p>
+                                                <p className="text-sm text-indigo-700">{issue.developerComment}</p>
+                                            </div>
+                                        )}
+
+                                        {/* Add Comment (Manager Only) */}
+                                        {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR || userRole === Role.SUPER_ADMIN) && !issue.developerComment && (
+                                            <div className="mt-3 flex flex-col md:flex-row gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={commentText[issue.id] || ''}
+                                                    onChange={(e) => setCommentText({ ...commentText, [issue.id]: e.target.value })}
+                                                    placeholder={t('appStatus.addComment')}
+                                                    className="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                                />
                                                 <button
-                                                    onClick={() => startEditing(issue)}
-                                                    className="text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
-                                                    title={t('appStatus.editIssue')}
+                                                    onClick={() => handleUpdateIssue(issue.id, { developerComment: commentText[issue.id] })}
+                                                    disabled={!commentText[issue.id]}
+                                                    className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors self-end md:self-auto"
                                                 >
-                                                    <Edit2 size={14} className="md:hidden" />
-                                                    <span className="hidden md:inline">{t('appStatus.editIssue')}</span>
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDeleteIssue(issue.id)}
-                                                    className="text-xs bg-white border border-red-200 hover:bg-red-50 text-red-600 px-2 py-1.5 md:px-3 rounded-lg transition-colors flex items-center justify-center h-8 md:h-auto w-8 md:w-auto"
-                                                    title={t('appStatus.deleteIssue')}
-                                                >
-                                                    <Trash2 size={14} className="md:hidden" />
-                                                    <span className="hidden md:inline">{t('appStatus.deleteIssue')}</span>
+                                                    {t('common.save')}
                                                 </button>
                                             </div>
                                         )}
-                                    </div>
-
-                                    <p className="text-gray-800 font-medium mb-1 whitespace-pre-wrap">{issue.issueDescription}</p>
-                                    {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && (
-                                        <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                                            <User size={12} />
-                                            {t('appStatus.reportedBy')}: {issue.userName}
-                                        </div>
-                                    )}
-
-                                    {/* Developer Comment Section */}
-                                    {issue.developerComment && (
-                                        <div className="mt-3 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
-                                            <p className="text-xs font-bold text-indigo-800 mb-1">{t('appStatus.developerComment')}</p>
-                                            <p className="text-sm text-indigo-700">{issue.developerComment}</p>
-                                        </div>
-                                    )}
-
-                                    {/* Add Comment (Manager Only) */}
-                                    {(userRole === Role.MANAGER || userRole === Role.ADMINISTRATOR) && !issue.developerComment && (
-                                        <div className="mt-3 flex flex-col md:flex-row gap-2">
-                                            <input
-                                                type="text"
-                                                value={commentText[issue.id] || ''}
-                                                onChange={(e) => setCommentText({ ...commentText, [issue.id]: e.target.value })}
-                                                placeholder={t('appStatus.addComment')}
-                                                className="flex-1 text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                                            />
-                                            <button
-                                                onClick={() => handleUpdateIssue(issue.id, { developerComment: commentText[issue.id] })}
-                                                disabled={!commentText[issue.id]}
-                                                className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors self-end md:self-auto"
-                                            >
-                                                {t('common.save')}
-                                            </button>
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    ))}
+                                    </>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>

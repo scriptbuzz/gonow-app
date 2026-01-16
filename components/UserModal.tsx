@@ -111,8 +111,8 @@ const UserModal: React.FC<UserModalProps> = ({ isOpen, onClose, onSave, existing
     { r: Role.VIEWER, label: t('team.viewer'), desc: t('userModal.viewerDesc') },
     { r: Role.PENDING, label: t('team.pending'), desc: t('userModal.pendingDesc') },
   ].filter(option => {
-    // Only Administrators can create/assign Administrator role
-    if (option.r === Role.ADMINISTRATOR && userRole !== Role.ADMINISTRATOR) {
+    // Only Administrators/SuperAdmins can create/assign Administrator role
+    if (option.r === Role.ADMINISTRATOR && userRole !== Role.ADMINISTRATOR && userRole !== Role.SUPER_ADMIN) {
       return false;
     }
     return true;

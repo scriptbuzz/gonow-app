@@ -156,7 +156,7 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
     }, [userProfile]); // Added userProfile dependency
 
     // Permission Guard
-    if (userProfile?.role !== Role.MANAGER && userProfile?.role !== Role.ADMINISTRATOR) {
+    if (userProfile?.role !== Role.MANAGER && userProfile?.role !== Role.ADMINISTRATOR && userProfile?.role !== Role.SUPER_ADMIN) {
         return (
             <div className="flex flex-col items-center justify-center p-12 text-center">
                 <ShieldAlert className="w-16 h-16 text-gray-300 mb-4" />
@@ -533,16 +533,18 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
                     <Settings size={18} />
                     {t('settings.deliveryConfig')} & Values
                 </button>
-                <button
-                    onClick={() => setActiveTab('maintenance')}
-                    className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${activeTab === 'maintenance'
-                        ? 'bg-white text-gray-900 shadow-sm ring-1 ring-black/5'
-                        : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
-                        }`}
-                >
-                    <HardDrive size={18} />
-                    {t('settings.cleanupOptimize')} (Admin)
-                </button>
+                {userProfile?.role === Role.SUPER_ADMIN && (
+                    <button
+                        onClick={() => setActiveTab('maintenance')}
+                        className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${activeTab === 'maintenance'
+                            ? 'bg-white text-gray-900 shadow-sm ring-1 ring-black/5'
+                            : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
+                            }`}
+                    >
+                        <HardDrive size={18} />
+                        {t('settings.cleanupOptimize')} (Super Admin)
+                    </button>
+                )}
             </div>
 
             {/* Reseed Progress Overlay */}
@@ -771,13 +773,13 @@ const SystemSettings: React.FC<SystemSettingsProps> = ({ onShowAlert, onClose })
 
                 {activeTab === 'maintenance' && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        {/* Administrator Danger Zone */}
-                        {userProfile?.role === Role.ADMINISTRATOR && (
+                        {/* Super Administrator Danger Zone */}
+                        {userProfile?.role === Role.SUPER_ADMIN && (
                             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                 <div className="p-4 md:p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                                     <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                                         <Database size={20} className="text-indigo-600" />
-                                        Data Management (Admin Only)
+                                        Data Management (Super Admin)
                                     </h2>
                                 </div>
                                 <div className="p-4 md:p-6">

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    X, Calendar as CalendarIcon, Users, Building2, Package, BarChart, ChevronDown, Activity, Settings, Info, LogOut, Truck
+    X, Calendar as CalendarIcon, Users, Building2, Package, BarChart, ChevronDown, Activity, Settings, Info, LogOut, Truck, ShieldCheck
 } from 'lucide-react';
 import { User, Role } from '../../types';
 import { getInitials, formatName } from '../../utils';
@@ -10,8 +10,8 @@ interface SidebarProps {
     t: (key: string, defaultValue?: string) => string;
     version: string;
     currentUser: User | null;
-    currentView: AppView;
-    setCurrentView: (view: AppView) => void;
+    currentView: string;
+    setCurrentView: (view: any) => void;
     isReportsMenuOpen: boolean;
     setIsReportsMenuOpen: (open: boolean) => void;
     setIsMobileMenuOpen: (open: boolean) => void;
@@ -54,7 +54,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                     <div className="overflow-hidden">
                         <div className="text-sm font-bold truncate">{currentUser && formatName(currentUser.name)}</div>
-                        <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">{currentUser?.role}</div>
+                        <div className="text-[10px] text-gray-500 uppercase tracking-wide font-medium">
+                            {currentUser?.role}
+                            {currentUser?.organizationName && (
+                                <span className="ml-1 text-gray-400 normal-case border-l border-gray-300 pl-1">
+                                    {currentUser.organizationName}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -177,7 +184,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
             </div>
 
-            <div className="p-4 border-t border-gray-100">
+            {currentUser?.role === Role.SUPER_ADMIN && (
+                <button
+                    onClick={() => setCurrentView('SUPER_ADMIN_DASHBOARD')}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors ${currentView === 'SUPER_ADMIN_DASHBOARD'
+                        ? 'bg-indigo-50 text-indigo-700 border-r-4 border-indigo-600'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                        }`}
+                >
+                    <ShieldCheck size={20} />
+                    SaaS Admin Console
+                </button>
+            )}
+
+            <div className="pt-4 mt-4 border-t border-gray-100">
                 <button
                     onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-500 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"

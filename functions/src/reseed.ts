@@ -334,6 +334,7 @@ export const reseedData = onCall({
 
         await ensureUser('admin@thewarehouse.com', 'ADMINISTRATOR', shuffledNames[0], tenantId, config.phonePrefix);
         await ensureUser('manager@thewarehouse.com', 'MANAGER', shuffledNames[1], tenantId, config.phonePrefix);
+        await ensureUser('test-user@thewarehouse.com', 'ADMINISTRATOR', 'Test User', tenantId, config.phonePrefix);
 
         const employeeConfigs = [];
         for (let i = 1; i <= options.numEmployees; i++) {

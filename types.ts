@@ -4,6 +4,7 @@ export enum Role {
   EMPLOYEE = 'EMPLOYEE',
   VIEWER = 'VIEWER',
   ADMINISTRATOR = 'ADMINISTRATOR',
+  SUPER_ADMIN = 'SUPER_ADMIN',
   PENDING = 'PENDING'
 }
 
@@ -16,6 +17,18 @@ export enum ViewMode {
   MONTH = 'MONTH',
   WEEK = 'WEEK',
   DAY = 'DAY'
+}
+
+export interface Tenant {
+  id: string; // UUID
+  name: string; // Display Name
+  createdAt: Date;
+  createdBy: string; // User ID
+  settings?: {
+    // Future extensibility
+    theme?: string;
+    logoUrl?: string;
+  }
 }
 
 export interface User {

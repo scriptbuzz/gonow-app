@@ -3,7 +3,7 @@ import { startOfDay, endOfDay, isBefore, isAfter, subMonths, subWeeks, subDays, 
 import { User, Role, Route, Status, ViewMode, DeliveryDestination } from '../types';
 import { ModalVariant } from '../components/ConfirmationModal';
 
-export type AppView = 'DASHBOARD' | 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR' | 'FLEET';
+export type AppView = 'DASHBOARD' | 'CALENDAR' | 'TEAM' | 'CUSTOMERS' | 'REPORTS' | 'ABOUT' | 'APP_STATUS' | 'SETTINGS' | 'PRODUCTS' | 'WAREHOUSE' | 'ROUTE_EDITOR' | 'FLEET' | 'SUPER_ADMIN_DASHBOARD';
 
 interface ModalConfig {
     isOpen: boolean;
@@ -136,7 +136,7 @@ export const useAppState = (currentUser: User | null, routes: Route[]) => {
         return list;
     }, [routes, currentUser, statusFilter, filterStartDate, filterEndDate]);
 
-    const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR;
+    const isManager = currentUser?.role === Role.MANAGER || currentUser?.role === Role.ADMINISTRATOR || currentUser?.role === Role.SUPER_ADMIN;
 
     const handleCreateRouteFromCustomers = (customerIds: string[]) => {
         const initialDests: DeliveryDestination[] = customerIds.map(id => ({

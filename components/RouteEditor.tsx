@@ -283,7 +283,7 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
     }
   };
 
-  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
+  const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR || currentUser.role === Role.SUPER_ADMIN;
   const canEditDetails = currentUser.role !== Role.VIEWER && (isManager || !existingRoute || existingRoute.assignedTo === currentUser.id);
   const canEditStatus = canEditDetails;
 

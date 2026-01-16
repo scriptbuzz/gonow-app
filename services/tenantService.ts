@@ -1,116 +1,113 @@
-import { db, auth } from './firebase';
-import { doc, getDoc, setDoc, runTransaction, collection, query, where, getDocs } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, User as FirebaseUser, updateProfile } from 'firebase/auth';
-import { Role, User } from '../types';
-import { Organization } from '../types/organization';
+import { db } from './firebase';
+import { doc, getDoc, setDoc, serverTimestamp, collection, query, where, getDocs } from 'firebase/firestore';
+import { Tenant } from '../types';
+import { v4 as uuidv4 } from 'uuid';
 
-export const tenantService = {
+const COLLECTION_NAME = 'tenants';
+
+export const TenantService = {
     /**
-     * Checks if a tenant slug is available.
-     * @param slug The requested tenant slug (e.g., 'my-company')
-     * @returns true if available, false if taken
+     * Creates a new tenant with a unique UUID.
+     * @param name The display name of the tenant/organization
+     * @param createdBy The user ID of the creator
+     * @returns The generated tenant ID (UUID)
      */
-    checkAvailability: async (slug: string): Promise<boolean> => {
-        // Basic validation
-        if (!slug || slug.length < 3) return false;
-        const reserved = ['admin', 'system', 'gonow', 'public', 'api'];
-        if (reserved.includes(slug)) return false;
+    createTenant: async (name: string, createdBy: string): Promise<string> => {
+        const tenantId = uuidv4();
+        const tenantRef = doc(db, COLLECTION_NAME, tenantId);
 
-        // Check if document exists in organizations collection
-        const orgRef = doc(db, 'organizations', slug);
-        const orgSnap = await getDoc(orgRef);
-        return !orgSnap.exists();
+        const newTenant: Tenant = {
+            id: tenantId,
+            name: name,
+            createdAt: new Date(),
+            createdBy: createdBy
+        };
+
+        await setDoc(tenantRef, {
+            ...newTenant,
+            createdAt: serverTimestamp()
+        });
+
+        return tenantId;
+    },
+
+    /**
+     * Retrieves a tenant by its unique ID.
+     * @param tenantId The UUID of the tenant
+     * @returns The Tenant object or null if not found
+     */
+    getTenant: async (tenantId: string): Promise<Tenant | null> => {
+        try {
+            const docRef = doc(db, COLLECTION_NAME, tenantId);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                return {
+                    id: docSnap.id,
+                    name: data.name,
+                    createdBy: data.createdBy,
+                    createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt)
+                } as Tenant;
+            }
+            return null;
+        } catch (error) {
+            console.error("Error fetching tenant:", error);
+            throw error;
+        }
+    },
+
+    /**
+     * Optional: Check if a tenant ID exists (for validation).
+     */
+    isValidTenantId: async (tenantId: string): Promise<boolean> => {
+        const tenant = await TenantService.getTenant(tenantId);
+        return !!tenant;
     },
 
     /**
      * Registers a new tenant and the initial admin user.
      */
-    registerTenant: async (
-        orgData: { name: string; slug: string; phone: string; tier: string },
-        adminData: { name: string; email: string; password: string }
-    ): Promise<{ user: User; organization: Organization }> => {
+    registerTenant: async (orgData: { name: string, phone: string, tier: string }, adminData: { name: string, email: string, password: string }) => {
+        try {
+            // Dynamic imports to avoid issues if not used elsewhere/circular deps
+            const { createUserWithEmailAndPassword } = await import('firebase/auth');
+            const { auth } = await import('./firebase');
+            const { Role } = await import('../types');
 
-        // 1. Create Auth User
-        const userCredential = await createUserWithEmailAndPassword(auth, adminData.email, adminData.password);
-        const firebaseUser = userCredential.user;
-        await updateProfile(firebaseUser, { displayName: adminData.name });
+            // 1. Create Auth User
+            const userCredential = await createUserWithEmailAndPassword(auth, adminData.email, adminData.password);
+            const user = userCredential.user;
 
-        // 2. Prepare Data
-        const now = new Date().toISOString();
-        const tierMap: Record<string, 'TRIAL' | 'PRO' | 'ENTERPRISE'> = {
-            'starter': 'TRIAL',
-            'pro': 'PRO',
-            'enterprise': 'ENTERPRISE'
-        };
-        const planId = tierMap[orgData.tier] || 'TRIAL';
+            // 2. Create Tenant
+            const tenantId = await TenantService.createTenant(orgData.name, user.uid);
 
-        // Calculate Trial End Date (14 days from now) if applicable
-        const trialEndDate = new Date();
-        trialEndDate.setDate(trialEndDate.getDate() + 14);
+            // 3. Create User Profile
+            const userRef = doc(db, 'users', user.uid);
+            await setDoc(userRef, {
+                id: user.uid,
+                tenantId: tenantId,
+                organizationName: orgData.name,
+                name: adminData.name,
+                email: adminData.email,
+                phoneNumber: orgData.phone,
+                role: Role.MANAGER, // Initial user is Manager/Admin
+                createdAt: serverTimestamp(),
+                searchKey: adminData.name.toLowerCase()
+            });
 
-        const newOrg: Organization = {
-            id: orgData.slug,
-            slug: orgData.slug,
-            name: orgData.name,
-            email: adminData.email,
-            phone: orgData.phone,
-            branding: {
-                primaryColor: '#4f46e5', // Indigo-600
-                secondaryColor: '#ffffff'
-            },
-            settings: {
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                currency: 'USD',
-                language: 'en',
-                dateFormat: 'MM/DD/YYYY',
-                units: { distance: 'mi', weight: 'lb', volume: 'ft3' }
-            },
-            features: {
-                routeOptimization: true,
-                apiAccess: planId !== 'TRIAL',
-                whiteLabel: planId === 'ENTERPRISE',
-                advancedReporting: planId !== 'TRIAL',
-                multipleWarehouses: planId === 'ENTERPRISE'
-            },
-            subscription: {
-                planId: planId,
-                status: 'ACTIVE',
-                trialEndsAt: planId === 'TRIAL' ? trialEndDate.toISOString() : undefined,
-                currentPeriodStart: now,
-                currentPeriodEnd: planId === 'TRIAL' ? trialEndDate.toISOString() : new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
-                cancelAtPeriodEnd: false,
-                usage: { ordersCount: 0, driversCount: 0, storageUsedBytes: 0, apiCallsCount: 0 }
-            } as any,
-            ownerId: firebaseUser.uid,
-            createdAt: now,
-            updatedAt: now
-        };
+            return { user: { uid: user.uid, email: user.email }, tenantId };
+        } catch (error) {
+            console.error("Error registering tenant:", error);
+            throw error;
+        }
+    },
 
-        const newAdminUser: User = {
-            id: firebaseUser.uid,
-            tenantId: orgData.slug,
-            name: adminData.name,
-            searchKey: adminData.name.toLowerCase(),
-            email: adminData.email,
-            phoneNumber: '',
-            role: Role.ADMINISTRATOR,
-            organizationName: orgData.name
-        };
-
-        // 3. Transact: Create Org, User, and Subscription
-        await runTransaction(db, async (transaction) => {
-            const orgRef = doc(db, 'organizations', orgData.slug);
-            const orgDoc = await transaction.get(orgRef);
-            if (orgDoc.exists()) {
-                throw new Error('Organization ID already taken. Please try another.');
-            }
-
-            const userRef = doc(db, 'users', firebaseUser.uid);
-
-            transaction.set(orgRef, newOrg);
-            transaction.set(userRef, newAdminUser);
-        });
-
-        return { user: newAdminUser, organization: newOrg };
+    /**
+     * Check availability of a slug. 
+     * Deprecated: We use UUIDs now, so this always returns true or can be removed if UI is updated.
+     */
+    checkAvailability: async (slug: string): Promise<boolean> => {
+        return true;
     }
 };

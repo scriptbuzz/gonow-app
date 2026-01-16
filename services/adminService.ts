@@ -1,28 +1,71 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, createUserWithEmailAndPassword, updateProfile, signOut } from "firebase/auth";
+import { db } from '../services/firebase';
+import { collection, getDocs, query, orderBy, getCountFromServer, where } from 'firebase/firestore';
+import { Tenant, User, Role } from '../types';
 
-// Initialize a secondary app instance for admin actions
-// This allows us to create a user without signing out the currently logged-in admin
-const firebaseConfig = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID
-};
+export interface GlobalStats {
+    totalTenants: number;
+    totalUsers: number;
+    activeRoutes: number;
+    activeSystemIssues: number;
+}
 
-const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp");
-const secondaryAuth = getAuth(secondaryApp);
+export const AdminService = {
+    /**
+     * Fetch all tenants (Organizations).
+     * @returns List of Tenant objects
+     */
+    getAllTenants: async (): Promise<Tenant[]> => {
+        try {
+            const tenantsRef = collection(db, 'tenants');
+            const q = query(tenantsRef, orderBy('createdAt', 'desc'));
+            const snapshot = await getDocs(q);
 
-export const createSecondaryUser = async (email: string, password: string, displayName: string) => {
-    try {
-        const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
-        await updateProfile(userCredential.user, { displayName });
-        await signOut(secondaryAuth); // Sign out immediately so it doesn't interfere
-        return userCredential.user;
-    } catch (error) {
-        console.error("Error creating secondary user:", error);
-        throw error;
+            return snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate() || new Date()
+            } as Tenant));
+        } catch (error) {
+            console.error("Error fetching tenants:", error);
+            throw error;
+        }
+    },
+
+    /**
+     * Calculates global statistics for the dashboard.
+     * Note: This strictly reads metadata to minimize costs where possible, 
+     * but 'activeRoutes' across all collections requires multi-query or index.
+     */
+    getGlobalStats: async (): Promise<GlobalStats> => {
+        try {
+            // 1. Total Tenants
+            const tenantsSnap = await getCountFromServer(collection(db, 'tenants'));
+
+            // 2. Total Users (across all tenants)
+            // Note: In a real "sharded" subcollection architecture this is hard, 
+            // but we use a root 'users' collection so it's easy.
+            const usersSnap = await getCountFromServer(collection(db, 'users'));
+
+            // 3. Active Routes (Today)
+            // Getting accurate "Active Routes" global count without iterating all tenants is tricky 
+            // if we strictly isolated, but Super Admin has global read.
+            // For now, we'll do a simple count of 'routes' collection (which we use).
+            const routesSnap = await getCountFromServer(collection(db, 'routes'));
+
+            // 4. System Issues
+            const issuesRef = collection(db, 'app_issues');
+            const issuesQ = query(issuesRef, where('status', '==', 'PENDING'));
+            const issuesSnap = await getCountFromServer(issuesQ);
+
+            return {
+                totalTenants: tenantsSnap.data().count,
+                totalUsers: usersSnap.data().count,
+                activeRoutes: routesSnap.data().count, // Total lifetime routes for now, filtering 'active' globally needs composite index
+                activeSystemIssues: issuesSnap.data().count
+            };
+        } catch (error) {
+            console.error("Error fetching global stats:", error);
+            return { totalTenants: 0, totalUsers: 0, activeRoutes: 0, activeSystemIssues: 0 };
+        }
     }
 };

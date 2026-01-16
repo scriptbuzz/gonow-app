@@ -138,7 +138,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
     const [searchTerm, setSearchTerm] = useState('');
     const [roleFilter, setRoleFilter] = useState<string>('ALL');
 
-    const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR;
+    const isManager = currentUser.role === Role.MANAGER || currentUser.role === Role.ADMINISTRATOR || currentUser.role === Role.SUPER_ADMIN;
 
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -556,19 +556,19 @@ const UserManagement: React.FC<UserManagementProps> = ({
                                                         </button>
                                                         <button
                                                             onClick={() => onEditUser(user)}
-                                                            disabled={user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR}
-                                                            className={`p-2 rounded-lg transition-colors ${(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)
+                                                            disabled={user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN)}
+                                                            className={`p-2 rounded-lg transition-colors ${(user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN))
                                                                 ? 'text-gray-300 cursor-not-allowed'
                                                                 : 'text-gray-400 hover:text-indigo-600 hover:bg-indigo-50'
                                                                 }`}
-                                                            title={(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? t('team.adminProtected') : t('common.edit')}
+                                                            title={(user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN)) ? t('team.adminProtected') : t('common.edit')}
                                                         >
-                                                            {(user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR) ? <Lock size={16} /> : <Edit2 size={16} />}
+                                                            {(user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN)) ? <Lock size={16} /> : <Edit2 size={16} />}
                                                         </button>
                                                         <button
                                                             onClick={() => onDeleteUser(user.id)}
-                                                            disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR)}
-                                                            className={`p-2 rounded-lg transition-colors ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && currentUser.role !== Role.ADMINISTRATOR))
+                                                            disabled={user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN))}
+                                                            className={`p-2 rounded-lg transition-colors ${(user.id === currentUser.id || (user.role === Role.ADMINISTRATOR && (currentUser.role !== Role.ADMINISTRATOR && currentUser.role !== Role.SUPER_ADMIN)))
                                                                 ? 'text-gray-300 cursor-not-allowed'
                                                                 : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
                                                                 }`}

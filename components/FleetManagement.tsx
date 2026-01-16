@@ -410,12 +410,14 @@ export function FleetManagement({ users, currentUser }: FleetManagementProps) {
                                                             <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
                                                                 {v.type}
                                                             </span>
-                                                            <span className="text-xs text-gray-600">
+                                                            <span className="text-xs font-semibold text-gray-700">
                                                                 {v.mileage?.toLocaleString()} km
                                                             </span>
                                                         </div>
-                                                        <div className="text-[10px] font-mono text-gray-400 uppercase truncate max-w-[100px]">
-                                                            VIN: {v.vin}
+                                                        <div className="text-[10px] font-mono text-gray-500 uppercase flex flex-col gap-0.5">
+                                                            <span title="Vehicle Identification Number">VIN: {v.vin}</span>
+                                                            {/* Debug: Show Tenant ID for Managers/Admins if needed, usually hidden but requested by user */}
+                                                            <span title="Tenant ID" className="text-gray-300 text-[9px]">{v.tenantId}</span>
                                                         </div>
                                                     </div>
                                                 </td>

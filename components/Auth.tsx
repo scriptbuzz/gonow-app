@@ -15,6 +15,7 @@ import {
     User as FirebaseUser
 } from 'firebase/auth';
 import { Mail, Phone, Lock, User as UserIcon, ArrowRight, Loader2, AlertCircle, Info, X, Scale, Building2 } from 'lucide-react';
+import { TenantService } from '../services/tenantService';
 import About from './About';
 import TermsModal from './TermsModal';
 
@@ -38,34 +39,7 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     const [pendingUser, setPendingUser] = useState<FirebaseUser | null>(null);
     const [workspaceId, setWorkspaceId] = useState('');
 
-    const createUserProfile = async (user: FirebaseUser, userName: string, tenantId: string = '') => {
-        const userRef = doc(db, 'users', user.uid);
-        await setDoc(userRef, {
-            id: user.uid,
-            tenantId,
-            name: userName,
-            searchKey: userName.toLowerCase(),
-            email: user.email || '',
-            phoneNumber: user.phoneNumber || '',
-            password: '',
-            role: Role.PENDING
-        }, { merge: true });
-    };
 
-    const handleCompleteProfile = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!pendingUser || !name.trim()) return;
-        setLoading(true);
-        try {
-            await updateProfile(pendingUser, { displayName: name });
-            await createUserProfile(pendingUser, name, workspaceId);
-            await logUserLogin('SUCCESS', pendingUser);
-            onLoginSuccess(pendingUser);
-        } catch (err: any) {
-            setError(getFriendlyErrorMessage(err));
-            setLoading(false);
-        }
-    };
 
     useEffect(() => {
         if (method === 'phone') {
@@ -107,6 +81,56 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         };
     }, [method]);
 
+    const [organizationName, setOrganizationName] = useState('');
+    const [workspaceMode, setWorkspaceMode] = useState<'create' | 'join'>('create');
+
+    const createUserProfile = async (user: FirebaseUser, userName: string, tenantId: string, orgName: string) => {
+        const userRef = doc(db, 'users', user.uid);
+        await setDoc(userRef, {
+            id: user.uid,
+            tenantId,
+            organizationName: orgName,
+            name: userName,
+            searchKey: userName.toLowerCase(),
+            email: user.email || '',
+            phoneNumber: user.phoneNumber || '',
+            password: '',
+            role: Role.PENDING
+        }, { merge: true });
+    };
+
+    const handleCompleteProfile = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+        if (!pendingUser || !name.trim()) return;
+
+        setLoading(true);
+        try {
+            if (!workspaceId) {
+                throw new Error('Workspace ID is required.');
+            }
+
+            // Verify tenant exists
+            const tenant = await TenantService.getTenant(workspaceId);
+            if (!tenant) {
+                throw new Error('Invalid Workspace ID. Please check and try again.');
+            }
+
+            await updateProfile(pendingUser, { displayName: name });
+            await createUserProfile(pendingUser, name, workspaceId, tenant.name);
+            await logUserLogin('SUCCESS', pendingUser);
+
+            setPendingUser(null);
+            onLoginSuccess(pendingUser);
+        } catch (err: any) {
+            console.error("Profile Completion Error:", err);
+            setError(getFriendlyErrorMessage(err));
+            setLoading(false);
+        }
+    };
+
+    // ... (useEffect Recaptcha)
+
     const handleEmailAuth = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
@@ -115,15 +139,42 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         try {
             let userCredential;
             if (isSignUp) {
-                if (!workspaceId) {
-                    setError('Workspace ID is required to join an organization.');
-                    setLoading(false);
-                    return;
+                let finalTenantId = workspaceId;
+                let finalOrgName = organizationName;
+
+                if (workspaceMode === 'join') {
+                    if (!workspaceId) {
+                        setError('Workspace ID is required to join an organization.');
+                        setLoading(false);
+                        return;
+                    }
+                    // Verify tenant exists
+                    const tenant = await TenantService.getTenant(workspaceId);
+                    if (!tenant) {
+                        setError('Invalid Workspace ID. Please check and try again.');
+                        setLoading(false);
+                        return;
+                    }
+                    finalOrgName = tenant.name;
                 }
+
+                // Proceed with Auth creation first
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
+
+                // If Create Mode, NOW create the tenant (so we have a user creator)
+                if (workspaceMode === 'create') {
+                    if (!organizationName) {
+                        // Should be caught by required attribute but good to be safe
+                        setError('Organization Name is required.');
+                        setLoading(false); // Can't rollback user easily without admin, but flow is okay
+                        return;
+                    }
+                    finalTenantId = await TenantService.createTenant(organizationName, userCredential.user.uid);
+                }
+
                 if (name) {
                     await updateProfile(userCredential.user, { displayName: name });
-                    await createUserProfile(userCredential.user, name, workspaceId);
+                    await createUserProfile(userCredential.user, name, finalTenantId, finalOrgName);
                 }
                 await logUserLogin('SUCCESS', userCredential.user);
             } else {
@@ -180,8 +231,17 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                     setLoading(false);
                     return;
                 }
+
+                // Verify tenant exists
+                const tenant = await TenantService.getTenant(workspaceId);
+                if (!tenant) {
+                    setError('Invalid Workspace ID. Please check and try again.');
+                    setLoading(false);
+                    return;
+                }
+
                 await updateProfile(user, { displayName: name });
-                await createUserProfile(user, name, workspaceId);
+                await createUserProfile(user, name, workspaceId, tenant.name);
                 await logUserLogin('SUCCESS', user);
                 onLoginSuccess(user);
                 return;
@@ -321,18 +381,56 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
                             {isSignUp && (
                                 <>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Workspace ID</label>
-                                        <div className="relative">
-                                            <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                            <input
-                                                type="text"
-                                                value={workspaceId}
-                                                onChange={(e) => setWorkspaceId(e.target.value.toLowerCase())}
-                                                className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
-                                                placeholder="company-identifier"
-                                                required
-                                            />
+                                        <div className="flex gap-2 mb-4 p-1 bg-gray-100 rounded-lg">
+                                            <button
+                                                type="button"
+                                                onClick={() => { setWorkspaceMode('create'); setWorkspaceId(''); }}
+                                                className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${workspaceMode === 'create' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'}`}
+                                            >
+                                                New Workspace
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setWorkspaceMode('join'); setOrganizationName(''); }}
+                                                className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${workspaceMode === 'join' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'}`}
+                                            >
+                                                Join Existing
+                                            </button>
                                         </div>
+
+                                        {workspaceMode === 'create' ? (
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">Organization Name</label>
+                                                <div className="relative">
+                                                    <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                                    <input
+                                                        type="text"
+                                                        value={organizationName}
+                                                        onChange={(e) => setOrganizationName(e.target.value)}
+                                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                        placeholder="My Company LLC"
+                                                        required={workspaceMode === 'create'}
+                                                    />
+                                                </div>
+                                                <p className="text-[10px] text-gray-400 mt-1">We'll create a unique ID for you.</p>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">Workspace ID</label>
+                                                <div className="relative">
+                                                    <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                                    <input
+                                                        type="text"
+                                                        value={workspaceId}
+                                                        onChange={(e) => setWorkspaceId(e.target.value)}
+                                                        className="w-full ps-10 pe-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                                        placeholder="e.g. 550e8400-e29b..."
+                                                        required={workspaceMode === 'join'}
+                                                    />
+                                                </div>
+                                                <p className="text-[10px] text-gray-400 mt-1">Ask your admin for the Workspace ID.</p>
+                                            </div>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>

@@ -4,7 +4,7 @@ import { Activity, MessageSquare, ChevronRight, History } from 'lucide-react';
 import AppHealth from './app-status/AppHealth';
 import ReportIssues from './app-status/ReportIssues';
 import LoginHistory from './app-status/LoginHistory';
-import { Role } from '../types';
+import { Role, Tenant } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { PageHeader } from './PageHeader';
 
@@ -12,9 +12,10 @@ type AppStatusView = 'health' | 'issues' | 'logins';
 
 interface AppStatusProps {
     onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
+    tenants?: Tenant[];
 }
 
-const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
+const AppStatus: React.FC<AppStatusProps> = ({ onConfirm, tenants }) => {
     const { t } = useTranslation();
     const { userRole } = useAuth();
     const [selectedView, setSelectedView] = useState<AppStatusView | null>(null);
@@ -26,15 +27,17 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
             description: t('appStatus.systemHealthDesc', 'System health, connectivity, and infrastructure monitoring'),
             icon: Activity,
             color: 'bg-green-50 text-green-600',
-            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR]
+            allowedRoles: [Role.SUPER_ADMIN]
         },
         {
             id: 'issues',
-            title: t('appStatus.reportIssue', 'Report an Issue'),
-            description: t('appStatus.reportIssueDesc', 'Report bugs or issues and track their status.'),
+            title: userRole === Role.SUPER_ADMIN ? 'Global Issue Tracker' : t('appStatus.reportIssue', 'Report an Issue'),
+            description: userRole === Role.SUPER_ADMIN
+                ? 'View and manage issues across all tenants.'
+                : t('appStatus.reportIssueDesc', 'Report bugs or issues and track their status.'),
             icon: MessageSquare,
             color: 'bg-red-50 text-red-600',
-            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER]
+            allowedRoles: [Role.MANAGER, Role.ADMINISTRATOR, Role.EMPLOYEE, Role.VIEWER, Role.SUPER_ADMIN]
         },
         {
             id: 'logins',
@@ -42,7 +45,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
             description: t('appStatus.loginHistoryDesc', 'View recent user login activity and device info.'),
             icon: History,
             color: 'bg-blue-50 text-blue-600',
-            allowedRoles: [Role.ADMINISTRATOR]
+            allowedRoles: [Role.SUPER_ADMIN]
         },
     ];
 
@@ -53,7 +56,7 @@ const AppStatus: React.FC<AppStatusProps> = ({ onConfirm }) => {
             case 'health':
                 return <AppHealth />;
             case 'issues':
-                return <ReportIssues onConfirm={onConfirm} />;
+                return <ReportIssues onConfirm={onConfirm} tenants={tenants} />;
             case 'logins':
                 return <LoginHistory onConfirm={onConfirm} />;
             default:
