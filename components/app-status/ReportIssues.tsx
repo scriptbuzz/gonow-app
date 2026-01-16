@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Clock, User, Send, Activity, Trash2, Edit2 } from 'lucide-react';
+import { MessageSquare, Clock, User, Send, Activity, Trash2, Edit2, Ticket } from 'lucide-react';
 import { collection, addDoc, query, where, getDocs, orderBy, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -103,7 +103,7 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm, tenants }) => {
     const generateTicketNumber = () => {
         const timestamp = Date.now().toString().slice(-6);
         const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-        return `TKT-${timestamp}${random}`;
+        return `TKT - ${timestamp}${random} `;
     };
 
     const handleSubmitIssue = async (e: React.FormEvent) => {
@@ -223,11 +223,10 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm, tenants }) => {
 
     return (
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <MessageSquare size={20} className="text-gray-500" />
-                {userRole === Role.SUPER_ADMIN ? 'Global Issue Tracker' : t('appStatus.reportIssue')}
-            </h2>
-
+            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Ticket size={20} className="text-indigo-600" />
+                {userRole === 'SUPER_ADMIN' ? t('appStatus.globalIssueTracker') : t('appStatus.reportIssue')}
+            </h3>
             {userRole !== Role.SUPER_ADMIN && (
                 <form onSubmit={handleSubmitIssue} className="mb-8">
                     <div className="flex flex-col md:flex-row gap-4 mb-3">
@@ -359,11 +358,11 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm, tenants }) => {
                                                     <span className="font-mono text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
                                                         {issue.ticketNumber}
                                                     </span>
-                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded border ${getSeverityColor(issue.severity)}`}>
-                                                        {t(`appStatus.${issue.severity.toLowerCase()}`)}
+                                                    <span className={`px - 2 py - 0.5 text - xs font - bold rounded border ${getSeverityColor(issue.severity)} `}>
+                                                        {t(`appStatus.${issue.severity.toLowerCase()} `)}
                                                     </span>
-                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
-                                                        }`}>
+                                                    <span className={`px - 2 py - 0.5 text - xs font - bold rounded - full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
+                                                        } `}>
                                                         {issue.status === 'PENDING' ? t('appStatus.pending') : t('appStatus.closed')}
                                                     </span>
                                                     <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto md:ml-0">

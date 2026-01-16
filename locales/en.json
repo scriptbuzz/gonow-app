@@ -335,6 +335,7 @@
                 "Check 'System Health' indicators for Database and Internet connectivity (Managers only).",
                 "**Report Issues**: All users can submit bug reports or feedback directly to the development team.",
                 "**Manage Issues**: You can edit or delete issues you have reported. Managers have full control over all tickets.",
+                "**Global Tracker**: Super Admins can view and manage support tickets from all tenants concurrently.",
                 "View 'Login History' to audit system access (Admin only)."
             ]
         },
@@ -480,7 +481,8 @@
         "billingDashboard": "Google Cloud Billing",
         "viewCosts": "View Current Billing & Cost Forecasts",
         "reportIssue": "Report an Issue",
-        "reportIssueDesc": "Report bugs or issues and track their status.",
+        "globalIssueTracker": "Global Issue Tracker",
+        "reportIssueDesc": "Report bugs or track global issues (Super Admin).",
         "issueDescription": "Describe the issue...",
         "submitIssue": "Submit Issue",
         "issueHistory": "Issue History",
@@ -770,7 +772,7 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.826",
+        "footer": "GoNow v0.1.828",
         "dashboard": {
             "title": "Logistics Command Center",
             "hub": "Real-time Operational Hub & Live KPIs",
