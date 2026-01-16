@@ -17,8 +17,7 @@ import {
     HardDrive,
     Trash2,
     RefreshCw,
-    Save,
-    MapPin
+    Save
 } from 'lucide-react';
 import { AdminService, GlobalStats } from '../services/adminService';
 import { Tenant, Role } from '../types';
@@ -77,26 +76,8 @@ const SuperAdminDashboard = () => {
         onConfirm: (val: string) => void;
     }>({ isOpen: false, title: '', message: '', expectedValue: '', onConfirm: () => { } });
 
-    // Parse Google Maps Link for Coordinates
-    const extractCoordinatesFromUrl = (url: string) => {
-        let lat = null;
-        let lng = null;
-        const standardRegex = /(@|q=|place\/)(-?\d+\.\d+),(-?\d+\.\d+)/;
-        const standardMatch = url.match(standardRegex);
-        if (standardMatch) {
-            lat = standardMatch[2];
-            lng = standardMatch[3];
-        } else {
-            const embedRegex = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/;
-            const embedMatch = url.match(embedRegex);
-            if (embedMatch) {
-                lat = embedMatch[1];
-                lng = embedMatch[2];
-            }
-        }
-        if (lat && lng) return { lat, lng };
-        return null;
-    };
+    // Parse Google Maps Link for Coordinates (Removed as Warehouse selection is now automatic)
+
 
     const onShowAlert = (title: string, message: string, variant: 'success' | 'danger' | 'warning' | 'info' = 'info') => {
         // Simple alert fallback if not passed as prop, or we can use the modal
@@ -538,9 +519,19 @@ const SuperAdminDashboard = () => {
                                     </div>
 
                                     <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4">
-                                        <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                                            <Database size={14} /> {t('settings.seedingConfig')}
-                                        </h4>
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                                                <Database size={14} /> {t('settings.seedingConfig')}
+                                            </h4>
+                                            <span className="text-xs font-medium text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full">
+                                                Multi-Tenant Ready
+                                            </span>
+                                        </div>
+
+                                        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-800 leading-relaxed">
+                                            <strong>Note:</strong> Seeding will generate isolated data for <strong>Tenant A (Fast Logistics)</strong> and <strong>Tenant B (Slow Movers)</strong>.
+                                            Each tenant will have its own customers, routes, and products based on the selected industry.
+                                        </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                             <div className="md:col-span-2 lg:col-span-1">
@@ -588,20 +579,20 @@ const SuperAdminDashboard = () => {
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Total Products</label>
+                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Routes Per Employee/Day</label>
                                                 <input
                                                     type="number"
-                                                    value={seedingOptions.numProducts}
-                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, numProducts: parseInt(e.target.value) || 0 })}
+                                                    value={seedingOptions.routesPerEmployee}
+                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, routesPerEmployee: parseInt(e.target.value) || 0 })}
                                                     className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Total Employees</label>
+                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Max Cust. Per Route</label>
                                                 <input
                                                     type="number"
-                                                    value={seedingOptions.numEmployees}
-                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, numEmployees: parseInt(e.target.value) || 0 })}
+                                                    value={seedingOptions.customersPerRouteMax}
+                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, customersPerRouteMax: parseInt(e.target.value) || 0 })}
                                                     className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
                                                 />
                                             </div>
@@ -614,84 +605,7 @@ const SuperAdminDashboard = () => {
                                                     className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
                                                 />
                                             </div>
-                                            <div>
-                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">Routes Per Employee/Day</label>
-                                                <input
-                                                    type="number"
-                                                    value={seedingOptions.routesPerEmployee}
-                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, routesPerEmployee: parseInt(e.target.value) || 0 })}
-                                                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase">{t('settings.customersPerRouteMax')}</label>
-                                                <input
-                                                    type="number"
-                                                    value={seedingOptions.customersPerRouteMax}
-                                                    onChange={(e) => setSeedingOptions({ ...seedingOptions, customersPerRouteMax: parseInt(e.target.value) || 0 })}
-                                                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
-                                                />
-                                            </div>
                                         </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100">
-                                            <div className="md:col-span-2">
-                                                <label className="block text-xs font-semibold text-gray-500 mb-1 uppercase flex items-center gap-1">
-                                                    <MapPin size={12} /> Desired Central Distribution Point (Optional)
-                                                </label>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Warehouse Name (e.g. My Hub)"
-                                                        value={seedingOptions.warehouseLocation?.name || ''}
-                                                        onChange={(e) => {
-                                                            const val = e.target.value;
-                                                            setSeedingOptions(prev => ({
-                                                                ...prev,
-                                                                warehouseLocation: val ? { ...prev.warehouseLocation!, name: val, geo: prev.warehouseLocation?.geo || '', lat: prev.warehouseLocation?.lat || 0, lng: prev.warehouseLocation?.lng || 0 } : undefined
-                                                            }));
-                                                        }}
-                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200"
-                                                    />
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Google Maps Link"
-                                                        value={seedingOptions.warehouseLocation?.geo || ''}
-                                                        onChange={(e) => {
-                                                            const val = e.target.value;
-                                                            if (!val) {
-                                                                setSeedingOptions(prev => ({ ...prev, warehouseLocation: undefined }));
-                                                                return;
-                                                            }
-                                                            const coords = extractCoordinatesFromUrl(val);
-                                                            if (coords) {
-                                                                setSeedingOptions(prev => ({
-                                                                    ...prev,
-                                                                    warehouseLocation: {
-                                                                        name: prev.warehouseLocation?.name || 'Custom Hub',
-                                                                        geo: val,
-                                                                        lat: parseFloat(coords.lat),
-                                                                        lng: parseFloat(coords.lng)
-                                                                    }
-                                                                }));
-                                                            } else {
-                                                                setSeedingOptions(prev => ({
-                                                                    ...prev,
-                                                                    warehouseLocation: {
-                                                                        name: prev.warehouseLocation?.name || 'Custom Hub',
-                                                                        geo: val,
-                                                                        lat: 0,
-                                                                        lng: 0
-                                                                    }
-                                                                }));
-                                                            }
-                                                        }}
-                                                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-200 font-mono text-xs"
-                                                    />
-                                                </div>
-
-                                            </div>
-                                        </div>
-
 
                                         <div className="flex justify-end pt-2">
                                             <button
