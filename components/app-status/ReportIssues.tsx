@@ -358,11 +358,11 @@ const ReportIssues: React.FC<ReportIssuesProps> = ({ onConfirm, tenants }) => {
                                                     <span className="font-mono text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
                                                         {issue.ticketNumber}
                                                     </span>
-                                                    <span className={`px - 2 py - 0.5 text - xs font - bold rounded border ${getSeverityColor(issue.severity)} `}>
-                                                        {t(`appStatus.${issue.severity.toLowerCase()} `)}
+                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded border ${getSeverityColor(issue.severity)}`}>
+                                                        {t(`appStatus.${issue.severity.toLowerCase()}`)}
                                                     </span>
-                                                    <span className={`px - 2 py - 0.5 text - xs font - bold rounded - full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
-                                                        } `}>
+                                                    <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${issue.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
+                                                        }`}>
                                                         {issue.status === 'PENDING' ? t('appStatus.pending') : t('appStatus.closed')}
                                                     </span>
                                                     <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto md:ml-0">
