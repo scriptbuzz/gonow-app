@@ -78,6 +78,7 @@ If you are deploying from a new Mac, ensure you optimize the build configuration
 
 3.  **Install Firebase Configuration**:
     - Ensure `firebase-tools` is accessible.
+    - **CRITICAL**: The `service-account.json` file contains sensitive keys. It is ignored by Git. You must obtain this file securely from the project administrator and place it in the root directory. **NEVER commit this file.**
     - If using AI-assisted tools, install the **Firebase MCP** server to ensure the agent can correctly interact with the database and deployment services.
 
 ### 3. Node.js & Package Management

@@ -82,6 +82,11 @@ The application requires specific environment variables to connect to Firebase.
     TEST_USER_PASSWORD=your_secure_testing_password
     ```
     *   **Security Note:** Never commit `.env` to Git (it is already ignored in `.gitignore`). You must manually create this file on both laptops.
+    
+3.  **Service Account Key**:
+    *   Obtain the `service-account.json` file from a secure channel (e.g., Password Manager).
+    *   Place it in the **root** directory.
+    *   **Verify**: Ensure it is grayed out in VS Code (ignored by `.gitignore`).
 
 ---
 
