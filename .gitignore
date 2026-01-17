@@ -33,3 +33,9 @@ test-results
 blob-report
 playwright/.cache
 .env.production
+
+# Firebase
+.firebase/
+
+# Cloud Functions (Compiled)
+functions/lib/
