@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import { enUS, ar } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import LoadingSpinner from '../UI/LoadingSpinner';
 
 interface LoginHistoryProps {
     onConfirm?: (title: string, message: string, onConfirm: () => void, variant?: 'info' | 'danger' | 'warning', confirmLabel?: string) => void;
@@ -87,7 +88,7 @@ const LoginHistory: React.FC<LoginHistoryProps> = ({ onConfirm }) => {
     if (loading) {
         return (
             <div className="flex justify-center items-center h-64">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                <LoadingSpinner size="md" color="text-indigo-600" />
             </div>
         );
     }

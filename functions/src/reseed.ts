@@ -207,7 +207,8 @@ async function uploadProofImage(routeId: string, stopId: string, customerName: s
 
     // Hive-style Path: proofs/city=Amman/year=2026/month=01/day=21/routeId/Filename.png
     const sanitizedName = customerName.replace(/[^a-zA-Z0-9]/g, '_');
-    const fileName = `${dateStr}_${sanitizedName}_${stopId}.png`;
+    const sanitizedDriver = driverName.replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `${sanitizedCity}_${yyyy}_${mm}_${dd}_${routeId}_${sanitizedDriver}_${sanitizedName}_${stopId}.png`;
     const filePath = `proofs/city=${sanitizedCity}/year=${yyyy}/month=${mm}/day=${dd}/${routeId}/${fileName}`;
 
     console.log(`[DEBUG] uploadProofImage: Start ${filePath}`);

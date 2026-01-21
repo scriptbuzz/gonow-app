@@ -18,6 +18,8 @@ import { CheckCircle2, Clock, CircleDashed, Image } from 'lucide-react';
 import { getInitials } from '../utils';
 import { getRoutesByDateRange, getRoutesLiteByDateRange } from '../services/RouteService';
 import { CustomerService } from '../services/customerService';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 interface CalendarViewProps {
   currentDate: Date;
@@ -168,6 +170,49 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     fetchRoutes();
   }, [currentDate, viewMode]);
 
+  const handleRefresh = () => {
+    // Re-trigger the same logic
+    const refreshData = async () => {
+      setIsLoading(true);
+      try {
+        let start = startOfMonth(currentDate);
+        let end = endOfMonth(currentDate);
+
+        if (viewMode === ViewMode.WEEK) {
+          end = startOfDay(currentDate);
+          start = subDays(end, 6);
+        } else if (viewMode === ViewMode.DAY) {
+          start = startOfDay(currentDate);
+          const d = new Date(currentDate);
+          d.setHours(23, 59, 59, 999);
+          end = d;
+        }
+
+        const fetchedRoutes = viewMode === ViewMode.MONTH
+          ? await getRoutesLiteByDateRange(start, end)
+          : await getRoutesByDateRange(start, end);
+
+        const customerIds = new Set<string>();
+        fetchedRoutes.forEach(r => {
+          r.destinations?.forEach(d => {
+            if (d.customerId) customerIds.add(d.customerId);
+          });
+        });
+
+        if (customerIds.size > 0) {
+          const fetchedCustomers = await CustomerService.getByIds(Array.from(customerIds));
+          setCustomers(fetchedCustomers);
+        }
+        setRoutes(fetchedRoutes);
+      } catch (error) {
+        console.error("Manual refresh failed", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    refreshData();
+  };
+
   // Apply filters to routes
   const filteredRoutes = useMemo(() => {
     let result = routes;
@@ -253,6 +298,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
 
   const renderMonthView = () => (
     <div className="overflow-x-auto pb-2">
+      <div className="flex justify-end mb-4 px-1">
+        <RefreshButton
+          onClick={handleRefresh}
+          isLoading={isLoading}
+          variant="outline"
+          size="sm"
+        />
+      </div>
       <div className="min-w-[600px] grid grid-cols-7 gap-px bg-gray-200 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
           <div key={day} className="bg-gray-50 p-2 text-xs font-semibold text-gray-500 text-center uppercase tracking-wider">
@@ -351,6 +404,14 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     <div className="h-[calc(100vh-140px)] flex flex-col lg:flex-row gap-4 overflow-hidden">
       {/* Scrollable Container for Mobile (stack) */}
       <div className="lg:hidden flex-1 overflow-y-auto space-y-4 pb-20">
+        <div className="flex justify-end px-1 mb-2">
+          <RefreshButton
+            onClick={handleRefresh}
+            isLoading={isLoading}
+            variant="outline"
+            size="sm"
+          />
+        </div>
         {calendarDays.map((day) => {
           const dayRoutes = getRoutesForDay(day);
           const isToday = isSameDay(day, new Date());
@@ -500,9 +561,16 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             <h2 className="text-xl md:text-2xl font-bold text-indigo-900">{format(day, 'EEEE')}</h2>
             <p className="text-sm md:text-base text-indigo-600">{format(day, 'MMMM d, yyyy')}</p>
           </div>
-          <div className="text-right">
-            <div className="text-xl md:text-3xl font-bold text-indigo-900">{dayRoutes.length}</div>
-            <div className="text-[10px] md:text-xs font-medium text-indigo-600 uppercase tracking-wide">Routes</div>
+          <div className="flex items-center gap-3">
+            <RefreshButton
+              onClick={handleRefresh}
+              isLoading={isLoading}
+              variant="outline"
+            />
+            <div className="text-right">
+              <div className="text-xl md:text-3xl font-bold text-indigo-900">{dayRoutes.length}</div>
+              <div className="text-[10px] md:text-xs font-medium text-indigo-600 uppercase tracking-wide">Routes</div>
+            </div>
           </div>
         </div>
 
@@ -606,7 +674,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
       {isLoading && (
         <div className="absolute inset-0 bg-white/60 z-50 flex items-center justify-center backdrop-blur-[1px] transition-all duration-200">
           <div className="flex flex-col items-center gap-3">
-            <CircleDashed className="animate-spin text-indigo-600" size={40} />
+            <LoadingSpinner size="lg" color="text-indigo-600" />
             <span className="text-sm font-medium text-indigo-600 animate-pulse">{t('common.loading', 'Loading scheduled routes...')}</span>
           </div>
         </div>

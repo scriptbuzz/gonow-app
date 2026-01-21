@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 import { SearchInput } from './SearchInput';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 export function ProductManagement() {
     const { t, i18n } = useTranslation();
@@ -276,22 +278,37 @@ export function ProductManagement() {
                 }
                 subtitle={t('products.subtitle')}
                 actions={
-                    <button
-                        onClick={() => { resetForm(); setShowModal(true); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium"
-                    >
-                        <Plus className="w-5 h-5" />
-                        {t('products.add')}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <RefreshButton
+                            onClick={loadProducts}
+                            isLoading={isLoading}
+                            variant="outline"
+                        />
+                        <button
+                            onClick={() => { resetForm(); setShowModal(true); }}
+                            className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium"
+                        >
+                            <Plus className="w-5 h-5" />
+                            {t('products.add')}
+                        </button>
+                    </div>
                 }
                 mobileActions={
-                    <button
-                        onClick={() => { resetForm(); setShowModal(true); }}
-                        className="flex items-center justify-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium w-full"
-                    >
-                        <Plus className="w-5 h-5" />
-                        {t('products.add')}
-                    </button>
+                    <div className="flex items-center gap-2 w-full">
+                        <RefreshButton
+                            onClick={loadProducts}
+                            isLoading={isLoading}
+                            variant="outline"
+                            className="flex-1"
+                        />
+                        <button
+                            onClick={() => { resetForm(); setShowModal(true); }}
+                            className="flex items-center justify-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium flex-1"
+                        >
+                            <Plus className="w-5 h-5" />
+                            {t('products.add')}
+                        </button>
+                    </div>
                 }
             />
 
@@ -376,7 +393,7 @@ export function ProductManagement() {
             {/* Grid */}
             {isLoading ? (
                 <div className="flex justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-brand" />
+                    <LoadingSpinner size="md" color="text-brand" />
                 </div>
             ) : products.length === 0 ? (
                 <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
@@ -455,8 +472,8 @@ export function ProductManagement() {
                     >
                         {isLoadingMore ? (
                             <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                {t('common.loading', 'Loading...')}
+                                <LoadingSpinner size="sm" color="text-brand" />
+                                <span className="ml-2">{t('common.loading', 'Loading...')}</span>
                             </>
                         ) : (
                             <>
@@ -583,7 +600,7 @@ export function ProductManagement() {
                                     disabled={isSubmitting}
                                     className="px-6 py-2 bg-brand text-white rounded-xl hover:bg-brand-hover transition-colors shadow-lg shadow-indigo-200 font-medium flex items-center gap-2"
                                 >
-                                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                                    {isSubmitting && <LoadingSpinner size="sm" color="text-white" />}
                                     {editingProduct ? t('products.form.save') : t('products.form.create')}
                                 </button>
                             </div>

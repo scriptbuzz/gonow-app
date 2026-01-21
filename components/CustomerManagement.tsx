@@ -8,6 +8,8 @@ import { PageHeader } from './PageHeader';
 import { CustomerService } from '../services/customerService';
 import { Toast } from './Toast';
 import { SearchInput } from './SearchInput';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 interface CustomerManagementProps {
   // Legacy props - can be optional or ignored as we fetch internally now
@@ -230,22 +232,37 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
         subtitle={t('customerManagement.subtitle')}
         actions={
           isManager && (
-            <button
-              onClick={handleAddClick}
-              className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
-            >
-              <Plus size={18} /> {t('customerManagement.addNew')}
-            </button>
+            <div className="flex items-center gap-2">
+              <RefreshButton
+                onClick={loadCustomers}
+                isLoading={isLoading}
+                variant="outline"
+              />
+              <button
+                onClick={handleAddClick}
+                className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+              >
+                <Plus size={18} /> {t('customerManagement.addNew')}
+              </button>
+            </div>
           )
         }
         mobileActions={
           isManager && (
-            <button
-              onClick={handleAddClick}
-              className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
-            >
-              <Plus size={18} /> {t('customerManagement.addNew')}
-            </button>
+            <div className="flex items-center gap-2 w-full">
+              <RefreshButton
+                onClick={loadCustomers}
+                isLoading={isLoading}
+                variant="outline"
+                className="flex-1"
+              />
+              <button
+                onClick={handleAddClick}
+                className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium flex-1 transition-colors shadow-sm"
+              >
+                <Plus size={18} /> {t('customerManagement.addNew')}
+              </button>
+            </div>
           )
         }
       />
@@ -291,7 +308,7 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
       {/* List Customers */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-brand" />
+          <LoadingSpinner size="md" color="text-brand" />
         </div>
       ) : (
         <div className="space-y-4">
@@ -418,8 +435,8 @@ const CustomerManagement: React.FC<CustomerManagementProps> = ({
           >
             {isLoadingMore ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {t('common.loading', 'Loading...')}
+                <LoadingSpinner size="sm" color="text-brand" />
+                <span className="ml-2">{t('common.loading', 'Loading...')}</span>
               </>
             ) : (
               <>

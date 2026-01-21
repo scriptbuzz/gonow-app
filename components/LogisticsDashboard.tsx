@@ -15,6 +15,7 @@ import { getRoutesLiteByDateRange } from '../services/RouteService';
 import { VehicleService } from '../services/vehicleService';
 import { PageHeader } from './PageHeader';
 import LoadingScreen from './LoadingScreen';
+import RefreshButton from './UI/RefreshButton';
 
 interface LogisticsDashboardProps {
     users: User[];
@@ -51,30 +52,30 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
     const [isLoading, setIsLoading] = useState(false);
     const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
+    const fetchData = async () => {
+        setIsLoading(true);
+        try {
+            const start = startOfDay(subDays(new Date(), 7));
+            const end = endOfDay(new Date());
+
+            // Fetch Routes and Vehicles in parallel
+            const [fetchedRoutes, fetchedVehicles] = await Promise.all([
+                getRoutesLiteByDateRange(start, end),
+                VehicleService.getAll()
+            ]);
+
+            setLocalRoutes(fetchedRoutes);
+            setVehicles(fetchedVehicles);
+            setLastUpdated(new Date());
+        } catch (error) {
+            console.error("Dashboard data fetch failed:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     // Auto-refresh data every 5 minutes
     useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                const start = startOfDay(subDays(new Date(), 7));
-                const end = endOfDay(new Date());
-
-                // Fetch Routes and Vehicles in parallel
-                const [fetchedRoutes, fetchedVehicles] = await Promise.all([
-                    getRoutesLiteByDateRange(start, end),
-                    VehicleService.getAll()
-                ]);
-
-                setLocalRoutes(fetchedRoutes);
-                setVehicles(fetchedVehicles);
-                setLastUpdated(new Date());
-            } catch (error) {
-                console.error("Dashboard data fetch failed:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
         fetchData();
         const interval = setInterval(fetchData, 300000);
         return () => clearInterval(interval);
@@ -190,6 +191,12 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                 {t('dashboard.liveStatus')}: <span className="text-slate-400 font-normal">{t('dashboard.updated')} {format(lastUpdated, 'HH:mm')}</span>
                             </span>
                         </div>
+                        <RefreshButton
+                            onClick={fetchData}
+                            isLoading={isLoading}
+                            variant="outline"
+                            className="shadow-sm bg-white"
+                        />
                     </div>
                 </div>
 
@@ -437,9 +444,12 @@ const LogisticsDashboard: React.FC<LogisticsDashboardProps> = ({ users, routes: 
                                 <h3 className={`section-title tracking-tight ${isArabic ? 'text-2xl' : ''}`}>{t('dashboard.recentFinishLine')}</h3>
                                 <p className={`font-bold uppercase tracking-wider ${isArabic ? 'text-sm text-slate-500' : 'text-xs text-slate-400'}`}>{t('dashboard.latestDeliveries')}</p>
                             </div>
-                            <button className="p-2 bg-slate-50 text-slate-400 rounded-xl hover:text-emerald-600 hover:bg-emerald-50 transition-colors shadow-sm">
-                                <RefreshCw size={18} />
-                            </button>
+                            <RefreshButton
+                                onClick={fetchData}
+                                isLoading={isLoading}
+                                variant="ghost"
+                                className="text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
+                            />
                         </div>
 
                         <div className="space-y-4">

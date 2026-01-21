@@ -9,6 +9,8 @@ import { PageHeader } from './PageHeader';
 import ConfirmationModal, { ModalVariant } from './ConfirmationModal';
 import { formatName } from '../utils';
 import { SearchInput } from './SearchInput';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 interface FleetManagementProps {
     users: User[];
@@ -264,13 +266,20 @@ export function FleetManagement({ users }: FleetManagementProps) {
                 }
                 subtitle={t('fleet.subtitle', 'Manage your delivery fleet vehicles and assignments.')}
                 actions={
-                    <button
-                        onClick={() => { resetForm(); setShowModal(true); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium"
-                    >
-                        <Plus className="w-5 h-5" />
-                        {t('fleet.add', 'Add Vehicle')}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <RefreshButton
+                            onClick={loadVehicles}
+                            isLoading={isLoading}
+                            variant="outline"
+                        />
+                        <button
+                            onClick={() => { resetForm(); setShowModal(true); }}
+                            className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md font-medium"
+                        >
+                            <Plus className="w-5 h-5" />
+                            {t('fleet.add', 'Add Vehicle')}
+                        </button>
+                    </div>
                 }
             />
 
@@ -357,7 +366,9 @@ export function FleetManagement({ users }: FleetManagementProps) {
 
             {/* Responsive List: Table on Desktop, Cards on Mobile */}
             {isLoading ? (
-                <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-brand" /></div>
+                <div className="flex justify-center py-12">
+                    <LoadingSpinner size="md" color="text-brand" />
+                </div>
             ) : filteredVehicles.length === 0 ? (
                 <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
                     <Truck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
@@ -715,7 +726,7 @@ export function FleetManagement({ users }: FleetManagementProps) {
                                         disabled={isSubmitting}
                                         className="px-6 py-2 bg-brand text-white rounded-xl hover:bg-brand-hover transition-colors shadow-lg shadow-indigo-200 font-medium flex items-center gap-2"
                                     >
-                                        {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                                        {isSubmitting && <LoadingSpinner size="sm" color="text-white" />}
                                         {editingVehicle ? t('common.save', 'Save') : t('common.create', 'Create')}
                                     </button>
                                 </div>
@@ -738,7 +749,9 @@ export function FleetManagement({ users }: FleetManagementProps) {
                                         </div>
 
                                         {isMaintenanceLoading ? (
-                                            <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
+                                            <div className="flex justify-center py-8">
+                                                <LoadingSpinner size="md" color="text-brand" />
+                                            </div>
                                         ) : maintenanceRecords.length === 0 ? (
                                             <div className="text-center py-8 text-gray-500 text-sm italic">No maintenance records found.</div>
                                         ) : (

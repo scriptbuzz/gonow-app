@@ -9,11 +9,13 @@ import { Route, DeliveryDestination, Product, User, Role } from '../types';
 import { ProductService } from '../services/productService';
 import { UserService } from '../services/userService';
 import { getInitials } from '../utils';
-import { startOfDay, endOfDay, format } from 'date-fns';
+import { startOfDay, endOfDay } from 'date-fns';
 import { PageHeader } from './PageHeader';
 import { DateRangeFilter } from './DateRangeFilter';
 import { PrintButton } from './PrintButton';
 import { DownloadButton } from './DownloadButton';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 interface AggregatedItem {
     productId: string;
@@ -395,6 +397,12 @@ export function WarehouseView({ users }: { users?: User[] }) {
                 actions={
                     activeTab && (
                         <div className="no-print flex items-center gap-2">
+                            <RefreshButton
+                                onClick={loadData}
+                                isLoading={isLoading}
+                                variant="outline"
+                                className="mr-2"
+                            />
                             <PrintButton className="mr-2" />
                             <DownloadButton onClick={handleDownloadPDF} isLoading={isExporting} />
                         </div>
@@ -461,7 +469,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
 
                         {isLoading ? (
                             <div className="flex justify-center py-12">
-                                <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                                <LoadingSpinner size="md" color="text-indigo-600" />
                             </div>
                         ) : aggregatedItems.length === 0 ? (
                             <div className="text-center py-16">
@@ -513,7 +521,7 @@ export function WarehouseView({ users }: { users?: User[] }) {
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         {isLoading ? (
                             <div className="flex justify-center py-12">
-                                <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                                <LoadingSpinner size="md" color="text-indigo-600" />
                             </div>
                         ) : routes.length === 0 ? (
                             <div className="bg-white p-16 rounded-2xl border border-dashed border-gray-200 text-center">

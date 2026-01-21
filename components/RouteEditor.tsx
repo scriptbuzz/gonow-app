@@ -230,12 +230,23 @@ export const RouteEditor: React.FC<RouteEditorProps> = ({
         const pending = pendingUploads[d.id] || [];
         if (pending.length === 0) return d;
 
-        const uploadPromises = pending.map(async (p) => {
+        const uploadPromises = pending.map(async (p, pIdx) => {
           const now = new Date();
-          const routeName = (title || 'New_Route').replace(/[^a-zA-Z0-9.-]/g, '_');
-          const custName = (allKnownCustomers.find(c => c.id === d.customerId)?.name || 'Unknown').replace(/[^a-zA-Z0-9]/g, '-');
-          const fileName = `${dIdx + 1}-${custName}_${format(now, 'HHmm')}_${Math.random().toString(36).substr(2, 5)}.jpg`;
-          const fileRef = ref(storage, `proofs/year=${now.getFullYear()}/month=${now.getMonth() + 1}/day=${now.getDate()}/${fileName}`);
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, '0');
+          const dd = String(now.getDate()).padStart(2, '0');
+
+          const customer = allKnownCustomers.find(c => c.id === d.customerId);
+          const custName = (customer?.name || 'Unknown').replace(/[^a-zA-Z0-9]/g, '_');
+          const cityName = (customer?.city || 'Unknown').replace(/[^a-zA-Z0-9]/g, '_');
+          const driverName = (allUsers.find(u => u.id === assignedTo)?.name || 'Unknown').replace(/[^a-zA-Z0-9]/g, '_');
+          const routeLabel = (title || 'New_Route').replace(/[^a-zA-Z0-9.-]/g, '_');
+
+          // city_year_month_day_route_driver_customer_index.jpg
+          const fileName = `${cityName}_${yyyy}_${mm}_${dd}_${routeLabel}_${driverName}_${custName}_${pIdx + 1}.jpg`;
+          const filePath = `proofs/city=${cityName}/year=${yyyy}/month=${mm}/day=${dd}/${routeLabel}/${fileName}`;
+          const fileRef = ref(storage, filePath);
+
           await uploadBytes(fileRef, p.blob, { customMetadata: { uploaderId: currentUser.id } });
           return await getDownloadURL(fileRef);
         });

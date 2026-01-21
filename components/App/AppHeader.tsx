@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Plus, HelpCircle, ChevronLeft, ChevronRight, Filter, Calendar as CalendarIcon } from 'lucide-react';
+import { Menu, Plus, HelpCircle, ChevronLeft, ChevronRight, Filter, Calendar as CalendarIcon, Activity } from 'lucide-react';
 import { format } from 'date-fns';
 import { Locale } from 'date-fns';
 import { ViewMode, Status } from '../../types';
@@ -87,6 +87,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 >
                     <HelpCircle size={20} className="md:w-5 md:h-5" />
                 </button>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100 hidden sm:flex">
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider">{t('dashboard.liveStatus', 'Live')}</span>
+                </div>
                 <LanguageSwitcher />
                 {currentView === 'CALENDAR' && (
                     <>

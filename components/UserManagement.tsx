@@ -11,6 +11,8 @@ import { UserService } from '../services/userService';
 import { getRoutesByAssignee } from '../services/RouteService';
 import { Toast } from './Toast';
 import { SearchInput } from './SearchInput';
+import LoadingSpinner from './UI/LoadingSpinner';
+import RefreshButton from './UI/RefreshButton';
 
 interface UserManagementProps {
     users: User[]; // Kept for interface compatibility or fallback
@@ -332,7 +334,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                     {isRoutesLoading ? (
                         <div className="flex justify-center py-12">
-                            <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                            <LoadingSpinner size="md" color="text-brand" />
                         </div>
                     ) : filteredTodos.length === 0 ? (
                         <div className="p-8 md:p-12 text-center text-gray-400 flex flex-col items-center">
@@ -410,24 +412,39 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 subtitle={t('team.subtitle')}
                 actions={
                     isManager && (
-                        <button
-                            onClick={onAddUser}
-                            className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
-                        >
-                            <Plus size={18} />
-                            {t('team.addMember')}
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <RefreshButton
+                                onClick={loadUsers}
+                                isLoading={isLoading}
+                                variant="outline"
+                            />
+                            <button
+                                onClick={onAddUser}
+                                className="bg-brand hover:bg-brand-hover text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-medium transition-colors shadow-sm hover:shadow-md"
+                            >
+                                <Plus size={18} />
+                                {t('team.addMember')}
+                            </button>
+                        </div>
                     )
                 }
                 mobileActions={
                     isManager && (
-                        <button
-                            onClick={onAddUser}
-                            className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium w-full transition-colors shadow-sm"
-                        >
-                            <Plus size={18} />
-                            {t('team.addMember')}
-                        </button>
+                        <div className="flex items-center gap-2 w-full">
+                            <RefreshButton
+                                onClick={loadUsers}
+                                isLoading={isLoading}
+                                variant="outline"
+                                className="flex-1"
+                            />
+                            <button
+                                onClick={onAddUser}
+                                className="bg-brand hover:bg-brand-hover text-white p-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium flex-1 transition-colors shadow-sm"
+                            >
+                                <Plus size={18} />
+                                {t('team.addMember')}
+                            </button>
+                        </div>
                     )
                 }
             />
@@ -474,7 +491,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
 
             {isLoading ? (
                 <div className="flex justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                    <LoadingSpinner size="md" color="text-brand" />
                 </div>
             ) : userList.length === 0 ? (
                 <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
@@ -577,8 +594,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
                     >
                         {isLoadingMore ? (
                             <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                {t('common.loading', 'Loading...')}
+                                <LoadingSpinner size="sm" color="text-brand" />
+                                <span className="ml-2">{t('common.loading', 'Loading...')}</span>
                             </>
                         ) : (
                             <>

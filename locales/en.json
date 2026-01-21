@@ -266,6 +266,8 @@
             "desc": "The real-time operational heart of your delivery ecosystem. Monitor KPIs, throughput, and field activities at a glance.",
             "instructions": [
                 "**Real-time Metrics**: View live stats for Scheduled Routes, Completion Rate, and Active Drivers.",
+                "**Standardized Refresh**: Use the manual Refresh Button in the header to instantly reload data with a spinning indicator feedback.",
+                "**Live Sync Indicator**: A pulsing emerald dot in the top header indicates active background synchronization.",
                 "**Fleet Availability**: Monitor your fleet's operational health with live availability stats and maintenance alerts.",
                 "**Weekly Throughput**: Track historical stop volume over the last 7 days to identify trends.",
                 "**Live Pulse**: See the current split between completed and pending deliveries in real-time.",
@@ -770,12 +772,12 @@
         "title": "About GoNow",
         "subtitle": "A comprehensive Logistics & Delivery Management Solution built for modern teams. Developed with the latest web technologies.",
         "copyright": "© 2026 Hazim Bitar. All rights reserved.",
-        "footer": "GoNow v0.1.811",
+        "footer": "GoNow v0.1.813",
         "dashboard": {
             "title": "Logistics Command Center",
-            "hub": "Real-time Operational Hub & Live KPIs",
-            "analytics": "Interactive Weekly Throughput & Delivery Pulse",
-            "refresh": "Dynamic Data Auto-Refresh System"
+            "hub": "Real-time Operational Hub & Live Pulse Monitoring",
+            "analytics": "Interactive Weekly Throughput & Delivery Metrics",
+            "refresh": "Standardized Manual Refresh & Global Live Sync Indicator"
         },
         "auth": {
             "title": "Authentication & Users",
