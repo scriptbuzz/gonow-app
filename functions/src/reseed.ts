@@ -1,5 +1,6 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
+import { getStorage } from "firebase-admin/storage";
 import * as crypto from "crypto";
 
 // Initialize admin if not already
@@ -164,6 +165,50 @@ const PRODUCT_ADJECTIVES = [
     'Organic', 'Natural', 'Heavy Duty', 'Eco-Friendly', 'High Performance', 'Industrial', 'Commercial', 'Domestic', 'Custom', 'Signature',
     'Genuine', 'Authentic', 'Certified', 'Standard', 'Deluxe'
 ];
+
+// --- STORAGE HELPERS ---
+
+async function clearStorage() {
+    console.log("Clearing default storage bucket...");
+    try {
+        const bucket = getStorage().bucket();
+        await bucket.deleteFiles({ prefix: '' });
+        console.log("Storage cleared.");
+    } catch (e) {
+        console.warn("Storage clear warning (might be empty or permissions issue):", e);
+    }
+}
+
+async function uploadProofImage(routeId: string, stopId: string, text: string): Promise<string> {
+    const bucket = getStorage().bucket();
+    const filePath = `proofs/${routeId}/${stopId}.png`;
+    const file = bucket.file(filePath);
+    const token = crypto.randomUUID();
+
+    try {
+        // Use global fetch (Node 18+)
+        const response = await fetch(`https://placehold.co/600x400/png?text=${encodeURIComponent(text)}+Verified`);
+        if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+
+        await file.save(buffer, {
+            metadata: {
+                contentType: 'image/png',
+                metadata: {
+                    firebaseStorageDownloadTokens: token
+                }
+            }
+        });
+
+        const bucketName = bucket.name;
+        // Standard Firebase Download URL format
+        return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(filePath)}?alt=media&token=${token}`;
+    } catch (e) {
+        console.warn(`Failed to generate real proof image for ${stopId}, falling back to placeholder.`, e);
+        return `https://placehold.co/600x400/png?text=${encodeURIComponent(text)}+Verified`;
+    }
+}
 
 // --- HELPER FUNCTIONS ---
 
@@ -351,6 +396,9 @@ export const reseedData = onCall({
         await clearCollection('customers');
         await clearCollection('app_issues');
         await clearCollection('products');
+
+        // Clear Storage
+        await clearStorage();
 
         // Update Warehouse in config/settings
         // PRIORITY: Use custom warehouse from options if provided, otherwise fallback to city default
@@ -581,7 +629,7 @@ export const reseedData = onCall({
                     // Pick stops ONLY from the assignable pool (Bucket A & B)
                     const selectedCusts = assignablePool.sort(() => 0.5 - Math.random()).slice(0, stops);
 
-                    const destinations = selectedCusts.map(c => {
+                    const destinations = await Promise.all(selectedCusts.map(async (c) => {
                         let isDone = false;
                         if (deliveredIds.has(c.id)) {
                             // Bucket A: 80% completion rate for history
@@ -606,16 +654,29 @@ export const reseedData = onCall({
                             });
                         }
 
+                        const stopId = crypto.randomUUID();
+                        let proofUrl = "";
+
+                        if (isDone) {
+                            // Only generate real files for the last 7 days to prevent timeout
+                            // For older history, keep using the placeholder URL
+                            if (day >= -7) {
+                                proofUrl = await uploadProofImage(ref.id, stopId, c.name);
+                            } else {
+                                proofUrl = `https://placehold.co/600x400/png?text=${encodeURIComponent(c.name)}+Verified`;
+                            }
+                        }
+
                         return {
-                            id: crypto.randomUUID(),
+                            id: stopId,
                             customerId: c.id,
                             isCompleted: isDone,
                             completedAt: isDone ? new Date().toISOString() : null,
-                            photos: isDone && Math.random() < 0.5 ? [`https://placehold.co/600x400/png?text=${encodeURIComponent(c.name)}+Verified`] : [],
+                            photos: isDone && Math.random() < 0.5 ? [proofUrl] : [],
                             items: items,
                             isPacked: isDone || Math.random() < 0.5
                         };
-                    });
+                    }));
                     const allDone = destinations.every(d => d.isCompleted);
                     const parts = emp.name.split(' ');
                     const shortName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
