@@ -1,7 +1,11 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import * as admin from "firebase-admin";
 import { getStorage } from "firebase-admin/storage";
-import * as crypto from "crypto";
+import * as admin from 'firebase-admin';
+import * as crypto from 'crypto';
+import * as path from 'path';
+import { Jimp, loadFont } from "jimp";
+
+const JimpAny: any = Jimp;
 
 // Initialize admin if not already
 if (admin.apps.length === 0) {
@@ -179,38 +183,85 @@ async function clearStorage() {
     }
 }
 
-async function uploadProofImage(routeId: string, stopId: string, text: string): Promise<string> {
+async function clearAllCollections() {
+    console.log("Dynamically clearing ALL collections...");
+    const collections = await db.listCollections();
+    for (const collection of collections) {
+        // Skip system/metadata collections if necessary
+        // We will skip 'users' to let clearAllUsersExcept handle it safely (preserving admin)
+        if (collection.id === 'users') continue;
+
+        console.log(`Clearing collection: ${collection.id}`);
+        await clearCollection(collection.id);
+    }
+}
+
+async function uploadProofImage(routeId: string, stopId: string, customerName: string, dateStr: string, lat: number, lng: number, cityName: string, driverName: string): Promise<string> {
     const bucket = getStorage().bucket();
-    const filePath = `proofs/${routeId}/${stopId}.png`;
+
+    // Parse dateStr (YYYYMMDD) for Hive partitioning
+    const yyyy = dateStr.substring(0, 4);
+    const mm = dateStr.substring(4, 6);
+    const dd = dateStr.substring(6, 8);
+    const sanitizedCity = cityName.replace(/[^a-zA-Z0-9]/g, '');
+
+    // Hive-style Path: proofs/city=Amman/year=2026/month=01/day=21/routeId/Filename.png
+    const sanitizedName = customerName.replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `${dateStr}_${sanitizedName}_${stopId}.png`;
+    const filePath = `proofs/city=${sanitizedCity}/year=${yyyy}/month=${mm}/day=${dd}/${routeId}/${fileName}`;
+
+    console.log(`[DEBUG] uploadProofImage: Start ${filePath}`);
     const file = bucket.file(filePath);
     const token = crypto.randomUUID();
 
     try {
-        // Use global fetch (Node 18+)
-        const response = await fetch(`https://placehold.co/600x400/png?text=${encodeURIComponent(text)}+Verified`);
-        if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        // 1. Load Realistic "Supermarket Shelf" Background
+        const bgPath = path.resolve(__dirname, './assets/shelf_bg.png');
+        // @ts-ignore
+        const image = await Jimp.read(bgPath);
+        // Resize to a standard size for consistency (3:2 ratio)
+        image.resize({ w: 600, h: 400 });
+        console.log(`[DEBUG] uploadProofImage: Realistic background loaded and resized`);
+
+
+        try {
+            // Load font locally from assets
+            const fontPath = path.resolve(__dirname, './assets/fonts/open-sans-16-white.fnt');
+            const font = await loadFont(fontPath);
+
+            const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            const metadataText = `CUST: ${customerName}\nDRV:  ${driverName}\nDATE: ${timestamp}\nRT:   ${routeId}`;
+
+            // @ts-ignore
+            const bgBox = new Jimp({ width: 350, height: 100, color: '#000000AA' });
+            image.composite(bgBox, 5, 295);
+            // @ts-ignore
+            image.print({ font, x: 15, y: 305, text: metadataText });
+
+        } catch (fontError) {
+            console.warn("Font loading/printing failed, generating proof without text.", fontError);
+        }
+
+        const mime = JimpAny.MIME_PNG || "image/png";
+        // @ts-ignore
+        const buffer = await image.getBuffer(mime);
 
         await file.save(buffer, {
             metadata: {
                 contentType: 'image/png',
-                metadata: {
-                    firebaseStorageDownloadTokens: token
-                }
+                metadata: { firebaseStorageDownloadTokens: token }
             }
         });
+        console.log(`[DEBUG] uploadProofImage: Saved to Storage ${filePath}`);
 
         const bucketName = bucket.name;
-        // Standard Firebase Download URL format
         return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(filePath)}?alt=media&token=${token}`;
+
     } catch (e) {
-        console.warn(`Failed to generate real proof image for ${stopId}, falling back to placeholder.`, e);
-        return `https://placehold.co/600x400/png?text=${encodeURIComponent(text)}+Verified`;
+        console.error(`Failed to generate procedural proof image for ${stopId}, falling back.`, e);
+        return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/fallback.png?alt=media`;
     }
 }
-
-// --- HELPER FUNCTIONS ---
 
 function addDays(date: Date, days: number): Date {
     const result = new Date(date);
@@ -334,30 +385,10 @@ async function clearCollection(collectionName: string) {
 
 // --- MAIN FUNCTION ---
 
-export const reseedData = onCall({
-    timeoutSeconds: 540,
-    memory: "1GiB",
-    cors: true,
-    region: "us-central1"
-}, async (request) => {
-
-    console.log("FUNCTION START: reseedData invoked.");
-
-    // --- SECURITY CHECK ---
-    if (!request.auth) {
-        throw new HttpsError('unauthenticated', 'The function must be called while authenticated.');
-    }
-
-    // Fetch user role from Firestore to enforce Administrator only
-    const userDoc = await db.collection('users').doc(request.auth.uid).get();
-    const userData = userDoc.data();
-
-    if (!userData || userData.role !== 'ADMINISTRATOR') {
-        throw new HttpsError('permission-denied', 'Only Administrators can reseed the database.');
-    }
-
-    const options = { ...DEFAULT_OPTIONS, ...(request.data || {}) } as SeedingOptions;
-    console.log("INVOCATION OPTIONS:", JSON.stringify(options));
+// Standalone function for CLI or tests
+export async function reseedDatabase(inputOptions: Partial<SeedingOptions>) {
+    const options = { ...DEFAULT_OPTIONS, ...inputOptions } as SeedingOptions;
+    console.log("Starting reseedDatabase with options:", JSON.stringify(options));
 
     try {
         // --- STEP 0: CLEANUP USERS (EXCEPT ADMIN) ---
@@ -392,10 +423,8 @@ export const reseedData = onCall({
 
         // --- STEP 2: CLEAR DATA AND SET WAREHOUSE ---
         console.log("STEP 2: Clearing data collections and updating config...");
-        await clearCollection('routes');
-        await clearCollection('customers');
-        await clearCollection('app_issues');
-        await clearCollection('products');
+        // Use dynamic clearing for "everything"
+        await clearAllCollections();
 
         // Clear Storage
         await clearStorage();
@@ -619,6 +648,7 @@ export const reseedData = onCall({
 
             for (const emp of employees) {
                 for (let r = 0; r < routesLimit; r++) {
+                    const routeId = `${dateStr}.${dailySequence++}`;
                     const ref = db.collection('routes').doc();
 
                     // Determine stops based on customersPerRouteMax (Default min 2, max specified)
@@ -654,16 +684,16 @@ export const reseedData = onCall({
                             });
                         }
 
-                        const stopId = crypto.randomUUID();
+                        // Determine proof URL dynamically to avoid timeouts
+                        // Only generate real files for the last 7 days to prevent timeout
                         let proofUrl = "";
+                        const stopId = crypto.randomUUID();
 
-                        if (isDone) {
-                            // Only generate real files for the last 7 days to prevent timeout
-                            // For older history, keep using the placeholder URL
+                        if (isDone && Math.random() < 0.5) {
                             if (day >= -7) {
-                                proofUrl = await uploadProofImage(ref.id, stopId, c.name);
-                            } else {
-                                proofUrl = `https://placehold.co/600x400/png?text=${encodeURIComponent(c.name)}+Verified`;
+                                console.log(`[DEBUG] Generating proof for day ${day}, route ${ref.id}, stop ${stopId}`);
+                                console.log(`[DEBUG] Generating proof for day ${day}, route ${ref.id}, stop ${stopId}`);
+                                proofUrl = await uploadProofImage(routeId, stopId, c.name, dateStr, c.coordinates.lat, c.coordinates.lng, config.cityName, emp.name);
                             }
                         }
 
@@ -672,7 +702,7 @@ export const reseedData = onCall({
                             customerId: c.id,
                             isCompleted: isDone,
                             completedAt: isDone ? new Date().toISOString() : null,
-                            photos: isDone && Math.random() < 0.5 ? [proofUrl] : [],
+                            photos: proofUrl ? [proofUrl] : [],
                             items: items,
                             isPacked: isDone || Math.random() < 0.5
                         };
@@ -681,7 +711,7 @@ export const reseedData = onCall({
                     const parts = emp.name.split(' ');
                     const shortName = `${parts[0].charAt(0)}.${parts[parts.length - 1]}`;
 
-                    const routeId = `${dateStr}.${dailySequence++}`;
+
 
                     routeBatch.set(ref, {
                         id: ref.id,
@@ -820,11 +850,36 @@ export const reseedData = onCall({
         console.log("STEP 7 COMPLETE: Vehicles seeded.");
 
 
-        console.log("FUNCTION SUCCESS: Reseed complete.");
         return { success: true, message: `Reseeded: ${employees.length} Users, ${routeCount} Routes.` };
-
     } catch (e: any) {
         console.error("FATAL ERROR in reseedData:", e);
         throw new HttpsError('internal', `Cloud Function Error: ${e.message || String(e)}`);
     }
+}
+
+export const reseedData = onCall({
+    timeoutSeconds: 540,
+    memory: "1GiB",
+    cors: true,
+    region: "us-central1"
+}, async (request) => {
+
+    console.log("FUNCTION START: reseedData invoked via Cloud Function.");
+
+    // --- SECURITY CHECK ---
+    if (!request.auth) {
+        throw new HttpsError('unauthenticated', 'The function must be called while authenticated.');
+    }
+
+    // Fetch user role from Firestore to enforce Administrator only
+    const userDoc = await db.collection('users').doc(request.auth.uid).get();
+    const userData = userDoc.data();
+
+    if (!userData || userData.role !== 'ADMINISTRATOR') {
+        throw new HttpsError('permission-denied', 'Only Administrators can reseed the database.');
+    }
+
+    // Call the shared logic
+    const options = { ...DEFAULT_OPTIONS, ...(request.data || {}) } as SeedingOptions;
+    return await reseedDatabase(options);
 });
