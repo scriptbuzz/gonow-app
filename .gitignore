@@ -1,0 +1,56 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.sw?
+Thumbs.db
+.DS_Store
+
+service-account.json.firebase
+
+.env
+.env.production
+.env.production.bak
+.env.demo
+.env.*.bak
+serviceAccountKey.json
+service-account.json
+coverage
+
+# Playwright
+playwright-report
+test-results
+blob-report
+playwright/.cache
+.env.production
+
+# Firebase
+.firebase/
+
+# Cloud Functions (Compiled)
+functions/lib/
+
+# Test artifacts
+cypress/screenshots/
+cypress/videos/
+functions/test_*.png
+functions/src/scripts/test_*.ts
+
+# Internal / private docs
+.agent/
+ARCHITECTURE_AND_ROADMAP.md
+TODO.md

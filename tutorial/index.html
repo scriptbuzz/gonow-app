@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+	<title>GoNow | User Guide</title>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap">
+
+	<style>
+		:root {
+			--brand-primary: #3b82f6;
+			--brand-dark: #0f172a;
+			--sidebar-width: clamp(240px, 20vw, 320px);
+			--bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		}
+
+		body {
+			font-family: 'Inter', sans-serif !important;
+			background: var(--brand-dark);
+			margin: 0;
+			display: flex;
+			height: 100vh;
+			width: 100vw;
+			overflow: hidden;
+		}
+
+		/* Persistent Sidebar */
+		#sidebar {
+			width: var(--sidebar-width);
+			background: rgba(15, 23, 42, 0.98);
+			border-right: 1px solid rgba(255, 255, 255, 0.1);
+			display: flex;
+			flex-direction: column;
+			z-index: 1000;
+			padding: 2.5vh 1.5vw;
+			box-sizing: border-box;
+			backdrop-filter: blur(20px);
+			transition: all 0.3s ease;
+		}
+
+		#sidebar h4 {
+			color: var(--brand-primary);
+			text-transform: uppercase;
+			letter-spacing: 0.15em;
+			font-size: clamp(10px, 1vw, 14px);
+			margin-bottom: 2vh;
+			font-weight: 900;
+		}
+
+		.toc-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			flex-grow: 1;
+			overflow-y: auto;
+		}
+
+		.toc-item {
+			color: #94a3b8;
+			padding: 1.2vh 1vw;
+			border-radius: 8px;
+			cursor: pointer;
+			font-size: clamp(12px, 0.9vw, 15px);
+			transition: all 0.2s;
+			margin-bottom: 0.5vh;
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			line-height: 1.2;
+		}
+
+		.toc-item:hover,
+		.toc-item.active {
+			background: rgba(59, 130, 246, 0.1);
+			color: #fff;
+		}
+
+		.toc-item.active {
+			color: var(--brand-primary);
+			font-weight: 700;
+			background: linear-gradient(to right, rgba(59, 130, 246, 0.15), transparent);
+			border-left: 4px solid var(--brand-primary);
+		}
+
+		/* Main Stage */
+		#main-stage {
+			flex-grow: 1;
+			position: relative;
+			background: var(--bg-gradient);
+			overflow: hidden;
+		}
+
+		/* Reveal.js Responsive Typography */
+		.reveal-viewport {
+			background: transparent !important;
+		}
+
+		.reveal {
+			background: transparent !important;
+		}
+
+		.reveal .slides section {
+			padding: 5vh 5vw !important;
+			/* Dynamic Responsive Margins */
+			box-sizing: border-box;
+			text-align: left;
+			width: 100%;
+		}
+
+		/* DYNAMIC TEXT SCALING */
+		.reveal h1 {
+			font-size: clamp(2.5rem, 6vw, 4.5rem) !important;
+			line-height: 1.1;
+			font-weight: 900;
+			background: linear-gradient(to right, #3b82f6, #60a5fa);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin-bottom: 0.5em !important;
+		}
+
+		.reveal h2 {
+			font-size: clamp(1.8rem, 4vw, 3rem) !important;
+			color: #fff;
+			margin-bottom: 0.8em !important;
+			border-left: clamp(6px, 1vw, 12px) solid var(--brand-primary);
+			padding-left: 2vw;
+			line-height: 1.2;
+		}
+
+		.reveal h3 {
+			font-size: clamp(1.2rem, 2.5vw, 2.2rem) !important;
+			color: #94a3b8;
+			margin-bottom: 1em !important;
+		}
+
+		.reveal p,
+		.reveal li {
+			font-size: clamp(1rem, 1.8vw, 1.6rem) !important;
+			/* SIGNIFICANTLY LARGER */
+			line-height: 1.5;
+			color: #cbd5e1;
+			margin-bottom: 0.5em;
+		}
+
+		.reveal ul {
+			margin-top: 2vh !important;
+		}
+
+		.reveal blockquote {
+			background: rgba(59, 130, 246, 0.08) !important;
+			border-left: 6px solid var(--brand-primary) !important;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+			width: 100% !important;
+			margin: 3vh 0 !important;
+			padding: 3vh 2vw !important;
+			border-radius: 0 16px 16px 0;
+		}
+
+		.reveal blockquote strong {
+			color: #fff;
+		}
+
+		/* Responsive Sidebar Toggle */
+		@media (max-width: 1024px) {
+			#sidebar {
+				width: 80px;
+				padding: 20px 10px;
+				align-items: center;
+			}
+
+			#sidebar h4,
+			.toc-item span {
+				display: none;
+			}
+
+			.toc-item {
+				padding: 15px;
+				justify-content: center;
+				font-size: 20px;
+			}
+
+			#sidebar div {
+				display: none !important;
+			}
+		}
+
+		@media (max-width: 640px) {
+			#sidebar {
+				display: none;
+			}
+
+			.reveal .slides section {
+				padding: 40px 20px !important;
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<aside id="sidebar">
+		<h4>Course Map</h4>
+		<nav class="toc-list" id="toc">
+			<div class="toc-item active" onclick="jump(0)">🏠 <span>Welcome</span></div>
+			<div class="toc-item" onclick="jump(1)">🚀 <span>App Overview</span></div>
+			<div class="toc-item" onclick="jump(2)">🔐 <span>Roles & Access</span></div>
+			<div class="toc-item" onclick="jump(3)">📊 <span>Command Center</span></div>
+			<div class="toc-item" onclick="jump(4)">📅 <span>Calendar Hub</span></div>
+			<div class="toc-item" onclick="jump(5)">🛣 <span>Route Engine</span></div>
+			<div class="toc-item" onclick="jump(6)">📸 <span>Driver Tools</span></div>
+			<div class="toc-item" onclick="jump(7)">🚛 <span>Fleet Registry</span></div>
+			<div class="toc-item" onclick="jump(8)">🛠 <span>Maintenance</span></div>
+			<div class="toc-item" onclick="jump(9)">📦 <span>Warehouse</span></div>
+			<div class="toc-item" onclick="jump(10)">📈 <span>Analytics</span></div>
+			<div class="toc-item" onclick="jump(11)">⚙ <span>System Ops</span></div>
+			<div class="toc-item" onclick="jump(12)">🌍 <span>Global Support</span></div>
+			<div class="toc-item" onclick="jump(13)">🏁 <span>Conclusion</span></div>
+		</nav>
+		<div style="margin-top: auto; font-size: 10px; color: #475569; font-weight: 700;">GONOW v0.1.754</div>
+	</aside>
+
+	<main id="main-stage">
+		<div class="reveal">
+			<div class="slides">
+				<!-- Title Slide -->
+				<section>
+					<h1>GoNow Engine</h1>
+					<h3>Official User Manual</h3>
+					<p style="color: var(--brand-primary); font-weight: 900;">Next-Gen Logistics Intelligence</p>
+					<p style="margin-top: 4vh; opacity: 0.5; font-size: 0.7em !important;">Use Sidebar or Arrow Keys to
+						navigate</p>
+				</section>
+
+				<section data-markdown data-separator="^---" data-separator-vertical="^--" data-notes="^Note:">
+					<script type="text/template">
+## 🚀 App Overview
+**GoNow** is a modern, full-stack logistics solution designed to bridge the gap between human planners and field operations.
+
+- **Real-time Monitoring**: Live KPIs and Delivery Pulse.
+- **Smart Optimization**: Google Maps Directions & 2-Opt Heuristics.
+- **Fleet Control**: Full vehicle registry and maintenance tracking.
+- **Field Evidence**: Watermarked photo proofs with GPS/Timestamp.
+- **Advanced Reporting**: Professional PDFs for stakeholders.
+
+---
+
+## 🔐 Login & Roles
+Secure access powered by **Firebase Authentication**.
+
+- **Admin**: Full system access (Settings, Seeding, User Management).
+- **Manager**: Planning, Fleet, and Reporting access.
+- **Employee**: View and update assigned delivery tasks.
+
+> [!TIP]
+> Use the **Role-Based Access Control (RBAC)** to ensure staff only see what they need.
+
+---
+
+## 📊 Logistics Command Center
+The heartbeat of your operation.
+
+- **Today's Pulse**: Real-time breakdown of Successful vs. In-Field vs. Remaining stops.
+- **Fleet Availability**: Instant view of how many trucks are ready vs. in maintenance.
+- **Weekly Throughput**: 7-day historical trend analysis.
+- **Live Sync**: Data auto-refreshes every few minutes for a "Live" feel.
+
+---
+
+## 📅 Delivery Calendar
+Visualize and schedule your week.
+
+- **Rolling 7-Day View**: Slide through the current week efficiently.
+- **Route Summary**: Quick view of assigned drivers and total stops per day.
+- **Status Badges**: Instantly spot "DRAFT", "IN_PROGRESS", or "COMPLETED" routes.
+- **One-Click Planning**: Jump directly to route details from any calendar day.
+
+---
+
+## 🛣️ Route Management
+Advanced planning for multi-stop deliveries.
+
+- **Dynamic Creation**: Build routes from the centralized Customer Database.
+- **Multi-Stop Map**: Visualize stop sequences and paths.
+- **Algorithm Choice**:
+  - **Google Optimization**: Uses Google Directions API for real-road routing.
+  - **Local Heuristic**: High-speed **2-Opt** algorithm for instant sequence refinement.
+- **Distance Analysis**: Compare original vs. optimized distances.
+
+---
+
+## 📸 Field Operations (Driver Mode)
+Empowering drivers with modern tools.
+
+- **Status Updates**: Simple toggles for "Arrived", "Delivering", and "Completed".
+- **Evidence of Delivery**: Integrated camera system for photo proof.
+- **Smart Watermarking**: Photos are automatically stamped with:
+  - **GPS Coordinates** (Latitude/Longitude)
+  - **Time & Date**
+  - **Address/Stop ID**
+- **Offline Resilience**: Syncs data once connection is stable.
+
+---
+
+## 🚛 Fleet Management (NEW)
+Your complete vehicle lifecycle manager.
+
+- **Vehicle Registry**: Track Plate Numbers, VINs, and Years.
+- **Service Logs**: Record every Oil Change, Brake Service, and Repair.
+- **Automatic Alerts**: Spot highest-mileage vehicles at a glance.
+- **Cost Analysis**: Track spending per vehicle or across the entire fleet.
+
+---
+
+## 🛠️ Fleet Health Dashboard
+Visualizing maintenance and availability.
+
+- **Fleet Pulse**: A dedicated distribution chart (Active, Maintenance, Inactive).
+- **Spending Trends**: Analyze which service types (e.g., "Repairs") are driving costs.
+- **Maintenance History**: Searchable logs for every vehicle in your organization.
+
+---
+
+## 📦 Warehouse & Inventory
+Bridging the gap between the shelf and the truck.
+
+- **Picking Manifest**: Aggregated list of all products needed for the day.
+- **Loading Plan**: Route-by-route breakdown of which units go into each truck.
+- **Printable Slips**: Generate PDF Loading Slips for the floor staff.
+- **Product Catalog**: Manage SKUs, Categories, and real-time Stock Levels.
+
+---
+
+## 📈 Reporting & Analytics
+Turn your logistics data into professional insight.
+
+- **Delivery Performance**: Weekly and monthly success rate analysis.
+- **Driver Efficiency**: Compare throughput across your team.
+- **Fleet Reports**: Detailed maintenance and cost summaries.
+- **PDF Export**: Generate high-quality, branded reports with charts for offline use.
+
+---
+
+## ⚙️ System Settings (Admin Only)
+Fine-tuning the machine.
+
+- **Storage Analyzer**: Monitor cloud storage usage for photo proofs.
+- **Camera Configuration**: Enable/Disable photo capture globally.
+- **Geolocation**: Configure the primary "Start Location" (Warehouse) with Google Maps integration.
+- **Authoritative Seeding**: Reset the environment with Qatar-realistic data for training or demos.
+
+---
+
+## 🌍 Multilingual Support
+Global-ready with local context.
+
+- **Right-to-Left (RTL)**: Native support for Arabic (بالعربية).
+- **Localization**: Specialized terminology for the GCC/MENA logistics market.
+- **Fast Switch**: Change languages instantly without page reloads.
+
+---
+
+## 🏁 Conclusion
+**GoNow** is built for the complexity of modern logistics.
+
+- **Scalable**: From 5 trucks to 500.
+- **Secure**: Enteprise-grade Auth and Firestore security.
+- **Intuitive**: Designed for fast adoption by planners and drivers.
+
+### 🚀 Ready to Optimize?
+*GoNow - Moving forward, together.*
+						</script>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/markdown/markdown.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+	<script>
+		Reveal.initialize({
+			embedded: true,
+			hash: true,
+			center: true,
+			transition: 'convex',
+			backgroundTransition: 'fade',
+			width: '100%',
+			height: '100%',
+			margin: 0.1, // Adjusted for better text-to-screen ratio
+			plugins: [RevealMarkdown, RevealHighlight]
+		});
+
+		function jump(index) {
+			Reveal.slide(index);
+		}
+
+		Reveal.on('slidechanged', event => {
+			const index = event.indexh;
+			document.querySelectorAll('.toc-item').forEach((item, i) => {
+				item.classList.toggle('active', i === index);
+			});
+
+			// Handle tips branding
+			document.querySelectorAll('blockquote').forEach(bq => {
+				if (bq.textContent.includes('[!TIP]')) {
+					bq.innerHTML = bq.innerHTML.replace('[!TIP]', '💡 <strong>PRO TIP</strong>');
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>
