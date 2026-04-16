@@ -14,6 +14,7 @@
 ![Claude](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=anthropic&logoColor=white)
 
 [![Website](https://img.shields.io/badge/Website-gonow--systems.com-0A0A0A?style=flat&logo=googlechrome&logoColor=white)](https://gonow-systems.com)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
 A cloud-based delivery management platform for logistics teams. Plan routes, assign drivers, capture photo proofs of delivery, manage inventory, and track performance — all in one place.
 
